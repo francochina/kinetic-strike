@@ -1,0 +1,18 @@
+[build]
+  publish = "public"
+  command = ""
+
+[[headers]]
+  for = "/vo/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/three.r187.min.js"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/sfx/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

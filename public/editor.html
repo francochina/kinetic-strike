@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kinetic Strike Map Editor v1.5</title>
+<style>
+:root{--bg:#0b1114;--pan:#121b20;--pan2:#18242b;--line:#2a3b44;--txt:#dfe8ec;--dim:#8aa0aa;--acc:#f2b33d;--ok:#9fe8b4;--bad:#ff8a7a}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:13px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,select,input,textarea{font:inherit;color:var(--txt)}
+button{background:var(--pan2);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:#47606c}button.on{border-color:var(--acc);background:#2b2412;color:#ffe2a6}
+button.pri{background:#2d5a3a;border-color:#4f9a66;color:#e8ffe9;font-weight:700}button.pri:hover{background:#357046}
+button:disabled{opacity:.45;cursor:default}
+select,input[type=text],textarea{background:#0e171b;border:1px solid var(--line);border-radius:6px;padding:5px 7px}
+textarea{width:100%;resize:vertical}
+#app{display:grid;grid-template-rows:auto 1fr;grid-template-columns:186px 1fr 270px;height:100%}
+#top{grid-column:1/4;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;min-height:46px;background:var(--pan);border-bottom:1px solid var(--line);overflow-x:auto}
+.brand{font-weight:800;letter-spacing:.14em;font-size:12px;color:var(--dim);margin-right:8px;white-space:nowrap}.brand b{color:var(--acc)}.ver{color:var(--dim);font-weight:500;letter-spacing:.08em}
+.grow{flex:1}.sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+#tools{background:var(--pan);border-right:1px solid var(--line);overflow-y:auto;padding:8px}
+#tools h4{margin:10px 2px 5px;font-size:10px;letter-spacing:.18em;color:var(--dim)}
+#tools h4:first-child{margin-top:2px}
+.tb{display:flex;align-items:center;gap:8px;width:100%;margin:2px 0;text-align:left;padding:5px 7px}
+.tb i{width:18px;height:18px;border-radius:4px;flex:none;border:1px solid rgba(255,255,255,.18)}
+.tb span{flex:1}.tb kbd{font:10px ui-monospace,monospace;color:var(--dim)}
+.row2{display:flex;gap:4px;margin:4px 0}.row2 button{flex:1;padding:5px 4px}
+#sizeR{width:100%}
+#stage{position:relative;overflow:hidden;background:#070b0d;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+#status{position:absolute;left:8px;bottom:8px;background:rgba(8,12,14,.82);border:1px solid var(--line);border-radius:6px;padding:4px 8px;color:var(--dim);font:12px ui-monospace,monospace;pointer-events:none;max-width:calc(100% - 150px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#zoomBox{position:absolute;right:8px;bottom:8px;display:flex;gap:4px}#zoomBox button{min-width:34px}
+#hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(8,12,14,.9);border:1px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--txt);opacity:0;transition:opacity .25s;pointer-events:none;max-width:80%;text-align:center}
+#hint.show{opacity:1}#hint.warn{border-color:#a5574c;color:#ffd0c8}
+#side{background:var(--pan);border-left:1px solid var(--line);overflow-y:auto;padding:10px}
+#side h3{margin:2px 0 8px;font-size:11px;letter-spacing:.18em;color:var(--dim)}
+.fld{margin-bottom:8px}.fld label{display:block;font-size:11px;color:var(--dim);margin-bottom:3px}.fld input,.fld select{width:100%}
+.meta{color:var(--dim);font-size:12px;margin:-2px 0 10px}
+#checks{list-style:none;padding:0;margin:0 0 12px}#checks li{padding:5px 0 5px 22px;position:relative;border-bottom:1px solid #1b272d;font-size:12px}
+#checks li:before{position:absolute;left:2px;top:4px;font-weight:700}
+#checks li.ok:before{content:"✓";color:var(--ok)}#checks li.w:before{content:"!";color:var(--acc);left:6px}#checks li.i:before{content:"•";color:var(--dim);left:6px}
+.help{color:var(--dim);font-size:12px}.help b{color:var(--txt);font-weight:600}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:20}
+.ov.hide{display:none}
+.dlg{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:16px;width:min(460px,94vw);max-height:90vh;overflow:auto}
+.dlg h2{margin:0 0 12px;font-size:14px;letter-spacing:.14em}
+.dlg .btns{display:flex;gap:6px;justify-content:flex-end;margin-top:12px}
+.opts{display:flex;gap:4px;flex-wrap:wrap}.opts button{flex:1}
+.mrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #1b272d}
+.mrow canvas{width:54px;height:54px;image-rendering:pixelated;border-radius:4px;border:1px solid var(--line);flex:none}
+.mrow div{flex:1;min-width:0}.mrow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrow small{color:var(--dim)}
+#sideT,#sideX{display:none}
+@media (max-width:900px){#app{grid-template-columns:150px 1fr}#side{position:fixed;right:0;top:0;bottom:0;width:280px;z-index:10;transform:translateX(100%);transition:transform .2s}#side.open{transform:none}#sideT,#sideX{display:inline-block}.tb kbd{display:none}.brand{display:none}}
+@media (max-width:560px){#top button{padding:5px 8px}#top .grow{display:none}#app{grid-template-columns:112px 1fr}#tools{padding:5px}.tb{padding:4px 5px;gap:5px;font-size:12px}}
+.auto label{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid #1b272d;font-size:12px;cursor:pointer}.auto input{margin-top:2px;accent-color:#f2b33d}.auto small{display:block;color:var(--dim)}
+</style></head>
+<body>
+<div id="app">
+ <header id="top">
+  <span class="brand">KINETIC STRIKE <b>MAP EDITOR</b> <span class="ver">v1.5</span></span>
+  <button id="bNew">New</button><button id="bMaps">My maps</button><button id="bSave">Save</button>
+  <button id="bImp">Import</button><button id="bExp">Export</button>
+  <span class="sep"></span>
+  <button id="bUndo" title="Undo (Ctrl+Z)">↶ Undo</button><button id="bRedo" title="Redo (Ctrl+Y)">↷</button>
+  <span class="grow"></span>
+  <select id="ptMode" title="Game mode for the play-test"></select>
+  <button id="bView" title="See the map in 3D, exactly as the game draws it">3D view</button><button id="bPlay" class="pri">▶ Play-test</button>
+  <button id="bGame" title="Back to the game menu">Game</button>
+  <button id="sideT">Info</button>
+ </header>
+ <aside id="tools"></aside>
+ <main id="stage"><canvas id="cv"></canvas><div id="status"></div><div id="hint"></div>
+  <div id="zoomBox"><button id="zOut">−</button><button id="zFit">Fit</button><button id="zIn">+</button></div></main>
+ <aside id="side">
+  <button id="sideX" style="float:right">Close</button><h3>MAP</h3>
+  <div class="fld"><label>Name</label><input type="text" id="fName" maxlength="28"></div>
+  <div class="fld"><label>Description (shown in Battle Setup)</label><input type="text" id="fDesc" maxlength="110"></div>
+  <div class="fld"><label>Theme</label><select id="fTheme"></select></div>
+  <div class="meta" id="fMeta"></div>
+  <h3>AUTO FEATURES</h3>
+  <div class="meta" style="margin-top:-4px">What the game may add to this map when it loads. All off = exactly as drawn.</div>
+  <div class="auto" id="autoBox"></div>
+  <h3 style="margin-top:12px">CHECKS</h3>
+  <ul id="checks"></ul>
+  <div class="row2"><button id="bRamps" title="Adds two ramps to every plateau and one to every mesa that has none">Add missing ramps</button></div>
+  <h3 style="margin-top:14px">HOW IT WORKS</h3>
+  <div class="help">
+   <p>Paint with the left mouse button or one finger. <b>Right-click</b> (or the Erase switch) removes: terrain goes back to ground, height to flat, objects are deleted.</p>
+   <p>Every stroke is copied to the other sides, so the map is always fair.</p>
+   <p><b>Plateaus</b> need a <b>ramp</b> on their cliff edge or vehicles can't climb them.</p>
+   <p><b>Move base</b> (P): click or drag where your base should be; the other bases mirror it. Right-click puts it back in the corner.</p>
+   <p><b>Bridges</b>: click on water. The bridge spans the narrowest crossing, up to 45 tiles.</p>
+   <p>With every auto feature off, the game builds your map exactly as drawn. The circle around each base is always cleared to flat ground for the starting buildings, at the height of the ground the base sits on, so a base on high ground stays on high ground.</p>
+   <p><b>3D view</b> opens the map in the game's renderer with no units, so you can look around before you play it.</p>
+   <p><b>Keys</b>: 1–8 terrain · Q W E R height · B bridge · O supply · P move base · [ ] brush size · F fill · X erase · Space+drag or middle mouse to pan · wheel to zoom · 0 fit · Ctrl+Z / Ctrl+Y</p>
+  </div>
+ </aside>
+</div>
+
+<div class="ov hide" id="dNew"><div class="dlg">
+ <h2>NEW MAP</h2>
+ <div class="fld"><label>Name</label><input type="text" id="nName" maxlength="28" value="New map"></div>
+ <div class="fld"><label>Size</label><div class="opts" id="nSize"></div></div>
+ <div class="fld"><label>Players</label><div class="opts" id="nSym"></div></div>
+ <div class="fld"><label>Theme</label><select id="nTheme" style="width:100%"></select></div>
+ <div class="fld"><label>Start from</label><div class="opts" id="nStart"></div></div>
+ <div class="btns"><button id="nCancel">Cancel</button><button class="pri" id="nOk">Create</button></div>
+</div></div>
+
+<div class="ov hide" id="dMaps"><div class="dlg">
+ <h2>MY MAPS</h2>
+ <div class="meta">Saved maps also appear in the game's Battle Setup map list on this device.</div>
+ <div id="mList"></div>
+ <div class="btns"><button id="mClose">Close</button></div>
+</div></div>
+
+<div class="ov hide" id="dIO"><div class="dlg">
+ <h2 id="ioT">IMPORT</h2>
+ <div class="meta" id="ioM"></div>
+ <textarea id="ioTxt" rows="7" spellcheck="false"></textarea>
+ <div class="btns"><button id="ioFile">Choose file…</button><span class="grow" style="flex:1"></span><button id="ioCancel">Close</button><button class="pri" id="ioOk">Import</button></div>
+</div></div>
+<input type="file" id="fileIn" accept=".ksmap,.json,application/json" hidden>
+
+<script>
+(()=>{'use strict';
+const VERSION='v1.5';
+/* ---------- game data (kept in step with the game) ---------- */
+const THEMES={
+ temperate:['#948a62','#767c4e','#2c5a70','#5d554b','#1f4a62','#9a9a96','#3a5629','#7a7466','#8a847a'],
+ marsh:['#7f8458','#5f7445','#2c5a70','#5d5a50','#1f4a62','#9a9a96','#31502a','#7a7466','#8a847a'],
+ tropical:['#b3a26d','#6f8a42','#2a8a90','#6a5e50','#1d7a8c','#a0a09a','#2d6428','#7a7466','#9a9282'],
+ urban:['#8a8880','#6c7650','#2c5a70','#66625c','#1f4a62','#9a9a96','#3d5a30','#6c6c6c','#9c968c'],
+ desert:['#cfae78','#b39a68','#2a8a90','#9a6a4c','#1d6a7c','#a0a09a','#5a7238','#7a7466','#b0a080'],
+ arctic:['#dde4ea','#bcc8c8','#6aa0b8','#707480','#3d7090','#b0b4b8','#3e5a50','#8a8c90','#a8a8b0'],
+ jungle:['#6c7442','#4e6832','#2c6a60','#5c5c4e','#1f5a5a','#9a9a96','#24421e','#7a7466','#8a847a'],
+ canyon:['#c4845a','#aa7a4e','#2a7a88','#96523a','#1d5a74','#a09890','#606838','#7a6a5c','#b08870']};
+const THN={temperate:'Temperate',marsh:'Marsh',tropical:'Tropical',urban:'Urban',desert:'Desert',arctic:'Arctic',jungle:'Jungle',canyon:'Canyon'};
+const SIZES=[[128,'Medium 128'],[176,'Large 176'],[224,'Extra large 224']];
+const MODES=[{n:'1 v 1',sym:2},{n:'1 v 2',sym:4},{n:'2 v 2',sym:4},{n:'Free for all',sym:4}];
+const PCOL=['#4aa3ff','#ff5a4a','#ffd23a','#5ee07a'];
+const WETT=t=>t===2||t===4, PASSV=t=>t===0||t===1||t===7;
+const BR=[
+ {id:'g',grp:'TERRAIN',n:'Ground',t:0,key:'1',tip:'All units'},
+ {id:'r',n:'Rough',t:1,key:'2',tip:'All units, broken ground'},
+ {id:'f',n:'Forest',t:6,key:'3',tip:'Infantry only. Blocks vehicles'},
+ {id:'k',n:'Rock',t:3,key:'4',tip:'Blocks all ground units'},
+ {id:'w',n:'Deep water',t:4,key:'5',tip:'Ships. Large bodies of water enable the navy'},
+ {id:'s',n:'Shallows',t:2,key:'6',tip:'Ponds and marsh water. Hovercraft and amphibious units'},
+ {id:'rd',n:'Road',t:7,key:'7',tip:'All units'},
+ {id:'tw',n:'Town',t:'town',key:'8',tip:'City blocks with streets'},
+ {id:'hs',n:'Houses',t:'house',key:'9',tip:'Country houses dotted about with gaps between them. Soldiers can garrison them'},
+ {id:'s1',grp:'GROUND COVER',n:'Dirt',s:1,key:'',tip:'Bare earth. Looks only, all units pass'},
+ {id:'s2',n:'Sand',s:2,key:'',tip:'Looks only, all units pass'},
+ {id:'s3',n:'Mud',s:3,key:'',tip:'Looks only, all units pass'},
+ {id:'s4',n:'Gravel',s:4,key:'',tip:'Looks only, all units pass'},
+ {id:'s5',n:'Dry grass',s:5,key:'',tip:'Looks only, all units pass'},
+ {id:'s6',n:'Meadow',s:6,key:'',tip:'Grass with wild flowers. Looks only'},
+ {id:'s7',n:'Crop field',s:7,key:'',tip:'Green crop rows. Fields get fences and tractors when Civilian details is on'},
+ {id:'s8',n:'Wheat field',s:8,key:'',tip:'Golden wheat with hay bales'},
+ {id:'s9',n:'Ploughed field',s:9,key:'',tip:'Brown furrows'},
+ {id:'s0',n:'Plain ground',s:0,key:'',tip:'Removes ground cover'},
+ {id:'h1',grp:'HEIGHT',n:'High ground',lv:1,key:'Q',tip:'Plateau. Units on high ground see and shoot further'},
+ {id:'h2',n:'Mesa',lv:2,key:'W',tip:'Level 2. Paint it inside a plateau'},
+ {id:'h0',n:'Flatten',lv:0,key:'E',tip:'Back to level ground'},
+ {id:'rp',n:'Ramp',ramp:1,key:'R',tip:'Paint on a cliff edge so vehicles can climb'},
+ {id:'br',grp:'OBJECTS',n:'Bridge',obj:'br',key:'B',tip:'Click on water'},
+ {id:'or',n:'Supply pile',obj:'ore',key:'O',tip:'Supply trucks harvest these'},
+ {id:'bs',n:'Move base',obj:'base',key:'P',tip:'Click or drag to place your base (P1). The other bases follow as mirror images'}];
+const ORE=[[14000,'S'],[20000,'M'],[26000,'L']];
+const SURFC=[null,[128,104,72],[206,186,138],[86,74,56],[142,138,128],[170,152,98],[106,134,64],[92,124,50],[204,172,92],[116,88,60]];
+
+/* ---------- map state ---------- */
+let M=null,SZ=128,NN=127,NT=128*128;
+let tool=BR[0],bsize=5,fillOn=false,eraseOn=false,oreAmt=20000;
+const undoS=[],redoS=[];
+const lvOf=i=>M.l[i]&3, rampOf=i=>(M.l[i]>>2)&1;
+const rot=(x,y,k)=>{k&=3;for(let i=0;i<k;i++){const t=x;x=NN-y;y=t}return[x,y]};
+const KS=()=>M.sym===4?[0,1,2,3]:[0,2];
+const images=(x,y)=>KS().map(k=>rot(x,y,k));
+const baseP=()=>Array.isArray(M.base)?M.base:[12,NN-14];
+const baseC=k=>{const b=baseP();return rot(b[0],b[1],k)}, baseEx=k=>{const b=baseP();return rot(b[0]+6,b[1]-3,k)};
+function baseOk(x,y){if(x<12||x>NN-14||y<16||y>NN-14)return 'Too close to the map edge';const ks=KS();for(const k of ks.slice(1)){const q=rot(x,y,k);if(Math.hypot(q[0]-x,q[1]-y)<40)return 'Too close to the other base'}return ''}
+function moveBase(x,y,quiet){x=Math.max(12,Math.min(NN-14,x));y=Math.max(16,Math.min(NN-14,y));const why=baseOk(x,y);if(why){if(!quiet)hint(why,1);return false}const b=baseP();if(b[0]===x&&b[1]===y)return false;M.base=[x,y];return true}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+function blank(sz,sym,th,name){SZ=sz;NN=sz-1;NT=sz*sz;return{v:1,id:uid(),n:name||'New map',d:'',auto:{},th:th||'temperate',sz,sym,t:new Uint8Array(NT),l:new Uint8Array(NT),s:new Uint8Array(NT),br:[],ore:[]}}
+function setMap(m){M=m;SZ=m.sz;NN=SZ-1;NT=SZ*SZ;undoS.length=redoS.length=0;dirty=true;syncSide();fit();check();updUR()}
+
+/* ---------- encoding (shared with the game) ---------- */
+function enc(a){const o=[];let pv=a[0],n=0;for(let i=0;i<a.length;i++){const v=a[i];if(v===pv&&n<255)n++;else{o.push(pv,n);pv=v;n=1}}o.push(pv,n);
+ let s='';for(let i=0;i<o.length;i+=8192)s+=String.fromCharCode.apply(null,o.slice(i,i+8192));return btoa(s)}
+function dec(b64,n){const out=new Uint8Array(n);try{const s=atob(b64||'');let p=0;for(let i=0;i+1<s.length&&p<n;i+=2){const v=s.charCodeAt(i),c=s.charCodeAt(i+1);out.fill(v,p,Math.min(n,p+c));p+=c}}catch(e){}return out}
+function pack(m){return{v:1,id:m.id,n:m.n,d:m.d,th:m.th,sz:m.sz,sym:m.sym,t:enc(m.t),l:enc(m.l),s:enc(m.s||new Uint8Array(m.t.length)),br:m.br.map(b=>b.slice()),ore:m.ore.map(o=>o.slice()),auto:Object.assign({},m.auto||{}),base:Array.isArray(m.base)?m.base.slice():null,ed:VERSION}}
+function unpack(p){if(!p||![128,176,224].includes(+p.sz)||!p.t)throw new Error('Not a Kinetic Strike map');const sz=+p.sz,n=sz*sz;
+ return{v:1,id:p.id||uid(),n:String(p.n||'Imported map').slice(0,28),d:String(p.d||'').slice(0,110),th:THEMES[p.th]?p.th:'temperate',sz,sym:p.sym===4?4:2,t:dec(p.t,n),l:dec(p.l,n),s:p.s?dec(p.s,n):new Uint8Array(n),
+  base:Array.isArray(p.base)&&p.base.length===2?[p.base[0]|0,p.base[1]|0]:null,auto:(p.auto&&typeof p.auto==='object')?{connect:!!p.auto.connect,roads:!!p.auto.roads,rocks:!!p.auto.rocks,forest:!!p.auto.forest,deco:p.auto.deco!==false}:{},br:(p.br||[]).filter(b=>Array.isArray(b)&&b.length===3).map(b=>b.map(v=>v|0)),ore:(p.ore||[]).filter(o=>Array.isArray(o)&&o.length>=2).map(o=>[o[0]|0,o[1]|0,+o[2]||20000])}}
+
+/* ---------- derived data ---------- */
+let RING=new Uint8Array(0);
+function calcRing(){RING=new Uint8Array(NT);for(let i=0;i<NT;i++){const k=lvOf(i);if(!k)continue;const x=i%SZ,y=(i/SZ)|0;
+ for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<=NN&&yy<=NN&&lvOf(yy*SZ+xx)<k){RING[i]=1;dy=dx=9}}}}
+const wetAt=(x,y)=>x>=0&&y>=0&&x<=NN&&y<=NN&&WETT(M.t[y*SZ+x]);
+function deckOf(ax,x,y){const T=(u,v)=>ax?[v,u]:[u,v],W=(u,v)=>wetAt(...T(u,v)),v0=ax?x:y,u0=ax?y:x;
+ for(let d=0;d<14;d++)for(const s of[1,-1]){const u=u0+d*s;if(W(u,v0)&&W(u,v0+1)){let a=1e9,b=-1;
+  for(const v of[v0,v0+1]){if(!W(u,v))continue;let p=u,q=u;while(p>0&&W(p-1,v))p--;while(q<NN&&W(q+1,v))q++;a=Math.min(a,p);b=Math.max(b,q)}
+  const bad=b<0||b-a>44||a<4||b>NN-4;return{ax,v0,a,b,bad,len:b-a+1}}}
+ return null}
+function deckRect(d){return d.ax?[d.v0,d.a,d.v0+1,d.b]:[d.a,d.v0,d.b,d.v0+1]}
+function mirSeed(d,k){const r=deckRect(d),p=rot(r[0],r[1],k),q=rot(r[2],r[3],k),X0=Math.min(p[0],q[0]),X1=Math.max(p[0],q[0]),Y0=Math.min(p[1],q[1]),Y1=Math.max(p[1],q[1]),ax=d.ax^(k&1);
+ return ax?[1,X0,Math.round((Y0+Y1)/2)]:[0,Math.round((X0+X1)/2),Y0]}
+
+/* ---------- rendering ---------- */
+const cv=document.getElementById('cv'),cx=cv.getContext('2d'),stage=document.getElementById('stage');
+const base=document.createElement('canvas'),bx=base.getContext('2d');
+let dirty=true,sc=4,ox=0,oy=0,dpr=1,hover=null,needDraw=true;
+const h2=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function colTab(){const mc=THEMES[M.th].map(h2);return mc}
+function rebuild(){calcRing();if(base.width!==SZ){base.width=base.height=SZ}const im=bx.createImageData(SZ,SZ),d=im.data,mc=colTab(),cliff=mc[3].map(v=>v*.55),rampC=[196,170,118];
+ for(let i=0;i<NT;i++){const t=M.t[i],k=lvOf(i);let c=t===4?mc[4]:t===2?mc[2]:mc[t]||mc[0];const sf=M.s?M.s[i]:0;if(sf&&(t===0||t===1))c=SURFC[sf].map((v,q)=>v*.75+c[q]*.25);let r=c[0],g=c[1],b=c[2];
+  if(k){const f=1+.13*k;r*=f;g*=f;b*=f;if(RING[i]){if(rampOf(i)){r=(r+rampC[0])/2;g=(g+rampC[1])/2;b=(b+rampC[2])/2}else{r=cliff[0];g=cliff[1];b=cliff[2]}}}
+  const hx=Math.imul((i%SZ)*374761393^((i/SZ)|0)*668265263,1274126177)>>>0,v=.94+((hx>>>11)%13)/100;d[i*4]=r*v;d[i*4+1]=g*v;d[i*4+2]=b*v;d[i*4+3]=255}
+ bx.putImageData(im,0,0);dirty=false}
+function resize(){dpr=Math.min(2,window.devicePixelRatio||1);const r=stage.getBoundingClientRect();cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);needDraw=true}
+function fit(){const r=stage.getBoundingClientRect();sc=Math.max(1,Math.min(r.width,r.height)*.94/SZ);ox=(r.width-SZ*sc)/2;oy=(r.height-SZ*sc)/2;needDraw=true}
+function zoomAt(f,px,py){const n=Math.max(1,Math.min(48,sc*f));const tx=(px-ox)/sc,ty=(py-oy)/sc;sc=n;ox=px-tx*sc;oy=py-ty*sc;needDraw=true}
+function draw(){if(dirty)rebuild();const W=cv.width/dpr,H=cv.height/dpr;cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#070b0d';cx.fillRect(0,0,W,H);
+ cx.imageSmoothingEnabled=false;cx.drawImage(base,ox,oy,SZ*sc,SZ*sc);
+ const X=x=>ox+x*sc,Y=y=>oy+y*sc;
+ if(sc>=10){cx.strokeStyle='rgba(0,0,0,.18)';cx.lineWidth=1;cx.beginPath();const x0=Math.max(0,Math.floor(-ox/sc)),x1=Math.min(SZ,Math.ceil((W-ox)/sc)),y0=Math.max(0,Math.floor(-oy/sc)),y1=Math.min(SZ,Math.ceil((H-oy)/sc));
+  for(let x=x0;x<=x1;x++){cx.moveTo(Math.round(X(x))+.5,Y(y0));cx.lineTo(Math.round(X(x))+.5,Y(y1))}for(let y=y0;y<=y1;y++){cx.moveTo(X(x0),Math.round(Y(y))+.5);cx.lineTo(X(x1),Math.round(Y(y))+.5)}cx.stroke()}
+ // symmetry guides
+ cx.save();cx.setLineDash([6,6]);cx.strokeStyle='rgba(255,255,255,.16)';cx.lineWidth=1;cx.beginPath();
+ if(M.sym===4){cx.moveTo(X(SZ/2),Y(0));cx.lineTo(X(SZ/2),Y(SZ));cx.moveTo(X(0),Y(SZ/2));cx.lineTo(X(SZ),Y(SZ/2))}else{cx.moveTo(X(0),Y(0));cx.lineTo(X(SZ),Y(SZ))}cx.stroke();cx.restore();
+ // bases
+ const ks=KS();ks.forEach((k,n)=>{const c=baseC(k),pc=PCOL[M.sym===4?k:n];cx.save();cx.setLineDash([5,4]);cx.strokeStyle=pc;cx.lineWidth=2;cx.beginPath();cx.arc(X(c[0]+.5),Y(c[1]+.5),15*sc,0,7);cx.stroke();cx.restore();
+  cx.fillStyle='rgba(0,0,0,.55)';cx.beginPath();cx.arc(X(c[0]+.5),Y(c[1]+.5),Math.max(9,2.4*sc),0,7);cx.fill();cx.fillStyle=pc;cx.font=`700 ${Math.max(10,Math.min(18,2.2*sc))|0}px system-ui`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('P'+(n+1),X(c[0]+.5),Y(c[1]+.5))});
+ // bridges
+ for(const b of M.br){const d=deckOf(b[0],b[1],b[2]);if(!d||d.bad){const x=X(b[1]+.5),y=Y(b[2]+.5),s=Math.max(5,sc);cx.strokeStyle='#ff5a4a';cx.lineWidth=2;cx.beginPath();cx.moveTo(x-s,y-s);cx.lineTo(x+s,y+s);cx.moveTo(x+s,y-s);cx.lineTo(x-s,y+s);cx.stroke();continue}
+  drawDeck(d,'#dcdcd4')}
+ // supply piles
+ for(const o of M.ore){const r=Math.max(3,(.7+o[2]/26000*.8)*sc);cx.fillStyle='#f2b33d';cx.strokeStyle='#3a2a08';cx.lineWidth=1.5;cx.beginPath();cx.arc(X(o[0]+.5),Y(o[1]+.5),r,0,7);cx.fill();cx.stroke()}
+ // cursor
+ if(hover&&!panning){const[hx,hy]=hover;if(tool.obj==='br'&&!eraseOn){const d=pickDeck(hx,hy);if(d)for(const k of KS()){const s=mirSeed(d,k),dd=deckOf(...s);if(dd)drawDeck(dd,d.bad?'rgba(255,90,74,.6)':'rgba(255,255,255,.55)')}}
+  else if(tool.obj==='base'&&!eraseOn){const bad=baseOk(hx,hy);cx.save();cx.setLineDash([5,4]);cx.lineWidth=2;cx.strokeStyle=bad?'rgba(255,90,74,.8)':'rgba(255,255,255,.75)';for(const[x,y]of images(hx,hy)){cx.beginPath();cx.arc(X(x+.5),Y(y+.5),15*sc,0,7);cx.stroke()}cx.restore()}
+  else{const R=tool.obj?1.5:fillOn?.5:bsize/2;for(const[k,[x,y]]of images(hx,hy).entries()){cx.strokeStyle=k?'rgba(255,255,255,.35)':'#fff';cx.lineWidth=k?1:1.6;cx.beginPath();cx.arc(X(x+.5),Y(y+.5),Math.max(3,R*sc),0,7);cx.stroke()}}}
+ needDraw=false}
+function drawDeck(d,col){const r=deckRect(d),x=ox+r[0]*sc,y=oy+r[1]*sc,w=(r[2]-r[0]+1)*sc,h=(r[3]-r[1]+1)*sc;cx.fillStyle=col;cx.fillRect(x,y,w,h);cx.strokeStyle='rgba(40,40,40,.85)';cx.lineWidth=1;cx.strokeRect(x+.5,y+.5,w-1,h-1)}
+function loop(){if(needDraw||dirty)draw();requestAnimationFrame(loop)}
+
+/* ---------- editing ---------- */
+function snap(){return{t:M.t.slice(),l:M.l.slice(),s:M.s.slice(),br:M.br.map(b=>b.slice()),ore:M.ore.map(o=>o.slice()),base:M.base?M.base.slice():null}}
+function restore(s){M.t=s.t;M.l=s.l;M.s=s.s||new Uint8Array(NT);M.br=s.br;M.ore=s.ore;M.base=s.base;dirty=true;needDraw=true}
+function pushUndo(){undoS.push(snap());if(undoS.length>80)undoS.shift();redoS.length=0;updUR()}
+function undo(){if(!undoS.length)return;redoS.push(snap());restore(undoS.pop());changed()}
+function redo(){if(!redoS.length)return;undoS.push(snap());restore(redoS.pop());changed()}
+function updUR(){$('bUndo').disabled=!undoS.length;$('bRedo').disabled=!redoS.length}
+let chkT=0,saveT=0;
+function changed(){dirty=true;needDraw=true;updUR();clearTimeout(chkT);chkT=setTimeout(check,250);clearTimeout(saveT);saveT=setTimeout(saveDraft,800)}
+function townV(x,y){const g=3;return(x%g===0||y%g===0)?7:((Math.imul(Math.floor(x/g)*73856093^Math.floor(y/g)*19349663,1)>>>0)%100)<90?8:0}
+function houseV(x,y){return(x%3===1&&y%3===1&&((Math.imul(x*73856093^y*19349663,1)>>>0)%100)<70)?8:0}
+function applyTile(x,y,er){const t=tool;let v;
+ if(t.t!==undefined){v=er?0:t.t==='town'?townV(x,y):t.t==='house'?houseV(x,y):t.t;for(const[a,b]of images(x,y)){const i=b*SZ+a;if(t.t==='house'&&!er&&!v&&M.t[i]!==8)continue;M.t[i]=v;if(WETT(v))M.l[i]=0;if(v!==0&&v!==1)M.s[i]=0}}
+ else if(t.s!==undefined){v=er?0:t.s;for(const[a,b]of images(x,y)){const i=b*SZ+a;if(WETT(M.t[i]))continue;if(v&&(M.t[i]===3||M.t[i]===6||M.t[i]===8))M.t[i]=0;M.s[i]=v}}
+ else if(t.lv!==undefined){const k=er?0:t.lv;for(const[a,b]of images(x,y)){const i=b*SZ+a;if(k&&WETT(M.t[i]))M.t[i]=0;M.l[i]=k}}
+ else if(t.ramp){for(const[a,b]of images(x,y)){const i=b*SZ+a;M.l[i]=er?M.l[i]&3:(M.l[i]&3)|4}}}
+function paintAt(fx,fy,er){const R=bsize/2,R2=bsize<=1?.3:R*R,r=Math.ceil(R);const cxi=Math.floor(fx),cyi=Math.floor(fy);
+ for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=cxi+dx,y=cyi+dy;if(x<0||y<0||x>NN||y>NN)continue;const ddx=x+.5-fx,ddy=y+.5-fy;if(bsize<=1?(dx||dy):ddx*ddx+ddy*ddy>R2)continue;applyTile(x,y,er)}}
+function fillAt(x,y,er){const isLv=tool.lv!==undefined||tool.ramp,key=i=>isLv?(M.l[i]&3):M.t[i],k0=key(y*SZ+x),seen=new Uint8Array(NT),q=[y*SZ+x],S=[];seen[q[0]]=1;
+ while(q.length){const i=q.pop();S.push(i);const a=i%SZ,b=(i/SZ)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=a+dx,yy=b+dy;if(xx<0||yy<0||xx>NN||yy>NN)continue;const j=yy*SZ+xx;if(!seen[j]&&key(j)===k0){seen[j]=1;q.push(j)}}}
+ for(const i of S)applyTile(i%SZ,(i/SZ)|0,er)}
+function pickDeck(x,y){if(!wetAt(x,y))return null;const a=deckOf(0,x,y),b=deckOf(1,x,y),c=[a,b].filter(Boolean);if(!c.length)return null;c.sort((p,q)=>(p.bad-q.bad)||(p.len-q.len));return c[0]}
+const sameDeck=(p,q)=>p&&q&&p.ax===q.ax&&p.v0===q.v0&&p.a===q.a&&p.b===q.b;
+function bridgeAt(x,y,er){if(er){const hit=M.br.find(b=>{const d=deckOf(b[0],b[1],b[2]);if(d){const r=deckRect(d);if(x>=r[0]-1&&x<=r[2]+1&&y>=r[1]-1&&y<=r[3]+1)return true}return Math.hypot(b[1]-x,b[2]-y)<2.5});
+  if(!hit){hint('No bridge here');return false}const d=deckOf(hit[0],hit[1],hit[2]);const gone=d?KS().map(k=>deckOf(...mirSeed(d,k))):[];
+  M.br=M.br.filter(b=>b!==hit&&!gone.some(g=>sameDeck(g,deckOf(b[0],b[1],b[2]))));return true}
+ if(!wetAt(x,y)){hint('Click on water to place a bridge',1);return false}const d=pickDeck(x,y);if(!d){hint('No crossing found here',1);return false}
+ if(d.bad){hint(d.len>45?'Too wide: bridges span 45 tiles at most':'Too close to the map edge',1);return false}
+ const exist=M.br.map(b=>deckOf(b[0],b[1],b[2]));let n=0;for(const k of KS()){const s=mirSeed(d,k),dd=deckOf(...s);if(exist.some(e=>sameDeck(e,dd)))continue;M.br.push(s);exist.push(dd);n++}
+ if(!n){hint('There is already a bridge here');return false}return true}
+function oreAt(x,y,er){if(er){const hit=M.ore.find(o=>Math.hypot(o[0]-x,o[1]-y)<2.5);if(!hit){hint('No supply pile here');return false}const im=images(hit[0],hit[1]);M.ore=M.ore.filter(o=>!im.some(p=>Math.hypot(o[0]-p[0],o[1]-p[1])<1.5));return true}
+ const t=M.t[y*SZ+x];if(!(t===0||t===1||t===7)){hint('Supply piles go on ground, rough or road',1);return false}
+ if(M.ore.some(o=>Math.hypot(o[0]-x,o[1]-y)<3)){hint('Too close to another pile');return false}
+ for(const[a,b]of images(x,y))if(!M.ore.some(o=>o[0]===a&&o[1]===b))M.ore.push([a,b,oreAmt]);return true}
+
+/* ---------- input ---------- */
+const ptr=new Map();let stroke=null,panning=null,pinch=null,spaceDown=false;
+const toTile=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left-ox)/sc,(e.clientY-r.top-oy)/sc]};
+const inMap=(x,y)=>x>=0&&y>=0&&x<SZ&&y<SZ;
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(ptr.size===2){// two fingers: cancel the stroke and pinch
+  if(stroke&&stroke.snap){restore(stroke.snap);undoS.pop();updUR();changed()}stroke=null;const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2};return}
+ if(ptr.size>2)return;
+ if(e.button===1||spaceDown||(e.button===0&&e.altKey)){panning={x:e.clientX,y:e.clientY};cv.style.cursor='grabbing';return}
+ const[fx,fy]=toTile(e);if(!inMap(fx,fy))return;const er=eraseOn||e.button===2,x=Math.floor(fx),y=Math.floor(fy);
+ if(tool.obj==='base'){pushUndo();if(er){M.base=null;changed();hint('Base back to its standard corner');return}if(moveBase(x,y))changed();stroke={base:1};return}
+ if(tool.obj){pushUndo();const ok=tool.obj==='br'?bridgeAt(x,y,er):oreAt(x,y,er);if(ok)changed();else{undoS.pop();updUR()}return}
+ pushUndo();const s=undoS[undoS.length-1];
+ if(fillOn){fillAt(x,y,er);changed();return}
+ stroke={er,lx:fx,ly:fy,snap:s};paintAt(fx,fy,er);changed()});
+cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(p){p.x=e.clientX;p.y=e.clientY}
+ if(pinch&&ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,r=cv.getBoundingClientRect();ox+=mx-pinch.mx;oy+=my-pinch.my;zoomAt(d/pinch.d,mx-r.left,my-r.top);pinch={d,mx,my};return}
+ if(panning){ox+=e.clientX-panning.x;oy+=e.clientY-panning.y;panning={x:e.clientX,y:e.clientY};needDraw=true;return}
+ const[fx,fy]=toTile(e);hover=inMap(fx,fy)?[Math.floor(fx),Math.floor(fy)]:null;status(hover);needDraw=true;
+ if(stroke&&stroke.base){if(moveBase(Math.floor(fx),Math.floor(fy),true))changed();return}
+ if(stroke){const dx=fx-stroke.lx,dy=fy-stroke.ly,L=Math.hypot(dx,dy),n=Math.max(1,Math.ceil(L/.5));for(let k=1;k<=n;k++)paintAt(stroke.lx+dx*k/n,stroke.ly+dy*k/n,stroke.er);stroke.lx=fx;stroke.ly=fy;changed()}});
+const endP=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!ptr.size){stroke=null;if(panning){panning=null;cv.style.cursor=''}}};
+cv.addEventListener('pointerup',endP);cv.addEventListener('pointercancel',endP);cv.addEventListener('lostpointercapture',endP);
+cv.addEventListener('pointerleave',()=>{hover=null;needDraw=true;status(null)});
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT')return;const k=e.key;
+ if((e.ctrlKey||e.metaKey)&&(k==='z'||k==='Z')){e.preventDefault();e.shiftKey?redo():undo();return}
+ if((e.ctrlKey||e.metaKey)&&(k==='y'||k==='Y')){e.preventDefault();redo();return}
+ if((e.ctrlKey||e.metaKey)&&(k==='s'||k==='S')){e.preventDefault();saveMap();return}
+ if(k===' '){spaceDown=true;cv.style.cursor='grab';e.preventDefault();return}
+ if(k==='['){setSize(bsize-1);return}if(k===']'){setSize(bsize+1);return}
+ if(k==='f'||k==='F'){fillOn=!fillOn;tbar();return}if(k==='x'||k==='X'){eraseOn=!eraseOn;tbar();return}
+ if(k==='0'){fit();return}if(k==='+'||k==='='){const r=cv.getBoundingClientRect();zoomAt(1.25,r.width/2,r.height/2);return}if(k==='-'){const r=cv.getBoundingClientRect();zoomAt(.8,r.width/2,r.height/2);return}
+ const b=BR.find(b=>b.key.toLowerCase()===k.toLowerCase());if(b){tool=b;tbar()}});
+addEventListener('keyup',e=>{if(e.key===' '){spaceDown=false;cv.style.cursor=''}});
+function status(h){const el=$('status');if(!h){el.textContent=`${SZ}×${SZ} · ${M.sym===4?'4':'2'} players · zoom ${sc.toFixed(1)}`;return}const i=h[1]*SZ+h[0],t=M.t[i],nm={0:'Ground',1:'Rough',2:'Shallows',3:'Rock',4:'Deep water',6:'Forest',7:'Road',8:'Town block'}[t]||'Ground',k=lvOf(i);
+ el.textContent=`${h[0]}, ${h[1]} · ${nm}${k?` · level ${k}`:''}${RING[i]?(rampOf(i)?' · ramp':' · cliff'):''}`}
+
+/* ---------- tool bar ---------- */
+const $=id=>document.getElementById(id);
+function tbar(){const el=$('tools'),mc=THEMES[M.th];el.innerHTML='';
+ for(const b of BR){if(b.grp){const h=el.appendChild(document.createElement('h4'));h.textContent=b.grp}
+  const bt=el.appendChild(document.createElement('button'));bt.className='tb'+(tool===b?' on':'');bt.title=b.tip;
+  const sw=bt.appendChild(document.createElement('i'));sw.style.background=b.s!==undefined?(b.s?`rgb(${SURFC[b.s]})`:mc[0]):b.t==='house'?`radial-gradient(circle,${mc[8]} 0 3px,${mc[0]} 4px)`:b.t==='town'?`repeating-linear-gradient(90deg,${mc[7]} 0 3px,${mc[8]} 3px 9px)`:b.t!==undefined?mc[b.t]:b.lv===1?'#9b8f6a':b.lv===2?'#c2b48a':b.lv===0?mc[0]:b.ramp?'repeating-linear-gradient(45deg,#c4aa76 0 4px,#6a5a40 4px 8px)':b.obj==='br'?'#dcdcd4':b.obj==='base'?'#4aa3ff':'#f2b33d';
+  if(b.obj==='ore')sw.style.borderRadius='50%';
+  bt.appendChild(document.createElement('span')).textContent=b.n;if(b.key)bt.appendChild(document.createElement('kbd')).textContent=b.key;bt.onclick=()=>{tool=b;tbar()}}
+ const h=el.appendChild(document.createElement('h4'));h.textContent=tool.obj==='ore'?'PILE SIZE':'BRUSH';
+ if(tool.obj==='ore'){const r=el.appendChild(document.createElement('div'));r.className='row2';for(const[a,n]of ORE){const b=r.appendChild(document.createElement('button'));b.textContent=n;b.title=a.toLocaleString()+' supply';b.className=oreAmt===a?'on':'';b.onclick=()=>{oreAmt=a;tbar()}}}
+ else if(!tool.obj){const lab=el.appendChild(document.createElement('div'));lab.className='meta';lab.style.margin='0 2px 2px';lab.textContent=`Size ${bsize}`;const s=el.appendChild(document.createElement('input'));s.type='range';s.id='sizeR';s.min=1;s.max=24;s.value=bsize;s.oninput=()=>{bsize=+s.value;lab.textContent=`Size ${bsize}`;needDraw=true}}
+ const r2=el.appendChild(document.createElement('div'));r2.className='row2';
+ if(!tool.obj){const f=r2.appendChild(document.createElement('button'));f.textContent='Fill';f.title='Flood-fill an area (F)';f.className=fillOn?'on':'';f.onclick=()=>{fillOn=!fillOn;tbar()}}
+ const x=r2.appendChild(document.createElement('button'));x.textContent='Erase';x.title='Erase instead of paint (X). Right-click also erases';x.className=eraseOn?'on':'';x.onclick=()=>{eraseOn=!eraseOn;tbar()};needDraw=true}
+function setSize(n){bsize=Math.max(1,Math.min(24,n));tbar()}
+
+/* ---------- checks ---------- */
+function check(){if(dirty)rebuild();const ks=KS(),deck=new Uint8Array(NT);let badBr=0;
+ for(const b of M.br){const d=deckOf(b[0],b[1],b[2]);if(!d||d.bad){badBr++;continue}const r=deckRect(d);
+  if(d.ax){for(let y=r[1]-3;y<=r[3]+3;y++)for(let x=r[0];x<=r[2];x++)if(x>=0&&y>=0&&x<=NN&&y<=NN)deck[y*SZ+x]=1}else{for(let y=r[1];y<=r[3];y++)for(let x=r[0]-3;x<=r[2]+3;x++)if(x>=0&&y>=0&&x<=NN&&y<=NN)deck[y*SZ+x]=1}}
+ const bases=ks.map(k=>baseC(k)),near=(x,y,r)=>bases.some(b=>Math.hypot(x-b[0],y-b[1])<r);
+ const pass=i=>{if(deck[i])return true;const x=i%SZ,y=(i/SZ)|0;if(near(x,y,11.5))return true;return PASSV(M.t[i])&&!(RING[i]&&!rampOf(i))};
+ const ex=ks.map(k=>{const e=baseEx(k);return e[1]*SZ+e[0]}),D=new Uint8Array(NT),q=[ex[0]];D[ex[0]]=1;
+ while(q.length){const i=q.pop(),x=i%SZ,y=(i/SZ)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>NN||yy>NN)continue;const j=yy*SZ+xx;if(!D[j]&&pass(j)){D[j]=1;q.push(j)}}}
+ const out=[];const cut=ex.slice(1).filter(e=>!D[e]).length;
+ out.push(cut?(M.auto&&M.auto.connect?['i',`${cut===ex.length-1?'The other bases':'Some bases'} can't be reached by land yet. “Connect the bases” is on, so the game will add a land route.`]:['w',`${cut===ex.length-1?'The other bases':'Some bases'} can't be reached by land. Tanks and trucks won't be able to attack; add a bridge, or turn on “Connect the bases”.`]):['ok','All bases are connected by land']);
+ let lost=0;for(let i=0;i<NT;i++)if(!D[i]&&PASSV(M.t[i])&&!RING[i])lost++;
+ if(lost>30)out.push(['i',`${lost} tiles of land can't be reached by vehicles from your base (islands, walled-off areas). Only infantry, hovercraft or aircraft can get there.`]);
+ // plateaus without ramps
+ const seen=new Uint8Array(NT);let noR=0,pl=0;for(let s=0;s<NT;s++){if(seen[s]||!lvOf(s))continue;const k0=lvOf(s);let rp=0;const q2=[s];seen[s]=1;
+  while(q2.length){const i=q2.pop();if(RING[i]&&rampOf(i))rp=1;const x=i%SZ,y=(i/SZ)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>NN||yy>NN)continue;const j=yy*SZ+xx;if(!seen[j]&&lvOf(j)>=1&&(k0>=1)){seen[j]=1;q2.push(j)}}}pl++;if(!rp)noR++}
+ if(pl)out.push(noR?['w',`${noR} of ${pl} high-ground areas have no ramp. Vehicles can't climb them.`]:['ok',`${pl} high-ground area${pl>1?'s':''}, all with ramps`]);
+ // navy
+ let nav=0;for(let i=0;i<NT;i++){if(!WETT(M.t[i]))continue;const x=i%SZ,y=(i/SZ)|0;let w=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>NN||yy>NN||WETT(M.t[yy*SZ+xx]))w++}if(w>=5)nav++}
+ out.push(nav>150?['ok','Enough open water for ships and the naval yard']:['i','Not enough open water for ships; the navy is off on this map']);
+ const per=M.ore.length/ks.length|0;out.push(M.ore.length?['ok',`${M.ore.length} supply piles (${per} per side)`]:['w','No supply piles. Place some with the Supply pile tool (O); trucks need them for income.']);
+ if(M.br.length)out.push(badBr?['w',`${badBr} bridge${badBr>1?'s are':' is'} no longer over water and will be skipped`]:['ok',`${M.br.length/ks.length|0} bridge${M.br.length/ks.length>1?'s':''} per side`]);
+ out.push(['i',M.sym===4?'4 sides: plays in every mode':'2 sides: plays in 1 v 1 only']);
+ const ul=$('checks');ul.innerHTML='';for(const[c,t]of out){const li=ul.appendChild(document.createElement('li'));li.className=c;li.textContent=t}
+ return{cut,noR}}
+function autoRamps(){if(dirty)rebuild();pushUndo();let added=0;const seen=new Uint8Array(NT);
+ for(let s=0;s<NT;s++){const k0=lvOf(s);if(seen[s]||!k0)continue;// component of tiles with level >= k0 joined by same level
+  const C=[],q=[s];seen[s]=1;while(q.length){const i=q.pop();C.push(i);const x=i%SZ,y=(i/SZ)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>NN||yy>NN)continue;const j=yy*SZ+xx;if(!seen[j]&&lvOf(j)===k0){seen[j]=1;q.push(j)}}}
+  if(C.some(i=>RING[i]&&rampOf(i)))continue;
+  const cand=C.filter(i=>{if(!RING[i])return false;const x=i%SZ,y=(i/SZ)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx*2,yy=y+dy*2,x1=x+dx,y1=y+dy;if(xx<0||yy<0||xx>NN||yy>NN)continue;const o=yy*SZ+xx,o1=y1*SZ+x1;if(lvOf(o)===k0-1&&!RING[o]&&PASSV(M.t[o])&&lvOf(o1)<k0)return true;if(lvOf(o1)===k0-1&&!RING[o1]&&PASSV(M.t[o1]))return true}return false});
+  if(!cand.length)continue;const pick=[cand[(cand.length*.37)|0]];if(k0===1&&cand.length>8){const a=pick[0];let best=null,bd=-1;for(const i of cand){const d=Math.hypot(i%SZ-a%SZ,((i/SZ)|0)-((a/SZ)|0));if(d>bd){bd=d;best=i}}if(best!==null&&bd>6)pick.push(best)}
+  for(const p of pick){const px=p%SZ,py=(p/SZ)|0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const xx=px+dx,yy=py+dy;if(xx<0||yy<0||xx>NN||yy>NN||Math.hypot(dx,dy)>1.5)continue;const j=yy*SZ+xx;if(RING[j]&&lvOf(j)===k0)for(const[a,b]of images(xx,yy)){const n=b*SZ+a;M.l[n]=(M.l[n]&3)|4;if(!PASSV(M.t[n]))M.t[n]=0}}added++}}
+ if(!added){undoS.pop();updUR();hint('Every plateau already has a ramp');return}changed();hint(`Added ${added} ramp${added>1?'s':''}`)}
+
+/* ---------- random terrain ---------- */
+function mkNoise(seed){const P=new Float32Array(4096);let s=seed>>>0||1;for(let i=0;i<4096;i++){s=Math.imul(s^s>>>15,2246822507)^Math.imul(s^s>>>13,3266489909);s>>>=0;P[i]=(s%2000)/1000-1}
+ const g=(x,y)=>P[((x&63)*64+(y&63))&4095],sm=t=>t*t*(3-2*t);
+ const n=(x,y)=>{const ix=Math.floor(x),iy=Math.floor(y),fx=sm(x-ix),fy=sm(y-iy);const a=g(ix,iy),b=g(ix+1,iy),c=g(ix,iy+1),d=g(ix+1,iy+1);return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy};
+ return(x,y)=>n(x,y)*.6+n(x*2.1+7,y*2.1+3)*.28+n(x*4.3+1,y*4.3+9)*.12}
+function genRandom(m,style){const r=Math.random()*1e9|0,A=mkNoise(r),B=mkNoise(r+1),C=mkNoise(r+2),Dn=mkNoise(r+3),sz=m.sz,f=128/sz;
+ for(let y=0;y<sz;y++)for(let x=0;x<sz;x++){const i=y*sz+x,u=x*f,v=y*f;let t=0,l=0;const a=A(u/26,v/26),b=B(u/11,v/11),c=C(u/9,v/9),h=Dn(u/30,v/30);
+  if(style==='isl'){if(a<.08)t=4;else{t=b>.3?6:b>.16?1:0;if(c>.48)t=3}}
+  else{t=b>.32?6:b>.18?1:0;if(c>.5)t=3;if(a<-.34)t=4;else if(a<-.28)t=2;if(!WETT(t)&&h>.4)l=h>.58?2:1}
+  m.t[i]=t;m.l[i]=l}
+ // make it fair: every tile takes the value of its first mirror image
+ const save=M;M=m;SZ=m.sz;NN=SZ-1;NT=SZ*SZ;for(let y=0;y<sz;y++)for(let x=0;x<sz;x++){const im=images(x,y);let best=im[0];for(const p of im)if(p[1]*sz+p[0]<best[1]*sz+best[0])best=p;const s=best[1]*sz+best[0],i=y*sz+x;m.t[i]=m.t[s];m.l[i]=m.l[s]}
+ for(const k of KS2(m.sym))for(let y=0;y<sz;y++)for(let x=0;x<sz;x++){const b=rotN(12,sz-15,k,sz-1);if(Math.hypot(x-b[0],y-b[1])<15){m.t[y*sz+x]=0;m.l[y*sz+x]=0}}
+ M=save}
+const KS2=s=>s===4?[0,1,2,3]:[0,2],rotN=(x,y,k,N)=>{for(let i=0;i<k;i++){const t=x;x=N-y;y=t}return[x,y]};
+
+/* ---------- storage ---------- */
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+function saveDraft(){LS.set('ks_mapdraft',pack(M))}
+function saveMap(quiet){const L=LS.get('ks_maps',[]),p=pack(M),k=L.findIndex(x=>x&&x.id===M.id);if(k>=0)L[k]=p;else L.push(p);if(!LS.set('ks_maps',L)){hint('Could not save: storage is full or blocked',1);return false}saveDraft();if(!quiet)hint(`Saved “${M.n}”. It's in the game's map list now.`);return true}
+function thumb(p,size){const c=document.createElement('canvas');c.width=c.height=p.sz;const g=c.getContext('2d'),im=g.createImageData(p.sz,p.sz),t=dec(p.t,p.sz*p.sz),mc=(THEMES[p.th]||THEMES.temperate).map(h2);
+ for(let i=0;i<t.length;i++){const c_=mc[t[i]]||mc[0];im.data[i*4]=c_[0];im.data[i*4+1]=c_[1];im.data[i*4+2]=c_[2];im.data[i*4+3]=255}g.putImageData(im,0,0);return c}
+function listMaps(){const L=LS.get('ks_maps',[]),el=$('mList');el.innerHTML='';if(!L.length){el.innerHTML='<div class="meta">No saved maps yet. Use Save to keep the one you are working on.</div>';return}
+ L.forEach((p,k)=>{if(!p)return;const r=el.appendChild(document.createElement('div'));r.className='mrow';r.appendChild(thumb(p));const d=r.appendChild(document.createElement('div'));d.innerHTML='<b></b><small></small>';d.firstChild.textContent=p.n;d.lastChild.textContent=`${p.sz}×${p.sz} · ${p.sym===4?4:2} players · ${THN[p.th]||''}`;
+  const o=r.appendChild(document.createElement('button'));o.textContent='Open';o.onclick=()=>{try{setMap(unpack(p));tbar();$('dMaps').classList.add('hide');hint(`Opened “${p.n}”`)}catch(e){hint(e.message,1)}};
+  const x=r.appendChild(document.createElement('button'));x.textContent='Delete';x.onclick=()=>{if(!confirm(`Delete “${p.n}”?`))return;const L2=LS.get('ks_maps',[]).filter(q=>q&&q.id!==p.id);LS.set('ks_maps',L2);listMaps()}})}
+
+/* ---------- side panel ---------- */
+const AUTO=[['connect','Connect the bases','If a base can\'t be reached by land, cut a lane or add a bridge'],['roads','Roads from bases','Asphalt roads from each base to the centre and to your bridges'],['rocks','Rocks beside bridges','Short rock walls along both ends of each bridge'],['forest','Forest on cut-off land','Land vehicles can\'t reach becomes forest'],['deco','Civilian details','Tractors, hay, cars, power lines, wind turbines, a fuel station, boats and ships. Looks only, never blocks units']];
+function autoUI(){const el=$('autoBox');el.innerHTML='';M.auto=M.auto||{};for(const[k,n,d]of AUTO){const l=el.appendChild(document.createElement('label')),c=l.appendChild(document.createElement('input'));c.type='checkbox';c.checked=k==='deco'?M.auto[k]!==false:!!M.auto[k];c.onchange=()=>{M.auto[k]=c.checked;changed()};const t=l.appendChild(document.createElement('span'));t.textContent=n;t.appendChild(document.createElement('small')).textContent=d}}
+
+function syncSide(){autoUI();$('fName').value=M.n;$('fDesc').value=M.d;$('fTheme').value=M.th;$('fMeta').textContent=`${SIZES.find(s=>s[0]===M.sz)[1]} · ${M.sym===4?'4':'2'} players`;
+ const pm=$('ptMode');pm.innerHTML='';MODES.forEach((m,i)=>{if(m.sym===4&&M.sym!==4)return;const o=pm.appendChild(document.createElement('option'));o.value=i;o.textContent=m.n});status(null)}
+$('fName').oninput=e=>{M.n=e.target.value||'Untitled';changed()};
+$('fDesc').oninput=e=>{M.d=e.target.value;changed()};
+for(const k in THEMES)for(const s of[$('fTheme'),$('nTheme')]){const o=s.appendChild(document.createElement('option'));o.value=k;o.textContent=THN[k]}
+$('fTheme').onchange=e=>{M.th=e.target.value;tbar();changed()};
+$('sideT').onclick=()=>$('side').classList.toggle('open');$('sideX').onclick=()=>$('side').classList.remove('open');
+
+/* ---------- dialogs ---------- */
+let nOpt={sz:128,sym:2,start:'open'};
+function opts(id,list,key){const el=$(id);el.innerHTML='';for(const[v,n]of list){const b=el.appendChild(document.createElement('button'));b.textContent=n;b.className=nOpt[key]===v?'on':'';b.onclick=()=>{nOpt[key]=v;opts(id,list,key)}}}
+$('bNew').onclick=()=>{opts('nSize',SIZES,'sz');opts('nSym',[[2,'2 players'],[4,'4 players']],'sym');opts('nStart',[['open','Open ground'],['rand','Random land'],['isl','Islands']],'start');$('nTheme').value=M.th;$('dNew').classList.remove('hide')};
+$('nCancel').onclick=()=>$('dNew').classList.add('hide');
+$('nOk').onclick=()=>{const m=blank(nOpt.sz,nOpt.sym,$('nTheme').value,$('nName').value.trim()||'New map');M=m;if(nOpt.start!=='open'){genRandom(m,nOpt.start);calcRing();}
+ setMap(m);if(nOpt.start==='rand'){rebuild();const u=undoS.length;autoRamps();undoS.length=u;updUR()}tbar();saveDraft();$('dNew').classList.add('hide')};
+$('bMaps').onclick=()=>{listMaps();$('dMaps').classList.remove('hide')};$('mClose').onclick=()=>$('dMaps').classList.add('hide');
+$('bSave').onclick=()=>saveMap();
+$('bImp').onclick=()=>{$('ioT').textContent='IMPORT';$('ioM').textContent='Choose a .ksmap file, or paste a map code below.';$('ioTxt').value='';$('ioOk').style.display='';$('ioFile').style.display='';$('dIO').classList.remove('hide')};
+$('ioCancel').onclick=()=>$('dIO').classList.add('hide');
+$('ioFile').onclick=()=>$('fileIn').click();
+$('fileIn').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{$('ioTxt').value=t;doImport()});e.target.value=''};
+function doImport(){try{const p=JSON.parse($('ioTxt').value.trim());const m=unpack(p);if(LS.get('ks_maps',[]).some(x=>x&&x.id===m.id))m.id=uid();setMap(m);tbar();saveDraft();$('dIO').classList.add('hide');hint(`Imported “${m.n}”. Press Save to add it to the game.`)}catch(e){hint('That is not a valid map file',1)}}
+$('ioOk').onclick=doImport;
+$('bExp').onclick=()=>{const txt=JSON.stringify(pack(M));const name=(M.n||'map').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')||'map';
+ const blobDl=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name+'.ksmap';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}catch(e){}};
+ if(DL)DL.save({filename:name+'.ksmap',data:txt}).catch(()=>{});else blobDl();
+ $('ioT').textContent='EXPORT';$('ioM').textContent=`Downloading ${name}.ksmap. If nothing downloads, copy this map code and send it instead.`;$('ioTxt').value=txt;$('ioOk').style.display='none';$('ioFile').style.display='none';$('dIO').classList.remove('hide');
+ setTimeout(()=>{const t=$('ioTxt');t.focus();t.select()},50)};
+$('bUndo').onclick=undo;$('bRedo').onclick=redo;$('bRamps').onclick=autoRamps;
+$('zIn').onclick=()=>{const r=cv.getBoundingClientRect();zoomAt(1.25,r.width/2,r.height/2)};$('zOut').onclick=()=>{const r=cv.getBoundingClientRect();zoomAt(.8,r.width/2,r.height/2)};$('zFit').onclick=fit;
+$('bPlay').onclick=()=>{const c=check();if(!saveMap(true))return;const mode=+$('ptMode').value||0;
+ const cfg={cm:M.id,mode,go:1};location.href='index.html?sz='+M.sz+'#cfg='+encodeURIComponent(JSON.stringify(cfg))};
+$('bView').onclick=()=>{if(!saveMap(true))return;const mode=+$('ptMode').value||0;location.href='index.html?sz='+M.sz+'#cfg='+encodeURIComponent(JSON.stringify({cm:M.id,mode,go:1,view:1}))};
+$('bGame').onclick=()=>{saveDraft();location.href='index.html'};
+let hintT=0;function hint(t,w){const h=$('hint');h.textContent=t;h.className='show'+(w?' warn':'');clearTimeout(hintT);hintT=setTimeout(()=>h.className='',2600)}
+
+let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+/* ---------- start ---------- */
+addEventListener('resize',()=>{resize();needDraw=true});
+resize();
+let start=null;try{const d=LS.get('ks_mapdraft',null);if(d)start=unpack(d)}catch(e){}
+if(!start){start=blank(128,2,'temperate','New map')}
+setMap(start);tbar();requestAnimationFrame(loop);
+window.__ed={get M(){return M},setTool:id=>{tool=BR.find(b=>b.id===id);tbar()},paintAt:(x,y,er)=>{pushUndo();paintAt(x+.5,y+.5,!!er);changed()},fillAt:(x,y)=>{pushUndo();fillAt(x,y,false);changed()},
+ bridgeAt:(x,y)=>{pushUndo();const ok=bridgeAt(x,y,false);changed();return ok},oreAt:(x,y)=>{pushUndo();const ok=oreAt(x,y,false);changed();return ok},check,autoRamps,undo,redo,saveMap,pack:()=>pack(M),setSize:n=>{bsize=n},
+ newMap:(sz,sym,start)=>{nOpt={sz,sym,start};$('nOk').click()},RING:()=>RING,deckOf,setTile:(x,y,t)=>{M.t[y*SZ+x]=t;dirty=true}};
+})();
+</script>
+</body></html>
