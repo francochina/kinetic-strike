@@ -421,15 +421,15 @@ const D={
  rl:{n:'Rocket Battery',b:1,w:2,h:2,hp:1300,cost:2000,bt:20,pw:-3,sight:7,lbl:'RKT',req:'tc',aim:1,arange:1500,reload:40,salvo:8,dmg:170,splash:58},
  ny:{n:'Shipyard',b:1,w:3,h:3,hp:1700,cost:1200,bt:15,pw:-2,sight:8,lbl:'NAV',makes:['pb','aav','lhd','ffg','ddg','dcs','ss','cg'],req:'sc',coastal:1,hint:'place on any explored shoreline away from enemy bases'},
  cb:{n:'Coastal Battery',b:1,w:1,h:1,hp:850,cost:900,bt:9,pw:-1,sight:11,req:'ny',range:390,dmg:120,rof:3.2,wt:'missile',ag:1,aa:0,navOnly:1,pj:'missile',shore:1,hint:'must be near the coast'},
- pb:{n:'Patrol Boat',cost:500,bt:6,hp:320,spd:112,range:175,dmg:15,rof:.35,wt:'cannon',ag:1,aa:1,arm:'ship',sight:9,r:13,tur:1,nav:1},
+ pb:{n:'Patrol Boat',cost:500,bt:6,hp:320,spd:112,range:175,dmg:15,rof:.35,wt:'cannon',ag:1,aa:1,arm:'ship',sight:9,r:24,tur:1,nav:1},
  aav:{n:'Amphibious AAV',cost:650,bt:8,hp:400,spd:60,range:155,dmg:18,rof:.45,wt:'cannon',ag:1,aa:0,arm:'light',sight:7,r:13,tur:1,amph:1,cap:3},
- lhd:{n:'Amphibious Assault Ship',cost:1500,bt:16,hp:1300,spd:74,range:230,dmg:16,rof:.4,wt:'cannon',ag:1,aa:1,arm:'ship',sight:9,r:34,tur:1,nav:1,cap:10,icap:8,vcap:2,lhd:1},
- ffg:{n:'Frigate',cost:1300,bt:14,hp:950,spd:80,range:300,dmg:82,rof:2.4,wt:'missile',ag:1,aa:0,asw:1,arm:'ship',sight:10,r:19,tur:1,nav:1,pj:'missile',w2:{range:310,dmg:58,rof:1,wt:'aa',ag:0,aa:1,pj:'aa'}},
- ddg:{n:'Destroyer',cost:1700,bt:17,hp:1250,spd:72,range:330,dmg:56,rof:1.35,wt:'shell',ag:1,aa:0,asw:1,arm:'ship',sight:10,r:22,tur:1,nav:1,pj:'shell',splash:18,w2:{range:260,dmg:42,rof:.8,wt:'aa',ag:0,aa:1,pj:'aa'}},
- dcs:{n:'Drone Carrier',cost:1600,bt:17,hp:1050,spd:64,range:420,dmg:0,rof:1,wt:'missile',ag:1,aa:0,arm:'ship',sight:13,r:22,nav:1,carrier:2,w2:{range:230,dmg:26,rof:.6,wt:'aa',ag:0,aa:1,pj:'aa'}},
+ lhd:{n:'Amphibious Assault Ship',cost:1500,bt:16,hp:1300,spd:74,range:230,dmg:16,rof:.4,wt:'cannon',ag:1,aa:1,arm:'ship',sight:9,r:50,tur:1,nav:1,cap:10,icap:8,vcap:2,lhd:1},
+ ffg:{n:'Frigate',cost:1300,bt:14,hp:950,spd:80,range:300,dmg:82,rof:2.4,wt:'missile',ag:1,aa:0,asw:1,arm:'ship',sight:10,r:34,tur:1,nav:1,pj:'missile',w2:{range:310,dmg:58,rof:1,wt:'aa',ag:0,aa:1,pj:'aa'}},
+ ddg:{n:'Destroyer',cost:1700,bt:17,hp:1250,spd:72,range:330,dmg:56,rof:1.35,wt:'shell',ag:1,aa:0,asw:1,arm:'ship',sight:10,r:40,tur:1,nav:1,pj:'shell',splash:18,w2:{range:260,dmg:42,rof:.8,wt:'aa',ag:0,aa:1,pj:'aa'}},
+ dcs:{n:'Drone Carrier',cost:1600,bt:17,hp:1050,spd:64,range:420,dmg:0,rof:1,wt:'missile',ag:1,aa:0,arm:'ship',sight:13,r:42,nav:1,carrier:2,w2:{range:230,dmg:26,rof:.6,wt:'aa',ag:0,aa:1,pj:'aa'}},
  cdr:{n:'Strike Drone',cost:150,bt:0,hp:80,spd:175,range:215,dmg:72,rof:1.1,wt:'missile',ag:1,aa:0,arm:'air',sight:7,r:8,air:1,pj:'missile',cdr:1,nosel:1},
- ss:{n:'Attack Submarine',cost:1200,bt:14,hp:560,spd:70,range:230,dmg:170,rof:3.6,wt:'torp',ag:1,aa:0,navOnly:1,arm:'ship',sight:8,r:15,nav:1,sub:1,pj:'torp'},
- cg:{n:'Missile Cruiser',cost:2400,bt:24,hp:1450,spd:62,range:580,minR:140,dmg:135,rof:6.5,wt:'rocket',ag:1,aa:0,arm:'ship',sight:10,r:25,tur:1,nav:1,pj:'rocket',splash:50,burst:3,req:'tc',w2:{range:330,dmg:66,rof:1.1,wt:'aa',ag:0,aa:1,pj:'aa'}}
+ ss:{n:'Attack Submarine',cost:1200,bt:14,hp:560,spd:70,range:230,dmg:170,rof:3.6,wt:'torp',ag:1,aa:0,navOnly:1,arm:'ship',sight:8,r:26,nav:1,sub:1,pj:'torp'},
+ cg:{n:'Missile Cruiser',cost:2400,bt:24,hp:1450,spd:62,range:580,minR:140,dmg:135,rof:6.5,wt:'rocket',ag:1,aa:0,arm:'ship',sight:10,r:44,tur:1,nav:1,pj:'rocket',splash:50,burst:3,req:'tc',w2:{range:330,dmg:66,rof:1.1,wt:'aa',ag:0,aa:1,pj:'aa'}}
 };
 for(const[w,h]of[[1,1],[2,1],[1,2],[2,2]])D['gh'+w+h]={n:'Occupied Building',b:1,w,h,hp:700+w*h*450,cost:0,bt:0,pw:0,sight:9,cap:w*h>=4?6:w*h>=2?4:3,gar:1};
 for(const k in D){D[k].k=k;if(D[k].b)D[k].arm='bldg'}
@@ -1952,6 +1952,8 @@ for(const k in D){const d=D[k];const r=Math.max(d.range||0,d.w2&&d.w2.range||0);
 const HT={gh11:30,gh21:30,gh12:30,gh22:30,sfc:30,rdr:34,stc:50,cc:46,pp:24,sc:30,bk:24,wf:36,af:36,tc:46,gt:15,sam:17,ny:34,cb:16,rd:22,rl:30};for(const k in HT)D[k].ht=HT[k];
 
 const SUP='#c3c9cd';
+// warships are drawn about twice the length of a battle tank
+const SHIPK={pb:2.1,ss:1.9,ffg:1.95,ddg:1.95,cg:1.95,dcs:1.95,lhd:2.1};
 function HULL(l,len,beam,h,col){B(l,col,-len*.06,h/2-2,0,len*.88,h,beam);B(l,col,len*.38,h/2-2,0,beam*.7,h,beam*.7,{ry:PI/4});B(l,'#5f666b',-len*.06,h-1.7,0,len*.88,.6,beam-.4);B(l,'#5f666b',len*.38,h-1.7,0,beam*.66,.6,beam*.66,{ry:PI/4});B(l,'#e9edef',len*.3,h-1.9,0,len*.12,.3,beam+.2)}
 /* ---------- modern warship kit: faceted lofts for stealth hulls, superstructures and masts ---------- */
 const mixC=(a,b,t)=>{const A=parseInt(a.slice(1),16),Bc=parseInt(b.slice(1),16),f=s=>Math.round(((A>>s)&255)*(1-t)+((Bc>>s)&255)*t);return'#'+((1<<24)|(f(16)<<16)|(f(8)<<8)|f(0)).toString(16).slice(1)};
@@ -2191,7 +2193,7 @@ function makeModel(e){const g=modelGeo(e.type,e.team>=0&&teams&&teams[e.team]?te
  if(g.rot){const t=new T3.Group();t.position.set(g.rp[0],g.rp[1],g.rp[2]);addMeshes(t,g.rot,e.type==='rdog',false);(e.type==='rdog'&&o.userData.tur?o.userData.tur:o).add(t);o.userData.rot=t}
  if(g.legs)o.userData.legs=g.legs.map((L,i)=>{const t=new T3.Group();t.position.set(g.lp[i][0],g.lp[i][1],g.lp[i][2]);addMeshes(t,L,true,false);o.add(t);return t});
  if(g.kit){o.userData.kit={};for(const k in g.kit){const t=new T3.Group();addMeshes(t,g.kit[k],true,false);t.visible=false;o.add(t);o.userData.kit[k]=t}}
- if(g.cargo)o.userData.cargoS=g.cargo.map(c=>{const t=new T3.Group();addMeshes(t,c,true,false);t.visible=false;o.add(t);return t});if(!e.b){const d=D[e.type],k=e.type==='cdr'?.7:d.arm==='inf'?1.55:d.air?1.15:d.lhd?1.45:d.nav?1:1.2;o.scale.set(k,k,k)}return o}
+ if(g.cargo)o.userData.cargoS=g.cargo.map(c=>{const t=new T3.Group();addMeshes(t,c,true,false);t.visible=false;o.add(t);return t});if(!e.b){const d=D[e.type],k=e.type==='cdr'?.7:d.arm==='inf'?1.55:d.air?1.15:d.nav?(SHIPK[e.type]||1.9):1.2;o.scale.set(k,k,k)}return o}
 let pileGeo=null;
 function makePile(){if(!pileGeo){const l=[];for(let i=0;i<3;i++)for(let j=0;j<2;j++){B(l,(i+j)%2?KC.cr:KC.cr2,-9+i*9,4,-5+j*10,8,8,8.6,{ry:(i*3+j)*.05});}B(l,KC.cr,-4.5,12,-4,8,8,8,{ry:.3});B(l,KC.cr2,5,12,3,8,8,8,{ry:-.2});B(l,KC.cr,0,19.6,0,7,7,7,{ry:.5});for(const q of l.slice())B(l,'#5c3d08',q.x,q.y,q.z,q.sx+.3,1,q.sz+.3,{ry:q.ry});pileGeo=build(l)}const o=new T3.Group();addMeshes(o,pileGeo,true,false);return o}
 
