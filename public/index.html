@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Kinetic Strike v7.3</title>
+<title>Kinetic Strike v7.4</title>
 <meta name="description" content="Real-time strategy in your browser: build a base, command tanks, drones, helicopters and warships, and destroy the enemy HQ. Free on phone or PC.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kinetic Strike">
 <meta property="og:title" content="Kinetic Strike · real-time strategy in your browser">
@@ -287,7 +287,7 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
 </head>
 <body>
 <canvas id="g"></canvas><div id="grade"></div><canvas id="hud"></canvas>
-<div id="top"><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><span class="sp"></span><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="setB" class="gl ib" aria-label="Settings"></button><button id="sndT" class="gl ib"></button><button id="spd" class="gl ib wide"></button><span id="ver">v7.3</span><button id="netQ" class="gl">LEAVE</button><button id="pause" class="gl ib"></button></div>
+<div id="top"><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><span class="sp"></span><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="setB" class="gl ib" aria-label="Settings"></button><button id="sndT" class="gl ib"></button><button id="spd" class="gl ib wide"></button><span id="ver">v7.4</span><button id="netQ" class="gl">LEAVE</button><button id="pause" class="gl ib"></button></div>
 <div id="chips"></div><button id="alert" class="gl"></button>
 <div id="cats"></div><div id="tray"></div><div id="pows"></div>
 <canvas id="mm" width="384" height="384"></canvas>
@@ -308,17 +308,17 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
 </svg><small>MODERN COMBINED-ARMS RTS</small><span class="wm"><span>KINETIC</span> <b>STRIKE</b></span></h1>
   <p>Build a base, secure supply, and break the enemy with drones, armour and precision fires.</p>
   <div class="row"><button class="big pri" id="start">PLAY</button><button class="big" id="howB">TUTORIAL</button><button class="big" id="mpB">MULTIPLAYER</button><button class="big" id="xrOpenB">WATCH REPLAY</button><button class="big" id="edB">MAP EDITOR</button><input type="file" id="xrFile" accept=".ksreplay,application/octet-stream,application/gzip" hidden><button class="big" id="fs">FULLSCREEN</button></div>
-  <div class="vtag">v7.3</div>
+  <div class="vtag">v7.4</div>
 </div></div>
 <div class="ov hide" id="mpS"><div class="sbox mpBox">
-  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v7.3</span></div>
+  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v7.4</span></div>
   <div id="mpEntry"><label>Your name<input id="mpName" maxlength="16" placeholder="Player"></label><label>Server<input id="mpUrl" spellcheck="false" placeholder="e.g. nuc.tail1234.ts.net"></label>
    <div class="row"><button class="big pri" id="mpCreate">CREATE ROOM</button><input id="mpJoinCode" maxlength="5" placeholder="CODE" autocapitalize="characters"><button class="big" id="mpJoin">JOIN</button></div></div>
   <div id="mpLobby" class="hide"><div class="mpHead">ROOM <b id="mpCode"></b><span>Share this code with your friends</span></div><label>Map<select id="mpMap"></select></label><div id="mpSlots"></div>
    <div class="row"><button class="big pri" id="mpStart">START BATTLE</button><span id="mpWait" class="hide"></span><button class="big" id="mpLeave">LEAVE ROOM</button></div></div>
   <p id="mpMsg"></p></div></div>
 <div class="ov hide" id="setup"><div class="sbox">
-  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v7.3</span></div>
+  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v7.4</span></div>
   <div class="sgrid">
    <div class="spv"><canvas id="sPrev" width="384" height="384"></canvas><div id="sMapN"></div><div id="sMapD"></div></div>
    <div class="slist" id="sMaps"></div>
@@ -366,12 +366,12 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
   <h1 id="ptitle">PAUSED</h1><p id="ptext"></p>
   <div class="row"><button class="big pri" id="resume">RESUME</button><button class="big" id="restart">NEW BATTLE</button></div>
   <div class="row"><button class="big" id="snd">SOUND: ON</button><button class="big" id="set2">SETTINGS</button><button class="big" id="fs2">FULLSCREEN</button></div>
-  <div class="vtag">KINETIC STRIKE v7.3</div>
+  <div class="vtag">KINETIC STRIKE v7.4</div>
 </div></div>
 
 <script>
 (()=>{'use strict';
-const VERSION='v7.3';
+const VERSION='v7.4';
 const SZ=(()=>{try{const v=+new URLSearchParams(location.search).get('sz');return v===176||v===224?v:128}catch(e){return 128}})(),TEXW=SZ>128?3072:2048;
 const TS=32,MW=SZ,MH=SZ,WORLD=TS*MW,NT=MW*MH,CAP=150,TSC=TEXW/WORLD;
 const $=id=>document.getElementById(id);
@@ -1189,9 +1189,20 @@ function updBldg(b,dt){const d=b.d,tm=teams[b.team];if(b.hit>0)b.hit-=dt;if(d.ga
  if(d.range){b.cd-=dt;b.scan-=dt;if(tm.low)return;if(b.scan<=0){b.scan=.3;const a=acquire(b,d.range);b.tgt=a?a.id:0}
   const T=b.tgt?byId.get(b.tgt):null;if(T&&!T.dead){b.tang=lerpA(b.tang,Math.atan2(T.y-b.y,T.x-b.x),dt*10);if(b.cd<=0&&edge(b,T)<=d.range*hgB(b,T)){b.cd=d.rof;launch(b,T)}}}
  if(b.queue.length){const ud=D[b.queue[0]];b.prog+=dt*(tm.low?.5:1);if(b.prog>=ud.bt){if(tm.units<CAP){b.prog=0;const k_=b.queue.shift();spawn(b,k_);tm.units++;if(b.team===0)say(D[k_].air?9:D[k_].nav?10:8)}else b.prog=ud.bt}}}
+/* ---------- vehicles vs infantry: big vehicles crush enemy soldiers (not cyborgs), small ones knock them aside and hurt them ---------- */
+const SMALLV={scout:1,rdog:1};
+function onCrush(v,f){/* crush sound goes here */}
+function onKnock(v,f){/* hit sound goes here */}
+function runOver(v,f,d,rr){if(!v.path||v.d.arm==='inf'||!foe(v.team,f.team)||f.dead)return 0;
+ const big=!SMALLV[v.type];
+ if(big&&!f.d.cyb){if(d<rr*.7){f.crushed=1;hurt(f,f.hp+1,v);addFx({k:'sm',x:f.x,y:f.y,h:2});onCrush(v,f);return 1}return 2}
+ if((f.knT||0)<=time){f.knT=time+.6;hurt(f,f.d.hp*(big?.1:.18),v);onKnock(v,f)}return 0}
 function separate(){const us=[];for(const e of ents)if(!e.dead&&!e.b&&!e.pile){e.ox=e.x;e.oy=e.y;us.push(e)}
  for(let i=0;i<us.length;i++){const a=us[i];for(let j=i+1;j<us.length;j++){const b=us[j];const rr=(a.r+b.r)*.85,dx=b.x-a.x;if(dx>rr||dx<-rr)continue;const dy=b.y-a.y;if(dy>rr||dy<-rr)continue;if(a.L!==b.L)continue;
    let d=hyp(dx,dy);if(d>=rr)continue;let nx,ny;if(d<.05){const an=rnd()*TAU;nx=Math.cos(an);ny=Math.sin(an);d=0}else{nx=dx/d;ny=dy/d}
+   const ia=a.d.arm==='inf',ib=b.d.arm==='inf';
+   if(ia!==ib&&!a.d.air&&!b.d.air&&!a.d.nav&&!b.d.nav){const v=ia?b:a,f=ia?a:b,sg=ia?-1:1,ro=runOver(v,f,d,rr);if(ro)continue;
+    const p=(rr-d)*.45;f.x+=nx*p*sg;f.y+=ny*p*sg;continue}
    const p=(rr-d)*.2,wa=a.path?.35:1,wb=b.path?.35:1;a.x-=nx*p*wa;a.y-=ny*p*wa;b.x+=nx*p*wb;b.y+=ny*p*wb}}
  for(const u of us){u.x=clamp(u.x,6,WORLD-6);u.y=clamp(u.y,6,WORLD-6);const B=blkOf(u);if(B&&B[tile(u.y)*MW+tile(u.x)]){u.x=u.ox;u.y=u.oy}}}
 const pH=p=>p.hz!==undefined?p.hz:projH(p);
@@ -1744,7 +1755,7 @@ const TUT=(()=>{
    if(t>.8&&t<1.8){g.strokeStyle=GN;g.lineWidth=2;g.beginPath();g.arc(79,17,16,-PI/2,-PI/2+TAU*cl((t-.8)/.9));g.stroke()}
    const T=[2.8,3.9,4.6,5.9],P=[[230,60],[79,17],[79,17],[49,17]];ripAll(g,t,T,P);const[x,y]=kf(t,[[0,300,195],[.7,79,17],[2,79,17],[2.7,230,60],[3.2,230,60],[3.8,79,17],[5.2,79,17],[5.8,49,17],[6.6,49,17],[7.4,300,195]]);hand(g,x,y,press(t,T)||(t>.8&&t<1.8));
    if(t>1.8&&t<2.8)tag(g,'SQUAD 1 SAVED',160,60,GN);if(t>3.9&&t<4.6)tag(g,'TAP · RECALL',160,60);if(t>4.6&&t<5.8)tag(g,'TAP AGAIN · JUMP THERE',160,60);if(t>5.9&&t<7)tag(g,'+1 · NEAREST TANK ADDED',160,60,GN)}},
- {h:'Special units',x:'<b>APC</b> (6) and <b>Amphibious AAV</b> (3): with infantry selected, tap it to board; UNLOAD drops them. Infantry can also tap a <b>house</b> to hold it. <b>Engineer</b>: tap a damaged building or vehicle to repair it. <b>Rocket Battery</b>: select it, then tap a target for a long-range salvo. <b>Engineer</b> on an enemy building: sabotage cuts its power. <b>combat dozer</b>: tap CLEAR PATH, mark up to 10 trees, rocks or cliff tiles in the grid, then EXCAVATE. <b>Drone Carrier</b>: its two drones launch at targets in range. <b>Supply Drone</b> (Aircraft, needs a Research Lab): flies supplies over rivers and cliffs.',D:9.6,f(g,t){const end=bg(g);
+ {h:'Special units',x:'Vehicles driving into enemy infantry <b>crush</b> them; <b>Cyborgs</b> cannot be crushed, and the small Recon UGV and Robo Dog only knock soldiers aside and hurt them. <b>APC</b> (6) and <b>Amphibious AAV</b> (3): with infantry selected, tap it to board; UNLOAD drops them. Infantry can also tap a <b>house</b> to hold it. <b>Engineer</b>: tap a damaged building or vehicle to repair it. <b>Rocket Battery</b>: select it, then tap a target for a long-range salvo. <b>Engineer</b> on an enemy building: sabotage cuts its power. <b>combat dozer</b>: tap CLEAR PATH, mark up to 10 trees, rocks or cliff tiles in the grid, then EXCAVATE. <b>Drone Carrier</b>: its two drones launch at targets in range. <b>Supply Drone</b> (Aircraft, needs a Research Lab): flies supplies over rivers and cliffs.',D:9.6,f(g,t){const end=bg(g);
    if(t<3.2){const k=cl((t-1)/1.4);tank(g,200,110,BL,0,false,undefined,'apc');for(let i=0;i<3;i++)if(k<1)inf(g,lerp(90+i*12,200,k),lerp(140-i*6,110,k),BL,true);g.fillStyle=GN;for(let i=0;i<3*(k>=1);i++){g.beginPath();g.arc(194+i*6,96,2,0,7);g.fill()}end();
     rip(g,200,110,t-.9);const[x,y]=kf(t,[[0,300,195],[.8,200,110],[1.4,200,110],[2.2,300,195]]);hand(g,x,y,press(t,[.9]));tag(g,'APC · BOARD',160,24)}
    else if(t<6.4){const u=t-3.2,hp=u<1.2?.3:Math.min(1,.3+(u-1.2)*.4);bld(g,200,90,30,BL,1,'SUP');bar(g,200,70,hp);const k=cl((u-.3)/.9);inf(g,lerp(100,180,k),lerp(150,108,k),'#f2c84b',true);
