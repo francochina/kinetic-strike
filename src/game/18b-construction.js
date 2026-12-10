@@ -115,3 +115,5 @@ function siteDrop(id){const S=SITES.get(id);if(!S)return;SC.remove(S.grp);S.fram
 // once a frame: finish or hide sites that weren't drawn this frame
 function sitesTick(tt,dt,fn){for(const[id,S]of SITES){const e=byId.get(id);if(!e||e.dead){siteDrop(id);continue}
  if(S.fin){if(siteFinish(S,tt,dt))siteDrop(id);continue}if(S.sf!==fn)S.grp.visible=false}}
+// hidden stand-ins with a clipping plane so warmShaders() compiles the build-line reveal up front
+{const g=new T3.BoxGeometry(1,1,1),pl=new T3.Plane(new T3.Vector3(0,-1,0),1e6);for(const base of[MAT,MATG]){const m=base.clone();m.clippingPlanes=[pl];m.clipShadows=true;const q=new T3.Mesh(g,m);q.castShadow=base===MAT;q.visible=false;q.position.y=-999;SC.add(q)}}

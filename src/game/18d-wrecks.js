@@ -67,3 +67,5 @@ function wrecksUpd(dt){if(!dt)return;
   if(t>=W.l){SC.remove(W.g);WK.splice(i,1)}}
  // keep the number of wrecks bounded on long games
  while(WK.length>40){const W=WK.shift();if(W.g)SC.remove(W.g);if(W.parts)for(const P of W.parts)SC.remove(P.g)}}
+// hidden stand-ins so warmShaders() (17-scenery.js) compiles the wreck materials up front and the first kill doesn't stutter
+{const g=new T3.BoxGeometry(1,1,1);for(const m of[MATW,MATWS]){const q=new T3.Mesh(g,m);q.castShadow=true;q.visible=false;q.position.y=-999;SC.add(q)}}

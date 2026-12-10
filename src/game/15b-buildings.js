@@ -176,6 +176,8 @@ BLD.sc=(b,u,p)=>{
 function bdFence(l,x0,z0,x1,z1){const ax=Math.abs(x1-x0)>Math.abs(z1-z0),L=ax?Math.abs(x1-x0):Math.abs(z1-z0),cx=(x0+x1)/2,cz=(z0+z1)/2,n=Math.max(1,Math.round(L/5.5));
  B(l,'#bdb8aa',cx,2.1,cz,ax?L:.8,.8,ax?.8:L);for(const y of[4.2,6.4])B(l,'#7d858a',cx,y,cz,ax?L:.22,.22,ax?.22:L);B(l,'#5d6468',cx,5.3,cz,ax?L:.06,2.2,ax?.06:L);B(l,'#30363a',cx,7.1,cz,ax?L:.14,.14,ax?.14:L);
  for(let i=0;i<=n;i++){const t=i/n;B(l,'#6b7378',x0+(x1-x0)*t,4.5,z0+(z1-z0)*t,.45,5.6,.45)}}
+// lying tyre (cheaper than a torus)
+const bdTyre=(l,x,y,z,r)=>{CY(l,'#1d1f21',x,y,z,r*1.15,r*.38,{seg:10});CY(l,'#3a3e42',x,y+.02,z,r*.55,r*.4,{seg:8})};
 const bdLadder=(l,x,y,z,h)=>{for(const dz of[-.7,.7])B(l,BW.mtl2,x,y+h/2,z+dz,.2,h,.2);for(let i=1;i<h/1.2;i++)B(l,BW.mtl2,x,y+i*1.2,z,.15,.15,1.4)};
 
 /* Training Center: a two-storey barracks with a pitched team roof and dormers, a mess wing, an obstacle course,
@@ -193,7 +195,7 @@ BLD.bk=(b,u,p)=>{
  // obstacle course on the front yard
  B(b,'#7d7556',4,1.75,22,44,.1,12);for(const x of[-18,-6])B(b,BW.wd,x,3.6,22,.8,3.6,6);
  for(const s of[-1,1])B(b,BW.wd,7+s*3,5,23,.5,7.6,.5,{rz:s*.35});B(b,BW.wd,7,8.4,23,1,.5,.5);for(let i=0;i<4;i++)B(b,'#c7b98f',7,4+i*1.1,23.2,4.8-i*1.1,.18,.1);
- for(let i=0;i<4;i++)for(const s of[-1,1])TOR(b,'#1d1f21',13+i*3.2,2.3,22+s*2.4,1.2);
+ for(let i=0;i<4;i++)for(const s of[-1,1])bdTyre(b,13+i*3.2,2.3,22+s*2.4,1.2);
  // range: sandbags and targets
  bdBags(b,-24,21,8,'z',2);
  // perimeter fence with a gate, guard post and lifting barrier (the arm is in LIFE)
@@ -297,7 +299,7 @@ BLD.rd=(b,u,p)=>{
  B(b,BW.con,-20,5.4,-23,22,7.4,14);ARC(b,BW.rf,-20,9.1,-23,22.8,4,14.8);ARC(b,p.m,-20,9.15,-23,23,4.1,4);B(b,KC.door,-20,4.6,-15.8,10,5.6,.4);B(b,'#ffc66e',-20,4.3,-15.95,9,4.6,.1,{glow:1});
  // tools, tyres, drums, compressor
  for(const z of[-6,-1])B(b,'#b8332b',-26,3.2,z,3,3,4),B(b,BW.dk,-26,4.8,z,3.1,.2,4.1);
- for(const[x,z,n]of[[-27,8,4],[-23,10,3],[-27,13,2]])for(let k=0;k<n;k++)TOR(b,'#1d1f21',x,2.3+k*1.05,z,1.6);
+ for(const[x,z,n]of[[-27,8,4],[-23,10,3],[-27,13,2]])for(let k=0;k<n;k++)bdTyre(b,x,2.3+k*1.05,z,1.6);
  bdDrums(b,-29,20,5);B(b,'#3f6d8c',27,3.6,-23,6,3.8,4);CY(b,BW.wh,27,4.4,-18,1.6,7,{ax:'x',seg:10});bdLamp(b,-29,28,10)};
 
 /* Rocket Battery: launcher turret on a hardstand inside an earth berm with sandbags, ammunition and a generator */

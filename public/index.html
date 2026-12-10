@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="copyright" content="© 2026 Kinetic Strike. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Kinetic Strike v8.3</title>
+<title>Kinetic Strike v8.4</title>
 <meta name="description" content="Real-time strategy in your browser: build a base, command tanks, drones, helicopters and warships, and destroy the enemy HQ. Free on phone or PC.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kinetic Strike">
 <meta property="og:title" content="Kinetic Strike · real-time strategy in your browser">
@@ -297,7 +297,7 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
 </head>
 <body>
 <canvas id="g"></canvas><div id="grade"></div><canvas id="hud"></canvas>
-<div id="top"><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><span class="sp"></span><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="setB" class="gl ib" aria-label="Settings"></button><button id="sndT" class="gl ib"></button><button id="spd" class="gl ib wide"></button><span id="ver">v8.3</span><button id="netQ" class="gl">LEAVE</button><button id="pause" class="gl ib"></button></div>
+<div id="top"><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><span class="sp"></span><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="setB" class="gl ib" aria-label="Settings"></button><button id="sndT" class="gl ib"></button><button id="spd" class="gl ib wide"></button><span id="ver">v8.4</span><button id="netQ" class="gl">LEAVE</button><button id="pause" class="gl ib"></button></div>
 <div id="chips"></div><button id="alert" class="gl"></button>
 <div id="cats"></div><div id="tray"></div><div id="pows"></div>
 <canvas id="mm" width="384" height="384"></canvas>
@@ -318,17 +318,17 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
 </svg><small>MODERN COMBINED-ARMS RTS</small><span class="wm"><span>KINETIC</span> <b>STRIKE</b></span></h1>
   <p>Build a base, secure supply, and break the enemy with drones, armour and precision fires.</p>
   <div class="row"><button class="big pri" id="start">PLAY</button><button class="big" id="howB">TUTORIAL</button><button class="big" id="mpB">MULTIPLAYER</button><button class="big" id="xrOpenB">WATCH REPLAY</button><button class="big" id="edB">MAP EDITOR</button><input type="file" id="xrFile" accept=".ksreplay,application/octet-stream,application/gzip" hidden><button class="big" id="fs">FULLSCREEN</button></div>
-  <div class="vtag">v8.3 · © 2026 Kinetic Strike · All rights reserved</div>
+  <div class="vtag">v8.4 · © 2026 Kinetic Strike · All rights reserved</div>
 </div></div>
 <div class="ov hide" id="mpS"><div class="sbox mpBox">
-  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v8.3</span></div>
+  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v8.4</span></div>
   <div id="mpEntry"><label>Your name<input id="mpName" maxlength="16" placeholder="Player"></label><label>Server<input id="mpUrl" spellcheck="false" placeholder="e.g. nuc.tail1234.ts.net"></label>
    <div class="row"><button class="big pri" id="mpCreate">CREATE ROOM</button><input id="mpJoinCode" maxlength="5" placeholder="CODE" autocapitalize="characters"><button class="big" id="mpJoin">JOIN</button></div></div>
   <div id="mpLobby" class="hide"><div class="mpHead">ROOM <b id="mpCode"></b><span>Share this code with your friends</span></div><label>Map<select id="mpMap"></select></label><div id="mpSlots"></div>
    <div class="row"><button class="big pri" id="mpStart">START BATTLE</button><span id="mpWait" class="hide"></span><button class="big" id="mpLeave">LEAVE ROOM</button></div></div>
   <p id="mpMsg"></p></div></div>
 <div class="ov hide" id="setup"><div class="sbox">
-  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v8.3</span></div>
+  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v8.4</span></div>
   <div class="sgrid">
    <div class="spv"><canvas id="sPrev" width="384" height="384"></canvas><div id="sMapN"></div><div id="sMapD"></div></div>
    <div class="slist" id="sMaps"></div>
@@ -376,12 +376,12 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
   <h1 id="ptitle">PAUSED</h1><p id="ptext"></p>
   <div class="row"><button class="big pri" id="resume">RESUME</button><button class="big" id="restart">NEW BATTLE</button></div>
   <div class="row"><button class="big" id="snd">SOUND: ON</button><button class="big" id="set2">SETTINGS</button><button class="big" id="fs2">FULLSCREEN</button></div>
-  <div class="vtag">KINETIC STRIKE v8.3</div>
+  <div class="vtag">KINETIC STRIKE v8.4</div>
 </div></div>
 
 <script>
 (()=>{'use strict';
-const VERSION='v8.3';
+const VERSION='v8.4';
 const SZ=(()=>{try{const v=+new URLSearchParams(location.search).get('sz');return v===176||v===224?v:128}catch(e){return 128}})(),TEXW=SZ>128?3072:2048;
 const TS=32,MW=SZ,MH=SZ,WORLD=TS*MW,NT=MW*MH,CAP=150,TSC=TEXW/WORLD;
 const $=id=>document.getElementById(id);
@@ -2223,6 +2223,8 @@ BLD.sc=(b,u,p)=>{
 function bdFence(l,x0,z0,x1,z1){const ax=Math.abs(x1-x0)>Math.abs(z1-z0),L=ax?Math.abs(x1-x0):Math.abs(z1-z0),cx=(x0+x1)/2,cz=(z0+z1)/2,n=Math.max(1,Math.round(L/5.5));
  B(l,'#bdb8aa',cx,2.1,cz,ax?L:.8,.8,ax?.8:L);for(const y of[4.2,6.4])B(l,'#7d858a',cx,y,cz,ax?L:.22,.22,ax?.22:L);B(l,'#5d6468',cx,5.3,cz,ax?L:.06,2.2,ax?.06:L);B(l,'#30363a',cx,7.1,cz,ax?L:.14,.14,ax?.14:L);
  for(let i=0;i<=n;i++){const t=i/n;B(l,'#6b7378',x0+(x1-x0)*t,4.5,z0+(z1-z0)*t,.45,5.6,.45)}}
+// lying tyre (cheaper than a torus)
+const bdTyre=(l,x,y,z,r)=>{CY(l,'#1d1f21',x,y,z,r*1.15,r*.38,{seg:10});CY(l,'#3a3e42',x,y+.02,z,r*.55,r*.4,{seg:8})};
 const bdLadder=(l,x,y,z,h)=>{for(const dz of[-.7,.7])B(l,BW.mtl2,x,y+h/2,z+dz,.2,h,.2);for(let i=1;i<h/1.2;i++)B(l,BW.mtl2,x,y+i*1.2,z,.15,.15,1.4)};
 
 /* Training Center: a two-storey barracks with a pitched team roof and dormers, a mess wing, an obstacle course,
@@ -2240,7 +2242,7 @@ BLD.bk=(b,u,p)=>{
  // obstacle course on the front yard
  B(b,'#7d7556',4,1.75,22,44,.1,12);for(const x of[-18,-6])B(b,BW.wd,x,3.6,22,.8,3.6,6);
  for(const s of[-1,1])B(b,BW.wd,7+s*3,5,23,.5,7.6,.5,{rz:s*.35});B(b,BW.wd,7,8.4,23,1,.5,.5);for(let i=0;i<4;i++)B(b,'#c7b98f',7,4+i*1.1,23.2,4.8-i*1.1,.18,.1);
- for(let i=0;i<4;i++)for(const s of[-1,1])TOR(b,'#1d1f21',13+i*3.2,2.3,22+s*2.4,1.2);
+ for(let i=0;i<4;i++)for(const s of[-1,1])bdTyre(b,13+i*3.2,2.3,22+s*2.4,1.2);
  // range: sandbags and targets
  bdBags(b,-24,21,8,'z',2);
  // perimeter fence with a gate, guard post and lifting barrier (the arm is in LIFE)
@@ -2344,7 +2346,7 @@ BLD.rd=(b,u,p)=>{
  B(b,BW.con,-20,5.4,-23,22,7.4,14);ARC(b,BW.rf,-20,9.1,-23,22.8,4,14.8);ARC(b,p.m,-20,9.15,-23,23,4.1,4);B(b,KC.door,-20,4.6,-15.8,10,5.6,.4);B(b,'#ffc66e',-20,4.3,-15.95,9,4.6,.1,{glow:1});
  // tools, tyres, drums, compressor
  for(const z of[-6,-1])B(b,'#b8332b',-26,3.2,z,3,3,4),B(b,BW.dk,-26,4.8,z,3.1,.2,4.1);
- for(const[x,z,n]of[[-27,8,4],[-23,10,3],[-27,13,2]])for(let k=0;k<n;k++)TOR(b,'#1d1f21',x,2.3+k*1.05,z,1.6);
+ for(const[x,z,n]of[[-27,8,4],[-23,10,3],[-27,13,2]])for(let k=0;k<n;k++)bdTyre(b,x,2.3+k*1.05,z,1.6);
  bdDrums(b,-29,20,5);B(b,'#3f6d8c',27,3.6,-23,6,3.8,4);CY(b,BW.wh,27,4.4,-18,1.6,7,{ax:'x',seg:10});bdLamp(b,-29,28,10)};
 
 /* Rocket Battery: launcher turret on a hardstand inside an earth berm with sandbags, ammunition and a generator */
@@ -3244,6 +3246,8 @@ function siteDrop(id){const S=SITES.get(id);if(!S)return;SC.remove(S.grp);S.fram
 // once a frame: finish or hide sites that weren't drawn this frame
 function sitesTick(tt,dt,fn){for(const[id,S]of SITES){const e=byId.get(id);if(!e||e.dead){siteDrop(id);continue}
  if(S.fin){if(siteFinish(S,tt,dt))siteDrop(id);continue}if(S.sf!==fn)S.grp.visible=false}}
+// hidden stand-ins with a clipping plane so warmShaders() compiles the build-line reveal up front
+{const g=new T3.BoxGeometry(1,1,1),pl=new T3.Plane(new T3.Vector3(0,-1,0),1e6);for(const base of[MAT,MATG]){const m=base.clone();m.clippingPlanes=[pl];m.clipShadows=true;const q=new T3.Mesh(g,m);q.castShadow=base===MAT;q.visible=false;q.position.y=-999;SC.add(q)}}
 /* ---------- base life (visual only) ----------
  Production doors and beacons, units leaving their building, and small signs of life on finished buildings: steam and
  smoke, blinking warning lights, runway lights, waving flags. All of it reads the simulation and draws; nothing here
@@ -3415,6 +3419,8 @@ function wrecksUpd(dt){if(!dt)return;
   if(t>=W.l){SC.remove(W.g);WK.splice(i,1)}}
  // keep the number of wrecks bounded on long games
  while(WK.length>40){const W=WK.shift();if(W.g)SC.remove(W.g);if(W.parts)for(const P of W.parts)SC.remove(P.g)}}
+// hidden stand-ins so warmShaders() (17-scenery.js) compiles the wreck materials up front and the first kill doesn't stutter
+{const g=new T3.BoxGeometry(1,1,1);for(const m of[MATW,MATWS]){const q=new T3.Mesh(g,m);q.castShadow=true;q.visible=false;q.position.y=-999;SC.add(q)}}
 /* 2D overlay */
 function circ(x,y,r,h){hx.beginPath();for(let i=0;i<=26;i++){const a=i/26*TAU,s=w2s(x+Math.cos(a)*r,y+Math.sin(a)*r,h||0);if(i)hx.lineTo(s.x,s.y);else hx.moveTo(s.x,s.y)}}
 const wpLive=w=>{if(w.id){const T=byId.get(w.id);if(T&&!T.dead){w.x=T.x;w.y=T.y}}};
