@@ -154,7 +154,10 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
   else if(ud.legs){const mv=!!e.mv,k=dt>0?Math.min(1,dt*8):0;ud.la=(ud.la||0)+((mv?.55:0)-(ud.la||0))*k;if(mv)ud.lph=(ud.lph||0)+dt*e.d.spd*.16;const ph=ud.lph||0;
    for(let i=0;i<4;i++)ud.legs[i].rotation.z=Math.sin(ph+(i===0||i===3?0:PI))*ud.la;g.position.y+=Math.abs(Math.sin(ph))*ud.la*1.1}
   if(ud.rot){if(e.type==='heli')ud.rot.rotation.y=tt*26;else if(e.type==='rdog'){const f=e.bl>0||(e.cd>0&&e.cd>e.d.rof-.7);ud.sv=(ud.sv||0)+((f?48:0)-(ud.sv||0))*Math.min(1,dt*6);ud.rot.rotation.x+=ud.sv*dt}else if(e.type==='lhd'){ud.rv=(ud.rv||0)+((e.ramp||0)-(ud.rv||0))*Math.min(1,dt*5);ud.rot.rotation.z=ud.rv*1.6}else ud.rot.rotation.x=tt*40}
-  if(ud.kit&&ud.kit.camR){const cm=e.camo;for(const c of g.children)c.visible=c===ud.kit.camR?cm==='rock':c===ud.kit.camT?cm==='tree':!cm}
+  if(ud.kit&&ud.kit.aim){// soldiers: weapon down at rest, up when moving or engaging, a firing stance while shooting from a halt
+   const fight=e.lfT!==undefined&&time-e.lfT<1.6,mv=!!(e.mv||e.path),up=fight||mv||!!e.tgt;ud.kit.aim.visible=up;ud.kit.low.visible=!up;
+   if(fight&&!mv&&ud.legs){for(let i=0;i<ud.legs.length;i++)ud.legs[i].rotation.z=i&1?-.34:.3;g.rotation.z-=.1}}
+  else if(ud.kit&&ud.kit.camR){const cm=e.camo;for(const c of g.children)c.visible=c===ud.kit.camR?cm==='rock':c===ud.kit.camT?cm==='tree':!cm}
   else if(ud.kit){const c=e.cargoU||[];for(const k in ud.kit)ud.kit[k].visible=k==='crate'?(e.cargo>0||e.st==='load'):k==='pack'?!e.brg&&!e.bdep:c.some(p=>p.type===k||(k==='atgm'&&p.type==='fpv'))}
   if(ud.cargoS&&e.bay){for(let i=0;i<ud.cargoS.length;i++){const b=e.bay[i],on=b.st==='rdy'||(b.st==='rel'&&b.land!==undefined);ud.cargoS[i].visible=on;if(on){const k=b.st==='rdy'?1:clamp((time-b.land-.5)/2.2,0,1);ud.cargoS[i].rotation.y=PI*(1-(k*k*(3-2*k)))}}}else if(ud.cargoS){const n=e.cargo>0?Math.min(5,Math.ceil(e.cargo/30-1e-6)):0;for(let i=0;i<5;i++)ud.cargoS[i].visible=i<n}
   if(e.d.dozer){const dig=e.dz>0;ud.rk=(ud.rk||0)+((dig?1:0)-(ud.rk||0))*(dt>0?Math.min(1,dt*4):0);

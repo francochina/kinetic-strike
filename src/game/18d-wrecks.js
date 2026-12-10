@@ -8,7 +8,7 @@ const MATW=new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,rough
 const MATWS=new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.85,metalness:.15,color:0x9a948e});
 const TOSS={mbt:1,ifv:1,aav:1},WHEELS={truck:1,scout:1,shorad:1,mlrs:1,apc:1};
 const WK=[],FLY=[];let wheelGeo=null;
-const unitK=e=>{const d=e.d;return e.type==='cdr'?.7:d.arm==='inf'?1.55:d.air?1.15:d.nav?(SHIPK[e.type]||1.9):1.2};
+const unitK=e=>{const d=e.d;return e.type==='cdr'?.7:d.arm==='inf'?1.15:d.air?1.15:d.nav?(SHIPK[e.type]||1.9):1.2};
 const colOf=e=>e.team>=0&&teams&&teams[e.team]?teams[e.team].col:0;
 function wkMesh(geo,mat,par){const m=new T3.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;par.add(m);return m}
 // one half of a hull: the triangles whose centre lies ahead of (s=1) or behind (s=-1) the middle

@@ -2435,12 +2435,20 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
    for(let k=0;k<7;k++){const a=k*TAU/7;B(L,'#141618',x+Math.cos(a)*r*.98,r+Math.sin(a)*r*.98,z,r*.32,r*.2,w*.96,{rz:a})}}};
  const tracks=(len,zh,h)=>trk(b,len,zh,h,len>29?7:6,{sk:HV});
  const wheels=(xs,zh,r)=>whl(b,xs,zh,r);
- const ileg=(x,z,c,bt)=>{if(!legs){legs=[];lp=[]}for(const sd of[-1,1]){const L=[];B(L,c,0,-1.25,0,1.75,2.6,1.3);B(L,c,.1,-3.05,0,1.45,1.9,1.15);B(L,'#2b2f2a',.72,-2.35,0,.3,.75,1);B(L,bt,.42,-3.92,0,2.3,.8,1.4);legs.push(L);lp.push([x,4,z+sd*.72])}};
- const kitS=(l,x,z,U,V,H)=>{B(l,'#2a2e26',x,4.35,z,1.9,.9,2.9);B(l,U,x,6,z,2,3.2,3);B(l,V,x+.1,6.25,z,2.5,2.5,3.2);B(l,p.m,x,7.42,z,2.2,.32,3.3);for(const q of[-.85,0,.85])B(l,'#3f4534',x+1.32,5.55,z+q,.45,.95,.75);B(l,KC.skin,x,7.72,z,.8,.6,.8);B(l,KC.skin,x+.05,8.45,z,1.55,1.6,1.45);CY(l,H,x,9.18,z,1.28,1.02,{seg:8,top:.76});CY(l,H,x,8.76,z,1.45,.3,{seg:8});B(l,'#1b1e20',x+1.18,9.02,z,.35,.5,.6);B(l,'#4a4f3c',x-1.45,6.2,z,1.1,2.6,2.4);
-  B(l,U,x+.4,6.45,z+1.65,.9,2.1,.9,{rz:-.5});B(l,U,x+1.4,5.95,z+1.35,1.9,.75,.75,{ry:.35});B(l,KC.skin,x+2.2,6,z+1,.6,.6,.6);B(l,U,x+.55,6.6,z-1.5,.9,2,.9,{rz:-.75});B(l,U,x+2.15,6.25,z-.4,2.4,.7,.7,{ry:.55});B(l,KC.skin,x+3.35,6.4,z+.55,.6,.6,.6)};
- const gunS=(l,x,z)=>{B(l,KC.gun,x+2.8,6.6,z+.9,4.2,.75,.55);B(l,KC.gun,x+.3,6.85,z+1.05,1.6,.9,.45);B(l,KC.gun,x+2.9,5.85,z+.9,.6,1.2,.45,{rz:.25});B(l,KC.gun,x+5.6,6.7,z+.9,1.6,.25,.25);B(l,'#1b1e20',x+2.6,7.15,z+.9,1.1,.35,.35)};
+ // soldiers: legs swing on their own groups; arms and rifle come in two poses kept as kits (low: at rest, muzzle
+ // down; aim: shouldered, while moving or fighting) that sync (18-effects.js) switches. Icons draw the aim pose.
+ const ileg=(x,z,c,bt)=>{if(!legs){legs=[];lp=[]}for(const sd of[-1,1]){const L=[];B(L,c,0,-1.2,0,1.15,2.5,1.05);B(L,c,.08,-3.35,0,.95,2.2,.9);B(L,'#2b2f2a',.55,-2.45,0,.25,.65,.8);B(L,bt,.38,-4.35,0,1.85,.6,1.05);legs.push(L);lp.push([x,4.7,z+sd*.62])}};
+ const kitS=(l,x,z,U,V,H)=>{B(l,'#2a2e26',x,4.85,z,1.5,.8,2.3);B(l,U,x,6.4,z,1.55,2.7,2.25);B(l,V,x+.08,6.55,z,1.95,2.2,2.45);B(l,p.m,x,7.62,z,1.75,.26,2.5);for(const q of[-.7,0,.7])B(l,'#3f4534',x+1.05,5.95,z+q,.4,.8,.6);
+  B(l,KC.skin,x,7.95,z,.6,.5,.6);B(l,KC.skin,x+.05,8.5,z,1.05,1.15,1);CY(l,H,x,9.08,z,.92,.82,{seg:8,top:.74});CY(l,H,x,8.74,z,1.04,.24,{seg:8});B(l,'#1b1e20',x+.86,8.95,z,.25,.38,.55);B(l,'#4a4f3c',x-1.15,6.55,z,.85,2.2,1.8)};
+ // arms and rifle; pitch 0 = shouldered and level, negative = lowered, muzzle down
+ const armsGun=(l,x,z,U,pitch)=>{const ox=x+.9,oy=pitch<0?5.7:7.15,oz=z+.75,c=Math.cos(pitch),s=Math.sin(pitch),P=(gx,gy)=>[ox+gx*c-gy*s,oy+gx*s+gy*c,oz];
+  const G=(gx,gy,sx,sy,sz,r)=>{const q=P(gx,gy);B(l,KC.gun,q[0],q[1],q[2],sx,sy,sz,{rz:pitch+(r||0)})};
+  G(1.6,0,3.6,.62,.48);G(-.5,-.1,1.4,.75,.42);G(4.2,.08,1.6,.22,.22);G(1.5,.42,1,.3,.3);G(1.9,-.7,.5,1,.4,.25);
+  const grip=P(.6,-.35),fore=P(2.8,-.25),shR=[x+.15,7.35,z+1.2],shL=[x+.15,7.35,z-1.2],elR=[(shR[0]+grip[0])/2-.25,Math.min(shR[1],grip[1])-.55,z+1.55],elL=[(shL[0]+fore[0])/2,Math.min(shL[1],fore[1])-.45,z-.55];
+  bdRod(l,U,shR,elR,.72);bdRod(l,U,elR,grip,.62);bdRod(l,U,shL,elL,.72);bdRod(l,U,elL,[fore[0],fore[1],z+.45],.62);B(l,KC.skin,grip[0],grip[1],grip[2]+.15,.55,.55,.55);B(l,KC.skin,fore[0],fore[1],z+.5,.55,.55,.55)};
+ const gunS=(l,x,z,U)=>{if(ICN){armsGun(l,x,z,U,0);return}if(!kit)kit={low:[],aim:[]};armsGun(kit.low,x,z,U,-.7);armsGun(kit.aim,x,z,U,0)};
  const sfs=(l,x,z)=>{if(ICN){if(ICN>1)return;ICN++;z=0}ileg(x,z,'#24272a','#141516');B(l,'#2d3135',x,5.7,z,2.3,3.4,3.5);B(l,'#8b7b57',x+.25,5.9,z,2.7,2.6,3.8);B(l,KC.skin,x,8.3,z,1.8,1.8,1.8);B(l,'#1b1e20',x,9.25,z,2.5,1.15,2.5);B(l,'#72ff95',x+1.45,9.15,z,.7,.7,1.3,{glow:1});B(l,p.m,x-.2,6.7,z+1.95,1.3,.9,.25)};
- const sol=(l,x,z,ng)=>{if(ICN){if(ICN>1)return;ICN++;z=0}ileg(x,z,'#3b4134','#24271f');kitS(l,x,z,'#4d5442','#5a6048','#4b5240');if(!ng)gunS(l,x,z)};
+ const sol=(l,x,z,ng)=>{if(ICN){if(ICN>1)return;ICN++;z=0}ileg(x,z,'#3b4134','#24271f');kitS(l,x,z,'#4d5442','#5a6048','#4b5240');if(!ng)gunS(l,x,z,'#4d5442')};
  if(d.b&&d.gar){B(b,KC.mt,d.w*TS*.3,30,d.h*TS*.3,.7,60,.7);B(b,p.m,d.w*TS*.3+3.6,56,d.h*TS*.3,6.4,4,.3);B(b,p.l,d.w*TS*.3+3.6,56,d.h*TS*.3+.2,2,1.4,.2,{glow:1});return{body:b,tur:null,tp}}
  if(d.b){const w=d.w*TS,dp=d.h*TS,wl=KC.wall;
   B(b,KC.cn2,0,.5,0,w-2,1,dp-2);B(b,KC.cn,0,1.1,0,w-6,1.2,dp-6);
@@ -2493,7 +2501,7 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
    for(const z of[-2.8,2.8])for(const y of[-1.2,1.2])B(u,KC.wh,7.2*Math.cos(.25)-y*Math.sin(.25),6+7.2*Math.sin(.25)+y*Math.cos(.25),z,.6,2,4.6,{rz:.25});B(u,KC.teal,-8.6,7,0,.3,2,3,{glow:1});break}
   return{body:b,tur:u.length?u:null,tp}}
  switch(t){
- case'med':sol(b,0,0);B(b,'#eef1f2',-1.95,6.1,0,1.5,3,2.9);B(b,'#d8312b',-2.72,6.3,0,.14,1.9,.62);B(b,'#d8312b',-2.72,6.3,0,.14,.62,1.9);B(b,'#eef1f2',0,6.7,1.82,1.1,.9,.14);B(b,'#d8312b',0,6.7,1.9,.5,.5,.1);CY(b,'#eef1f2',0,9.2,0,1.33,1.06,{seg:8,top:.78});B(b,'#d8312b',0,9.74,0,.5,.1,1.5);B(b,'#d8312b',0,9.74,0,1.5,.1,.5);B(b,'#c9ced1',2.1,4.9,1.7,1.6,1.3,.9);break;
+ case'med':sol(b,0,0);B(b,'#eef1f2',-1.6,6.5,0,1.1,2.4,2);B(b,'#d8312b',-2.17,6.6,0,.14,1.5,.5);B(b,'#d8312b',-2.17,6.6,0,.14,.5,1.5);CY(b,'#eef1f2',0,9.1,0,.96,.86,{seg:8,top:.76});B(b,'#d8312b',0,9.55,0,.4,.1,1.1);B(b,'#d8312b',0,9.55,0,1.1,.1,.4);B(b,'#c9ced1',2.1,4.9,1.7,1.6,1.3,.9);break;
  case'cyb':{const AR='#4a5046',A2='#363b36',JT='#1c1f21';legs=[];lp=[];for(const sd of[-1,1]){const L=[];B(L,AR,0,-1.7,0,2.5,3.6,2.1);B(L,JT,.2,-3.6,0,1.6,1.2,1.6);B(L,A2,.25,-5,0,2.3,3,1.9);B(L,AR,1.35,-4.4,0,.5,2.2,1.7);B(L,JT,.8,-6.75,0,3.6,.9,2.3);legs.push(L);lp.push([0,7,sd*1.45])}
    B(b,A2,0,7.4,0,3.2,1.6,5);B(b,JT,0,8.5,0,2.7,1.4,4);B(b,AR,0,10.7,0,3.9,3.6,6.4);B(b,A2,.9,10.4,0,2.4,3,5.2);B(b,AR,1.7,11.4,0,.8,1.8,3.6,{rz:-.2});B(b,p.m,1.95,11.5,0,.2,.8,1.6);
    for(const s_ of[-1,1]){B(b,AR,0,12.7,s_*3.9,3.6,1.9,2.8,{rx:s_*.25});B(b,p.m,0,13.65,s_*3.95,2.4,.25,1.8,{rx:s_*.25});B(b,JT,.3,10.4,s_*4.1,1.7,3.6,1.7)}
@@ -2556,7 +2564,7 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
  case'mbr':tracks(32,8.6,7.4);B(b,HV,-1,10,0,30,6.2,15.6);B(b,HW,-1,13.3,0,30.6,.8,16.2);B(b,HV,11,15.4,0,7,5,12);B(b,HW,11,18,0,7.4,.7,12.4);for(const s of[-1,1])B(b,KC.gl,13.6,15.8,s*4,.3,1.6,3);B(b,KC.gl,14.6,15.8,0,.3,1.6,3);
   for(const s of[-1,1]){B(b,KC.mt,16.6,12,s*5.5,3,8,2.4);CY(b,KC.mt,16.6,15.6,s*5.5,1.5,3,{ax:'z',seg:8});B(b,KC.mt,8,14.6,s*6.8,14,1.4,1.4,{rz:.16})}B(b,'#e8c95a',17.8,8,0,.5,2,14,{glow:0});B(b,KC.red,-15,14.6,0,1,1,1,{glow:1});
   kit={pack:[]};for(let i=0;i<5;i++){const y=15.4+i*2.25;B(kit.pack,i%2?'#727563':'#7c7f6c',-2.5,y,0,33,2,18);B(kit.pack,'#3b3e37',-2.5,y,8.6,33,2.2,.8);B(kit.pack,'#3b3e37',-2.5,y,-8.6,33,2.2,.8)}B(kit.pack,'#e8c95a',-18.8,19.6,0,.6,10,18);B(kit.pack,'#e8c95a',13.8,19.6,0,.6,10,18);B(b,p.m,11,18.4,0,5,.2,9);for(const z of[-1,1])B(b,p.m,-4,11,z*7.9,12,1,.15);break;
- case'eng':sol(b,0,0);B(b,'#e8b53a',0,5.8,0,2.5,2.2,3.7);B(b,'#e8b53a',0,9.4,0,2.6,1,2.6);B(b,KC.mt,-2.2,5.6,0,1.4,3.6,2.8);B(b,KC.cr2,3.4,1.6,2.6,3.4,2.2,2);B(b,KC.mt,3,6.4,-2,4.4,.7,.7);break;
+ case'eng':sol(b,0,0);B(b,'#e8b53a',.05,6.5,0,2.05,2.3,2.6);CY(b,'#e8b53a',0,9.12,0,.98,.86,{seg:8,top:.74});B(b,KC.mt,-1.7,6.3,0,1.1,2.8,2.1);B(b,KC.cr2,3.4,1.6,2.6,3.4,2.2,2);B(b,KC.mt,3,6.4,-2,4.4,.7,.7);break;
  case'apc':whl(b,[11.2,4.2,-3.6,-10.6],6.6,3.6);B(b,HW,0,5.6,0,30,3.2,9.6);B(b,HV,0,8.8,0,31,4.8,12.8);for(const z of[-1,1]){B(b,HV,0,11.6,z*5.7,30,2.6,1.6,{rx:z*.38});B(b,HW,.5,9.6,z*6.7,29,.7,.5);for(const x of[11.2,4.2,-3.6,-10.6])B(b,HW,x,8.2,z*7,6.6,.5,2.2)}
   B(b,HV,15.2,8.4,0,4.6,4.4,12.8,{rz:-.62});B(b,HW,16.8,6.2,0,2.4,2.4,10,{rz:.6});B(b,HV,-.4,12.6,0,29,.6,9.6);B(b,p.m,-8,13,0,7,.2,6);for(const z of[-1,1]){B(b,p.m,-2,9.4,z*6.46,8,1,.15);B(b,'#e9edef',17.4,8.8,z*5,.3,.6,1,{glow:1});B(b,KC.gl,10,11.4,z*5.3,3,1.2,.3,{rx:z*.38})}
   B(b,DK,-15.6,8.8,0,.5,5,7);CY(b,DK,-12,15,4.4,.16,6,{seg:4});B(b,STL,6,13.2,-3.6,3,1,3);
@@ -2610,7 +2618,7 @@ function modelGeo(type,tm){const k=type+tm+(ICN?'i':'');if(geoCache[k])return ge
 function tipOf(gg,yf){const P=gg&&gg.lit&&gg.lit.attributes.position;if(!P)return null;let y0=1e9,y1=-1e9;for(let i=0;i<P.count;i++){const y=P.getY(i);if(y<y0)y0=y;if(y>y1)y1=y}
  const ym=y0+(y1-y0)*yf;let mx=-1e9;for(let i=0;i<P.count;i++)if(P.getY(i)>=ym&&P.getX(i)>mx)mx=P.getX(i);let sy=0,sz=0,n=0;for(let i=0;i<P.count;i++)if(P.getY(i)>=ym&&P.getX(i)>mx-1.4){sy+=P.getY(i);sz+=P.getZ(i);n++}
  return n?[mx+.6,sy/n,sz/n,y1]:null}
-function muzOf(G,type){const d=D[type]||{};const t=G.tur?tipOf(G.tur,0):null,b=tipOf(G.body,d.arm==='inf'?.35:.3);let dk=null;
+function muzOf(G,type){const d=D[type]||{};const t=G.tur?tipOf(G.tur,0):null,b=G.kit&&G.kit.aim?tipOf(G.kit.aim,0):tipOf(G.body,d.arm==='inf'?.35:.3);let dk=null;
  if(d.nav&&b){const P=G.body.lit.attributes.position;let x0=1e9,x1=-1e9;for(let i=0;i<P.count;i++){const x=P.getX(i);if(x<x0)x0=x;if(x>x1)x1=x}dk=[x0+(x1-x0)*.62,b[3]*.62,0]}
  return{t:!!t,p:t||b,dk}}
 function addMeshes(par,g,sh,rc){let m=null;if(g.lit){m=new T3.Mesh(g.lit,rc?MAT_RS:MAT);m.castShadow=sh;m.receiveShadow=!!rc;par.add(m)}if(g.glow)par.add(new T3.Mesh(g.glow,MATG));if(g.blur){const q=new T3.Mesh(g.blur,MATB);q.renderOrder=2;par.add(q)}return m}
@@ -2619,7 +2627,7 @@ function makeModel(e){const g=modelGeo(e.type,e.team>=0&&teams&&teams[e.team]?te
  if(g.rot){const t=new T3.Group();t.position.set(g.rp[0],g.rp[1],g.rp[2]);addMeshes(t,g.rot,e.type==='rdog',false);(e.type==='rdog'&&o.userData.tur?o.userData.tur:o).add(t);o.userData.rot=t}
  if(g.legs)o.userData.legs=g.legs.map((L,i)=>{const t=new T3.Group();t.position.set(g.lp[i][0],g.lp[i][1],g.lp[i][2]);addMeshes(t,L,true,false);o.add(t);return t});
  if(g.kit){o.userData.kit={};for(const k in g.kit){const t=new T3.Group();addMeshes(t,g.kit[k],true,false);t.visible=false;o.add(t);o.userData.kit[k]=t}}
- if(g.cargo)o.userData.cargoS=g.cargo.map((c,i)=>{const t=new T3.Group();addMeshes(t,c,true,false);t.visible=false;if(g.cargoP)t.position.set(...g.cargoP[i]);o.add(t);return t});if(!e.b){const d=D[e.type],k=e.type==='cdr'?.7:d.arm==='inf'?1.55:d.air?1.15:d.nav?(SHIPK[e.type]||1.9):1.2;o.scale.set(k,k,k)}return o}
+ if(g.cargo)o.userData.cargoS=g.cargo.map((c,i)=>{const t=new T3.Group();addMeshes(t,c,true,false);t.visible=false;if(g.cargoP)t.position.set(...g.cargoP[i]);o.add(t);return t});if(!e.b){const d=D[e.type],k=e.type==='cdr'?.7:d.arm==='inf'?1.15:d.air?1.15:d.nav?(SHIPK[e.type]||1.9):1.2;o.scale.set(k,k,k)}return o}
 let pileGeo=null;
 function makePile(){if(!pileGeo){const l=[];for(let i=0;i<3;i++)for(let j=0;j<2;j++){B(l,(i+j)%2?KC.cr:KC.cr2,-9+i*9,4,-5+j*10,8,8,8.6,{ry:(i*3+j)*.05});}B(l,KC.cr,-4.5,12,-4,8,8,8,{ry:.3});B(l,KC.cr2,5,12,3,8,8,8,{ry:-.2});B(l,KC.cr,0,19.6,0,7,7,7,{ry:.5});for(const q of l.slice())B(l,'#5c3d08',q.x,q.y,q.z,q.sx+.3,1,q.sz+.3,{ry:q.ry});pileGeo=build(l)}const o=new T3.Group();addMeshes(o,pileGeo,true,false);return o}
 
@@ -3087,7 +3095,10 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
   else if(ud.legs){const mv=!!e.mv,k=dt>0?Math.min(1,dt*8):0;ud.la=(ud.la||0)+((mv?.55:0)-(ud.la||0))*k;if(mv)ud.lph=(ud.lph||0)+dt*e.d.spd*.16;const ph=ud.lph||0;
    for(let i=0;i<4;i++)ud.legs[i].rotation.z=Math.sin(ph+(i===0||i===3?0:PI))*ud.la;g.position.y+=Math.abs(Math.sin(ph))*ud.la*1.1}
   if(ud.rot){if(e.type==='heli')ud.rot.rotation.y=tt*26;else if(e.type==='rdog'){const f=e.bl>0||(e.cd>0&&e.cd>e.d.rof-.7);ud.sv=(ud.sv||0)+((f?48:0)-(ud.sv||0))*Math.min(1,dt*6);ud.rot.rotation.x+=ud.sv*dt}else if(e.type==='lhd'){ud.rv=(ud.rv||0)+((e.ramp||0)-(ud.rv||0))*Math.min(1,dt*5);ud.rot.rotation.z=ud.rv*1.6}else ud.rot.rotation.x=tt*40}
-  if(ud.kit&&ud.kit.camR){const cm=e.camo;for(const c of g.children)c.visible=c===ud.kit.camR?cm==='rock':c===ud.kit.camT?cm==='tree':!cm}
+  if(ud.kit&&ud.kit.aim){// soldiers: weapon down at rest, up when moving or engaging, a firing stance while shooting from a halt
+   const fight=e.lfT!==undefined&&time-e.lfT<1.6,mv=!!(e.mv||e.path),up=fight||mv||!!e.tgt;ud.kit.aim.visible=up;ud.kit.low.visible=!up;
+   if(fight&&!mv&&ud.legs){for(let i=0;i<ud.legs.length;i++)ud.legs[i].rotation.z=i&1?-.34:.3;g.rotation.z-=.1}}
+  else if(ud.kit&&ud.kit.camR){const cm=e.camo;for(const c of g.children)c.visible=c===ud.kit.camR?cm==='rock':c===ud.kit.camT?cm==='tree':!cm}
   else if(ud.kit){const c=e.cargoU||[];for(const k in ud.kit)ud.kit[k].visible=k==='crate'?(e.cargo>0||e.st==='load'):k==='pack'?!e.brg&&!e.bdep:c.some(p=>p.type===k||(k==='atgm'&&p.type==='fpv'))}
   if(ud.cargoS&&e.bay){for(let i=0;i<ud.cargoS.length;i++){const b=e.bay[i],on=b.st==='rdy'||(b.st==='rel'&&b.land!==undefined);ud.cargoS[i].visible=on;if(on){const k=b.st==='rdy'?1:clamp((time-b.land-.5)/2.2,0,1);ud.cargoS[i].rotation.y=PI*(1-(k*k*(3-2*k)))}}}else if(ud.cargoS){const n=e.cargo>0?Math.min(5,Math.ceil(e.cargo/30-1e-6)):0;for(let i=0;i<5;i++)ud.cargoS[i].visible=i<n}
   if(e.d.dozer){const dig=e.dz>0;ud.rk=(ud.rk||0)+((dig?1:0)-(ud.rk||0))*(dt>0?Math.min(1,dt*4):0);
@@ -3345,7 +3356,7 @@ const MATW=new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,rough
 const MATWS=new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.85,metalness:.15,color:0x9a948e});
 const TOSS={mbt:1,ifv:1,aav:1},WHEELS={truck:1,scout:1,shorad:1,mlrs:1,apc:1};
 const WK=[],FLY=[];let wheelGeo=null;
-const unitK=e=>{const d=e.d;return e.type==='cdr'?.7:d.arm==='inf'?1.55:d.air?1.15:d.nav?(SHIPK[e.type]||1.9):1.2};
+const unitK=e=>{const d=e.d;return e.type==='cdr'?.7:d.arm==='inf'?1.15:d.air?1.15:d.nav?(SHIPK[e.type]||1.9):1.2};
 const colOf=e=>e.team>=0&&teams&&teams[e.team]?teams[e.team].col:0;
 function wkMesh(geo,mat,par){const m=new T3.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;par.add(m);return m}
 // one half of a hull: the triangles whose centre lies ahead of (s=1) or behind (s=-1) the middle
