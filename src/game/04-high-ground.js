@@ -146,6 +146,9 @@ function genPlateaus(){const per=rec.plat||(IMG.length===4?1:2),P_=[],okT=t=>t==
   if(!got)continue;for(const im of rec.custom?IMG.slice(0,1):IMG){const m=im.f(got[0],got[1]),k=m[1]*MW+m[0];if(used.has(k))continue;used.add(k);mapPiles.push([m[0],m[1],amt])}}
  genScenery(rec,rd,nearBase);computeVH()}
 function groundH(x,y){return bridgeH(x,y)+GH(x,y)}
+// where a ground unit stands, from its position now: the stored e.gh is only refreshed while the unit walks, so it goes
+// stale when a unit is pushed, unstuck, unloaded or spawned. Amphibious vehicles afloat keep their water line (gh<0).
+const surfH=e=>e.d&&e.d.amph&&(e.gh||0)<0?e.gh:groundH(e.x,e.y);
 function bridgeH(x,y){const tx=tile(x),ty=tile(y),i=ty*MW+tx,h0=hgt[i];
  if(hax[i]===2){const t=y/TS-.5-ty,j=t>=0?(ty<NN?i+MW:i):(ty>0?i-MW:i),hn=hax[j]===1?h0:hgt[j];return h0+(hn-h0)*Math.min(Math.abs(t),1)}
  const t=x/TS-.5-tx,j=t>=0?(tx<NN?i+1:i):(tx>0?i-1:i),hn=hax[j]===2?h0:hgt[j];return h0+(hn-h0)*Math.min(Math.abs(t),1)}

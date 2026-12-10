@@ -35,7 +35,7 @@ const WRK=[],RUB=[];let wrkI=0,rubI=0;
  for(let i=0;i<36;i++){const g=new T3.Group();const h=new T3.Mesh(box,mC),t=new T3.Mesh(box,mD),b=new T3.Mesh(box,mC);h.position.y=.5;t.position.set(-.1,1.15,0);t.scale.set(.5,.45,.55);b.position.set(.45,1.2,0);b.scale.set(.6,.12,.12);g.add(h,t,b);for(const m of[h,t,b]){m.castShadow=true;m.receiveShadow=true}g.visible=false;SC.add(g);WRK.push({g,t:99,l:1,top:t})}
  const rG=[0x6e6c68,0x5e5c58,0x7a7873,0x4e4c48,0x3a3836].map(c=>new T3.MeshStandardMaterial({color:c,roughness:1}));
  for(let i=0;i<14;i++){const g=new T3.Group();const P=[];for(let k=0;k<18;k++){const m=new T3.Mesh(box,rG[k%rG.length]);m.castShadow=true;m.receiveShadow=true;g.add(m);P.push(m)}g.visible=false;SC.add(g);RUB.push({g,P,t:99,l:1})}}
-function addWreck(e){if(!gfx&&!nearCam(e.x,e.y,1.6))return;const w=WRK[wrkI++%WRK.length],r=e.r;w.t=0;w.l=28;w.x=e.x;w.y=e.y;w.h=e.gh||0;w.r=r;w.smk=0;
+function addWreck(e){if(!gfx&&!nearCam(e.x,e.y,1.6))return;const w=WRK[wrkI++%WRK.length],r=e.r;w.t=0;w.l=28;w.x=e.x;w.y=e.y;w.h=surfH(e);w.r=r;w.smk=0;
  w.g.position.set(e.x,w.h,e.y);w.g.rotation.set(0,-e.ang+R1()*.5,R1()*.12);w.g.scale.set(r*1.7,r*.55,r*1.15);w.top.visible=!!(e.d.tur||e.type==='mbt'||e.type==='ifv'||e.type==='shorad');w.g.visible=true}
 function addRubble(b){const R=RUB[rubI++%RUB.length],w=b.d.w*TS,h=b.d.h*TS;R.t=0;R.l=45;R.x=b.x;R.y=b.y;R.fw=w;R.fh=h;R.smk=0;R.by=b.bh||0;R.g.position.set(b.x,R.by,b.y);R.g.rotation.set(0,0,0);
  R.P.forEach((m,k)=>{const big=k<2,sx=w*(big?.16+Math.random()*.1:.05+Math.random()*.09),sz=h*(big?.14+Math.random()*.1:.05+Math.random()*.09),sy=big?3+Math.random()*5:1.2+Math.random()*3.2;m.scale.set(sx,sy,sz);m.position.set(R1()*w*.85,sy*.35,R1()*h*.85);m.rotation.set(R1()*.5,Math.random()*3,R1()*.5)});R.g.visible=true}
@@ -113,13 +113,13 @@ function addFx(o){if(o.k!=='txt'&&o.k!=='heal'&&o.k!=='boom'&&o.k!=='sm'&&o.k!==
 /* damaged units and buildings smoke and burn */
 function fxDamage(e,dt){const f=e.hp/e.max;if(f>.5||!dt)return;if(!nearCam(e.x,e.y))return;e.dmT=(e.dmT||0)-dt;if(e.dmT>0)return;const crit=f<.28,Q=FXQ();
  if(e.b){const w=e.d.w*TS*.38,hh=(e.d.ht||24)*.75+(e.bh||0),n=crit?2:1;e.dmT=(crit?.16:.32)/Q;for(let k=0;k<n;k++){const px=e.x+R1()*w*2,py=e.y+R1()*w*2;psS.add(px,hh,py,R1()*5,14+Math.random()*10,R1()*5,2.4+Math.random()*1.4,7,24+Math.random()*10,crit?.1:.3,crit?.09:.29,crit?.085:.28,.5);if(crit)psF.add(px,hh-2,py,R1()*5,14,R1()*5,.38,9,3,1,.45+Math.random()*.35,.1,.9)}}
- else{const y=(e.d.air?altOf(e):e.d.nav?2:(e.gh||0))+e.r*.6;e.dmT=(crit?.12:.28)/Q;psS.add(e.x+R1()*e.r*.5,y,e.y+R1()*e.r*.5,5+R1()*4,10+Math.random()*6,R1()*4,1.3+Math.random()*.8,e.r*.35,e.r*1.5,crit?.11:.3,crit?.1:.29,crit?.1:.28,.5);if(crit)psF.add(e.x+R1()*e.r*.4,y,e.y+R1()*e.r*.4,R1()*3,10,R1()*3,.3,e.r*.5,e.r*.15,1,.5+Math.random()*.3,.12,.9)}}
+ else{const y=(e.d.air?altOf(e):e.d.nav?2:surfH(e))+e.r*.6;e.dmT=(crit?.12:.28)/Q;psS.add(e.x+R1()*e.r*.5,y,e.y+R1()*e.r*.5,5+R1()*4,10+Math.random()*6,R1()*4,1.3+Math.random()*.8,e.r*.35,e.r*1.5,crit?.11:.3,crit?.1:.29,crit?.1:.28,.5);if(crit)psF.add(e.x+R1()*e.r*.4,y,e.y+R1()*e.r*.4,R1()*3,10,R1()*3,.3,e.r*.5,e.r*.15,1,.5+Math.random()*.3,.12,.9)}}
 /* death sequences */
 function fxDeath(e){if(e.pile)return;recEv(['d',Object.assign({},e)]);
  if(e.b){const w=e.d.w*TS*.4,big=e.d.w*e.d.h>=6,ht=e.d.ht||22,bh=e.bh||0;boom(e.x,e.y,e.r*.75,false,6+bh);addChunks(e.x,e.y,ht,w,big?30:20,big?135:110,big?4:3.2);later(.45,()=>addChunks(e.x,e.y,ht*.6,w*1.3,big?22:14,80,2.6));for(let k=1;k<=(big?3:2);k++)later(.18*k+Math.random()*.1,()=>fxBoom(e.x+R1()*w*2,e.y+R1()*w*2,e.r*(.6+.2*k),k===(big?3:2),4+bh));later(.5,()=>{addRubble(e);sfx('COLLAPSE',e.x,e.y)});return}
  if(e.d.air&&!e.d.kami&&!(e.life!==undefined&&e.type!=='cdr')){fxBoom(e.x,e.y,e.r*.8,false,altOf(e));sfx('EXP-AIR',e.x,e.y);addCrash(e);return}
  if(e.d.arm==='inf'){if(visAt(e.x,e.y))for(let i=0;i<nq(5);i++)psS.add(e.x+R1()*6,3,e.y+R1()*6,R1()*14,6+Math.random()*6,R1()*14,.7,3,9,.55,.5,.42,.4);return}
- boom(e.x,e.y,e.r*1.6,e.d.nav&&e.r>18,e.d.nav?altOf(e):3+(e.gh||0));if(!e.d.nav&&visAt(e.x,e.y)){addWreck(e);addChunks(e.x,e.y,8+(e.gh||0),e.r*.6,e.d.arm==='heavy'?9:6,95,1.8,1)}}
+ boom(e.x,e.y,e.r*1.6,e.d.nav&&e.r>18,e.d.nav?altOf(e):3+surfH(e));if(!e.d.nav&&visAt(e.x,e.y)){addWreck(e);addChunks(e.x,e.y,8+surfH(e),e.r*.6,e.d.arm==='heavy'?9:6,95,1.8,1)}}
 
 /* projectiles, ghost, strikes */
 const pjG={shell:build((l=>{B(l,'#fff0b0',0,0,0,7,1.1,1.1,{glow:1});return l})([])),missile:build((l=>{CY(l,KC.wh,0,0,0,.75,7,{ax:'x',seg:6,glow:1});B(l,'#ff9a3a',-5,0,0,3.4,1.3,1.3,{glow:1});B(l,'#c9ced1',-2.6,0,0,1.6,.3,3.4,{glow:1});B(l,'#c9ced1',-2.6,0,0,1.6,3.4,.3,{glow:1});return l})([])),torp:build((l=>{CY(l,'#2a2e33',0,0,0,.9,9,{ax:'x',seg:6,glow:1});B(l,'#c9a24a',-4.6,0,0,.6,2.4,.3,{glow:1});return l})([])),fpv:build((l=>{B(l,'#20242a',0,0,0,3.6,.9,3.6,{glow:1});for(const[x,z]of[[-2.4,-2.4],[2.4,-2.4],[-2.4,2.4],[2.4,2.4]])CY(l,'#aeb6bc',x,.7,z,2,.2,{seg:8,glow:1});B(l,KC.red,2,0,0,.7,.7,.7,{glow:1});return l})([]))};
@@ -151,9 +151,12 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
     g.scale.set(1,.05+.95*sc,1);ud.bld=1;bldScaf(e,sc,dt,fn)}
    else if(ud.bld){ud.bld=0;ud.pop=tt;if(dt>0&&visAt(e.x,e.y)){const w=e.d.w*TS,h=e.d.h*TS;for(let k=0;k<18;k++){const a=k/18*TAU,c=Math.cos(a),sn=Math.sin(a);psS.add(e.x+c*w*.55,3+(e.bh||0),e.y+sn*h*.55,c*26,6+Math.random()*6,sn*26,1.1+Math.random()*.5,8,26,.78,.74,.66,.4)}}}
    if(e.done){const k_=ud.pop?(tt-ud.pop)/.45:1;if(k_<1){const f=1+Math.sin(k_*PI)*.06*(1-k_);g.scale.set(1/Math.sqrt(f),f,1/Math.sqrt(f))}else{if(ud.pop)ud.pop=0;g.scale.set(1,1,1)}}if(ud.tur)ud.tur.rotation.y=e.d.range||e.d.aim?-e.tang:tt*1.2;continue}
-  let y=0;if(e.d.air)y=altOf(e)+(e.cdA!==undefined?0:Math.sin(tt*2+e.id)*1.6);if(e.d.cdr){g.rotation.order='YXZ';g.rotation.x=clamp(e.bank||0,-.9,.9)}else if(e.d.nav)y=(e.d.sub?-9.5:0)+Math.sin(tt*1.5+e.id)*.6;// a sub runs submerged: only the sail breaks the surfaceelse{y=e.gh||0;}
+  /* height: aircraft at their altitude (carrier drones also bank), ships on the water (a sub runs submerged: only the sail
+     breaks the surface), everything else on the ground under it */
+  let y;if(e.d.air){y=altOf(e)+(e.cdA!==undefined?0:Math.sin(tt*2+e.id)*1.6);if(e.d.cdr){g.rotation.order='YXZ';g.rotation.x=clamp(e.bank||0,-.9,.9)}}
+  else if(e.d.nav)y=(e.d.sub?-9.5:0)+Math.sin(tt*1.5+e.id)*.6;else y=surfH(e);
   g.position.set(e.x,y,e.y);g.rotation.y=-e.ang;
-  if(!e.d.air&&!e.d.nav){let pt=0,rl=0;if(e.d.arm!=='inf'&&HMAX&&(e.gh||0)-GH(e.x,e.y)<1){const c=Math.cos(e.ang),sn=Math.sin(e.ang),d=Math.max(9,e.r*.85),h0=GH(e.x,e.y),
+  if(!e.d.air&&!e.d.nav){let pt=0,rl=0;if(e.d.arm!=='inf'&&HMAX&&y-GH(e.x,e.y)<1){const c=Math.cos(e.ang),sn=Math.sin(e.ang),d=Math.max(9,e.r*.85),h0=GH(e.x,e.y),
      hs=(px,py)=>{const ti=tile(clamp(py,0,WORLD-1))*MW+tile(clamp(px,0,WORLD-1));return terr[ti]===9?h0:GH(px,py)};
     pt=clamp(Math.atan2(hs(e.x+c*d,e.y+sn*d)-hs(e.x-c*d,e.y-sn*d),2*d),-.56,.56);rl=-clamp(Math.atan2(hs(e.x-sn*d,e.y+c*d)-hs(e.x+sn*d,e.y-c*d),2*d),-.4,.4)}
    if(ud.pt===undefined){ud.pt=pt;ud.rl=rl}else{const k=dt>0?Math.min(1,dt*9):1;ud.pt+=(pt-ud.pt)*k;ud.rl+=(rl-ud.rl)*k}

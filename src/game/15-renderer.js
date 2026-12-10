@@ -24,7 +24,7 @@ function w2sA(x,y,h){_v.set(x,h||0,y).project(CAMR);return{x:(_v.x+1)/2*W,y:(1-_
 function w2s(x,y,h){return w2sA(x,y,(h||0)+GH(x,y))}
 function s2wT(sx,sy){let g=s2w(sx,sy,0);if(!g||!HMAX)return g;for(let k=0;k<5;k++){const g2=s2w(sx,sy,GH(clamp(g.x,0,WORLD),clamp(g.y,0,WORLD)));if(!g2)break;g=g2}return g}
 const ppu=()=>H/(2*TANF*cam.d);
-function altOf(e){if(e.xa!==undefined)return e.xa;if(e.cdA!==undefined)return e.cdA;return e.d.air?e.d.sdr?(e.hov||Math.max(58,HMAX+38)):(e.type==='loiter'?Math.max(42,HMAX+26):Math.max(58,HMAX+38)):e.b?(e.d.ht||12)*.5+(e.bh||0):e.d.sub?2:e.d.nav?9:6+(e.gh||0)}
+function altOf(e){if(e.xa!==undefined)return e.xa;if(e.cdA!==undefined)return e.cdA;return e.d.air?e.d.sdr?(e.hov||Math.max(58,HMAX+38)):(e.type==='loiter'?Math.max(42,HMAX+26):Math.max(58,HMAX+38)):e.b?(e.d.ht||12)*.5+(e.bh||0):e.d.sub?2:e.d.nav?9:6+surfH(e)}
 
 /* geometry kit */
 const UB=new T3.BoxGeometry(1,1,1).toNonIndexed(),ICOG=new T3.IcosahedronGeometry(1,1),cyC={};

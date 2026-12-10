@@ -1,11 +1,13 @@
 // Checks the game script for mistakes that are easy to make when it is spread over many files:
 // names used but never defined (a typo or a renamed function), duplicate object keys, unreachable code,
-// and names defined but never used (leftovers). Run: node tools/lint.mjs
+// names defined but never used (leftovers), and // comments that swallow code written after them on the
+// same line (the code is long-lined, so a // comment ends only at the line break). Run: node tools/lint.mjs
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Linter } from 'eslint';
 import globals from 'globals';
+import * as espree from 'espree';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'src', 'game');
@@ -25,6 +27,11 @@ const msgs = linter.verify(code, {
     'no-unused-vars': ['warn', { vars: 'all', args: 'none', caughtErrors: 'none' }],
   },
 });
+// a // comment runs to the end of the line: code typed after it on the same line silently stops running
+const ast = espree.parse(code, { ecmaVersion: 2023, comment: true, loc: true });
+for (const c of ast.comments)
+  if (c.type === 'Line' && (/[;{}]\s*(else|if|for|const|let|return|[A-Za-z_$][\w$]*\s*(=|\(|\.))/.test(c.value) || /\)\s*\{/.test(c.value)))
+    msgs.push({ severity: 2, line: c.loc.start.line, message: 'a // comment swallows code after it on the same line: use /* ... */ instead: //' + c.value.slice(0, 90) });
 // wipeTest deliberately sets a canvas width to itself (that clears the canvas)
 const shown = msgs.filter(m => !(m.ruleId === 'no-self-assign'));
 for (const m of shown) console.log(`${m.severity === 2 ? 'ERROR' : 'warn '} ${where(m.line)}  ${m.message}`);
