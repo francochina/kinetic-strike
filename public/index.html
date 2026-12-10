@@ -1233,8 +1233,9 @@ function updBldg(b,dt){const d=b.d,tm=teams[b.team];if(b.hit>0)b.hit-=dt;if(d.ga
  if(b.sabT>time){b.sbF=(b.sbF||0)-dt;if(b.sbF<=0){b.sbF=.22;sparkAt(b)}return}
  if(d.heal&&b.done&&b.rq)updRepairQ(b,dt);
  {const hk=d.heal?1:b.type==='ny'?2:b.type==='af'?3:0;if(hk){b.ht=(b.ht||0)-dt;if(b.ht<=0){b.ht=.5;const R=hk===1?84:hk===2?170:140;for(const u of ents){if(u.dead||u.team!==b.team||u.b||u.pile||u.hp>=u.max)continue;if(!(hk===1?(!u.d.air&&!u.d.nav&&u.d.arm!=='inf'):hk===2?u.d.nav:u.d.air)||hyp(u.x-b.x,u.y-b.y)>R)continue;u.hp=Math.min(u.max,u.hp+u.max*(hk===1?.03:.022));if(rnd()<.6)addFx({k:'heal',x:u.x,y:u.y,t:0,life:.6})}}}}
- if(d.aim){if(b.rcd>0)b.rcd-=dt;if(b.salvoQ){const q=b.salvoQ;q.t-=dt;if(q.t<=0){q.t=.16;q.n--;const sx=b.x+Math.cos(b.tang)*12+(rnd()-.5)*10,sy=b.y+Math.sin(b.tang)*12+(rnd()-.5)*10,tx=clamp(q.x+(rnd()-.5)*110,0,WORLD),ty=clamp(q.y+(rnd()-.5)*110,0,WORLD);
-   projs.push({k:'brk',x:sx,y:sy,id:0,tx,ty,spd:PJS.brk,dmg:d.dmg,wt:'rocket',spl:d.splash,team:b.team,src:b.id,air:false,a:Math.atan2(ty-sy,tx-sx),sm:0,d0:hyp(tx-sx,ty-sy)||1,h0:26,h1:2});addFx({k:'fl',x:sx,y:sy,h:26});sfx('MLRS',b.x,b.y);if(q.n<=0)b.salvoQ=null}}}
+ if(d.aim){if(b.rcd>0)b.rcd-=dt;if(b.salvoQ){const q=b.salvoQ;q.t-=dt;if(q.t<=0){q.t=.16;q.n--;// rockets leave the tubes in order, 1 to 8, then round again
+  const ti=(d.salvo-1-q.n)%RL_TUBE.length,T_=RL_TUBE[ti],ca=Math.cos(b.tang),sa=Math.sin(b.tang);rnd();rnd();const sx=b.x+T_[0]*ca-T_[2]*sa,sy=b.y+T_[0]*sa+T_[2]*ca,th=6+T_[1],tx=clamp(q.x+(rnd()-.5)*110,0,WORLD),ty=clamp(q.y+(rnd()-.5)*110,0,WORLD);
+   projs.push({k:'brk',x:sx,y:sy,id:0,tx,ty,spd:PJS.brk,dmg:d.dmg,wt:'rocket',spl:d.splash,team:b.team,src:b.id,air:false,a:Math.atan2(ty-sy,tx-sx),sm:0,d0:hyp(tx-sx,ty-sy)||1,h0:th,h1:2});addFx({k:'fl',x:sx,y:sy,h:th});sfx('MLRS',b.x,b.y);if(q.n<=0)b.salvoQ=null}}}
  if(d.range){b.cd-=dt;b.scan-=dt;if(tm.low)return;if(b.scan<=0){b.scan=.3;const a=acquire(b,d.range);b.tgt=a?a.id:0}
   const T=b.tgt?byId.get(b.tgt):null;if(T&&!T.dead){b.tang=lerpA(b.tang,Math.atan2(T.y-b.y,T.x-b.x),dt*10);if(b.cd<=0&&edge(b,T)<=d.range*hgB(b,T)){b.cd=d.rof;launch(b,T)}}}
  if(b.queue.length){const ud=D[b.queue[0]];b.prog+=dt*(tm.low?.5:1);if(b.prog>=ud.bt){if(tm.units<CAP){b.prog=0;const k_=b.queue.shift();spawn(b,k_);tm.units++;if(b.team===0)say(D[k_].air?9:D[k_].nav?10:8)}else b.prog=ud.bt}}}
@@ -2353,7 +2354,11 @@ BLD.rl=(b,u,p)=>{
  B(b,BW.olv,19,7.8,19,6,3.6,4);CY(b,BW.dk,21,11,18,.5,3,{seg:6});
  B(b,'#8d8058',0,5.95,0,6,.2,6);
  CY(u,KC.mt,0,1.6,0,11,3.2,{seg:12});B(u,KC.mt,0,7,0,6,9,12);B(u,p.m,-2,13,0,26,11,18,{rz:.55});B(u,p.d,-2,13,0,8,11.4,18.4,{rz:.55});
- for(const z of[-6.3,-2.1,2.1,6.3])for(const yl of[-2.6,2.6]){const c=Math.cos(.55),s_=Math.sin(.55);B(u,KC.gun,-2+13*c-yl*s_,13+13*s_+yl*c,z,.6,3.6,3.6,{rz:.55})}B(u,KC.teal,-12,12,0,.3,2,3,{glow:1});return[0,6,0]};
+ // eight launch tubes on the front face (rim, dark bore); RL_TUBE gives the same points to the firing code
+ for(const[x,y,z]of RL_TUBE){B(u,'#b9bfc2',x-.1*Math.cos(.55),y-.1*Math.sin(.55),z,.5,3.8,3.8,{rz:.55});B(u,'#0b0c0d',x+.12*Math.cos(.55),y+.12*Math.sin(.55),z,.4,2.7,2.7,{rz:.55})}
+ for(const z of[-8.4,8.4])B(u,p.d,-2+13*Math.cos(.55)-0*Math.sin(.55),13+13*Math.sin(.55),z,.6,11,.8,{rz:.55});B(u,KC.teal,-12,12,0,.3,2,3,{glow:1});return[0,6,0]};
+// Rocket Battery tube mouths in the turret's frame, in firing order: top row left to right, then the bottom row
+const RL_TUBE=(()=>{const c=Math.cos(.55),s=Math.sin(.55),o=[];for(const yl of[2.6,-2.6])for(const z of[-6.3,-2.1,2.1,6.3])o.push([-2+13*c-yl*s,13+13*s+yl*c,z]);return o})();
 
 /* Shipyard: a flooded building dock under a Goliath gantry crane, quays with bollards and fenders, a pier, an
    office with a signal mast, a fabrication hall with an arched roof, a container stack and a harbour crane */
@@ -3065,7 +3070,9 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
   if(e.b){g.position.set(e.x,e.bh||0,e.y);if(e.rot)g.rotation.y=e.rot;
    if(!e.done){ud.bld=1;g.scale.set(1,1,1);siteUpd(e,g,clamp(e.build/e.d.bt,0,1),dt,tt,fn)}
    else if(ud.bld){ud.bld=0;ud.pop=tt;siteDone(e,g,tt);if(dt>0&&visAt(e.x,e.y)){const w=e.d.w*TS,h=e.d.h*TS;for(let k=0;k<18;k++){const a=k/18*TAU,c=Math.cos(a),sn=Math.sin(a);psS.add(e.x+c*w*.55,3+(e.bh||0),e.y+sn*h*.55,c*26,6+Math.random()*6,sn*26,1.1+Math.random()*.5,8,26,.78,.74,.66,.4)}}}
-   if(e.done){const k_=ud.pop?(tt-ud.pop)/.45:1;if(k_<1){const f=1+Math.sin(k_*PI)*.06*(1-k_);g.scale.set(1/Math.sqrt(f),f,1/Math.sqrt(f))}else{if(ud.pop)ud.pop=0;g.scale.set(1,1,1)}}if(e.done)lifeUpd(e,tt,dt,fn);if(ud.tur)ud.tur.rotation.y=e.d.range||e.d.aim?-e.tang:tt*1.2;continue}
+   if(e.done){const k_=ud.pop?(tt-ud.pop)/.45:1;if(k_<1){const f=1+Math.sin(k_*PI)*.06*(1-k_);g.scale.set(1/Math.sqrt(f),f,1/Math.sqrt(f))}else{if(ud.pop)ud.pop=0;g.scale.set(1,1,1)}}if(e.done)lifeUpd(e,tt,dt,fn);if(ud.tur){if(e.d.aim){// the launcher swings round to its target instead of snapping
+    const want=-(e.tang||0);if(ud.va===undefined)ud.va=want;const df=(((want-ud.va)%TAU)+3*PI)%TAU-PI;ud.va+=Math.sign(df)*Math.min(Math.abs(df),dt*9);ud.tur.rotation.y=ud.va}
+   else ud.tur.rotation.y=e.d.range?-e.tang:tt*1.2}continue}
   /* height: aircraft at their altitude (carrier drones also bank), ships on the water (a sub runs submerged: only the sail
      breaks the surface), everything else on the ground under it */
   let y;if(e.d.air){y=altOf(e)+(e.cdA!==undefined?0:Math.sin(tt*2+e.id)*1.6);if(e.d.cdr){g.rotation.order='YXZ';g.rotation.x=clamp(e.bank||0,-.9,.9)}}

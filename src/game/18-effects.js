@@ -138,7 +138,9 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
   if(e.b){g.position.set(e.x,e.bh||0,e.y);if(e.rot)g.rotation.y=e.rot;
    if(!e.done){ud.bld=1;g.scale.set(1,1,1);siteUpd(e,g,clamp(e.build/e.d.bt,0,1),dt,tt,fn)}
    else if(ud.bld){ud.bld=0;ud.pop=tt;siteDone(e,g,tt);if(dt>0&&visAt(e.x,e.y)){const w=e.d.w*TS,h=e.d.h*TS;for(let k=0;k<18;k++){const a=k/18*TAU,c=Math.cos(a),sn=Math.sin(a);psS.add(e.x+c*w*.55,3+(e.bh||0),e.y+sn*h*.55,c*26,6+Math.random()*6,sn*26,1.1+Math.random()*.5,8,26,.78,.74,.66,.4)}}}
-   if(e.done){const k_=ud.pop?(tt-ud.pop)/.45:1;if(k_<1){const f=1+Math.sin(k_*PI)*.06*(1-k_);g.scale.set(1/Math.sqrt(f),f,1/Math.sqrt(f))}else{if(ud.pop)ud.pop=0;g.scale.set(1,1,1)}}if(e.done)lifeUpd(e,tt,dt,fn);if(ud.tur)ud.tur.rotation.y=e.d.range||e.d.aim?-e.tang:tt*1.2;continue}
+   if(e.done){const k_=ud.pop?(tt-ud.pop)/.45:1;if(k_<1){const f=1+Math.sin(k_*PI)*.06*(1-k_);g.scale.set(1/Math.sqrt(f),f,1/Math.sqrt(f))}else{if(ud.pop)ud.pop=0;g.scale.set(1,1,1)}}if(e.done)lifeUpd(e,tt,dt,fn);if(ud.tur){if(e.d.aim){// the launcher swings round to its target instead of snapping
+    const want=-(e.tang||0);if(ud.va===undefined)ud.va=want;const df=(((want-ud.va)%TAU)+3*PI)%TAU-PI;ud.va+=Math.sign(df)*Math.min(Math.abs(df),dt*9);ud.tur.rotation.y=ud.va}
+   else ud.tur.rotation.y=e.d.range?-e.tang:tt*1.2}continue}
   /* height: aircraft at their altitude (carrier drones also bank), ships on the water (a sub runs submerged: only the sail
      breaks the surface), everything else on the ground under it */
   let y;if(e.d.air){y=altOf(e)+(e.cdA!==undefined?0:Math.sin(tt*2+e.id)*1.6);if(e.d.cdr){g.rotation.order='YXZ';g.rotation.x=clamp(e.bank||0,-.9,.9)}}

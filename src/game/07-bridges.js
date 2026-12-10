@@ -200,8 +200,9 @@ function updBldg(b,dt){const d=b.d,tm=teams[b.team];if(b.hit>0)b.hit-=dt;if(d.ga
  if(b.sabT>time){b.sbF=(b.sbF||0)-dt;if(b.sbF<=0){b.sbF=.22;sparkAt(b)}return}
  if(d.heal&&b.done&&b.rq)updRepairQ(b,dt);
  {const hk=d.heal?1:b.type==='ny'?2:b.type==='af'?3:0;if(hk){b.ht=(b.ht||0)-dt;if(b.ht<=0){b.ht=.5;const R=hk===1?84:hk===2?170:140;for(const u of ents){if(u.dead||u.team!==b.team||u.b||u.pile||u.hp>=u.max)continue;if(!(hk===1?(!u.d.air&&!u.d.nav&&u.d.arm!=='inf'):hk===2?u.d.nav:u.d.air)||hyp(u.x-b.x,u.y-b.y)>R)continue;u.hp=Math.min(u.max,u.hp+u.max*(hk===1?.03:.022));if(rnd()<.6)addFx({k:'heal',x:u.x,y:u.y,t:0,life:.6})}}}}
- if(d.aim){if(b.rcd>0)b.rcd-=dt;if(b.salvoQ){const q=b.salvoQ;q.t-=dt;if(q.t<=0){q.t=.16;q.n--;const sx=b.x+Math.cos(b.tang)*12+(rnd()-.5)*10,sy=b.y+Math.sin(b.tang)*12+(rnd()-.5)*10,tx=clamp(q.x+(rnd()-.5)*110,0,WORLD),ty=clamp(q.y+(rnd()-.5)*110,0,WORLD);
-   projs.push({k:'brk',x:sx,y:sy,id:0,tx,ty,spd:PJS.brk,dmg:d.dmg,wt:'rocket',spl:d.splash,team:b.team,src:b.id,air:false,a:Math.atan2(ty-sy,tx-sx),sm:0,d0:hyp(tx-sx,ty-sy)||1,h0:26,h1:2});addFx({k:'fl',x:sx,y:sy,h:26});sfx('MLRS',b.x,b.y);if(q.n<=0)b.salvoQ=null}}}
+ if(d.aim){if(b.rcd>0)b.rcd-=dt;if(b.salvoQ){const q=b.salvoQ;q.t-=dt;if(q.t<=0){q.t=.16;q.n--;// rockets leave the tubes in order, 1 to 8, then round again
+  const ti=(d.salvo-1-q.n)%RL_TUBE.length,T_=RL_TUBE[ti],ca=Math.cos(b.tang),sa=Math.sin(b.tang);rnd();rnd();const sx=b.x+T_[0]*ca-T_[2]*sa,sy=b.y+T_[0]*sa+T_[2]*ca,th=6+T_[1],tx=clamp(q.x+(rnd()-.5)*110,0,WORLD),ty=clamp(q.y+(rnd()-.5)*110,0,WORLD);
+   projs.push({k:'brk',x:sx,y:sy,id:0,tx,ty,spd:PJS.brk,dmg:d.dmg,wt:'rocket',spl:d.splash,team:b.team,src:b.id,air:false,a:Math.atan2(ty-sy,tx-sx),sm:0,d0:hyp(tx-sx,ty-sy)||1,h0:th,h1:2});addFx({k:'fl',x:sx,y:sy,h:th});sfx('MLRS',b.x,b.y);if(q.n<=0)b.salvoQ=null}}}
  if(d.range){b.cd-=dt;b.scan-=dt;if(tm.low)return;if(b.scan<=0){b.scan=.3;const a=acquire(b,d.range);b.tgt=a?a.id:0}
   const T=b.tgt?byId.get(b.tgt):null;if(T&&!T.dead){b.tang=lerpA(b.tang,Math.atan2(T.y-b.y,T.x-b.x),dt*10);if(b.cd<=0&&edge(b,T)<=d.range*hgB(b,T)){b.cd=d.rof;launch(b,T)}}}
  if(b.queue.length){const ud=D[b.queue[0]];b.prog+=dt*(tm.low?.5:1);if(b.prog>=ud.bt){if(tm.units<CAP){b.prog=0;const k_=b.queue.shift();spawn(b,k_);tm.units++;if(b.team===0)say(D[k_].air?9:D[k_].nav?10:8)}else b.prog=ud.bt}}}

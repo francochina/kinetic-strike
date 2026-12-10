@@ -308,7 +308,11 @@ BLD.rl=(b,u,p)=>{
  B(b,BW.olv,19,7.8,19,6,3.6,4);CY(b,BW.dk,21,11,18,.5,3,{seg:6});
  B(b,'#8d8058',0,5.95,0,6,.2,6);
  CY(u,KC.mt,0,1.6,0,11,3.2,{seg:12});B(u,KC.mt,0,7,0,6,9,12);B(u,p.m,-2,13,0,26,11,18,{rz:.55});B(u,p.d,-2,13,0,8,11.4,18.4,{rz:.55});
- for(const z of[-6.3,-2.1,2.1,6.3])for(const yl of[-2.6,2.6]){const c=Math.cos(.55),s_=Math.sin(.55);B(u,KC.gun,-2+13*c-yl*s_,13+13*s_+yl*c,z,.6,3.6,3.6,{rz:.55})}B(u,KC.teal,-12,12,0,.3,2,3,{glow:1});return[0,6,0]};
+ // eight launch tubes on the front face (rim, dark bore); RL_TUBE gives the same points to the firing code
+ for(const[x,y,z]of RL_TUBE){B(u,'#b9bfc2',x-.1*Math.cos(.55),y-.1*Math.sin(.55),z,.5,3.8,3.8,{rz:.55});B(u,'#0b0c0d',x+.12*Math.cos(.55),y+.12*Math.sin(.55),z,.4,2.7,2.7,{rz:.55})}
+ for(const z of[-8.4,8.4])B(u,p.d,-2+13*Math.cos(.55)-0*Math.sin(.55),13+13*Math.sin(.55),z,.6,11,.8,{rz:.55});B(u,KC.teal,-12,12,0,.3,2,3,{glow:1});return[0,6,0]};
+// Rocket Battery tube mouths in the turret's frame, in firing order: top row left to right, then the bottom row
+const RL_TUBE=(()=>{const c=Math.cos(.55),s=Math.sin(.55),o=[];for(const yl of[2.6,-2.6])for(const z of[-6.3,-2.1,2.1,6.3])o.push([-2+13*c-yl*s,13+13*s+yl*c,z]);return o})();
 
 /* Shipyard: a flooded building dock under a Goliath gantry crane, quays with bollards and fenders, a pier, an
    office with a signal mast, a fabrication hall with an arched roof, a container stack and a harbour crane */
