@@ -8,15 +8,16 @@
    door   {x,y,z,w,h,k}  the doorway: k='roll' rolls up, 'slide' parts sideways
    path   [[x,z],[x,z]]  a ground unit starts at the first point, inside, and drives through the door to the second
    bea    [x,y,z]        amber production beacon
-   smoke  [[x,y,z,'steam'|'smoke']]  plumes; red [[x,y,z]] blinking warning lights; flag [x,y,z,w,h] */
+   smoke  [[x,y,z,'steam'|'smoke']]  plumes; red [[x,y,z]] blinking warning lights; flag [[x,y,z,w,h]] waving flags.
+ The positions follow the models in 15b-buildings.js. */
 const LIFE={
- wf:{door:{x:0,y:10.5,z:24.7,w:42,h:19,k:'roll'},path:[[0,4],[0,34]],bea:[24,21.5,25.4],smoke:[[-32,47,-30,'smoke'],[30,35,-26,'steam']]},
- sc:{door:{x:-12,y:7.5,z:17.5,w:24,h:13,k:'roll'},path:[[-12,-6],[-12,26]],bea:[2,15.5,17.8],smoke:[[-38,14,22,'steam']]},
- bk:{door:{x:-2,y:5,z:12.5,w:8,h:8.5,k:'slide'},path:[[-2,-2],[-2,22]],bea:[4.5,10,12.8],flag:[30.4,25.5,22.5,8,5.4]},
+ wf:{door:{x:0,y:10.5,z:24.7,w:42,h:19,k:'roll'},path:[[0,4],[0,34]],bea:[24,21.5,25.4],smoke:[[-25.5,52.4,-35.5,'smoke'],[38,11.4,-30,'steam']]},
+ sc:{door:{x:-12,y:7.5,z:17.5,w:24,h:13,k:'roll'},path:[[-12,-6],[-12,26]],bea:[2,15.5,17.8]},
+ bk:{door:{x:-2,y:5,z:12.5,w:8,h:8.5,k:'slide'},path:[[-2,-2],[-2,22]],bea:[4.5,10,12.8],flag:[[30.4,25.5,22.5,8,5.4]]},
  af:{door:{x:11.7,y:7.5,z:-30,w:22,h:12,k:'slide',ax:'x'},path:[[-12,-30],[22,-30]],bea:[13,15,-30],red:[[34,40.8,-32]],runway:1},
  ny:{bea:[0,32.5,24],red:[[-36,38.4,-37]],dock:[[0,-12],[0,52]]},
- pp:{smoke:[[-15,22,-8,'steam'],[15,22,-8,'steam']]},
- cc:{red:[[-24,47.4,-22]]},tc:{red:[[18,46.6,-12]]},stc:{red:[[16,39.4,-6.4],[30,41,28]]},sfc:{flag:[30.8,24.6,25.4,7.6,4.8]},rdr:{},
+ pp:{smoke:[[-12,26.4,-10,'steam']]},
+ cc:{red:[[-24,47.4,-22]],flag:[[-35.3,22.4,40,4.6,3.2],[-28.3,22.4,40,4.6,3.2]]},tc:{red:[[18,46.2,-24]]},stc:{red:[[16,40.5,-7.6],[30,41,28]]},sfc:{flag:[[30.8,24.6,25.4,7.6,4.8]]},rdr:{},
 };
 const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);const t=new T3.CanvasTexture(c);t.colorSpace=T3.SRGBColorSpace;return t})();
@@ -40,8 +41,8 @@ function lifeInit(e){const L=LIFE[e.type],V={grp:new T3.Group(),L,open:0,t:0,red
  if(L.bea){const s=new T3.Sprite(GM.amber);s.scale.set(9,9,1);s.position.set(...L.bea);V.grp.add(s);V.bea=s}
  for(const p of L.red||[]){const s=new T3.Sprite(GM.red);s.scale.set(7,7,1);s.position.set(...p);V.grp.add(s);V.red.push(s)}
  if(L.runway)for(const sd of[-1,1])for(let i=0;i<5;i++){const s=new T3.Sprite(GM.teal);s.scale.set(5,5,1);s.position.set(-38+i*19,3,10+sd*27);V.grp.add(s);V.run.push([s,i])}
- if(L.flag){const[fx,fy,fz,fw,fh]=L.flag,q=new T3.PlaneGeometry(fw,fh,8,3);q.translate(fw/2,0,0);const col=teams&&teams[e.team]?teams[e.team].col:'#3d6fa8';
-  const m=new T3.Mesh(q,new T3.MeshStandardMaterial({color:col,side:T3.DoubleSide,roughness:.8}));m.position.set(fx-fw/2,fy,fz);m.castShadow=true;V.grp.add(m);V.flag=m;V.f0=q.attributes.position.array.slice()}
+ V.flags=[];for(const[fx,fy,fz,fw,fh]of L.flag||[]){const q=new T3.PlaneGeometry(fw,fh,8,3);q.translate(fw/2,0,0);const col=teams&&teams[e.team]?PAL[teams[e.team].col].m:'#3d6fa8';
+  const m=new T3.Mesh(q,new T3.MeshStandardMaterial({color:col,side:T3.DoubleSide,roughness:.8}));m.position.set(fx-fw/2,fy,fz);m.castShadow=true;V.grp.add(m);V.flags.push({m,o:q.attributes.position.array.slice(),fw})}
  LIVES.set(e.id,V);return V}
 // called from sync for every finished, visible building
 function lifeUpd(e,tt,dt,fn){const L=LIFE[e.type];if(!L)return;const V=LIVES.get(e.id)||lifeInit(e);V.sf=fn;V.grp.visible=true;V.grp.position.set(e.x,e.bh||0,e.y);V.grp.rotation.y=e.rot||0;
@@ -52,12 +53,12 @@ function lifeUpd(e,tt,dt,fn){const L=LIFE[e.type];if(!L)return;const V=LIVES.get
  if(V.bea){const on=!!q;V.bea.visible=on;if(on)V.bea.material.opacity=.5+.5*Math.max(0,Math.sin(tt*9))}
  for(const s of V.red)s.material.opacity=((tt*.6+e.id*.13)%1)<.18?1:.12;
  for(const[s,i]of V.run)s.material.opacity=((tt*1.6-i*.2)%1+1)%1<.22?1:.08;
- if(V.flag){const a=V.flag.geometry.attributes.position,o=V.f0,fw=L.flag[3];for(let i=0;i<a.count;i++){const x=o[i*3],w=x/fw;a.array[i*3+2]=o[i*3+2]+Math.sin(tt*5-x*.55+e.id)*1.1*w}a.needsUpdate=true}
+ for(const F of V.flags){const a=F.m.geometry.attributes.position,o=F.o;for(let i=0;i<a.count;i++){const x=o[i*3],w=x/F.fw;a.array[i*3+2]=o[i*3+2]+Math.sin(tt*5-x*.55+e.id)*1.1*w}a.needsUpdate=true}
  if(dt>0&&L.smoke&&visAt(e.x,e.y)){V.t-=dt;if(V.t<=0){V.t=.14+Math.random()*.08;const busy=!!q;
   for(const[x,y,z,kd]of L.smoke){if(kd==='smoke'&&!busy&&Math.random()<.6)continue;const p=bLoc(e,x,y,z);
    if(kd==='steam')psS.add(p.x+R1()*2,p.y,p.z+R1()*2,R1()*3+5,11+Math.random()*5,R1()*3,3+Math.random()*.8,7,34,.95,.96,.97,.5);
    else psS.add(p.x,p.y,p.z,R1()*2+6,13+Math.random()*5,R1()*2,2.6+Math.random()*.6,5,24,.3,.3,.32,.62)}}}}
-function lifeTick(fn){for(const[id,V]of LIVES){const e=byId.get(id);if(!e||e.dead){SC.remove(V.grp);if(V.flag){V.flag.geometry.dispose();V.flag.material.dispose()}LIVES.delete(id);continue}if(V.sf!==fn)V.grp.visible=false}}
+function lifeTick(fn){for(const[id,V]of LIVES){const e=byId.get(id);if(!e||e.dead){SC.remove(V.grp);for(const F of V.flags){F.m.geometry.dispose();F.m.material.dispose()}LIVES.delete(id);continue}if(V.sf!==fn)V.grp.visible=false}}
 
 /* a unit leaving its building: for the first moments its drawn position follows an exit path, then eases onto where the
    simulation actually has it (which has been moving towards the rally point all along) */

@@ -62,6 +62,7 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
  if(d.b&&d.gar){B(b,KC.mt,d.w*TS*.3,30,d.h*TS*.3,.7,60,.7);B(b,p.m,d.w*TS*.3+3.6,56,d.h*TS*.3,6.4,4,.3);B(b,p.l,d.w*TS*.3+3.6,56,d.h*TS*.3+.2,2,1.4,.2,{glow:1});return{body:b,tur:null,tp}}
  if(d.b){const w=d.w*TS,dp=d.h*TS,wl=KC.wall;
   B(b,KC.cn2,0,.5,0,w-2,1,dp-2);B(b,KC.cn,0,1.1,0,w-6,1.2,dp-6);
+  if(BLD[t]){tp=BLD[t](b,u,p,w,dp)||tp;return{body:b,tur:u.length?u:null,tp}}
   switch(t){
   case'cc':B(b,wl,-8,15,-8,56,27,48);B(b,p.m,-8,23,-8,56.8,3,48.8);B(b,p.d,-8,29.2,-8,58,1.6,50);B(b,KC.win,-8,12,16.2,42,3.2,.6,{glow:1});B(b,KC.win,-8,18,16.2,42,1.6,.6,{glow:1});
    B(b,wl,29,9.5,8,26,16,44);B(b,p.d,29,18,8,27.4,1.4,45.4);B(b,KC.win,29,10,30.2,18,3,.6,{glow:1});CY(b,p.m,29,19,10,9.5,.5,{seg:16});B(b,KC.wh,29,19.4,10,10,.2,1.6);B(b,KC.wh,29,19.4,10,1.6,.2,10);

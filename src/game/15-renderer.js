@@ -49,7 +49,7 @@ const PAL=[{m:'#4f80ba',d:'#2a4567',l:'#b9daff',h:'#647f9c',v:'#5c6a72',w:'#454f
 const PAL0=PAL.map(o=>({...o})),PALCB=[PAL0[0],{m:'#e69f00',d:'#7a5200',l:'#ffe2a6',h:'#a8864a',v:'#6f6650',w:'#524a3a'},{m:'#e3e5e6',d:'#8a8f93',l:'#ffffff',h:'#b5b9bc',v:'#6c7074',w:'#4c5054'},PAL0[3],{m:'#cc79a7',d:'#6a3456',l:'#f6cfe4',h:'#9c7488',v:'#6c5d66',w:'#4f444b'},PAL0[5]];
 const KC={tr:'#1a1c1e',mt:'#3c4349',gun:'#15171a',gl:'#22394a',wh:'#e9edef',cr:'#d9a23a',cr2:'#9a6c1b',cn:'#8f928d',cn2:'#565a5d',sb:'#a9996b',skin:'#d8ae8a',wall:'#bdb6a3',win:'#9be8ff',teal:'#6dffd8',red:'#ff4a3a',door:'#1b2023'};
 for(const k in D){const d=D[k];const r=Math.max(d.range||0,d.w2&&d.w2.range||0);if(r>0&&!d.gar)d.sight=Math.max(d.sight||0,Math.min(14,Math.ceil(2*r/TS)))}
-const HT={gh11:30,gh21:30,gh12:30,gh22:30,sfc:30,rdr:34,stc:50,cc:46,pp:24,sc:30,bk:24,wf:36,af:36,tc:46,gt:15,sam:17,ny:34,cb:16,rd:22,rl:30};for(const k in HT)D[k].ht=HT[k];
+const HT={gh11:30,gh21:30,gh12:30,gh22:30,sfc:30,rdr:34,stc:50,cc:46,pp:28,sc:30,bk:24,wf:44,af:36,tc:46,gt:15,sam:17,ny:34,cb:16,rd:22,rl:30};for(const k in HT)D[k].ht=HT[k];
 
 
 // warships are drawn about twice the length of a battle tank
