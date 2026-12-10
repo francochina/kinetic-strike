@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Kinetic Strike v7.5</title>
+<title>Kinetic Strike v7.6</title>
 <meta name="description" content="Real-time strategy in your browser: build a base, command tanks, drones, helicopters and warships, and destroy the enemy HQ. Free on phone or PC.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kinetic Strike">
 <meta property="og:title" content="Kinetic Strike · real-time strategy in your browser">
@@ -291,7 +291,7 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
 </head>
 <body>
 <canvas id="g"></canvas><div id="grade"></div><canvas id="hud"></canvas>
-<div id="top"><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><span class="sp"></span><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="setB" class="gl ib" aria-label="Settings"></button><button id="sndT" class="gl ib"></button><button id="spd" class="gl ib wide"></button><span id="ver">v7.5</span><button id="netQ" class="gl">LEAVE</button><button id="pause" class="gl ib"></button></div>
+<div id="top"><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><span class="sp"></span><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="setB" class="gl ib" aria-label="Settings"></button><button id="sndT" class="gl ib"></button><button id="spd" class="gl ib wide"></button><span id="ver">v7.6</span><button id="netQ" class="gl">LEAVE</button><button id="pause" class="gl ib"></button></div>
 <div id="chips"></div><button id="alert" class="gl"></button>
 <div id="cats"></div><div id="tray"></div><div id="pows"></div>
 <canvas id="mm" width="384" height="384"></canvas>
@@ -312,17 +312,17 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
 </svg><small>MODERN COMBINED-ARMS RTS</small><span class="wm"><span>KINETIC</span> <b>STRIKE</b></span></h1>
   <p>Build a base, secure supply, and break the enemy with drones, armour and precision fires.</p>
   <div class="row"><button class="big pri" id="start">PLAY</button><button class="big" id="howB">TUTORIAL</button><button class="big" id="mpB">MULTIPLAYER</button><button class="big" id="xrOpenB">WATCH REPLAY</button><button class="big" id="edB">MAP EDITOR</button><input type="file" id="xrFile" accept=".ksreplay,application/octet-stream,application/gzip" hidden><button class="big" id="fs">FULLSCREEN</button></div>
-  <div class="vtag">v7.5</div>
+  <div class="vtag">v7.6</div>
 </div></div>
 <div class="ov hide" id="mpS"><div class="sbox mpBox">
-  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v7.5</span></div>
+  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v7.6</span></div>
   <div id="mpEntry"><label>Your name<input id="mpName" maxlength="16" placeholder="Player"></label><label>Server<input id="mpUrl" spellcheck="false" placeholder="e.g. nuc.tail1234.ts.net"></label>
    <div class="row"><button class="big pri" id="mpCreate">CREATE ROOM</button><input id="mpJoinCode" maxlength="5" placeholder="CODE" autocapitalize="characters"><button class="big" id="mpJoin">JOIN</button></div></div>
   <div id="mpLobby" class="hide"><div class="mpHead">ROOM <b id="mpCode"></b><span>Share this code with your friends</span></div><label>Map<select id="mpMap"></select></label><div id="mpSlots"></div>
    <div class="row"><button class="big pri" id="mpStart">START BATTLE</button><span id="mpWait" class="hide"></span><button class="big" id="mpLeave">LEAVE ROOM</button></div></div>
   <p id="mpMsg"></p></div></div>
 <div class="ov hide" id="setup"><div class="sbox">
-  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v7.5</span></div>
+  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v7.6</span></div>
   <div class="sgrid">
    <div class="spv"><canvas id="sPrev" width="384" height="384"></canvas><div id="sMapN"></div><div id="sMapD"></div></div>
    <div class="slist" id="sMaps"></div>
@@ -370,12 +370,12 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
   <h1 id="ptitle">PAUSED</h1><p id="ptext"></p>
   <div class="row"><button class="big pri" id="resume">RESUME</button><button class="big" id="restart">NEW BATTLE</button></div>
   <div class="row"><button class="big" id="snd">SOUND: ON</button><button class="big" id="set2">SETTINGS</button><button class="big" id="fs2">FULLSCREEN</button></div>
-  <div class="vtag">KINETIC STRIKE v7.5</div>
+  <div class="vtag">KINETIC STRIKE v7.6</div>
 </div></div>
 
 <script>
 (()=>{'use strict';
-const VERSION='v7.5';
+const VERSION='v7.6';
 const SZ=(()=>{try{const v=+new URLSearchParams(location.search).get('sz');return v===176||v===224?v:128}catch(e){return 128}})(),TEXW=SZ>128?3072:2048;
 const TS=32,MW=SZ,MH=SZ,WORLD=TS*MW,NT=MW*MH,CAP=150,TSC=TEXW/WORLD;
 const $=id=>document.getElementById(id);
@@ -2924,7 +2924,7 @@ const SV=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const PATROL_ICO=SV('<path d="M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4"/><path d="M20 12a8 8 0 0 1-14 5.3"/><path d="M6 21v-4h4"/>');
 const BR_ICO=SV('<path d="M2 17h20"/><path d="M3 17v-3.5c4-4.5 14-4.5 18 0V17"/><path d="M7.5 12.6V17M12 11.5V17M16.5 12.6V17"/>');
    const IC={
- inf:SV('<path d="M3.4 14.2C3.4 8.2 7.4 4.6 12.4 4.6c5.2 0 8.4 4 8.2 10.8"/><path d="M3.4 14.2h3.2l2-3.4h6.2l2 4.6h3.8"/><path d="M8.8 8.3h7.4"/><path d="M6.1 6.9 4.4 5.3"/>'),
+ inf:SV('<path d="M3 18.4C2.4 9.4 7 4 12.8 4c5.4 0 8.8 3.6 8.4 9H12c-1.6 0-2.8.8-3.6 2.4l-1.6 3z"/><path d="M5.6 15.4l1.4-3c.8-1.6 2-2.4 3.6-2.4h8.2"/><rect x="9" y="5.6" width="5.4" height="2.4" rx=".5"/>'),
  veh:SV('<rect x="2.5" y="14" width="19" height="5.4" rx="2.7"/><path d="M5.5 14l1.4-3.2h9.6l1.4 3.2"/><path d="M8.5 10.8V8.2h5.6v4.5"/><path d="M14.1 9.2h7.2"/><circle cx="7" cy="16.7" r=".6"/><circle cx="12" cy="16.7" r=".6"/><circle cx="17" cy="16.7" r=".6"/>'),
  air:SV('<path d="M12 2.4l1.4 6.2 7.8 4.4v2.6l-7.8-1.9-.4 4.7 2.7 2v1.5L12 21l-3.7.9v-1.5l2.7-2-.4-4.7-7.8 1.9V13l7.8-4.4z"/>'),
  nav:SV('<path d="M2.4 14.6h19.2l-2.7 4.4H5.1z"/><path d="M6 14.6v-3h8.6v3"/><path d="M8.6 11.6V8.6h4v3"/><path d="M10.6 8.6V5.2"/><path d="M15.4 13.1h3.4"/><path d="M2 21.6c1.7 0 1.7-.9 3.3-.9s1.7.9 3.3.9 1.7-.9 3.4-.9 1.6.9 3.3.9 1.7-.9 3.3-.9 1.7.9 3.4.9"/>'),
