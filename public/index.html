@@ -3,9 +3,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="copyright" content="© 2026 Kinetic Strike. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Kinetic Strike v7.9</title>
+<title>Kinetic Strike v8.0</title>
 <meta name="description" content="Real-time strategy in your browser: build a base, command tanks, drones, helicopters and warships, and destroy the enemy HQ. Free on phone or PC.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kinetic Strike">
 <meta property="og:title" content="Kinetic Strike · real-time strategy in your browser">
@@ -69,7 +72,7 @@ button{font-family:inherit;color:inherit}
 .bb.ok{background:#22492c;border-color:var(--ok);color:#c9f7d8}.bb.bad{background:#40201c;border-color:#8a3a30;color:#ffc9c1}
 .bb.off{opacity:.4}
 #coach{position:fixed;left:64px;top:110px;z-index:69;max-width:min(360px,calc(100vw - 150px));background:rgba(8,12,15,.94);border:1px solid rgba(255,190,90,.35);border-left:3px solid #ffb84a;border-radius:10px;padding:9px 12px 8px;font-size:12.5px;line-height:1.38;color:#e8eef0;box-shadow:0 8px 30px rgba(0,0,0,.45);opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .3s;pointer-events:none}
-#coach.show{opacity:1;transform:none;pointer-events:auto}#coach.nag{border-left-color:#ff7a3a;animation:cnag 1.2s ease-in-out 2}@keyframes cnag{50%{box-shadow:0 0 0 3px rgba(255,140,60,.45),0 8px 30px rgba(0,0,0,.45)}}
+#coach.show{opacity:1;transform:none;pointer-events:auto;touch-action:none;cursor:grab}#coach.nag{border-left-color:#ff7a3a;animation:cnag 1.2s ease-in-out 2}@keyframes cnag{50%{box-shadow:0 0 0 3px rgba(255,140,60,.45),0 8px 30px rgba(0,0,0,.45)}}
 #coach .ch{display:flex;align-items:center;gap:8px;margin-bottom:4px}#coach .cb{font-size:9.5px;font-weight:800;letter-spacing:.12em;color:#1a1208;background:#ffb84a;border-radius:4px;padding:2px 5px}#coach.nag .cb{background:#ff8a4a}#coach .ct{flex:1;font-size:13px}#coach .cx{background:none;border:0;color:#9aa8ae;font-size:18px;line-height:1;padding:0 2px;cursor:pointer}#coach .cm b{color:#ffd28a}#coach .coff{background:none;border:0;color:#8a989e;font-size:11px;text-decoration:underline;padding:4px 0 0;cursor:pointer}
 .cpulse{animation:cpul 1.1s ease-in-out infinite}@keyframes cpul{50%{box-shadow:0 0 0 3px #ffb84a,0 0 18px rgba(255,184,74,.7)}}
 body.hl #coach,body.xr #coach{display:none!important}
@@ -293,7 +296,7 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
 </head>
 <body>
 <canvas id="g"></canvas><div id="grade"></div><canvas id="hud"></canvas>
-<div id="top"><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><span class="sp"></span><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="setB" class="gl ib" aria-label="Settings"></button><button id="sndT" class="gl ib"></button><button id="spd" class="gl ib wide"></button><span id="ver">v7.9</span><button id="netQ" class="gl">LEAVE</button><button id="pause" class="gl ib"></button></div>
+<div id="top"><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><span class="sp"></span><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="setB" class="gl ib" aria-label="Settings"></button><button id="sndT" class="gl ib"></button><button id="spd" class="gl ib wide"></button><span id="ver">v8.0</span><button id="netQ" class="gl">LEAVE</button><button id="pause" class="gl ib"></button></div>
 <div id="chips"></div><button id="alert" class="gl"></button>
 <div id="cats"></div><div id="tray"></div><div id="pows"></div>
 <canvas id="mm" width="384" height="384"></canvas>
@@ -314,17 +317,17 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
 </svg><small>MODERN COMBINED-ARMS RTS</small><span class="wm"><span>KINETIC</span> <b>STRIKE</b></span></h1>
   <p>Build a base, secure supply, and break the enemy with drones, armour and precision fires.</p>
   <div class="row"><button class="big pri" id="start">PLAY</button><button class="big" id="howB">TUTORIAL</button><button class="big" id="mpB">MULTIPLAYER</button><button class="big" id="xrOpenB">WATCH REPLAY</button><button class="big" id="edB">MAP EDITOR</button><input type="file" id="xrFile" accept=".ksreplay,application/octet-stream,application/gzip" hidden><button class="big" id="fs">FULLSCREEN</button></div>
-  <div class="vtag">v7.9 · © 2026 Kinetic Strike · All rights reserved</div>
+  <div class="vtag">v8.0 · © 2026 Kinetic Strike · All rights reserved</div>
 </div></div>
 <div class="ov hide" id="mpS"><div class="sbox mpBox">
-  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v7.9</span></div>
+  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v8.0</span></div>
   <div id="mpEntry"><label>Your name<input id="mpName" maxlength="16" placeholder="Player"></label><label>Server<input id="mpUrl" spellcheck="false" placeholder="e.g. nuc.tail1234.ts.net"></label>
    <div class="row"><button class="big pri" id="mpCreate">CREATE ROOM</button><input id="mpJoinCode" maxlength="5" placeholder="CODE" autocapitalize="characters"><button class="big" id="mpJoin">JOIN</button></div></div>
   <div id="mpLobby" class="hide"><div class="mpHead">ROOM <b id="mpCode"></b><span>Share this code with your friends</span></div><label>Map<select id="mpMap"></select></label><div id="mpSlots"></div>
    <div class="row"><button class="big pri" id="mpStart">START BATTLE</button><span id="mpWait" class="hide"></span><button class="big" id="mpLeave">LEAVE ROOM</button></div></div>
   <p id="mpMsg"></p></div></div>
 <div class="ov hide" id="setup"><div class="sbox">
-  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v7.9</span></div>
+  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v8.0</span></div>
   <div class="sgrid">
    <div class="spv"><canvas id="sPrev" width="384" height="384"></canvas><div id="sMapN"></div><div id="sMapD"></div></div>
    <div class="slist" id="sMaps"></div>
@@ -372,12 +375,12 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
   <h1 id="ptitle">PAUSED</h1><p id="ptext"></p>
   <div class="row"><button class="big pri" id="resume">RESUME</button><button class="big" id="restart">NEW BATTLE</button></div>
   <div class="row"><button class="big" id="snd">SOUND: ON</button><button class="big" id="set2">SETTINGS</button><button class="big" id="fs2">FULLSCREEN</button></div>
-  <div class="vtag">KINETIC STRIKE v7.9</div>
+  <div class="vtag">KINETIC STRIKE v8.0</div>
 </div></div>
 
 <script>
 (()=>{'use strict';
-const VERSION='v7.9';
+const VERSION='v8.0';
 const SZ=(()=>{try{const v=+new URLSearchParams(location.search).get('sz');return v===176||v===224?v:128}catch(e){return 128}})(),TEXW=SZ>128?3072:2048;
 const TS=32,MW=SZ,MH=SZ,WORLD=TS*MW,NT=MW*MH,CAP=150,TSC=TEXW/WORLD;
 const $=id=>document.getElementById(id);
@@ -2788,7 +2791,7 @@ function hud(){hx.setTransform(dpr,0,0,dpr,0,0);hx.clearRect(0,0,W,H);const pp=p
     if(e.rally)drawRally(e,1)}
    else{if(e.d.air){const t0=w2sA(e.x,e.y,altOf(e)-4);hx.globalAlpha=.4;hx.beginPath();hx.moveTo(t0.x,t0.y);hx.lineTo(c.x,c.y);hx.stroke();hx.globalAlpha=1}}}
   const top=w2s(e.x,e.y,e.b?e.d.ht+6:altOf(e)+(e.d.air?10:e.d.nav?20:12));
-  if(e.b&&!e.done)bar2(top,Math.max(30,e.d.w*TS*.6*pp),e.build/e.d.bt,'#f2b33d');else if(s||(SET.hb==='all'&&!e.pile)||(SET.hb==='dmg'&&e.hp<e.max))bar2(top,e.b?Math.max(30,e.d.w*TS*.6*pp):Math.max(20,e.r*2.2*pp),e.hp/e.max);
+  if(e.b&&!e.done)bar2(top,Math.max(30,e.d.w*TS*.6*pp),e.build/e.d.bt,'#f2b33d');else if((s&&SET.hb!=='dmg')||(SET.hb==='all'&&!e.pile)||(SET.hb==='dmg'&&e.hp<e.max))bar2(top,e.b?Math.max(30,e.d.w*TS*.6*pp):Math.max(20,e.r*2.2*pp),e.hp/e.max);
   if(e.b&&e.sabT>time){const sx=top.x,sy=top.y-14,w=Math.max(30,e.r*2*pp);hx.fillStyle='rgba(30,8,6,.85)';hx.beginPath();hx.arc(sx,sy,8,0,TAU);hx.fill();hx.strokeStyle='#ff6a5a';hx.lineWidth=1.6;hx.stroke();hx.fillStyle='#ffd24a';hx.beginPath();hx.moveTo(sx+1.5,sy-5.5);hx.lineTo(sx-3,sy+.8);hx.lineTo(sx,sy+.8);hx.lineTo(sx-1.5,sy+5.5);hx.lineTo(sx+3,sy-.8);hx.lineTo(sx,sy-.8);hx.closePath();hx.fill();hx.strokeStyle='#ff6a5a';hx.lineWidth=1.8;hx.beginPath();hx.moveTo(sx-6,sy-6);hx.lineTo(sx+6,sy+6);hx.stroke();bar2({x:top.x,y:top.y+(s||e.hp<e.max?6:0)},w,(e.sabT-time)/sabDur(e),'#ff6a5a')}
   if(e.d.dozer&&e.dz>0){const shown=s||e.hp<e.max;bar2({x:top.x,y:top.y+(shown?6:0)},Math.max(22,e.r*2.2*pp),e.dz/(e.ord&&e.ord.pad&&e.ord.q&&!clearable(terr[e.ord.q[0]])?PAD_T:CLR_T),'#ffb347')}
   if(e.d.truck&&e.team===0&&e.cargo>0&&(s||e.st==='load'||e.st==='unload')){const shown=s||e.hp<e.max;bar2({x:top.x,y:top.y+(shown?6:0)},Math.max(20,e.r*2.2*pp),e.cargo/(e.d.carry||150),'#f2b33d')}
@@ -3303,7 +3306,12 @@ const CGEN=[
  {k:'sea',cd:1e9,ok:t=>HAS_SEA&&t.has.wf&&!t.has.ny&&time>240,x:()=>'This map has water. A <b>Shipyard</b> builds warships and the <b>Amphibious Assault Ship</b>, which carries troops and two vehicles to any smooth beach.'},
  {k:'idle',cd:90,ok:t=>time>120&&ents.some(b=>!b.dead&&b.team===0&&b.b&&b.done&&b.d.makes&&b.type!=='sc'&&!b.queue.length),x:()=>'A factory is idle. Keep every factory producing: idle factories are lost time.'}];
 function coachEl(){if(COACH.el)return COACH.el;const d=document.createElement('div');d.id='coach';d.innerHTML='<div class="ch"><span class="cb">TIP</span><b class="ct"></b><button class="cx" aria-label="Close tip">×</button></div><div class="cm"></div><button class="coff">Turn off tips</button>';document.body.appendChild(d);
- d.querySelector('.cx').onclick=()=>{d.classList.remove('show');COACH.t=0};d.querySelector('.coff').onclick=()=>{SET.hint='0';saveSet();try{segSync()}catch(e){}d.classList.remove('show');coachPulse('');toast('Tips are off · turn them back on in Settings')};return COACH.el=d}
+ d.querySelector('.cx').onclick=()=>{d.classList.remove('show');COACH.t=0};
+ {let sw=null;d.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;sw={x:e.clientX,y:e.clientY,id:e.pointerId};try{d.setPointerCapture(e.pointerId)}catch(_){}d.style.transition='none'});
+  d.addEventListener('pointermove',e=>{if(!sw||e.pointerId!==sw.id)return;const dx=e.clientX-sw.x,dy=Math.min(0,e.clientY-sw.y);d.style.transform='translate('+dx+'px,'+dy+'px)';d.style.opacity=String(Math.max(.15,1-Math.hypot(dx,dy)/220))});
+  const end=e=>{if(!sw||e.pointerId!==sw.id)return;const dx=e.clientX-sw.x,dy=Math.min(0,e.clientY-sw.y),far=Math.hypot(dx,dy)>60;sw=null;d.style.transition='';if(!far){d.style.transform='';d.style.opacity='';return}
+   d.style.transform='translate('+dx*3+'px,'+dy*3+'px)';d.style.opacity='0';clearTimeout(COACH.hide);COACH.t=0;coachPulse('');setTimeout(()=>{d.classList.remove('show');d.style.transform='';d.style.opacity=''},300)};
+  d.addEventListener('pointerup',end);d.addEventListener('pointercancel',e=>{sw=null;d.style.transition='';d.style.transform='';d.style.opacity=''})}d.querySelector('.coff').onclick=()=>{SET.hint='0';saveSet();try{segSync()}catch(e){}d.classList.remove('show');coachPulse('');toast('Tips are off · turn them back on in Settings')};return COACH.el=d}
 function coachPulse(c){for(const k in catBtn)if(catBtn[k])catBtn[k].classList.toggle('cpulse',k===c)}
 function coachShow(h,x,c,nag){const d=coachEl();d.querySelector('.ct').innerHTML=h;d.querySelector('.cm').innerHTML=x;d.querySelector('.cb').textContent=nag?'STILL TO DO':'TIP';d.classList.toggle('nag',!!nag);
  try{const ch=$('chips').getBoundingClientRect(),tp=$('top').getBoundingClientRect();d.style.top=Math.round(Math.max(tp.bottom,ch.height?ch.bottom:0)+48)+'px'}catch(e){}
@@ -3776,7 +3784,9 @@ $('mpStart').onclick=()=>mpSend({t:'start'});$('netQ').onclick=()=>{if(confirm('
 if(location.hash==='#mp'){try{const r=JSON.parse(sessionStorage.getItem('ks_mprej')||'null');sessionStorage.removeItem('ks_mprej');history.replaceState(null,'',location.pathname+location.search);if(r&&r.code){mpOpen();$('mpUrl').value=r.url;mpConnect(()=>mpSend({t:'join',code:r.code,rejoin:1}))}}catch(e){}}
 $('hlSkip').onclick=()=>{if(RP){RP.t=RP.end;hlStep(0)}};
 
-function goFS(){try{const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen().catch(()=>toast('Fullscreen is not available here'))}catch(e){}}
+function goFS(){const d=document.documentElement;try{if(document.fullscreenElement||document.webkitFullscreenElement){const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document);return}
+ const f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f){toast('This browser cannot switch to fullscreen',1);return}
+ const p=f.call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(e=>toast('The browser refused fullscreen ('+((e&&e.message)||'no reason given')+')',1))}catch(e){toast('The browser refused fullscreen ('+e.message+')',1)}}
 $('start').onclick=()=>{initAudio();try{AC&&AC.resume()}catch(e){}$('menu').classList.add('hide');$('setup').classList.remove('hide');SETUP.open()};
 $('howB').onclick=()=>{initAudio();TUT.open()};TUT.init();SETUP.init();
 $('fs').onclick=goFS;$('fs2').onclick=goFS;
