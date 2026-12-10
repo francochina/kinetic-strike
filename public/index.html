@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="copyright" content="© 2026 Kinetic Strike. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Kinetic Strike v7.8</title>
+<title>Kinetic Strike v7.9</title>
 <meta name="description" content="Real-time strategy in your browser: build a base, command tanks, drones, helicopters and warships, and destroy the enemy HQ. Free on phone or PC.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kinetic Strike">
 <meta property="og:title" content="Kinetic Strike · real-time strategy in your browser">
@@ -293,7 +293,7 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
 </head>
 <body>
 <canvas id="g"></canvas><div id="grade"></div><canvas id="hud"></canvas>
-<div id="top"><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><span class="sp"></span><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="setB" class="gl ib" aria-label="Settings"></button><button id="sndT" class="gl ib"></button><button id="spd" class="gl ib wide"></button><span id="ver">v7.8</span><button id="netQ" class="gl">LEAVE</button><button id="pause" class="gl ib"></button></div>
+<div id="top"><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><span class="sp"></span><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="setB" class="gl ib" aria-label="Settings"></button><button id="sndT" class="gl ib"></button><button id="spd" class="gl ib wide"></button><span id="ver">v7.9</span><button id="netQ" class="gl">LEAVE</button><button id="pause" class="gl ib"></button></div>
 <div id="chips"></div><button id="alert" class="gl"></button>
 <div id="cats"></div><div id="tray"></div><div id="pows"></div>
 <canvas id="mm" width="384" height="384"></canvas>
@@ -314,17 +314,17 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
 </svg><small>MODERN COMBINED-ARMS RTS</small><span class="wm"><span>KINETIC</span> <b>STRIKE</b></span></h1>
   <p>Build a base, secure supply, and break the enemy with drones, armour and precision fires.</p>
   <div class="row"><button class="big pri" id="start">PLAY</button><button class="big" id="howB">TUTORIAL</button><button class="big" id="mpB">MULTIPLAYER</button><button class="big" id="xrOpenB">WATCH REPLAY</button><button class="big" id="edB">MAP EDITOR</button><input type="file" id="xrFile" accept=".ksreplay,application/octet-stream,application/gzip" hidden><button class="big" id="fs">FULLSCREEN</button></div>
-  <div class="vtag">v7.8 · © 2026 Kinetic Strike · All rights reserved</div>
+  <div class="vtag">v7.9 · © 2026 Kinetic Strike · All rights reserved</div>
 </div></div>
 <div class="ov hide" id="mpS"><div class="sbox mpBox">
-  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v7.8</span></div>
+  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v7.9</span></div>
   <div id="mpEntry"><label>Your name<input id="mpName" maxlength="16" placeholder="Player"></label><label>Server<input id="mpUrl" spellcheck="false" placeholder="e.g. nuc.tail1234.ts.net"></label>
    <div class="row"><button class="big pri" id="mpCreate">CREATE ROOM</button><input id="mpJoinCode" maxlength="5" placeholder="CODE" autocapitalize="characters"><button class="big" id="mpJoin">JOIN</button></div></div>
   <div id="mpLobby" class="hide"><div class="mpHead">ROOM <b id="mpCode"></b><span>Share this code with your friends</span></div><label>Map<select id="mpMap"></select></label><div id="mpSlots"></div>
    <div class="row"><button class="big pri" id="mpStart">START BATTLE</button><span id="mpWait" class="hide"></span><button class="big" id="mpLeave">LEAVE ROOM</button></div></div>
   <p id="mpMsg"></p></div></div>
 <div class="ov hide" id="setup"><div class="sbox">
-  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v7.8</span></div>
+  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v7.9</span></div>
   <div class="sgrid">
    <div class="spv"><canvas id="sPrev" width="384" height="384"></canvas><div id="sMapN"></div><div id="sMapD"></div></div>
    <div class="slist" id="sMaps"></div>
@@ -372,12 +372,12 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
   <h1 id="ptitle">PAUSED</h1><p id="ptext"></p>
   <div class="row"><button class="big pri" id="resume">RESUME</button><button class="big" id="restart">NEW BATTLE</button></div>
   <div class="row"><button class="big" id="snd">SOUND: ON</button><button class="big" id="set2">SETTINGS</button><button class="big" id="fs2">FULLSCREEN</button></div>
-  <div class="vtag">KINETIC STRIKE v7.8</div>
+  <div class="vtag">KINETIC STRIKE v7.9</div>
 </div></div>
 
 <script>
 (()=>{'use strict';
-const VERSION='v7.8';
+const VERSION='v7.9';
 const SZ=(()=>{try{const v=+new URLSearchParams(location.search).get('sz');return v===176||v===224?v:128}catch(e){return 128}})(),TEXW=SZ>128?3072:2048;
 const TS=32,MW=SZ,MH=SZ,WORLD=TS*MW,NT=MW*MH,CAP=150,TSC=TEXW/WORLD;
 const $=id=>document.getElementById(id);
@@ -945,16 +945,16 @@ function deckSpot(m,i){const k=SHIPK.dcs,x=DCS_SLOT[i]*k,c=Math.cos(m.ang),sn=Ma
 function launchDrones(u,T){let n=0;u.bay.forEach((b,i)=>{if(b.st!=='rdy'||n)return;const P=deckSpot(u,i),dr=mk('cdr',u.team,P.x,P.y);dr.mom=u.id;dr.slot=i;dr.ammo=2;dr.ang=u.ang;dr.cdA=P.h;dr.toff=0;dr.hd=u.ang;dr.atkT=T.id;b.st='out';b.id=dr.id;b.land=undefined;n++});if(n)sfx('ui',u.x,u.y)}
 function updBay(u,dt){for(const b of u.bay){if(b.st==='out'){const dr=byId.get(b.id);if(!dr||dr.dead){b.st='rel';b.t=14}}else if(b.st==='rel'){b.t-=dt;if(b.t<=0)b.st='rdy'}}}
 // carrier drone flight: short take-off run, normal attack, then a banked U-turn back, an approach over the bow and a landing on its deck spot
-const CDR_TURN=1.9,CDR_CRUISE=()=>Math.max(58,HMAX+38);
+const CDR_TURN=1.9,CDR_CRUISE=()=>Math.max(58,HMAX+38),cdrFloor=(u,h)=>onWater(u.x,u.y)?h:Math.max(h,Math.min(CDR_CRUISE(),GH(u.x,u.y)+40));
 function cdrFly(u,tx,ty,dt,spd,rate){const want=Math.atan2(ty-u.y,tx-u.x);let da=Math.atan2(Math.sin(want-u.hd),Math.cos(want-u.hd));const st=clamp(da,-rate*dt,rate*dt);u.hd+=st;u.ang=u.hd;u.bank=(u.bank||0)+((dt>0?-st/dt*.42:0)-(u.bank||0))*Math.min(1,dt*6);u.x+=Math.cos(u.hd)*spd*dt;u.y+=Math.sin(u.hd)*spd*dt;u.mv=true;return Math.abs(da)}
 function updCDr(u,dt){const m=byId.get(u.mom);if(!m||m.dead){u.cdA=undefined;if(u.life===undefined)u.life=4;return false}
  if(u.hd===undefined)u.hd=u.ang;
- if(u.toff!==undefined){u.toff+=dt;const k=clamp(u.toff/1.6,0,1),H0=deckSpot(m,u.slot||0).h;u.cdA=H0+(CDR_CRUISE()-H0)*k*k;cdrFly(u,u.x+Math.cos(u.hd)*50,u.y+Math.sin(u.hd)*50,dt,60+115*k,.6);if(k>=1){u.toff=undefined;u.cdA=undefined;const T=byId.get(u.atkT);if(T&&!T.dead)order(u,{t:'atk',id:T.id})}return true}
+ if(u.toff!==undefined){u.toff+=dt;const k=clamp(u.toff/1.6,0,1),H0=deckSpot(m,u.slot||0).h;u.cdA=Math.max(cdrFloor(u,H0),H0+(CDR_CRUISE()-H0)*k*k);cdrFly(u,u.x+Math.cos(u.hd)*50,u.y+Math.sin(u.hd)*50,dt,60+115*k,.6);if(k>=1){u.toff=undefined;u.cdA=undefined;const T=byId.get(u.atkT);if(T&&!T.dead)order(u,{t:'atk',id:T.id})}return true}
  if(!u.ret){if(u.tgt||(u.ord&&u.ord.t==='atk'))u.idl=0;else if((u.idl=(u.idl||0)+dt)>1.2)u.ret=true;if(hyp(u.x-m.x,u.y-m.y)>m.d.range+320)u.ret=true;if(!u.ret){u.hd=u.ang;u.bank=(u.bank||0)*Math.max(0,1-dt*4);return false}}
  u.ord=null;u.tgt=0;u.path=null;const c=Math.cos(m.ang),sn=Math.sin(m.ang),i=u.slot||0,S=deckSpot(m,i);
  if(!u.ph){u.ph='app'}
  if(u.ph==='app'){const ax=m.x+c*m.r*2.6,ay=m.y+sn*m.r*2.6;cdrFly(u,ax,ay,dt,175,CDR_TURN);if(hyp(ax-u.x,ay-u.y)<46)u.ph='fin';return true}
- const d=hyp(S.x-u.x,S.y-u.y),sp=Math.max(55,Math.min(175,d*1.6));cdrFly(u,S.x,S.y,dt,sp,2.6);u.cdA=S.h+(CDR_CRUISE()-S.h)*clamp((d-6)/150,0,1);
+ const d=hyp(S.x-u.x,S.y-u.y),sp=Math.max(55,Math.min(175,d*1.6));cdrFly(u,S.x,S.y,dt,sp,2.6);u.cdA=Math.max(cdrFloor(u,S.h),S.h+(CDR_CRUISE()-S.h)*clamp((d-6)/110,0,1));
  if(d<7){const sl=m.bay.find(b=>b.id===u.id);if(sl){sl.st='rel';sl.t=5;sl.land=time}despawn(u)}
  return true}
 const lerpA=(a,b,t)=>{let d=((b-a+PI)%TAU+TAU)%TAU-PI;return a+d*Math.min(1,t)};
