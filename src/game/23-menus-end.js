@@ -15,7 +15,7 @@ function hlHot(t0,t1){const B=new Map(),G=TS*20;let best=null,bw=0;for(const v o
 function hlStart(rec){const F=REC.fr;if(F.length<2){showEnd();return}say(52,1);
  const t1=F[F.length-1].t,t0=Math.max(F[0].t,t1-20);let fi=0;while(fi<F.length-1&&F[fi+1].t<=t0)fi++;
  RP={t:t0,t0,t1,end:t1+2.2,fi,ei:0,rec:rec&&!!window.MediaRecorder};while(RP.ei<REC.ev.length&&REC.ev[RP.ei][0]<t0)RP.ei++;
- for(const w of WRK)if(w.t<REC.W+3){w.t=99;w.g.visible=false}for(const r of RUB)if(r.t<REC.W+3){r.t=99;r.g.visible=false}crashes.length=0;delayed.length=0;fx.length=0;
+ wrecksClear();for(const r of RUB)if(r.t<REC.W+3){r.t=99;r.g.visible=false}crashes.length=0;delayed.length=0;fx.length=0;
  vis.fill(1);expl.fill(1);sel=[];pings=[];scans=[];const h=hlHot(t0,t1);cam.x=h[0];cam.y=h[1];cam.d=Math.min(620,Math.max(430,cam.d));RP.d0=cam.d;clampCam();
  paused=true;document.body.classList.add('hl');$('pmenu').classList.add('hide');$('endS').classList.add('hide');$('hlO').classList.remove('hide');$('hlW').textContent=stats.win?'VICTORY':'DEFEAT';$('hlRec').style.display=RP.rec?'':'none';
  if(RP.rec)hlRecStart()}

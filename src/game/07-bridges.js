@@ -169,6 +169,9 @@ function updDozer(u,dt){const o=u.ord;
  stepMove(u,dt)}
 // highest thing a low flyer must clear here and up to two tiles ahead: the ground, plus ~24 for the boulders on rock and cliff tiles
 function flyFloor(u){const c=Math.cos(u.ang),s=Math.sin(u.ang);let h=0;for(let k=0;k<3;k++){const x=clamp(u.x+c*k*TS,0,WORLD-1),y=clamp(u.y+s*k*TS,0,WORLD-1),t=terr[tile(y)*MW+tile(x)];h=Math.max(h,GH(x,y)+(t===3||t===9?24:0))}return h}
+// where a hauler unloads at a Logistics Hub: trucks at the main loading door, supply drones over the container yard
+// (local points of the model in 15b-buildings.js). HQ and blocked docks fall back to the nearest side of the building.
+function dockOf(u,s){if(s.type!=='sc'||u.dkF===s.id)return null;const[lx,lz]=u.d.sdr?[30,-9]:[-12,48],r=s.rot||0,c=Math.cos(r),sn=Math.sin(r);return{x:s.x+lx*c+lz*sn,y:s.y-lx*sn+lz*c}}
 function updTruck(u,dt){if(u.d.sdr){const lo=u.st==='load'||u.st==='unload',f=flyFloor(u),hi=Math.max(58,HMAX+38,f+40),tg=lo?Math.max(26,f+20):hi;u.hov=(u.hov||hi)+(tg-(u.hov||hi))*Math.min(1,dt*3)}const o=u.ord;
  if(!o){if(u.idleT===undefined)u.idleT=0;return}
  if(o.t==='move'||o.t==='amove'){if(!u.path){if(u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y)}else u.ord=null}stepMove(u,dt);return}
@@ -177,16 +180,17 @@ function updTruck(u,dt){if(u.d.sdr){const lo=u.st==='load'||u.st==='unload',f=fl
   if(rectDist(u,p)<TS*.95){u.path=null;u.st='load';u.ltm=3}else if(!u.path&&u.rp<=0){(u.d.air?setPath(u,p.x,p.y):pathAdj(u,p));u.rp=1}}
  else if(u.st==='load'){const p=byId.get(o.pile);if(!p||p.dead){u.st=u.cargo>1?'toBase':'toPile';return}
   const CAP_=u.d.carry||150,take=Math.min(50*dt,p.amt,CAP_-u.cargo);u.cargo+=take;p.amt-=take;if(p.amt<=.01)kill(p);if(u.cargo>=CAP_-.01||p.dead){u.cargo=Math.min(CAP_,Math.round(u.cargo));u.st=u.cargo>1?'toBase':'toPile'}}
- else if(u.st==='unload'){const s=nearestOf(u,e=>e.b&&e.team===u.team&&e.done&&(e.type==='sc'||(e.type==='cc'&&!u.d.sdr)));if(!s||rectDist(u,s)>TS*1.6){u.st='toBase';return}
+ else if(u.st==='unload'){const s=nearestOf(u,e=>e.b&&e.team===u.team&&e.done&&(e.type==='sc'||(e.type==='cc'&&!u.d.sdr))),dk=s&&dockOf(u,s);if(!s||(dk?hyp(u.x-dk.x,u.y-dk.y)>TS*1.8:rectDist(u,s)>TS*1.6)){u.st='toBase';return}
   const g=Math.min(u.cargo,100*dt),tm=teams[u.team];u.cargo-=g;u.dlv=(u.dlv||0)+g;tm.money+=g*tm.inc;if(u.team===0&&stats)stats.sup+=g*tm.inc;if(NETS&&NETS.st&&NETS.st[u.team])NETS.st[u.team].sup+=g*tm.inc;if(u.cargo<=.01){u.cargo=0;if(u.team===0)addFx({k:'txt',x:u.x,y:u.y-10,s:'+$'+Math.round(u.dlv*tm.inc),t:0,life:.9});u.dlv=0;u.st='toPile'}}
  else{if(u.noB&&u.rp>0)return;const s=nearestOf(u,e=>e.b&&e.team===u.team&&e.done&&(e.type==='sc'||(e.type==='cc'&&!u.d.sdr)));if(!s){if(!u.noB&&u.team===0)toast('Supply haulers have nowhere to unload · build a Logistics Hub',1);u.noB=1;u.path=null;u.mv=false;u.rp=2;return}u.noB=0;
-  if(rectDist(u,s)<TS*.95){u.path=null;u.st='unload';u.dlv=0}
-  else if(!u.path&&u.rp<=0){(u.d.air?setPath(u,s.x,s.y):pathAdj(u,s));u.rp=1}}
+  const dk=dockOf(u,s);
+  if(dk?hyp(u.x-dk.x,u.y-dk.y)<TS*(u.d.air?.6:.8):rectDist(u,s)<TS*.95){u.path=null;u.st='unload';u.dlv=0}
+  else if(!u.path&&u.rp<=0){if(dk){setPath(u,dk.x,dk.y);if(!u.path&&!u.d.air)u.dkF=s.id}else(u.d.air?setPath(u,s.x,s.y):pathAdj(u,s));u.rp=1}}
  stepMove(u,dt)}
 function spawn(b,k){const d=D[k];let x=b.x,y=b.y;
  if(!d.air){const B=blkOf({d});let tx,ty;if(b.d.coastal){tx=b.tx+1+(b.fx||0)*3;ty=b.ty+1+(b.fy||0)*3}else{tx=b.tx+(b.d.w>>1);ty=b.ty+b.d.h}tx=clamp(tx,0,MW-1);ty=clamp(ty,0,MH-1);
   if(B[ty*MW+tx]){const f=nearFree(tx,ty,(tx+.5)*TS,(ty+.5)*TS,B);if(f){tx=f[0];ty=f[1]}}x=(tx+.5)*TS;y=(ty+.5)*TS}
- const u=mk(k,b.team,x,y);
+ const u=mk(k,b.team,x,y);u.xb=b.id;u.xt=time;b.xt=time;// for the exit animation only (18c-base-life.js)
  if(d.truck){const p=nearestOf(u,e=>e.pile);if(p)order(u,{t:'harv',pile:p.id})}
  else{const r=b.rally||(b.d.coastal?{x:x+(b.fx||0)*(70+rnd()*60)+(rnd()-.5)*60,y:y+(b.fy||0)*(70+rnd()*60)+(rnd()-.5)*60}:{x:x+(teams[b.team].dx<0?-50-rnd()*70:40+rnd()*70),y:y+(teams[b.team].dy>0?50+rnd()*60:20+rnd()*50)});order(u,{t:'move',x:r.x+(rnd()-.5)*30,y:r.y+(rnd()-.5)*30})}
  if(b.team===0){sfx('ok');if(stats)stats.bu++}if(NETS&&NETS.st&&NETS.st[b.team])NETS.st[b.team].bu++;return u}
@@ -196,8 +200,9 @@ function updBldg(b,dt){const d=b.d,tm=teams[b.team];if(b.hit>0)b.hit-=dt;if(d.ga
  if(b.sabT>time){b.sbF=(b.sbF||0)-dt;if(b.sbF<=0){b.sbF=.22;sparkAt(b)}return}
  if(d.heal&&b.done&&b.rq)updRepairQ(b,dt);
  {const hk=d.heal?1:b.type==='ny'?2:b.type==='af'?3:0;if(hk){b.ht=(b.ht||0)-dt;if(b.ht<=0){b.ht=.5;const R=hk===1?84:hk===2?170:140;for(const u of ents){if(u.dead||u.team!==b.team||u.b||u.pile||u.hp>=u.max)continue;if(!(hk===1?(!u.d.air&&!u.d.nav&&u.d.arm!=='inf'):hk===2?u.d.nav:u.d.air)||hyp(u.x-b.x,u.y-b.y)>R)continue;u.hp=Math.min(u.max,u.hp+u.max*(hk===1?.03:.022));if(rnd()<.6)addFx({k:'heal',x:u.x,y:u.y,t:0,life:.6})}}}}
- if(d.aim){if(b.rcd>0)b.rcd-=dt;if(b.salvoQ){const q=b.salvoQ;q.t-=dt;if(q.t<=0){q.t=.16;q.n--;const sx=b.x+Math.cos(b.tang)*12+(rnd()-.5)*10,sy=b.y+Math.sin(b.tang)*12+(rnd()-.5)*10,tx=clamp(q.x+(rnd()-.5)*110,0,WORLD),ty=clamp(q.y+(rnd()-.5)*110,0,WORLD);
-   projs.push({k:'brk',x:sx,y:sy,id:0,tx,ty,spd:PJS.brk,dmg:d.dmg,wt:'rocket',spl:d.splash,team:b.team,src:b.id,air:false,a:Math.atan2(ty-sy,tx-sx),sm:0,d0:hyp(tx-sx,ty-sy)||1,h0:26,h1:2});addFx({k:'fl',x:sx,y:sy,h:26});sfx('MLRS',b.x,b.y);if(q.n<=0)b.salvoQ=null}}}
+ if(d.aim){if(b.rcd>0)b.rcd-=dt;if(b.salvoQ){const q=b.salvoQ;q.t-=dt;if(q.t<=0){q.t=.16;q.n--;// rockets leave the tubes in order, 1 to 8, then round again
+  const ti=(d.salvo-1-q.n)%RL_TUBE.length,T_=RL_TUBE[ti],ca=Math.cos(b.tang),sa=Math.sin(b.tang);rnd();rnd();const sx=b.x+T_[0]*ca-T_[2]*sa,sy=b.y+T_[0]*sa+T_[2]*ca,th=6+T_[1],tx=clamp(q.x+(rnd()-.5)*110,0,WORLD),ty=clamp(q.y+(rnd()-.5)*110,0,WORLD);
+   projs.push({k:'brk',x:sx,y:sy,id:0,tx,ty,spd:PJS.brk,dmg:d.dmg,wt:'rocket',spl:d.splash,team:b.team,src:b.id,air:false,a:Math.atan2(ty-sy,tx-sx),sm:0,d0:hyp(tx-sx,ty-sy)||1,h0:th,h1:2});addFx({k:'fl',x:sx,y:sy,h:th});sfx('MLRS',b.x,b.y);if(q.n<=0)b.salvoQ=null}}}
  if(d.range){b.cd-=dt;b.scan-=dt;if(tm.low)return;if(b.scan<=0){b.scan=.3;const a=acquire(b,d.range);b.tgt=a?a.id:0}
   const T=b.tgt?byId.get(b.tgt):null;if(T&&!T.dead){b.tang=lerpA(b.tang,Math.atan2(T.y-b.y,T.x-b.x),dt*10);if(b.cd<=0&&edge(b,T)<=d.range*hgB(b,T)){b.cd=d.rof;launch(b,T)}}}
  if(b.queue.length){const ud=D[b.queue[0]];b.prog+=dt*(tm.low?.5:1);if(b.prog>=ud.bt){if(tm.units<CAP){b.prog=0;const k_=b.queue.shift();spawn(b,k_);tm.units++;if(b.team===0)say(D[k_].air?9:D[k_].nav?10:8)}else b.prog=ud.bt}}}
