@@ -1202,6 +1202,9 @@ function updDozer(u,dt){const o=u.ord;
  stepMove(u,dt)}
 // highest thing a low flyer must clear here and up to two tiles ahead: the ground, plus ~24 for the boulders on rock and cliff tiles
 function flyFloor(u){const c=Math.cos(u.ang),s=Math.sin(u.ang);let h=0;for(let k=0;k<3;k++){const x=clamp(u.x+c*k*TS,0,WORLD-1),y=clamp(u.y+s*k*TS,0,WORLD-1),t=terr[tile(y)*MW+tile(x)];h=Math.max(h,GH(x,y)+(t===3||t===9?24:0))}return h}
+// where a hauler unloads at a Logistics Hub: trucks at the main loading door, supply drones over the container yard
+// (local points of the model in 15b-buildings.js). HQ and blocked docks fall back to the nearest side of the building.
+function dockOf(u,s){if(s.type!=='sc'||u.dkF===s.id)return null;const[lx,lz]=u.d.sdr?[30,-9]:[-12,48],r=s.rot||0,c=Math.cos(r),sn=Math.sin(r);return{x:s.x+lx*c+lz*sn,y:s.y-lx*sn+lz*c}}
 function updTruck(u,dt){if(u.d.sdr){const lo=u.st==='load'||u.st==='unload',f=flyFloor(u),hi=Math.max(58,HMAX+38,f+40),tg=lo?Math.max(26,f+20):hi;u.hov=(u.hov||hi)+(tg-(u.hov||hi))*Math.min(1,dt*3)}const o=u.ord;
  if(!o){if(u.idleT===undefined)u.idleT=0;return}
  if(o.t==='move'||o.t==='amove'){if(!u.path){if(u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y)}else u.ord=null}stepMove(u,dt);return}
@@ -1210,11 +1213,12 @@ function updTruck(u,dt){if(u.d.sdr){const lo=u.st==='load'||u.st==='unload',f=fl
   if(rectDist(u,p)<TS*.95){u.path=null;u.st='load';u.ltm=3}else if(!u.path&&u.rp<=0){(u.d.air?setPath(u,p.x,p.y):pathAdj(u,p));u.rp=1}}
  else if(u.st==='load'){const p=byId.get(o.pile);if(!p||p.dead){u.st=u.cargo>1?'toBase':'toPile';return}
   const CAP_=u.d.carry||150,take=Math.min(50*dt,p.amt,CAP_-u.cargo);u.cargo+=take;p.amt-=take;if(p.amt<=.01)kill(p);if(u.cargo>=CAP_-.01||p.dead){u.cargo=Math.min(CAP_,Math.round(u.cargo));u.st=u.cargo>1?'toBase':'toPile'}}
- else if(u.st==='unload'){const s=nearestOf(u,e=>e.b&&e.team===u.team&&e.done&&(e.type==='sc'||(e.type==='cc'&&!u.d.sdr)));if(!s||rectDist(u,s)>TS*1.6){u.st='toBase';return}
+ else if(u.st==='unload'){const s=nearestOf(u,e=>e.b&&e.team===u.team&&e.done&&(e.type==='sc'||(e.type==='cc'&&!u.d.sdr))),dk=s&&dockOf(u,s);if(!s||(dk?hyp(u.x-dk.x,u.y-dk.y)>TS*1.8:rectDist(u,s)>TS*1.6)){u.st='toBase';return}
   const g=Math.min(u.cargo,100*dt),tm=teams[u.team];u.cargo-=g;u.dlv=(u.dlv||0)+g;tm.money+=g*tm.inc;if(u.team===0&&stats)stats.sup+=g*tm.inc;if(NETS&&NETS.st&&NETS.st[u.team])NETS.st[u.team].sup+=g*tm.inc;if(u.cargo<=.01){u.cargo=0;if(u.team===0)addFx({k:'txt',x:u.x,y:u.y-10,s:'+$'+Math.round(u.dlv*tm.inc),t:0,life:.9});u.dlv=0;u.st='toPile'}}
  else{if(u.noB&&u.rp>0)return;const s=nearestOf(u,e=>e.b&&e.team===u.team&&e.done&&(e.type==='sc'||(e.type==='cc'&&!u.d.sdr)));if(!s){if(!u.noB&&u.team===0)toast('Supply haulers have nowhere to unload · build a Logistics Hub',1);u.noB=1;u.path=null;u.mv=false;u.rp=2;return}u.noB=0;
-  if(rectDist(u,s)<TS*.95){u.path=null;u.st='unload';u.dlv=0}
-  else if(!u.path&&u.rp<=0){(u.d.air?setPath(u,s.x,s.y):pathAdj(u,s));u.rp=1}}
+  const dk=dockOf(u,s);
+  if(dk?hyp(u.x-dk.x,u.y-dk.y)<TS*(u.d.air?.6:.8):rectDist(u,s)<TS*.95){u.path=null;u.st='unload';u.dlv=0}
+  else if(!u.path&&u.rp<=0){if(dk){setPath(u,dk.x,dk.y);if(!u.path&&!u.d.air)u.dkF=s.id}else(u.d.air?setPath(u,s.x,s.y):pathAdj(u,s));u.rp=1}}
  stepMove(u,dt)}
 function spawn(b,k){const d=D[k];let x=b.x,y=b.y;
  if(!d.air){const B=blkOf({d});let tx,ty;if(b.d.coastal){tx=b.tx+1+(b.fx||0)*3;ty=b.ty+1+(b.fy||0)*3}else{tx=b.tx+(b.d.w>>1);ty=b.ty+b.d.h}tx=clamp(tx,0,MW-1);ty=clamp(ty,0,MH-1);
