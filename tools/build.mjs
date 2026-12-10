@@ -1,10 +1,12 @@
-// Builds the public Netlify copy of Kinetic Strike from public/ into dist/:
-// the game's code is lightly scrambled (minified, local names shortened) and locked to the official
-// web addresses. The readable source in public/ is what gets edited; never edit dist/.
+// Builds the public Netlify copy of Kinetic Strike into dist/:
+// first joins src/ into the readable public/index.html (tools/assemble.mjs), then lightly scrambles the
+// game's code (minified, local names shortened) and locks it to the official web addresses.
+// Edit src/ (the readable source); public/index.html and dist/ are generated.
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { minify } from 'terser';
+import { assemble } from './assemble.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = process.argv[2] || join(root, 'public');
@@ -29,6 +31,7 @@ async function buildHtml(file, lock) {
   return s;
 }
 
+if (!process.argv[2]) console.log('assembled', assemble().bytes, 'bytes into public/index.html');
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(src, out, { recursive: true });

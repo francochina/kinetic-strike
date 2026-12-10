@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<!-- Kinetic Strike © 2026. All rights reserved. Copying, re-hosting or redistributing this game without permission is prohibited. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="copyright" content="© 2026 Kinetic Strike. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Kinetic Strike @VERSION@</title>
+<meta name="description" content="Real-time strategy in your browser: build a base, command tanks, drones, helicopters and warships, and destroy the enemy HQ. Free on phone or PC.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Kinetic Strike">
+<meta property="og:title" content="Kinetic Strike · real-time strategy in your browser">
+<meta property="og:description" content="Build a base, command tanks, drones, helicopters and warships, and destroy the enemy HQ. Free on phone or PC.">
+<meta property="og:image" content="https://kinetic-strike.netlify.app/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0b1216">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2224%22%20fill%3D%22%2310181c%22%2F%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22kgr%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe08a%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23ff9a3a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e2531c%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22kgl%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffb35a%22%20stop-opacity%3D%22.55%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff7a2a%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2266%22%20r%3D%2230%22%20fill%3D%22url%28%23kgl%29%22%2F%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2266%22%20r%3D%2238%22%20fill%3D%22none%22%20stroke%3D%22%23a9bcc6%22%20stroke-opacity%3D%22.6%22%20stroke-width%3D%223%22%2F%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2266%22%20r%3D%2225%22%20fill%3D%22none%22%20stroke%3D%22%23a9bcc6%22%20stroke-opacity%3D%22.35%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%224%205%22%2F%3E%0A%3Cpath%20d%3D%22M60%2020v11M60%20101v11M14%2066h11M95%2066h11%22%20stroke%3D%22%23a9bcc6%22%20stroke-width%3D%223.4%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M116.6%2013.7%2097.8%2034.3M103.4%201.5%2084.6%2022.1M112%202%2092%2024%22%20stroke%3D%22%23ffb35a%22%20stroke-opacity%3D%22.5%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M60%2048%2064.5%2059.5%2077%2057.5%2068%2066%2077%2074.5%2064.5%2072.5%2060%2084%2055.5%2072.5%2043%2074.5%2052%2066%2043%2057.5%2055.5%2059.5Z%22%20fill%3D%22url%28%23kgr%29%22%2F%3E%0A%3Cpath%20d%3D%22M63%2059%2071.6%2054.1%20107.8%2013.7%20104.2%2010.3%2067.2%2050.1Z%22%20fill%3D%22%23eef3f5%22%2F%3E%0A%3Cpath%20d%3D%22M107.8%2013.7%20112.5%2021%20104%2015.5ZM104.2%2010.3%2097%205.5%20102.5%2014Z%22%20fill%3D%22%23c9d4da%22%2F%3E%0A%3C%2Fsvg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
+<style>/*@include style.css*/</style>
+<script src="three.r187.min.js"></script>
+</head>
+<body>
+<canvas id="g"></canvas><div id="grade"></div><canvas id="hud"></canvas>
+<div id="top"><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><span class="sp"></span><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="setB" class="gl ib" aria-label="Settings"></button><button id="sndT" class="gl ib"></button><button id="spd" class="gl ib wide"></button><span id="ver">@VERSION@</span><button id="netQ" class="gl">LEAVE</button><button id="pause" class="gl ib"></button></div>
+<div id="chips"></div><button id="alert" class="gl"></button>
+<div id="cats"></div><div id="tray"></div><div id="pows"></div>
+<canvas id="mm" width="384" height="384"></canvas>
+<div id="ctx"><div id="tabs"></div><div id="info"></div></div>
+<div id="wheel"></div>
+<div id="toast"></div>
+
+<div class="ov" id="menu"><div class="mbg"></div><canvas id="mpos" aria-label="Kinetic Strike poster"></canvas><div class="box">
+  <h1 class="brand"><svg class="logo" viewBox="-3 -6 128 128" aria-hidden="true"><defs><linearGradient id="kgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".55" stop-color="#ff9a3a"/><stop offset="1" stop-color="#e2531c"/></linearGradient><radialGradient id="kgl"><stop offset="0" stop-color="#ffb35a" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/></radialGradient></defs>
+<circle cx="60" cy="66" r="30" fill="url(#kgl)"/>
+<circle cx="60" cy="66" r="38" fill="none" stroke="#a9bcc6" stroke-opacity=".6" stroke-width="3"/>
+<circle cx="60" cy="66" r="25" fill="none" stroke="#a9bcc6" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 5"/>
+<path d="M60 20v11M60 101v11M14 66h11M95 66h11" stroke="#a9bcc6" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M116.6 13.7 97.8 34.3M103.4 1.5 84.6 22.1M112 2 92 24" stroke="#ffb35a" stroke-opacity=".5" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M60 48 64.5 59.5 77 57.5 68 66 77 74.5 64.5 72.5 60 84 55.5 72.5 43 74.5 52 66 43 57.5 55.5 59.5Z" fill="url(#kgr)"/>
+<path d="M63 59 71.6 54.1 107.8 13.7 104.2 10.3 67.2 50.1Z" fill="#eef3f5"/>
+<path d="M107.8 13.7 112.5 21 104 15.5ZM104.2 10.3 97 5.5 102.5 14Z" fill="#c9d4da"/>
+</svg><small>MODERN COMBINED-ARMS RTS</small><span class="wm"><span>KINETIC</span> <b>STRIKE</b></span></h1>
+  <p>Build a base, secure supply, and break the enemy with drones, armour and precision fires.</p>
+  <div class="row"><button class="big pri" id="start">PLAY</button><button class="big" id="howB">TUTORIAL</button><button class="big" id="mpB">MULTIPLAYER</button><button class="big" id="xrOpenB">WATCH REPLAY</button><button class="big" id="edB">MAP EDITOR</button><input type="file" id="xrFile" accept=".ksreplay,application/octet-stream,application/gzip" hidden><button class="big" id="fs">FULLSCREEN</button></div>
+  <div class="vtag">@VERSION@ · © 2026 Kinetic Strike · All rights reserved</div>
+</div></div>
+<div class="ov hide" id="mpS"><div class="sbox mpBox">
+  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">@VERSION@</span></div>
+  <div id="mpEntry"><label>Your name<input id="mpName" maxlength="16" placeholder="Player"></label><label>Server<input id="mpUrl" spellcheck="false" placeholder="e.g. nuc.tail1234.ts.net"></label>
+   <div class="row"><button class="big pri" id="mpCreate">CREATE ROOM</button><input id="mpJoinCode" maxlength="5" placeholder="CODE" autocapitalize="characters"><button class="big" id="mpJoin">JOIN</button></div></div>
+  <div id="mpLobby" class="hide"><div class="mpHead">ROOM <b id="mpCode"></b><span>Share this code with your friends</span></div><label>Map<select id="mpMap"></select></label><div id="mpSlots"></div>
+   <div class="row"><button class="big pri" id="mpStart">START BATTLE</button><span id="mpWait" class="hide"></span><button class="big" id="mpLeave">LEAVE ROOM</button></div></div>
+  <p id="mpMsg"></p></div></div>
+<div class="ov hide" id="setup"><div class="sbox">
+  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">@VERSION@</span></div>
+  <div class="sgrid">
+   <div class="spv"><canvas id="sPrev" width="384" height="384"></canvas><div id="sMapN"></div><div id="sMapD"></div></div>
+   <div class="slist" id="sMaps"></div>
+   <div class="sside"><div class="seg" id="sMode"></div><div id="sModeSub" class="sub"></div><div id="sSlots"></div><button class="big pri" id="sGo">DEPLOY</button></div>
+  </div></div></div>
+<div class="ov hide" id="loadS" style="z-index:60;background:#0b1114"><div style="position:absolute;left:0;right:0;top:46%;text-align:center;font:700 20px system-ui;letter-spacing:.2em;color:#9fe8b4">DEPLOYING…</div></div>
+<div class="ov hide" id="tut"><div class="tbox" id="tutCard">
+  <button class="gl sib tx" id="tutClose" aria-label="Close"></button>
+  <div class="ttabs"><button id="tabC" class="sel">TUTORIAL</button><button id="tabU">UNITS</button></div><div id="tutU" class="hide"></div>
+  <div class="tcv"><canvas id="tutC"></canvas></div>
+  <div class="ttx"><div class="tn" id="tutN"></div><h2 id="tutH"></h2><p id="tutX"></p>
+   <div class="tnav"><button class="big" id="tutPrev">BACK</button><div id="tutDots"></div><button class="big pri" id="tutNext">NEXT</button></div></div>
+</div></div>
+<div id="xrO" class="hide"><div class="xrT"><span class="xrTag">REPLAY</span><span id="xrTi"></span><button class="gl" id="xrX" aria-label="Close replay">✕</button></div><div class="xrB"><button class="gl" id="xrPl">❚❚</button><button class="gl" id="xrSp">1×</button><span id="xrTm">00:00 / 00:00</span><div class="xrS"><div id="xrMk"></div><input type="range" id="xrR" min="0" max="1000" value="0" aria-label="Replay position"></div><div class="xrM"><button class="gl on" id="xrF">FOLLOW</button><button class="gl" id="xrFr">FREE</button></div></div></div>
+<div id="hlO" class="hide"><div class="hlT"><b id="hlW">VICTORY</b><span>BATTLE HIGHLIGHTS</span><i id="hlRec">● REC</i></div><div class="hlBar"><i id="hlP"></i></div><button class="gl" id="hlSkip">SKIP ›</button></div>
+<div class="ov hide" id="endS"><div class="ebox">
+  <h1 id="eTitle">VICTORY</h1>
+  <div class="erow"><video id="eVid" muted playsinline loop></video><div id="eStats"></div></div>
+  <div id="repP" class="hide"><div class="shHead"><b>SHARE REPLAY</b><button class="gl" id="repX">✕</button></div><p id="repW"></p><p id="repL"></p><div class="row"><button class="big pri" id="repLink">SEND LINK</button><button class="big" id="repCopy">COPY LINK</button><button class="big" id="repFile">SEND FILE</button></div></div>
+  <div id="shareP" class="hide"><div class="shHead"><b>SHARE</b><button class="gl" id="shareX">✕</button></div><p id="shareW"></p><div class="row" id="shareL"></div><div class="row"><button class="big" id="shareVid">SAVE VIDEO</button><button class="big" id="shareImg">SAVE PICTURE</button><button class="big" id="shareCopy">COPY TEXT</button></div></div>
+  <div class="row"><button class="big pri" id="eShare">SHARE</button><button class="big" id="eSave">SAVE VIDEO</button><button class="big" id="eAgain">WATCH AGAIN</button><button class="big" id="eFull">WATCH FULL BATTLE</button><button class="big pri" id="eRep">SHARE REPLAY</button><button class="big" id="eMenu">MAIN MENU</button></div>
+</div></div>
+<div class="ov hide" id="smenu"><div class="box sbox">
+  <h1>SETTINGS</h1><p>Saved on this device.</p>
+  <h3 class="sh">Sound</h3>
+  <div class="srow"><label for="sVo">Voice</label><input type="range" id="sVo" min="0" max="100" step="5"><b id="sVoV"></b><button class="tst" id="tVo" aria-label="Test voice">TEST</button></div>
+  <div class="srow"><label for="sFx">Effects</label><input type="range" id="sFx" min="0" max="100" step="5"><b id="sFxV"></b><button class="tst" id="tFx" aria-label="Test effects">TEST</button></div>
+  <div class="srow off"><label for="sMu">Music</label><input type="range" id="sMu" min="0" max="100" step="5"><b id="sMuV"></b><span class="soon">COMING SOON</span></div>
+  <div class="orow"><label>Voice lines</label><div class="sseg" data-k="vf"><button data-v="all">All</button><button data-v="imp">Important</button><button data-v="off">Off</button></div></div>
+  <h3 class="sh">Graphics</h3>
+  <div class="orow"><label>Quality</label><div class="sseg" data-k="q"><button data-v="auto">Auto</button><button data-v="low">Low</button><button data-v="med">Medium</button><button data-v="high">High</button></div></div>
+  <div class="orow"><label>Frame rate</label><div class="sseg" data-k="fps"><button data-v="30">30</button><button data-v="60">60</button><button data-v="0">Max</button></div></div>
+  <h3 class="sh">Controls</h3>
+  <div class="srow"><label for="sCs">Camera speed</label><input type="range" id="sCs" min="50" max="200" step="10"><b id="sCsV"></b><span></span></div>
+  <div class="srow"><label for="sZs">Zoom speed</label><input type="range" id="sZs" min="50" max="200" step="10"><b id="sZsV"></b><span></span></div>
+  <div class="orow"><label>Vibration</label><div class="sseg" data-k="hap"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+  <h3 class="sh">Interface</h3>
+  <div class="orow"><label>Health bars</label><div class="sseg" data-k="hb"><button data-v="dmg">Damaged</button><button data-v="all">Always</button><button data-v="sel">Selected</button></div></div>
+  <div class="orow"><label>Hints and tips</label><div class="sseg" data-k="hint"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+  <div class="orow"><label>Colour-blind colours</label><div class="sseg" data-k="cb"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
+  <p class="snote" id="cbNote">Team colours change from the next battle.</p>
+  <div class="row"><button class="big pri" id="sDone">DONE</button></div>
+</div></div>
+<div class="ov hide" id="pmenu"><div class="box">
+  <h1 id="ptitle">PAUSED</h1><p id="ptext"></p>
+  <div class="row"><button class="big pri" id="resume">RESUME</button><button class="big" id="restart">NEW BATTLE</button></div>
+  <div class="row"><button class="big" id="snd">SOUND: ON</button><button class="big" id="set2">SETTINGS</button><button class="big" id="fs2">FULLSCREEN</button></div>
+  <div class="vtag">KINETIC STRIKE @VERSION@</div>
+</div></div>
+
+<script>/*@include game*/</script>
+</body>
+</html>
