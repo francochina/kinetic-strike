@@ -1,6 +1,7 @@
 [build]
-  publish = "public"
-  command = ""
+  # the public site is built from the readable source in public/: scrambled and locked into dist/
+  publish = "dist"
+  command = "node tools/build.mjs"
 
 [[headers]]
   for = "/vo/*"
