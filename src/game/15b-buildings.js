@@ -172,6 +172,10 @@ BLD.sc=(b,u,p)=>{
  CY(b,'#dfe1dc',38,6.2,22,5,9,{seg:14});CY(b,p.m,38,9.4,22,5.1,1,{seg:14});B(b,BW.mtl2,38,1.9,22,12,.4,12);bdLadder(b,43.2,1.7,22,9);
  B(b,BW.yel,-30,3,27,5,2.6,3.2);B(b,'#2a2e31',-28,6,27,.4,6,3);B(b,BW.dk,-31.2,5.2,27,2.4,.3,3);
  for(const x of[-44,-40])B(b,KC.cr2,x,2.6,26,3.4,1.6,3.4),B(b,KC.cr,x,4.4,26,3,2,3)};
+// chain-link fence between two points: kerb, posts, rails, wire on top
+function bdFence(l,x0,z0,x1,z1){const ax=Math.abs(x1-x0)>Math.abs(z1-z0),L=ax?Math.abs(x1-x0):Math.abs(z1-z0),cx=(x0+x1)/2,cz=(z0+z1)/2,n=Math.max(1,Math.round(L/5.5));
+ B(l,'#bdb8aa',cx,2.1,cz,ax?L:.8,.8,ax?.8:L);for(const y of[4.2,6.4])B(l,'#7d858a',cx,y,cz,ax?L:.22,.22,ax?.22:L);B(l,'#5d6468',cx,5.3,cz,ax?L:.06,2.2,ax?.06:L);B(l,'#30363a',cx,7.1,cz,ax?L:.14,.14,ax?.14:L);
+ for(let i=0;i<=n;i++){const t=i/n;B(l,'#6b7378',x0+(x1-x0)*t,4.5,z0+(z1-z0)*t,.45,5.6,.45)}}
 const bdLadder=(l,x,y,z,h)=>{for(const dz of[-.7,.7])B(l,BW.mtl2,x,y+h/2,z+dz,.2,h,.2);for(let i=1;i<h/1.2;i++)B(l,BW.mtl2,x,y+i*1.2,z,.15,.15,1.4)};
 
 /* Training Center: a two-storey barracks with a pitched team roof and dormers, a mess wing, an obstacle course,
@@ -187,32 +191,35 @@ BLD.bk=(b,u,p)=>{
  for(const[dx,dz]of[[-2.4,-2.4],[2.4,-2.4],[-2.4,2.4],[2.4,2.4]])B(b,BW.wd,-25+dx,9,-24+dz,.8,16,.8);B(b,BW.wd,-25,16.8,-24,7.6,.6,7.6);
  for(const s of[-1,1])B(b,BW.wd,-25,18.4,-24+s*3.6,7.4,2.6,.4),B(b,BW.wd,-25+s*3.6,18.4,-24,.4,2.6,7.4);PR(b,BW.olv,-25,21.2,-24,9,2.6,9);
  // obstacle course on the front yard
- B(b,'#7d7556',2,1.75,23,46,.1,14);for(const x of[-18,-6])B(b,BW.wd,x,3.6,22,.8,3.6,6);
+ B(b,'#7d7556',4,1.75,22,44,.1,12);for(const x of[-18,-6])B(b,BW.wd,x,3.6,22,.8,3.6,6);
  for(const s of[-1,1])B(b,BW.wd,7+s*3,5,23,.5,7.6,.5,{rz:s*.35});B(b,BW.wd,7,8.4,23,1,.5,.5);for(let i=0;i<4;i++)B(b,'#c7b98f',7,4+i*1.1,23.2,4.8-i*1.1,.18,.1);
- for(let i=0;i<4;i++)for(const s of[-1,1])TOR(b,'#1d1f21',13+i*3.2,2.3,23+s*2.4,1.2);B(b,BW.wd,-12,2.6,28,10,.5,.6);
+ for(let i=0;i<4;i++)for(const s of[-1,1])TOR(b,'#1d1f21',13+i*3.2,2.3,22+s*2.4,1.2);
  // range: sandbags and targets
- bdBags(b,-24,24,10,'z',2);bdBags(b,-14,30.5,16,'x',1);
- CY(b,KC.wh,26,15,22,.5,28,{seg:5});bdLamp(b,30,-30,10)};
+ bdBags(b,-24,21,8,'z',2);
+ // perimeter fence with a gate, guard post and lifting barrier (the arm is in LIFE)
+ bdFence(b,-30.5,-30.5,30.5,-30.5);bdFence(b,-30.5,-30.5,-30.5,30.5);bdFence(b,30.5,-30.5,30.5,30.5);bdFence(b,-30.5,30.5,-10,30.5);bdFence(b,6,30.5,30.5,30.5);
+ B(b,BW.con,-14.5,4.6,26.6,5,5.8,5);B(b,BW.gls,-14.5,5.6,29.15,4,2,.2);B(b,BW.gls,-11.95,5.6,26.6,.2,2,3.6);B(b,p.m,-14.5,7.8,26.6,6.4,.7,6.4);B(b,BW.wh,-14.5,8.3,26.6,6,.3,6);
+ CY(b,BW.yel,-9.2,2.6,31.2,.8,2.2,{seg:8});B(b,BW.dk,6.6,2.6,31.2,.8,2,.8); CY(b,KC.wh,26,15,22,.5,28,{seg:5});bdLamp(b,30,-30,10)};
 
-/* Drone Airfield: arched hangar with ribs and a team stripe, a control tower with a slanted glass cab, the runway
-   with threshold stripes and numbers, a heli pad, windsock and fuel bowser */
+/* Drone Airfield: arched hangar facing the runway (new aircraft roll straight out onto the tarmac), a control tower
+   with a slanted glass cab, the runway with threshold stripes, a painted pad in front of the hangar, windsock,
+   fuel bowser and radome */
 BLD.af=(b,u,p)=>{
  B(b,'#474b4e',0,1.5,10,90,1.2,56);for(let i=0;i<5;i++)B(b,KC.wh,-34+i*17,2.2,10,9,.2,1.6);
- for(const s of[-1,1]){B(b,BW.yel,0,2.2,10+s*25,86,.2,1.2);for(let i=0;i<5;i++)B(b,KC.teal,-38+i*19,2.6,10+s*27,1.4,1,1.4,{glow:1})}
+ for(const s of[-1,1]){B(b,BW.yel,0,2.2,10+s*25,86,.2,1.2);for(let i=0;i<5;i++)if(!(s<0&&i===1))B(b,KC.teal,-38+i*19,2.6,10+s*27,1.4,1,1.4,{glow:1})}
  for(let i=0;i<6;i++)B(b,KC.wh,40,2.2,-2+i*4.8,5,.2,2.2);for(let i=0;i<6;i++)B(b,KC.wh,-40.5,2.2,-2+i*4.8,5,.2,2.2);
- // hangar
- B(b,BW.cnd,-16,2.3,-30,56,1.2,32);ARC(b,BW.rf,-16,2.6,-30,54,15,31);for(let i=0;i<8;i++)ARC(b,BW.rf2,-41+i*7.2,2.62,-30,.7,15.25,31.6);
- ARC(b,p.m,-16,2.7,-30,54.4,15.3,9);B(b,BW.cnd,11.2,9,-30,.8,13,30);B(b,KC.door,11.3,1.5+6,-30,.8,12,22);B(b,p.d,11.5,14.6,-30,.5,1.6,22);
- for(const z of[-16,-44])B(b,BW.cnd,-16,4.6,z,56,3.6,.6);
+ CY(b,KC.wh,-24,2.15,-6,6.2,.08,{seg:20});CY(b,'#474b4e',-24,2.18,-6,5.4,.08,{seg:20});for(const dx of[-1.8,1.8])B(b,KC.wh,-24+dx,2.24,-6,.9,.06,5);B(b,KC.wh,-24,2.24,-6,3.6,.06,.9);
+ // hangar: door on the runway side
+ B(b,BW.cnd,-24,2.3,-32,34,1.2,31);ARC(b,BW.rf,-24,2.6,-32,30,16,32,{ry:PI/2});for(let i=0;i<6;i++)ARC(b,BW.rf2,-24,2.62,-45+i*5.2,.7,16.25,32.6,{ry:PI/2});
+ ARC(b,p.m,-24,2.7,-32,30.4,16.3,9,{ry:PI/2});B(b,KC.door,-24,7,-16.75,20,11,.6);B(b,p.d,-24,13.3,-16.6,22,1.4,.6);for(const s of[-1,1])B(b,BW.yel,-24+s*10.6,7,-16.5,1,11,.8);
  // control tower
  CY(b,BW.con,34,14,-32,4.6,26,{seg:8,top:.82});CY(b,p.m,34,27.2,-32,4.4,.8,{seg:8});CY(b,BW.gls,34,30,-32,5.6,4.8,{seg:8,top:1.28});
  CY(b,'#d9dbd6',34,33.1,-32,7.6,1.4,{seg:8,top:.8});bdDish(b,32,35,-30,1.8,0,.6);CY(b,KC.mt,34,37,-32,.5,7,{seg:5});B(b,KC.red,34,40.8,-32,1.4,1.4,1.4,{glow:1});
  B(b,BW.con2,34,4.6,-24,10,5.8,6);B(b,KC.door,34,3.8,-20.9,3,4,.3);
- // heli pad, windsock, fuel bowser, radome
- B(b,p.h,-22,3.6,12,16,2,2.2);B(b,p.m,-23,3.9,12,3,.4,24);B(b,p.m,-29.5,4.6,12,2,2,5);
+ // windsock, fuel bowser, radome
  CY(b,KC.wh,44,7,-44,.25,12,{seg:4});CY(b,'#ff8a2a',41.6,12.4,-44,1,4.6,{ax:'x',seg:8,top:.55});
- B(b,BW.mtl2,22,3.6,-14,10,2.6,4.4);CY(b,'#dfe1dc',21,5.6,-14,2.2,7,{ax:'x',seg:10});B(b,'#5e6a55',27.6,5.4,-14,3,3.6,4.2);for(const x of[18,25])for(const s of[-1,1])CY(b,'#1b1d1f',x,1.9+.6,-14+s*2.3,1.3,.9,{ax:'z',seg:8});
- CY(b,BW.cnd,-42,3,-8,3.6,2.4,{seg:10});ICO(b,BW.wh,-42,7,-8,3.8,3.8,3.8)};
+ B(b,BW.mtl2,12,3.6,-28,10,2.6,4.4);CY(b,'#dfe1dc',11,5.6,-28,2.2,7,{ax:'x',seg:10});B(b,'#5e6a55',17.6,5.4,-28,3,3.6,4.2);for(const x of[8,15])for(const s of[-1,1])CY(b,'#1b1d1f',x,1.9+.6,-28+s*2.3,1.3,.9,{ax:'z',seg:8});
+ CY(b,BW.cnd,-1,3,-40,3.6,2.4,{seg:10});ICO(b,BW.wh,-1,7,-40,3.8,3.8,3.8);bdLamp(b,4,-46,10)};
 
 /* Research Lab: a white podium with a louvred glass front and a planted roof terrace, a skewed upper laboratory
    with solar panels, a tall glass atrium carrying the scanning dish (the turret), cryo tanks and a lattice mast */
@@ -274,7 +281,8 @@ BLD.stc=(b,u,p)=>{
  CY(b,BW.cnd,-26,3.7,-22,10,4,{seg:6});CY(b,p.m,-26,5.4,-22,10.1,.8,{seg:6});const rd=[];for(let k=-3;k<=6;k++){const t=k*PI/12;rd.push([11*Math.cos(t),11*Math.sin(t)])}rd.push([0,11]);
  bdLathe(b,'#eef1f2',rd,-26,13.2,-22,16);B(b,KC.teal,-26,6,-12.6,4,1,.4,{glow:1});
  // mast, uplink dishes, cable trays
- bdMast(b,'#59626a',30,28,1.7,38,5,1.4,6.4);CY(b,'#eef1f2',24,20,28,2.6,34,{seg:10});ICO(b,'#eef1f2',24,37.5,28,2.6,3.6,2.6);B(b,KC.red,30,41,28,1.6,1.6,1.6,{glow:1});
+ bdMast(b,'#59626a',39,39,1.7,52,6.4,1.5,6.5);for(const s_ of[-1,1])B(b,BW.mtl2,39+s_*2.6,1.9,39,1.4,.6,1.4),B(b,BW.mtl2,39,1.9,39+s_*2.6,1.4,.6,1.4);CY(b,KC.mt,39,56,39,.3,4.6,{seg:4});B(b,KC.red,39,58.6,39,1.6,1.6,1.6,{glow:1});for(const y of[22,36])bdDish(b,40.6,y,39,2.4,-PI/2,.3);
+ CY(b,'#eef1f2',28,18,40,2.4,30,{seg:10});ICO(b,'#eef1f2',28,33.6,40,2.4,3.2,2.4);
  for(const z of[-40,-30])B(b,BW.cnd,42,2.4,z,7,1.4,7),bdDish(b,42,7,z,4.4,PI,.75),CY(b,BW.mtl2,42,4,z,.6,4,{seg:6});
  B(b,BW.mtl2,0,2.4,4,4,1,40);B(b,BW.mtl2,-12,2.4,-16,24,1,3)};
 
