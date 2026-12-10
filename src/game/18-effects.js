@@ -151,7 +151,7 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
     g.scale.set(1,.05+.95*sc,1);ud.bld=1;bldScaf(e,sc,dt,fn)}
    else if(ud.bld){ud.bld=0;ud.pop=tt;if(dt>0&&visAt(e.x,e.y)){const w=e.d.w*TS,h=e.d.h*TS;for(let k=0;k<18;k++){const a=k/18*TAU,c=Math.cos(a),sn=Math.sin(a);psS.add(e.x+c*w*.55,3+(e.bh||0),e.y+sn*h*.55,c*26,6+Math.random()*6,sn*26,1.1+Math.random()*.5,8,26,.78,.74,.66,.4)}}}
    if(e.done){const k_=ud.pop?(tt-ud.pop)/.45:1;if(k_<1){const f=1+Math.sin(k_*PI)*.06*(1-k_);g.scale.set(1/Math.sqrt(f),f,1/Math.sqrt(f))}else{if(ud.pop)ud.pop=0;g.scale.set(1,1,1)}}if(ud.tur)ud.tur.rotation.y=e.d.range||e.d.aim?-e.tang:tt*1.2;continue}
-  let y=0;if(e.d.air)y=altOf(e)+(e.cdA!==undefined?0:Math.sin(tt*2+e.id)*1.6);if(e.d.cdr){g.rotation.order='YXZ';g.rotation.x=clamp(e.bank||0,-.9,.9)}else if(e.d.nav)y=(e.d.sub?-3.2:0)+Math.sin(tt*1.5+e.id)*.6;else{y=e.gh||0;}
+  let y=0;if(e.d.air)y=altOf(e)+(e.cdA!==undefined?0:Math.sin(tt*2+e.id)*1.6);if(e.d.cdr){g.rotation.order='YXZ';g.rotation.x=clamp(e.bank||0,-.9,.9)}else if(e.d.nav)y=(e.d.sub?-9.5:0)+Math.sin(tt*1.5+e.id)*.6;// a sub runs submerged: only the sail breaks the surfaceelse{y=e.gh||0;}
   g.position.set(e.x,y,e.y);g.rotation.y=-e.ang;
   if(!e.d.air&&!e.d.nav){let pt=0,rl=0;if(e.d.arm!=='inf'&&HMAX&&(e.gh||0)-GH(e.x,e.y)<1){const c=Math.cos(e.ang),sn=Math.sin(e.ang),d=Math.max(9,e.r*.85),h0=GH(e.x,e.y),
      hs=(px,py)=>{const ti=tile(clamp(py,0,WORLD-1))*MW+tile(clamp(px,0,WORLD-1));return terr[ti]===9?h0:GH(px,py)};

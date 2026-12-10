@@ -120,7 +120,7 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
    B(b,A2,-2.35,10.6,0,1.6,3.8,4.4);B(b,JT,-3.2,10.6,0,.2,2.6,3.2);for(const z of[-1.2,0,1.2])B(b,KC.teal,-3.32,11.4,z,.12,.9,.5,{glow:1});break}
  case'sdr':B(b,HV,0,0,0,7.4,2.2,5.4);B(b,HW,0,1.45,0,5.2,.8,3.8);B(b,'#1d2a33',3.6,.2,0,.3,1.2,2.4);B(b,p.m,0,1.9,0,3.2,.15,2.2);
    for(const r_ of[.785,-.785])B(b,DK,0,.6,0,17,.7,1,{ry:r_});
-   for(const[x,z]of[[6,6],[6,-6],[-6,6],[-6,-6]]){CY(b,DK,x,1.1,z,1.1,1.4,{seg:8});TOR(b,'#1c1f22',x,2,z,3.9);CY(b,'#cfd5d9',x,2,z,3.85,.06,{seg:18,blur:1});for(const a of[0,PI/2])B(b,'#2a2f33',x,2.05,z,7.4,.05,.55,{ry:a+x*.07+z*.05,blur:1});CY(b,'#4a5056',x,2.12,z,.5,.3,{seg:6})}
+   for(const[x,z]of[[6,6],[6,-6],[-6,6],[-6,-6]]){CY(b,DK,x,1.1,z,1.1,1.4,{seg:8});TOR(b,'#111416',x,2,z,3.9);CY(b,'#3c4246',x,2,z,3.8,.06,{seg:18,blur:1});CY(b,'#4a5056',x,2.12,z,.5,.3,{seg:6})}
    B(b,'#7dff9a',6.6,.9,6.6,.5,.5,.5,{glow:1});B(b,'#ff5a4a',6.6,.9,-6.6,.5,.5,.5,{glow:1});for(const z of[-2.4,2.4])B(b,DK,0,-1.9,z,6.4,.4,.4);for(const x of[-2.2,2.2])for(const z of[-2.4,2.4])B(b,DK,x,-1.1,z,.3,1.6,.3);
    kit={crate:[]};B(kit.crate,'#cdbb8c',0,-11.5,0,.22,19,.22);B(kit.crate,DK,0,-2.2,0,1.4,.6,1.4);for(const[x,z]of[[1.6,1.6],[1.6,-1.6],[-1.6,1.6],[-1.6,-1.6]])B(kit.crate,'#cdbb8c',x*.5,-21.6,z*.5,.12,2.4,.12,{rz:x*.12,rx:-z*.12});B(kit.crate,KC.cr,0,-24.5,0,5,4.4,5);B(kit.crate,'#5c3d08',0,-24.5,0,5.3,.6,5.3);B(kit.crate,'#5c3d08',0,-24.5,0,.6,4.6,5.3);break;
  case'rifle':for(const[x,z]of ICN?[[0,0]]:[[4,0],[-4,-5.5],[-4,5.5]])sol(b,x,z);break;
@@ -251,7 +251,7 @@ function batGeo(b,g){let id=b.userData.geo.get(g);if(id!==undefined)return id;co
  if(b.unusedVertexCount<n){const nv=Math.max(b.userData.mv*2,b.userData.mv+n*2);b.setGeometrySize(nv,0);b.userData.mv=nv}
  id=b.addGeometry(g);b.userData.geo.set(g,id);return id}
 function batInst(b,gid){try{return b.addInstance(gid)}catch(e){const ni=b.userData.mi*2;b.setInstanceCount(ni);b.userData.mi=ni;return b.addInstance(gid)}}
-function batReg(o){const recs=[];o.traverse(m=>{if(!m.isMesh)return;const b=m.material===MATG?BG:BL;m.layers.set(1);const r={b,id:batInst(b,batGeo(b,m.geometry)),f:0,v:1};m.userData.br=r;recs.push(r)});o.userData.recs=recs;BAT.models.add(o)}
+function batReg(o){const recs=[];o.traverse(m=>{if(!m.isMesh||m.material===MATB)return;const b=m.material===MATG?BG:BL;m.layers.set(1);const r={b,id:batInst(b,batGeo(b,m.geometry)),f:0,v:1};m.userData.br=r;recs.push(r)});o.userData.recs=recs;BAT.models.add(o)}
 function batSync(){const fr=++BAT.fr;entRoot.updateMatrixWorld(true);
  for(const o of entRoot.children)if(!o.userData.recs)batReg(o);
  entRoot.traverseVisible(m=>{const r=m.userData.br;if(!r)return;r.b.setMatrixAt(r.id,m.matrixWorld);r.f=fr;if(!r.v){r.b.setVisibleAt(r.id,true);r.v=1}});

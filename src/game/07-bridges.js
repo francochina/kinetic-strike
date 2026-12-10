@@ -167,7 +167,9 @@ function updDozer(u,dt){const o=u.ord;
   if(best){if(best[0]===tile(u.x)&&best[1]===tile(u.y)){u.path=null}else setPath(u,(best[0]+.5)*TS,(best[1]+.5)*TS)}
   if(!best||(!u.path&&!(best[0]===tile(u.x)&&best[1]===tile(u.y)))){o.fail=(o.fail||0)+1;if(o.fail>4){const j=o.q.shift();o.rot=(o.rot||0)+1;if(o.rot<=CLR_MAX*2)o.q.push(j);o.fail=0}}}
  stepMove(u,dt)}
-function updTruck(u,dt){if(u.d.sdr){const lo=u.st==='load'||u.st==='unload',hi=Math.max(58,HMAX+38),tg=lo?Math.max(26,HMAX+16):hi;u.hov=(u.hov||hi)+(tg-(u.hov||hi))*Math.min(1,dt*3)}const o=u.ord;
+// highest thing a low flyer must clear here and up to two tiles ahead: the ground, plus ~24 for the boulders on rock and cliff tiles
+function flyFloor(u){const c=Math.cos(u.ang),s=Math.sin(u.ang);let h=0;for(let k=0;k<3;k++){const x=clamp(u.x+c*k*TS,0,WORLD-1),y=clamp(u.y+s*k*TS,0,WORLD-1),t=terr[tile(y)*MW+tile(x)];h=Math.max(h,GH(x,y)+(t===3||t===9?24:0))}return h}
+function updTruck(u,dt){if(u.d.sdr){const lo=u.st==='load'||u.st==='unload',f=flyFloor(u),hi=Math.max(58,HMAX+38,f+40),tg=lo?Math.max(26,f+20):hi;u.hov=(u.hov||hi)+(tg-(u.hov||hi))*Math.min(1,dt*3)}const o=u.ord;
  if(!o){if(u.idleT===undefined)u.idleT=0;return}
  if(o.t==='move'||o.t==='amove'){if(!u.path){if(u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y)}else u.ord=null}stepMove(u,dt);return}
  if(o.t!=='harv'){u.ord=null;return}

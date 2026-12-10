@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="copyright" content="© 2026 Kinetic Strike. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Kinetic Strike v8.1</title>
+<title>Kinetic Strike v8.2</title>
 <meta name="description" content="Real-time strategy in your browser: build a base, command tanks, drones, helicopters and warships, and destroy the enemy HQ. Free on phone or PC.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kinetic Strike">
 <meta property="og:title" content="Kinetic Strike · real-time strategy in your browser">
@@ -185,7 +185,7 @@ canvas#hud{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;dis
 #chips{top:calc(48px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));gap:6px}
 .chip{width:42px;height:40px;font-size:15px;display:flex;align-items:center;justify-content:center}.chip.ico svg{width:21px;height:21px}
 #alert{top:calc(48px + env(safe-area-inset-top));right:calc(58px + env(safe-area-inset-right));height:40px;align-items:center;gap:5px;font-size:12px}#alert svg{width:18px;height:18px}
-#chips .chip.plus{position:absolute;left:0;top:45px;height:30px;width:40px;font-size:12px}
+#chips .chip.plus{position:absolute;left:0;top:45px;height:38px;width:42px;font-size:17px;font-weight:700}
 #cats{position:fixed;left:calc(8px + env(safe-area-inset-left));top:calc(130px + env(safe-area-inset-top));bottom:calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;gap:6px;z-index:5;pointer-events:none}
 .cat{position:relative;width:64px;flex:0 1 54px;max-height:58px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;font-size:10px;letter-spacing:.03em;pointer-events:auto;overflow:hidden}
 .cat svg{width:24px;height:24px}.cat.on{border-color:var(--acc);color:var(--acc);background:rgba(70,52,12,.45)}.cat.dim>svg,.cat.dim>span{opacity:.42}
@@ -203,7 +203,7 @@ canvas#hud{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;dis
 @media (max-height:400px){#cats{gap:4px}#cats .cat{min-height:37px}.cat{min-height:40px}.cat span{font-size:9px}#mm{width:118px;height:118px}#pows{bottom:calc(134px + env(safe-area-inset-bottom))}.pw.gl{height:36px}#ctx{right:calc(138px + env(safe-area-inset-right))}}
 @media (max-width:820px){#top #pwr i{display:none}}
 @media (max-width:520px){#top .lw{display:none}#top{gap:6px;font-size:12.5px}#top>span{gap:4px}#top i svg{width:17px;height:17px}#top .ib{min-width:32px;height:30px;padding:0 5px}#top .ib.wide{min-width:44px;font-size:11px}#pwr i,#top #clock{display:none}#ver{font-size:10px}
- #chips{gap:4px}.chip{width:35px;height:36px;font-size:13px}#fsb{height:36px;min-width:36px}#alert{top:calc(92px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right))}
+ #chips{gap:4px}.chip{width:35px;height:36px;font-size:13px}#chips .chip.plus{width:35px;height:34px;font-size:15px}#fsb{height:36px;min-width:36px}#alert{top:calc(92px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right))}
  #cats{top:calc(92px + env(safe-area-inset-top))}.cat{width:58px}#tray{left:calc(72px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right))}
  #mm{width:112px;height:112px}#pows{bottom:calc(128px + env(safe-area-inset-bottom))}.pw.gl{width:60px}#ctx{left:calc(72px + env(safe-area-inset-left));right:calc(128px + env(safe-area-inset-right))}#info{display:none}}
 
@@ -296,7 +296,7 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
 </head>
 <body>
 <canvas id="g"></canvas><div id="grade"></div><canvas id="hud"></canvas>
-<div id="top"><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><span class="sp"></span><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="setB" class="gl ib" aria-label="Settings"></button><button id="sndT" class="gl ib"></button><button id="spd" class="gl ib wide"></button><span id="ver">v8.1</span><button id="netQ" class="gl">LEAVE</button><button id="pause" class="gl ib"></button></div>
+<div id="top"><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><span class="sp"></span><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="setB" class="gl ib" aria-label="Settings"></button><button id="sndT" class="gl ib"></button><button id="spd" class="gl ib wide"></button><span id="ver">v8.2</span><button id="netQ" class="gl">LEAVE</button><button id="pause" class="gl ib"></button></div>
 <div id="chips"></div><button id="alert" class="gl"></button>
 <div id="cats"></div><div id="tray"></div><div id="pows"></div>
 <canvas id="mm" width="384" height="384"></canvas>
@@ -317,17 +317,17 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
 </svg><small>MODERN COMBINED-ARMS RTS</small><span class="wm"><span>KINETIC</span> <b>STRIKE</b></span></h1>
   <p>Build a base, secure supply, and break the enemy with drones, armour and precision fires.</p>
   <div class="row"><button class="big pri" id="start">PLAY</button><button class="big" id="howB">TUTORIAL</button><button class="big" id="mpB">MULTIPLAYER</button><button class="big" id="xrOpenB">WATCH REPLAY</button><button class="big" id="edB">MAP EDITOR</button><input type="file" id="xrFile" accept=".ksreplay,application/octet-stream,application/gzip" hidden><button class="big" id="fs">FULLSCREEN</button></div>
-  <div class="vtag">v8.1 · © 2026 Kinetic Strike · All rights reserved</div>
+  <div class="vtag">v8.2 · © 2026 Kinetic Strike · All rights reserved</div>
 </div></div>
 <div class="ov hide" id="mpS"><div class="sbox mpBox">
-  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v8.1</span></div>
+  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v8.2</span></div>
   <div id="mpEntry"><label>Your name<input id="mpName" maxlength="16" placeholder="Player"></label><label>Server<input id="mpUrl" spellcheck="false" placeholder="e.g. nuc.tail1234.ts.net"></label>
    <div class="row"><button class="big pri" id="mpCreate">CREATE ROOM</button><input id="mpJoinCode" maxlength="5" placeholder="CODE" autocapitalize="characters"><button class="big" id="mpJoin">JOIN</button></div></div>
   <div id="mpLobby" class="hide"><div class="mpHead">ROOM <b id="mpCode"></b><span>Share this code with your friends</span></div><label>Map<select id="mpMap"></select></label><div id="mpSlots"></div>
    <div class="row"><button class="big pri" id="mpStart">START BATTLE</button><span id="mpWait" class="hide"></span><button class="big" id="mpLeave">LEAVE ROOM</button></div></div>
   <p id="mpMsg"></p></div></div>
 <div class="ov hide" id="setup"><div class="sbox">
-  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v8.1</span></div>
+  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v8.2</span></div>
   <div class="sgrid">
    <div class="spv"><canvas id="sPrev" width="384" height="384"></canvas><div id="sMapN"></div><div id="sMapD"></div></div>
    <div class="slist" id="sMaps"></div>
@@ -375,12 +375,12 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
   <h1 id="ptitle">PAUSED</h1><p id="ptext"></p>
   <div class="row"><button class="big pri" id="resume">RESUME</button><button class="big" id="restart">NEW BATTLE</button></div>
   <div class="row"><button class="big" id="snd">SOUND: ON</button><button class="big" id="set2">SETTINGS</button><button class="big" id="fs2">FULLSCREEN</button></div>
-  <div class="vtag">KINETIC STRIKE v8.1</div>
+  <div class="vtag">KINETIC STRIKE v8.2</div>
 </div></div>
 
 <script>
 (()=>{'use strict';
-const VERSION='v8.1';
+const VERSION='v8.2';
 const SZ=(()=>{try{const v=+new URLSearchParams(location.search).get('sz');return v===176||v===224?v:128}catch(e){return 128}})(),TEXW=SZ>128?3072:2048;
 const TS=32,MW=SZ,MH=SZ,WORLD=TS*MW,NT=MW*MH,CAP=150,TSC=TEXW/WORLD;
 const $=id=>document.getElementById(id);
@@ -1197,7 +1197,9 @@ function updDozer(u,dt){const o=u.ord;
   if(best){if(best[0]===tile(u.x)&&best[1]===tile(u.y)){u.path=null}else setPath(u,(best[0]+.5)*TS,(best[1]+.5)*TS)}
   if(!best||(!u.path&&!(best[0]===tile(u.x)&&best[1]===tile(u.y)))){o.fail=(o.fail||0)+1;if(o.fail>4){const j=o.q.shift();o.rot=(o.rot||0)+1;if(o.rot<=CLR_MAX*2)o.q.push(j);o.fail=0}}}
  stepMove(u,dt)}
-function updTruck(u,dt){if(u.d.sdr){const lo=u.st==='load'||u.st==='unload',hi=Math.max(58,HMAX+38),tg=lo?Math.max(26,HMAX+16):hi;u.hov=(u.hov||hi)+(tg-(u.hov||hi))*Math.min(1,dt*3)}const o=u.ord;
+// highest thing a low flyer must clear here and up to two tiles ahead: the ground, plus ~24 for the boulders on rock and cliff tiles
+function flyFloor(u){const c=Math.cos(u.ang),s=Math.sin(u.ang);let h=0;for(let k=0;k<3;k++){const x=clamp(u.x+c*k*TS,0,WORLD-1),y=clamp(u.y+s*k*TS,0,WORLD-1),t=terr[tile(y)*MW+tile(x)];h=Math.max(h,GH(x,y)+(t===3||t===9?24:0))}return h}
+function updTruck(u,dt){if(u.d.sdr){const lo=u.st==='load'||u.st==='unload',f=flyFloor(u),hi=Math.max(58,HMAX+38,f+40),tg=lo?Math.max(26,f+20):hi;u.hov=(u.hov||hi)+(tg-(u.hov||hi))*Math.min(1,dt*3)}const o=u.ord;
  if(!o){if(u.idleT===undefined)u.idleT=0;return}
  if(o.t==='move'||o.t==='amove'){if(!u.path){if(u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y)}else u.ord=null}stepMove(u,dt);return}
  if(o.t!=='harv'){u.ord=null;return}
@@ -2023,7 +2025,7 @@ const MAT=new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughn
 // one material per shader variant: three.js rebuilds shader settings whenever a shared material switches between plain,
 // shadow-receiving and batched objects, so each kind gets its own copy
 const MAT_RS=MAT.clone(),MAT_BAT=MAT.clone(),MATG_BAT=MATG.clone();
-let torG=null;const TOR=(l,c,x,y,z,r,o)=>{if(!torG){torG=new T3.TorusGeometry(1,.05,4,28);torG.rotateX(PI/2)}l.push(mkP(torG,c,x,y,z,r,r,r,o))};
+let torG=null;const TOR=(l,c,x,y,z,r,o)=>{if(!torG){torG=new T3.TorusGeometry(1,.16,6,28).toNonIndexed();torG.rotateX(PI/2)}l.push(mkP(torG,c,x,y,z,r,r,r,o))};
 const PAL=[{m:'#4f80ba',d:'#2a4567',l:'#b9daff',h:'#647f9c',v:'#5c6a72',w:'#454f56'},{m:'#b84b3d',d:'#682520',l:'#ffc0b2',h:'#9b6052',v:'#6f625a',w:'#524842'},{m:'#4f9a52',d:'#24502a',l:'#c4f0bf',h:'#5f8a5f',v:'#5d6851',w:'#454e3d'},{m:'#8a5bb8',d:'#43285e',l:'#e3c8ff',h:'#7d6a96',v:'#665f70',w:'#4c4654'},{m:'#c77a2e',d:'#6a3a12',l:'#ffd9a8',h:'#9c7a52',v:'#71654f',w:'#544b3b'},{m:'#b9a23a',d:'#5e5016',l:'#fff2a8',h:'#968c5a',v:'#6c684f',w:'#504d3b'}];
 const PAL0=PAL.map(o=>({...o})),PALCB=[PAL0[0],{m:'#e69f00',d:'#7a5200',l:'#ffe2a6',h:'#a8864a',v:'#6f6650',w:'#524a3a'},{m:'#e3e5e6',d:'#8a8f93',l:'#ffffff',h:'#b5b9bc',v:'#6c7074',w:'#4c5054'},PAL0[3],{m:'#cc79a7',d:'#6a3456',l:'#f6cfe4',h:'#9c7488',v:'#6c5d66',w:'#4f444b'},PAL0[5]];
 const KC={tr:'#1a1c1e',mt:'#3c4349',gun:'#15171a',gl:'#22394a',wh:'#e9edef',cr:'#d9a23a',cr2:'#9a6c1b',cn:'#8f928d',cn2:'#565a5d',sb:'#a9996b',skin:'#d8ae8a',wall:'#bdb6a3',win:'#9be8ff',teal:'#6dffd8',red:'#ff4a3a',door:'#1b2023'};
@@ -2156,7 +2158,7 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
    B(b,A2,-2.35,10.6,0,1.6,3.8,4.4);B(b,JT,-3.2,10.6,0,.2,2.6,3.2);for(const z of[-1.2,0,1.2])B(b,KC.teal,-3.32,11.4,z,.12,.9,.5,{glow:1});break}
  case'sdr':B(b,HV,0,0,0,7.4,2.2,5.4);B(b,HW,0,1.45,0,5.2,.8,3.8);B(b,'#1d2a33',3.6,.2,0,.3,1.2,2.4);B(b,p.m,0,1.9,0,3.2,.15,2.2);
    for(const r_ of[.785,-.785])B(b,DK,0,.6,0,17,.7,1,{ry:r_});
-   for(const[x,z]of[[6,6],[6,-6],[-6,6],[-6,-6]]){CY(b,DK,x,1.1,z,1.1,1.4,{seg:8});TOR(b,'#1c1f22',x,2,z,3.9);CY(b,'#cfd5d9',x,2,z,3.85,.06,{seg:18,blur:1});for(const a of[0,PI/2])B(b,'#2a2f33',x,2.05,z,7.4,.05,.55,{ry:a+x*.07+z*.05,blur:1});CY(b,'#4a5056',x,2.12,z,.5,.3,{seg:6})}
+   for(const[x,z]of[[6,6],[6,-6],[-6,6],[-6,-6]]){CY(b,DK,x,1.1,z,1.1,1.4,{seg:8});TOR(b,'#111416',x,2,z,3.9);CY(b,'#3c4246',x,2,z,3.8,.06,{seg:18,blur:1});CY(b,'#4a5056',x,2.12,z,.5,.3,{seg:6})}
    B(b,'#7dff9a',6.6,.9,6.6,.5,.5,.5,{glow:1});B(b,'#ff5a4a',6.6,.9,-6.6,.5,.5,.5,{glow:1});for(const z of[-2.4,2.4])B(b,DK,0,-1.9,z,6.4,.4,.4);for(const x of[-2.2,2.2])for(const z of[-2.4,2.4])B(b,DK,x,-1.1,z,.3,1.6,.3);
    kit={crate:[]};B(kit.crate,'#cdbb8c',0,-11.5,0,.22,19,.22);B(kit.crate,DK,0,-2.2,0,1.4,.6,1.4);for(const[x,z]of[[1.6,1.6],[1.6,-1.6],[-1.6,1.6],[-1.6,-1.6]])B(kit.crate,'#cdbb8c',x*.5,-21.6,z*.5,.12,2.4,.12,{rz:x*.12,rx:-z*.12});B(kit.crate,KC.cr,0,-24.5,0,5,4.4,5);B(kit.crate,'#5c3d08',0,-24.5,0,5.3,.6,5.3);B(kit.crate,'#5c3d08',0,-24.5,0,.6,4.6,5.3);break;
  case'rifle':for(const[x,z]of ICN?[[0,0]]:[[4,0],[-4,-5.5],[-4,5.5]])sol(b,x,z);break;
@@ -2287,7 +2289,7 @@ function batGeo(b,g){let id=b.userData.geo.get(g);if(id!==undefined)return id;co
  if(b.unusedVertexCount<n){const nv=Math.max(b.userData.mv*2,b.userData.mv+n*2);b.setGeometrySize(nv,0);b.userData.mv=nv}
  id=b.addGeometry(g);b.userData.geo.set(g,id);return id}
 function batInst(b,gid){try{return b.addInstance(gid)}catch(e){const ni=b.userData.mi*2;b.setInstanceCount(ni);b.userData.mi=ni;return b.addInstance(gid)}}
-function batReg(o){const recs=[];o.traverse(m=>{if(!m.isMesh)return;const b=m.material===MATG?BG:BL;m.layers.set(1);const r={b,id:batInst(b,batGeo(b,m.geometry)),f:0,v:1};m.userData.br=r;recs.push(r)});o.userData.recs=recs;BAT.models.add(o)}
+function batReg(o){const recs=[];o.traverse(m=>{if(!m.isMesh||m.material===MATB)return;const b=m.material===MATG?BG:BL;m.layers.set(1);const r={b,id:batInst(b,batGeo(b,m.geometry)),f:0,v:1};m.userData.br=r;recs.push(r)});o.userData.recs=recs;BAT.models.add(o)}
 function batSync(){const fr=++BAT.fr;entRoot.updateMatrixWorld(true);
  for(const o of entRoot.children)if(!o.userData.recs)batReg(o);
  entRoot.traverseVisible(m=>{const r=m.userData.br;if(!r)return;r.b.setMatrixAt(r.id,m.matrixWorld);r.f=fr;if(!r.v){r.b.setVisibleAt(r.id,true);r.v=1}});
@@ -2737,7 +2739,7 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
     g.scale.set(1,.05+.95*sc,1);ud.bld=1;bldScaf(e,sc,dt,fn)}
    else if(ud.bld){ud.bld=0;ud.pop=tt;if(dt>0&&visAt(e.x,e.y)){const w=e.d.w*TS,h=e.d.h*TS;for(let k=0;k<18;k++){const a=k/18*TAU,c=Math.cos(a),sn=Math.sin(a);psS.add(e.x+c*w*.55,3+(e.bh||0),e.y+sn*h*.55,c*26,6+Math.random()*6,sn*26,1.1+Math.random()*.5,8,26,.78,.74,.66,.4)}}}
    if(e.done){const k_=ud.pop?(tt-ud.pop)/.45:1;if(k_<1){const f=1+Math.sin(k_*PI)*.06*(1-k_);g.scale.set(1/Math.sqrt(f),f,1/Math.sqrt(f))}else{if(ud.pop)ud.pop=0;g.scale.set(1,1,1)}}if(ud.tur)ud.tur.rotation.y=e.d.range||e.d.aim?-e.tang:tt*1.2;continue}
-  let y=0;if(e.d.air)y=altOf(e)+(e.cdA!==undefined?0:Math.sin(tt*2+e.id)*1.6);if(e.d.cdr){g.rotation.order='YXZ';g.rotation.x=clamp(e.bank||0,-.9,.9)}else if(e.d.nav)y=(e.d.sub?-3.2:0)+Math.sin(tt*1.5+e.id)*.6;else{y=e.gh||0;}
+  let y=0;if(e.d.air)y=altOf(e)+(e.cdA!==undefined?0:Math.sin(tt*2+e.id)*1.6);if(e.d.cdr){g.rotation.order='YXZ';g.rotation.x=clamp(e.bank||0,-.9,.9)}else if(e.d.nav)y=(e.d.sub?-9.5:0)+Math.sin(tt*1.5+e.id)*.6;// a sub runs submerged: only the sail breaks the surfaceelse{y=e.gh||0;}
   g.position.set(e.x,y,e.y);g.rotation.y=-e.ang;
   if(!e.d.air&&!e.d.nav){let pt=0,rl=0;if(e.d.arm!=='inf'&&HMAX&&(e.gh||0)-GH(e.x,e.y)<1){const c=Math.cos(e.ang),sn=Math.sin(e.ang),d=Math.max(9,e.r*.85),h0=GH(e.x,e.y),
      hs=(px,py)=>{const ti=tile(clamp(py,0,WORLD-1))*MW+tile(clamp(px,0,WORLD-1));return terr[ti]===9?h0:GH(px,py)};
@@ -2888,16 +2890,16 @@ const icon=k=>icons[k]||'';const sil=k=>sils[k]||icons[k]||'';
 const mm=$('mm'),mx=mm.getContext('2d');
 let rdrT=0,rdrWarn=-99;const RDR=[];
 // selection ring textures: thinner strokes for bigger rings so every unit's ring is the same line width on the ground
-const SGK=[1.7,1.3,1,.74,.55,.4,.3],SGT=[];
+const SGK=[1.7,1.3,1,.74,.55,.4,.3,.22,.16],SGT=[];
 function updSelGlow(tt){if(!SG.length){for(const k of SGK){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),R=110-8*k;
   x.lineWidth=32*k;x.strokeStyle='rgba(0,26,8,.6)';x.beginPath();x.arc(128,128,R,0,TAU);x.stroke();
   x.lineWidth=20*k;x.strokeStyle='#2bff5e';x.beginPath();x.arc(128,128,R,0,TAU);x.stroke();
   x.lineWidth=6*k;x.strokeStyle='#a8ffbe';x.beginPath();x.arc(128,128,R,0,TAU);x.stroke();
   const t_=new T3.CanvasTexture(c);t_.anisotropy=4;SGT.push(t_)}const tx=SGT[2];
   for(let i=0;i<60;i++){const pg_=new T3.PlaneGeometry(1,1);pg_.rotateX(-PI/2);const g=new T3.Mesh(pg_,new T3.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-6,fog:false,toneMapped:false}));g.rotation.order='YZX';g.renderOrder=1;g.visible=false;SC.add(g);SG.push(g)}}
- let n=0;for(const e of sel){if(e.dead||e.b||n>=SG.length||!seen(e))continue;const g=SG[n++],air=e.d.air,ud=e.m&&e.m.userData,gh=air||e.d.nav?GH(e.x,e.y):(e.gh||0),s=e.r*(air?2.6:e.d.arm==='inf'?3.4:e.d.nav?1.75:3.1)*(1+.03*Math.sin(tt*3.5));{const k=clamp(46/s,.3,1.7);let bi=0;for(let i=1;i<SGK.length;i++)if(Math.abs(SGK[i]-k)<Math.abs(SGK[bi]-k))bi=i;if(g.material.map!==SGT[bi]){g.material.map=SGT[bi];g.material.needsUpdate=true}}
-  g.position.set(e.x,gh+(e.d.nav?1.6:1.2),e.y);g.scale.set(s,1,s);
-  if(!air&&!e.d.nav&&ud&&ud.pt!==undefined)g.rotation.set(ud.rl,-e.ang,ud.pt);else g.rotation.set(0,0,0);
+ let n=0;for(const e of sel){if(e.dead||e.b||n>=SG.length||!seen(e))continue;const g=SG[n++],air=e.d.air,ud=e.m&&e.m.userData,afloat=!air&&!e.d.nav&&e.d.amph&&(e.gh||0)<0,gh=air||e.d.nav||afloat?GH(e.x,e.y):(e.gh||0),s=e.r*(air?2.6:e.d.arm==='inf'?3.4:e.d.nav?1.75:3.1)*(1+.03*Math.sin(tt*3.5));{const k=clamp(46/s*Math.min(1,cam.d/(W>H?560:860)),.16,1.7);let bi=0;for(let i=1;i<SGK.length;i++)if(Math.abs(SGK[i]-k)<Math.abs(SGK[bi]-k))bi=i;if(g.material.map!==SGT[bi])g.material.map=SGT[bi]}
+  g.position.set(e.x,gh+(e.d.nav||afloat?1.6:1.2),e.y);g.scale.set(s,1,s);
+  if(!air&&!e.d.nav&&!afloat&&ud&&ud.pt!==undefined)g.rotation.set(ud.rl,-e.ang,ud.pt);else g.rotation.set(0,0,0);
   g.material.opacity=air?.6:1;g.visible=true}for(;n<SG.length;n++)SG[n].visible=false}
 let brG=null;const BRG_FIX=12,SEC_HP=2000;
 function brgInit(){bridges.forEach((B,k)=>{const V_=B.ax===1,x0=V_?B.x0-1:B.x0,x1=V_?B.x1+1:B.x1,y0=V_?B.y0:B.y0-1,y1=V_?B.y1:B.y1+1;B.tiles=[];

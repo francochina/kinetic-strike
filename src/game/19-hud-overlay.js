@@ -106,16 +106,16 @@ const icon=k=>icons[k]||'';const sil=k=>sils[k]||icons[k]||'';
 const mm=$('mm'),mx=mm.getContext('2d');
 let rdrT=0,rdrWarn=-99;const RDR=[];
 // selection ring textures: thinner strokes for bigger rings so every unit's ring is the same line width on the ground
-const SGK=[1.7,1.3,1,.74,.55,.4,.3],SGT=[];
+const SGK=[1.7,1.3,1,.74,.55,.4,.3,.22,.16],SGT=[];
 function updSelGlow(tt){if(!SG.length){for(const k of SGK){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),R=110-8*k;
   x.lineWidth=32*k;x.strokeStyle='rgba(0,26,8,.6)';x.beginPath();x.arc(128,128,R,0,TAU);x.stroke();
   x.lineWidth=20*k;x.strokeStyle='#2bff5e';x.beginPath();x.arc(128,128,R,0,TAU);x.stroke();
   x.lineWidth=6*k;x.strokeStyle='#a8ffbe';x.beginPath();x.arc(128,128,R,0,TAU);x.stroke();
   const t_=new T3.CanvasTexture(c);t_.anisotropy=4;SGT.push(t_)}const tx=SGT[2];
   for(let i=0;i<60;i++){const pg_=new T3.PlaneGeometry(1,1);pg_.rotateX(-PI/2);const g=new T3.Mesh(pg_,new T3.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-6,fog:false,toneMapped:false}));g.rotation.order='YZX';g.renderOrder=1;g.visible=false;SC.add(g);SG.push(g)}}
- let n=0;for(const e of sel){if(e.dead||e.b||n>=SG.length||!seen(e))continue;const g=SG[n++],air=e.d.air,ud=e.m&&e.m.userData,gh=air||e.d.nav?GH(e.x,e.y):(e.gh||0),s=e.r*(air?2.6:e.d.arm==='inf'?3.4:e.d.nav?1.75:3.1)*(1+.03*Math.sin(tt*3.5));{const k=clamp(46/s,.3,1.7);let bi=0;for(let i=1;i<SGK.length;i++)if(Math.abs(SGK[i]-k)<Math.abs(SGK[bi]-k))bi=i;if(g.material.map!==SGT[bi]){g.material.map=SGT[bi];g.material.needsUpdate=true}}
-  g.position.set(e.x,gh+(e.d.nav?1.6:1.2),e.y);g.scale.set(s,1,s);
-  if(!air&&!e.d.nav&&ud&&ud.pt!==undefined)g.rotation.set(ud.rl,-e.ang,ud.pt);else g.rotation.set(0,0,0);
+ let n=0;for(const e of sel){if(e.dead||e.b||n>=SG.length||!seen(e))continue;const g=SG[n++],air=e.d.air,ud=e.m&&e.m.userData,afloat=!air&&!e.d.nav&&e.d.amph&&(e.gh||0)<0,gh=air||e.d.nav||afloat?GH(e.x,e.y):(e.gh||0),s=e.r*(air?2.6:e.d.arm==='inf'?3.4:e.d.nav?1.75:3.1)*(1+.03*Math.sin(tt*3.5));{const k=clamp(46/s*Math.min(1,cam.d/(W>H?560:860)),.16,1.7);let bi=0;for(let i=1;i<SGK.length;i++)if(Math.abs(SGK[i]-k)<Math.abs(SGK[bi]-k))bi=i;if(g.material.map!==SGT[bi])g.material.map=SGT[bi]}
+  g.position.set(e.x,gh+(e.d.nav||afloat?1.6:1.2),e.y);g.scale.set(s,1,s);
+  if(!air&&!e.d.nav&&!afloat&&ud&&ud.pt!==undefined)g.rotation.set(ud.rl,-e.ang,ud.pt);else g.rotation.set(0,0,0);
   g.material.opacity=air?.6:1;g.visible=true}for(;n<SG.length;n++)SG[n].visible=false}
 let brG=null;const BRG_FIX=12,SEC_HP=2000;
 function brgInit(){bridges.forEach((B,k)=>{const V_=B.ax===1,x0=V_?B.x0-1:B.x0,x1=V_?B.x1+1:B.x1,y0=V_?B.y0:B.y0-1,y1=V_?B.y1:B.y1+1;B.tiles=[];

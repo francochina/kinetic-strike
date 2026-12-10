@@ -44,7 +44,7 @@ const MAT=new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughn
 // one material per shader variant: three.js rebuilds shader settings whenever a shared material switches between plain,
 // shadow-receiving and batched objects, so each kind gets its own copy
 const MAT_RS=MAT.clone(),MAT_BAT=MAT.clone(),MATG_BAT=MATG.clone();
-let torG=null;const TOR=(l,c,x,y,z,r,o)=>{if(!torG){torG=new T3.TorusGeometry(1,.05,4,28);torG.rotateX(PI/2)}l.push(mkP(torG,c,x,y,z,r,r,r,o))};
+let torG=null;const TOR=(l,c,x,y,z,r,o)=>{if(!torG){torG=new T3.TorusGeometry(1,.16,6,28).toNonIndexed();torG.rotateX(PI/2)}l.push(mkP(torG,c,x,y,z,r,r,r,o))};
 const PAL=[{m:'#4f80ba',d:'#2a4567',l:'#b9daff',h:'#647f9c',v:'#5c6a72',w:'#454f56'},{m:'#b84b3d',d:'#682520',l:'#ffc0b2',h:'#9b6052',v:'#6f625a',w:'#524842'},{m:'#4f9a52',d:'#24502a',l:'#c4f0bf',h:'#5f8a5f',v:'#5d6851',w:'#454e3d'},{m:'#8a5bb8',d:'#43285e',l:'#e3c8ff',h:'#7d6a96',v:'#665f70',w:'#4c4654'},{m:'#c77a2e',d:'#6a3a12',l:'#ffd9a8',h:'#9c7a52',v:'#71654f',w:'#544b3b'},{m:'#b9a23a',d:'#5e5016',l:'#fff2a8',h:'#968c5a',v:'#6c684f',w:'#504d3b'}];
 const PAL0=PAL.map(o=>({...o})),PALCB=[PAL0[0],{m:'#e69f00',d:'#7a5200',l:'#ffe2a6',h:'#a8864a',v:'#6f6650',w:'#524a3a'},{m:'#e3e5e6',d:'#8a8f93',l:'#ffffff',h:'#b5b9bc',v:'#6c7074',w:'#4c5054'},PAL0[3],{m:'#cc79a7',d:'#6a3456',l:'#f6cfe4',h:'#9c7488',v:'#6c5d66',w:'#4f444b'},PAL0[5]];
 const KC={tr:'#1a1c1e',mt:'#3c4349',gun:'#15171a',gl:'#22394a',wh:'#e9edef',cr:'#d9a23a',cr2:'#9a6c1b',cn:'#8f928d',cn2:'#565a5d',sb:'#a9996b',skin:'#d8ae8a',wall:'#bdb6a3',win:'#9be8ff',teal:'#6dffd8',red:'#ff4a3a',door:'#1b2023'};
