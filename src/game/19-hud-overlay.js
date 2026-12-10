@@ -40,6 +40,9 @@ function drawRally(e,a){const c=w2s(e.x,e.y,0),r=w2s(e.rally.x,e.rally.y,0),L=hy
  hx.strokeStyle='#e8fff0';hx.lineWidth=1.6;hx.beginPath();hx.moveTo(r.x,r.y);hx.lineTo(r.x,r.y-20);hx.stroke();hx.fillStyle='#7dffa8';hx.beginPath();hx.moveTo(r.x,r.y-20);hx.lineTo(r.x+11,r.y-16);hx.lineTo(r.x,r.y-12);hx.closePath();hx.fill();hx.restore()}
 // health bar setting: all = every unit, dmg = damaged units only (even when selected), sel = selected units only
 const hbOn=(e,s)=>SET.hb==='dmg'?e.hp<e.max:SET.hb==='all'?!e.pile:s;
+// your own building sites: name, percentage and seconds left above the progress bar
+function siteLabel(e,top){const p=clamp(e.build/e.d.bt,0,1),t=Math.max(0,Math.ceil(e.d.bt-e.build)),s=e.d.n+'  '+Math.floor(p*100)+'%  ·  '+t+'s';hx.font="600 11px 'Chakra Petch',system-ui,sans-serif";hx.textAlign='center';
+ hx.lineWidth=3;hx.strokeStyle='rgba(8,12,10,.8)';hx.strokeText(s,top.x,top.y-9);hx.fillStyle='#f6d58a';hx.fillText(s,top.x,top.y-9);hx.textAlign='left'}
 function hud(){hx.setTransform(dpr,0,0,dpr,0,0);hx.clearRect(0,0,W,H);const pp=ppu(),ss=new Set(sel),tt=performance.now()/1000;hx.lineJoin='round';if(!RP){drawClears();drawSweeps()}
  for(const e of ents){if(RP)break;if(e.dead||e.pile||!seen(e))continue;if(e.b&&e.rally&&e.team===0&&e.rallyT>time&&!ss.has(e))drawRally(e,Math.min(1,(e.rallyT-time)/.6));const s=ss.has(e),lowp=e.b&&e.team===0&&e.done&&teams[0].low&&e.d.pw<0;if(!s&&!hbOn(e,s)&&e.done!==false&&!lowp&&!e.rank&&!e.repairing&&!(e.cargoU&&e.cargoU.length)&&!(e.d.aim&&e.team===0)&&!(e.team===0&&e.hold&&!e.ord&&!e.b)&&!(e.d.truck&&e.team===0&&(e.st==='load'||e.st==='unload'))&&!(e.d.dozer&&e.dz>0)&&!(e.b&&e.sabT>time)&&!e.d.sf)continue;
   const c=w2s(e.x,e.y,0);if(c.x<-80||c.y<-80||c.x>W+80||c.y>H+120)continue;
@@ -47,7 +50,7 @@ function hud(){hx.setTransform(dpr,0,0,dpr,0,0);hx.clearRect(0,0,W,H);const pp=p
     if(e.rally)drawRally(e,1)}
    else{if(e.d.air){const t0=w2sA(e.x,e.y,altOf(e)-4);hx.globalAlpha=.4;hx.beginPath();hx.moveTo(t0.x,t0.y);hx.lineTo(c.x,c.y);hx.stroke();hx.globalAlpha=1}}}
   const top=w2s(e.x,e.y,e.b?e.d.ht+6:altOf(e)+(e.d.air?10:e.d.nav?20:12));
-  if(e.b&&!e.done)bar2(top,Math.max(30,e.d.w*TS*.6*pp),e.build/e.d.bt,'#f2b33d');else if(hbOn(e,s))bar2(top,e.b?Math.max(30,e.d.w*TS*.6*pp):Math.max(20,e.r*2.2*pp),e.hp/e.max);
+  if(e.b&&!e.done){bar2(top,Math.max(30,e.d.w*TS*.6*pp),e.build/e.d.bt,'#f2b33d');if(e.team===0)siteLabel(e,top)}else if(hbOn(e,s))bar2(top,e.b?Math.max(30,e.d.w*TS*.6*pp):Math.max(20,e.r*2.2*pp),e.hp/e.max);
   if(e.b&&e.sabT>time){const sx=top.x,sy=top.y-14,w=Math.max(30,e.r*2*pp);hx.fillStyle='rgba(30,8,6,.85)';hx.beginPath();hx.arc(sx,sy,8,0,TAU);hx.fill();hx.strokeStyle='#ff6a5a';hx.lineWidth=1.6;hx.stroke();hx.fillStyle='#ffd24a';hx.beginPath();hx.moveTo(sx+1.5,sy-5.5);hx.lineTo(sx-3,sy+.8);hx.lineTo(sx,sy+.8);hx.lineTo(sx-1.5,sy+5.5);hx.lineTo(sx+3,sy-.8);hx.lineTo(sx,sy-.8);hx.closePath();hx.fill();hx.strokeStyle='#ff6a5a';hx.lineWidth=1.8;hx.beginPath();hx.moveTo(sx-6,sy-6);hx.lineTo(sx+6,sy+6);hx.stroke();bar2({x:top.x,y:top.y+(s||e.hp<e.max?6:0)},w,(e.sabT-time)/sabDur(e),'#ff6a5a')}
   if(e.d.dozer&&e.dz>0){const shown=s||e.hp<e.max;bar2({x:top.x,y:top.y+(shown?6:0)},Math.max(22,e.r*2.2*pp),e.dz/(e.ord&&e.ord.pad&&e.ord.q&&!clearable(terr[e.ord.q[0]])?PAD_T:CLR_T),'#ffb347')}
   if(e.d.truck&&e.team===0&&e.cargo>0&&(s||e.st==='load'||e.st==='unload')){const shown=s||e.hp<e.max;bar2({x:top.x,y:top.y+(shown?6:0)},Math.max(20,e.r*2.2*pp),e.cargo/(e.d.carry||150),'#f2b33d')}

@@ -253,7 +253,7 @@ function batGeo(b,g){let id=b.userData.geo.get(g);if(id!==undefined)return id;co
 function batInst(b,gid){try{return b.addInstance(gid)}catch(e){const ni=b.userData.mi*2;b.setInstanceCount(ni);b.userData.mi=ni;return b.addInstance(gid)}}
 function batReg(o){const recs=[];o.traverse(m=>{if(!m.isMesh||m.material===MATB)return;const b=m.material===MATG?BG:BL;m.layers.set(1);const r={b,id:batInst(b,batGeo(b,m.geometry)),f:0,v:1};m.userData.br=r;recs.push(r)});o.userData.recs=recs;BAT.models.add(o)}
 function batSync(){const fr=++BAT.fr;entRoot.updateMatrixWorld(true);
- for(const o of entRoot.children)if(!o.userData.recs)batReg(o);
+ for(const o of entRoot.children)if(!o.userData.recs&&!o.userData.bld)batReg(o);// buildings join the batch once finished
  entRoot.traverseVisible(m=>{const r=m.userData.br;if(!r)return;r.b.setMatrixAt(r.id,m.matrixWorld);r.f=fr;if(!r.v){r.b.setVisibleAt(r.id,true);r.v=1}});
  for(const o of BAT.models){if(o.parent!==entRoot){for(const r of o.userData.recs)try{r.b.deleteInstance(r.id)}catch(e){}o.userData.recs=null;o.traverse(m=>{if(m.userData)delete m.userData.br});BAT.models.delete(o);continue}
   for(const r of o.userData.recs)if(r.f!==fr&&r.v){r.b.setVisibleAt(r.id,false);r.v=0}}}

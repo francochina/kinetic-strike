@@ -17,6 +17,8 @@
 16-models.js
 17-scenery.js
 18-effects.js
+18b-construction.js
+18c-base-life.js
 19-hud-overlay.js
 20-ui.js
 21-input.js

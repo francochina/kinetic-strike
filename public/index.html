@@ -1219,7 +1219,7 @@ function updTruck(u,dt){if(u.d.sdr){const lo=u.st==='load'||u.st==='unload',f=fl
 function spawn(b,k){const d=D[k];let x=b.x,y=b.y;
  if(!d.air){const B=blkOf({d});let tx,ty;if(b.d.coastal){tx=b.tx+1+(b.fx||0)*3;ty=b.ty+1+(b.fy||0)*3}else{tx=b.tx+(b.d.w>>1);ty=b.ty+b.d.h}tx=clamp(tx,0,MW-1);ty=clamp(ty,0,MH-1);
   if(B[ty*MW+tx]){const f=nearFree(tx,ty,(tx+.5)*TS,(ty+.5)*TS,B);if(f){tx=f[0];ty=f[1]}}x=(tx+.5)*TS;y=(ty+.5)*TS}
- const u=mk(k,b.team,x,y);
+ const u=mk(k,b.team,x,y);u.xb=b.id;u.xt=time;b.xt=time;// for the exit animation only (18c-base-life.js)
  if(d.truck){const p=nearestOf(u,e=>e.pile);if(p)order(u,{t:'harv',pile:p.id})}
  else{const r=b.rally||(b.d.coastal?{x:x+(b.fx||0)*(70+rnd()*60)+(rnd()-.5)*60,y:y+(b.fy||0)*(70+rnd()*60)+(rnd()-.5)*60}:{x:x+(teams[b.team].dx<0?-50-rnd()*70:40+rnd()*70),y:y+(teams[b.team].dy>0?50+rnd()*60:20+rnd()*50)});order(u,{t:'move',x:r.x+(rnd()-.5)*30,y:r.y+(rnd()-.5)*30})}
  if(b.team===0){sfx('ok');if(stats)stats.bu++}if(NETS&&NETS.st&&NETS.st[b.team])NETS.st[b.team].bu++;return u}
@@ -2294,7 +2294,7 @@ function batGeo(b,g){let id=b.userData.geo.get(g);if(id!==undefined)return id;co
 function batInst(b,gid){try{return b.addInstance(gid)}catch(e){const ni=b.userData.mi*2;b.setInstanceCount(ni);b.userData.mi=ni;return b.addInstance(gid)}}
 function batReg(o){const recs=[];o.traverse(m=>{if(!m.isMesh||m.material===MATB)return;const b=m.material===MATG?BG:BL;m.layers.set(1);const r={b,id:batInst(b,batGeo(b,m.geometry)),f:0,v:1};m.userData.br=r;recs.push(r)});o.userData.recs=recs;BAT.models.add(o)}
 function batSync(){const fr=++BAT.fr;entRoot.updateMatrixWorld(true);
- for(const o of entRoot.children)if(!o.userData.recs)batReg(o);
+ for(const o of entRoot.children)if(!o.userData.recs&&!o.userData.bld)batReg(o);// buildings join the batch once finished
  entRoot.traverseVisible(m=>{const r=m.userData.br;if(!r)return;r.b.setMatrixAt(r.id,m.matrixWorld);r.f=fr;if(!r.v){r.b.setVisibleAt(r.id,true);r.v=1}});
  for(const o of BAT.models){if(o.parent!==entRoot){for(const r of o.userData.recs)try{r.b.deleteInstance(r.id)}catch(e){}o.userData.recs=null;o.traverse(m=>{if(m.userData)delete m.userData.br});BAT.models.delete(o);continue}
   for(const r of o.userData.recs)if(r.f!==fr&&r.v){r.b.setVisibleAt(r.id,false);r.v=0}}}
@@ -2719,18 +2719,7 @@ function pjGet(k){const pool=pjPool[k];let m=pool[pjN[k]];if(!m){m=new T3.Mesh(p
 function projH(p){if(p.k==='torp')return -1.6;const ds=hyp(p.tx-p.x,p.ty-p.y),k=1-clamp(ds/p.d0,0,1),arc=p.k==='brk'?Math.min(p.d0*.36,820):p.k==='rocket'?Math.min(240,60+p.d0*.3):p.k==='missile'?16:p.k==='fpv'?24:0;return p.h0+(p.h1-p.h0)*k+arc*Math.sin(k*PI)}
 const ghost=new T3.Mesh(new T3.BoxGeometry(1,1,1),new T3.MeshBasicMaterial({color:0x5fd38a,transparent:true,opacity:.6,depthWrite:false}));ghost.renderOrder=3;ghost.visible=false;SC.add(ghost);
 
-const SCAF=new Map(),scafG={},scafM=new T3.LineBasicMaterial({color:0xf2c14a,transparent:true,opacity:.85});
-function scafGeo(w,h,ht){const k=w+'|'+h+'|'+ht;if(scafG[k])return scafG[k];const P=[],x0=-w/2-1.5,x1=w/2+1.5,z0=-h/2-1.5,z1=h/2+1.5,L=(a,b,c,d,e,f)=>P.push(a,b,c,d,e,f);
- const nx=Math.max(2,Math.round(w/14)),nz=Math.max(2,Math.round(h/14)),ny=Math.max(3,Math.round(ht/8));
- for(let i=0;i<=nx;i++){const x=x0+(x1-x0)*i/nx;L(x,0,z0,x,ht,z0);L(x,0,z1,x,ht,z1)}for(let i=1;i<nz;i++){const z=z0+(z1-z0)*i/nz;L(x0,0,z,x0,ht,z);L(x1,0,z,x1,ht,z)}
- for(let j=1;j<=ny;j++){const y=ht*j/ny;L(x0,y,z0,x1,y,z0);L(x1,y,z0,x1,y,z1);L(x1,y,z1,x0,y,z1);L(x0,y,z1,x0,y,z0)}
- for(let i=0;i<nx;i++)for(let j=0;j<ny;j+=2){const xa=x0+(x1-x0)*i/nx,xb=x0+(x1-x0)*(i+1)/nx,ya=ht*j/ny,yb=ht*(j+1)/ny;L(xa,ya,z0,xb,yb,z0);L(xb,ya,z1,xa,yb,z1)}
- const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));return scafG[k]=g}
-function bldScaf(e,sc,dt,fn){let o=SCAF.get(e.id);const w=e.d.w*TS-4,h=e.d.h*TS-4,ht=(e.d.ht||24)*1.08;if(!o){o=new T3.LineSegments(scafGeo(w,h,ht),scafM);SC.add(o);SCAF.set(e.id,o)}
- o.position.set(e.x,e.bh||0,e.y);o.rotation.y=e.rot||0;o.visible=true;o.userData.sf=fn;
- if(dt>0&&visAt(e.x,e.y)){const y=(e.bh||0)+ht*sc*.93;e.spk=(e.spk||0)-dt;if(e.spk<=0){e.spk=.09+Math.random()*.12;const sd=Math.random()*4|0,t=Math.random()-.5,px=e.x+(sd<2?t*w:(sd===2?-.5:.5)*w),pz=e.y+(sd<2?(sd?-.5:.5)*h:t*h);
-   psF.add(px,y,pz,0,0,0,.18,5,1,1,.85,.5,1);for(let k=0;k<5;k++)psF.add(px,y,pz,R1()*36,10+Math.random()*24,R1()*36,.45+Math.random()*.3,1.6,.6,1,.72+Math.random()*.2,.32,1,90)}
-  e.bds=(e.bds||0)-dt;if(e.bds<=0){e.bds=.35+Math.random()*.3;psS.add(e.x+R1()*w*.5,(e.bh||0)+3,e.y+R1()*h*.5,R1()*8,5+Math.random()*5,R1()*8,1.4+Math.random()*.6,8,22,.74,.7,.62,.28)}}}
+
 function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
  for(let i=0,n=ents.length;i<n;i++){const e=ents[i];if(e.dead)continue;let g=e.m;if(!g){g=e.m=e.pile?makePile():makeModel(e);entRoot.add(g);live.set(e.id,g)}else if(g.parent!==entRoot){entRoot.add(g);live.set(e.id,g)}g.userData.sf=fn;
   const v=!!(seen(e)||(e.camo&&vis[tile(e.y)*MW+tile(e.x)]));g.visible=v;if(!v)continue;
@@ -2738,15 +2727,14 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
   const ud=g.userData;
   if(dt>0)fxDamage(e,dt);
   if(e.b){g.position.set(e.x,e.bh||0,e.y);if(e.rot)g.rotation.y=e.rot;
-   if(!e.done){const bp=clamp(e.build/e.d.bt,0,1),FL=Math.max(3,Math.round((e.d.ht||24)/9)),st=Math.min(FL-1,Math.floor(bp*FL)),fr=bp*FL-st,sc=(st+1-Math.pow(1-Math.min(1,fr*1.5),3))/FL;
-    g.scale.set(1,.05+.95*sc,1);ud.bld=1;bldScaf(e,sc,dt,fn)}
-   else if(ud.bld){ud.bld=0;ud.pop=tt;if(dt>0&&visAt(e.x,e.y)){const w=e.d.w*TS,h=e.d.h*TS;for(let k=0;k<18;k++){const a=k/18*TAU,c=Math.cos(a),sn=Math.sin(a);psS.add(e.x+c*w*.55,3+(e.bh||0),e.y+sn*h*.55,c*26,6+Math.random()*6,sn*26,1.1+Math.random()*.5,8,26,.78,.74,.66,.4)}}}
-   if(e.done){const k_=ud.pop?(tt-ud.pop)/.45:1;if(k_<1){const f=1+Math.sin(k_*PI)*.06*(1-k_);g.scale.set(1/Math.sqrt(f),f,1/Math.sqrt(f))}else{if(ud.pop)ud.pop=0;g.scale.set(1,1,1)}}if(ud.tur)ud.tur.rotation.y=e.d.range||e.d.aim?-e.tang:tt*1.2;continue}
+   if(!e.done){ud.bld=1;g.scale.set(1,1,1);siteUpd(e,g,clamp(e.build/e.d.bt,0,1),dt,tt,fn)}
+   else if(ud.bld){ud.bld=0;ud.pop=tt;siteDone(e,g,tt);if(dt>0&&visAt(e.x,e.y)){const w=e.d.w*TS,h=e.d.h*TS;for(let k=0;k<18;k++){const a=k/18*TAU,c=Math.cos(a),sn=Math.sin(a);psS.add(e.x+c*w*.55,3+(e.bh||0),e.y+sn*h*.55,c*26,6+Math.random()*6,sn*26,1.1+Math.random()*.5,8,26,.78,.74,.66,.4)}}}
+   if(e.done){const k_=ud.pop?(tt-ud.pop)/.45:1;if(k_<1){const f=1+Math.sin(k_*PI)*.06*(1-k_);g.scale.set(1/Math.sqrt(f),f,1/Math.sqrt(f))}else{if(ud.pop)ud.pop=0;g.scale.set(1,1,1)}}if(e.done)lifeUpd(e,tt,dt,fn);if(ud.tur)ud.tur.rotation.y=e.d.range||e.d.aim?-e.tang:tt*1.2;continue}
   /* height: aircraft at their altitude (carrier drones also bank), ships on the water (a sub runs submerged: only the sail
      breaks the surface), everything else on the ground under it */
   let y;if(e.d.air){y=altOf(e)+(e.cdA!==undefined?0:Math.sin(tt*2+e.id)*1.6);if(e.d.cdr){g.rotation.order='YXZ';g.rotation.x=clamp(e.bank||0,-.9,.9)}}
   else if(e.d.nav)y=(e.d.sub?-9.5:0)+Math.sin(tt*1.5+e.id)*.6;else y=surfH(e);
-  g.position.set(e.x,y,e.y);g.rotation.y=-e.ang;
+  const xp=e.xb&&time-e.xt<3?exitPose(e,y,tt):null;if(xp){g.position.set(xp.x,xp.y,xp.z);g.rotation.y=-xp.a}else{g.position.set(e.x,y,e.y);g.rotation.y=-e.ang}
   if(!e.d.air&&!e.d.nav){let pt=0,rl=0;if(e.d.arm!=='inf'&&HMAX&&y-GH(e.x,e.y)<1){const c=Math.cos(e.ang),sn=Math.sin(e.ang),d=Math.max(9,e.r*.85),h0=GH(e.x,e.y),
      hs=(px,py)=>{const ti=tile(clamp(py,0,WORLD-1))*MW+tile(clamp(px,0,WORLD-1));return terr[ti]===9?h0:GH(px,py)};
     pt=clamp(Math.atan2(hs(e.x+c*d,e.y+sn*d)-hs(e.x-c*d,e.y-sn*d),2*d),-.56,.56);rl=-clamp(Math.atan2(hs(e.x-sn*d,e.y+c*d)-hs(e.x+sn*d,e.y-c*d),2*d),-.4,.4)}
@@ -2775,7 +2763,7 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
   else if((e.path||e.mv)&&!e.d.air&&e.d.arm!=='inf'&&dt>0){e.dust=(e.dust||0)-dt;if(e.dust<=0){e.dust=.13+Math.random()*.1;psS.add(e.x-Math.cos(e.ang)*e.r+R1()*6,1.5+(e.gh||0),e.y-Math.sin(e.ang)*e.r+R1()*6,R1()*5,5+Math.random()*4,R1()*5,.7+Math.random()*.4,4,13,.72,.65,.5,.2)}}}
  for(const[id,g]of live)if(!byId.has(id)||g.userData.sf!==fn){entRoot.remove(g);live.delete(id)}
  {const C=entRoot.children;for(let i=C.length-1;i>=0;i--)if(C[i].userData.sf!==fn){const g=C[i];entRoot.remove(g);for(const[id,h]of live)if(h===g)live.delete(id)}}
- for(const[id,o]of SCAF){if(o.userData.sf===fn)continue;const e=byId.get(id);if(!e||e.dead||e.done){SC.remove(o);SCAF.delete(id)}else o.visible=false}
+ sitesTick(tt,dt,fn);lifeTick(fn);
  pjN.shell=pjN.missile=pjN.fpv=pjN.torp=0;
  for(const p of projs){if(!visAt(p.x,p.y))continue;const k=p.k==='shell'?'shell':p.k==='fpv'?'fpv':p.k==='torp'?'torp':'missile',m=pjGet(k);const ph_=pH(p);m.position.set(p.x,ph_,p.y);if(k==='torp'&&dt>0&&Math.random()<.6)psS.add(p.x-Math.cos(p.a)*6,1,p.y-Math.sin(p.a)*6,R1()*3,1.5,R1()*3,.9,2,7,.92,.97,1,.55);const s=p.k==='brk'?2.6:p.k==='rocket'?1.5:1;m.scale.set(s,s,s);
   {let yaw=Math.atan2(p.ty-p.y,p.tx-p.x),pit=0;if(p.lx!==undefined){const dx=p.x-p.lx,dz=p.y-p.lz,hd=Math.hypot(dx,dz);const dh=ph_-p.lh;if(hd>.05){yaw=Math.atan2(dz,dx);pit=Math.atan2(dh,hd)}else if(dh>.05){yaw=p.yw!==undefined?p.yw:yaw;pit=PI/2-.02}else if(p.yw!==undefined){yaw=p.yw;pit=p.pt}}
@@ -2788,6 +2776,211 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
  if(placing){const d=D[placing.type];ghost.visible=true;ghost.position.set((placing.tx+d.w/2)*TS,4+GH((placing.tx+d.w/2)*TS,(placing.ty+d.h/2)*TS),(placing.ty+d.h/2)*TS);ghost.scale.set(d.w*TS,8,d.h*TS);ghost.material.color.setHex(placing.ok?0x5fd38a:0xff5a4a)}else ghost.visible=false}
 function updFog(dt){const k=Math.min(1,dt*7);let ch=false;for(let i=0;i<NT;i++){const t=vis[i]||updFog.off?0:expl[i]?120:255,o=fogCur[i];if(o===t)continue;ch=true;let c=o+(t-o)*k;if(Math.abs(t-c)<.6)c=t;fogCur[i]=c;fogD[i*4+3]=c;fogD2[i*4+3]=c>200?255:c>140?(c-140)*4.2:0}if(ch||updFog.f){fogTex.needsUpdate=fogTex2.needsUpdate=true;updFog.f=0}}
 
+/* ---------- construction sites (visual only) ----------
+ A building going up runs through four looks, driven only by its progress p = e.build/e.d.bt (nothing here touches the
+ simulation, so gameplay, replays and online play are unchanged):
+   set-up   0-10%   concrete slab spreads out; fence, barriers, site cabin, portable toilet, pallets and floodlights pop in
+   frame    6-62%   a light steel frame (columns, floor beams, a few braces) rises floor by floor to the building's height
+   cladding 22-100% the real building fills in from the ground up inside the frame: a clipping plane cuts it at the build
+                    line, so it is never squashed. Builder drones circle the build line and weld; big buildings get a crane
+   finish   done    the site sinks away in dust, the drones fly off, the building's lights switch on
+ Each site is its own group in the scene; the building's own model stays out of the batched mesh until it is finished. */
+const SITES=new Map(),siteGeo={};
+REN.localClippingEnabled=true;
+const SITE_C={slab:'#a19d94',slab2:'#8f8b82',steel:'#cfd4d8',steel2:'#aeb4b9',post:'#8d949a',bar1:'#e8742a',bar2:'#f2efe6',cab:'#d8d2bf',cab2:'#5d6a72',
+ toilet:'#2f7fd0',roof:'#e9e9e6',crate:'#9a7a4c',crate2:'#7d6340',pipe:'#6f7a82',lamp:'#3b4146',crane:'#e7b51e',crane2:'#c58f12',weight:'#8e8a83',cable:'#2b2f33'};
+// chain-link panel: a diamond mesh drawn on a transparent canvas, cut out with alphaTest (no sorting needed)
+const fenceTex=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.strokeStyle='rgba(190,198,204,1)';x.lineWidth=2.2;
+ x.beginPath();x.moveTo(0,0);x.lineTo(32,32);x.moveTo(32,0);x.lineTo(0,32);x.moveTo(-16,16);x.lineTo(16,48);x.moveTo(16,-16);x.lineTo(48,16);x.moveTo(48,16);x.lineTo(16,48);x.moveTo(16,-16);x.lineTo(-16,16);x.stroke();
+ const t=new T3.CanvasTexture(c);t.wrapS=t.wrapT=T3.RepeatWrapping;t.colorSpace=T3.SRGBColorSpace;t.anisotropy=2;return t})();
+const fenceMat=new T3.MeshStandardMaterial({map:fenceTex,alphaTest:.45,side:T3.DoubleSide,roughness:.6,metalness:.4});
+
+/* site layout for a building type: everything in the building's own frame (x across its width, z across its depth,
+   +z is the front where units come out). Built once per type and shared. */
+function siteParts(t,top){const k=t+'|'+Math.round(top);if(siteGeo[k])return siteGeo[k];const d=D[t],W=d.w*TS,H=d.h*TS,C=SITE_C,m=5,X=W/2+m,Z=H/2+m;
+ const slab=[];B(slab,C.slab,0,.5,0,W-2,1,H-2);B(slab,C.slab2,0,1.05,0,W-8,.1,H-8);
+ // fence: posts, a top rail all round (a gap at the front for the gate) and chain-link panels (separate cut-out mesh)
+ const fence=[],panels=[],gate=Math.min(26,W*.4);
+ const run=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/12)),a=Math.atan2(z1-z0,x1-x0);
+  for(let i=0;i<=n;i++){const f=i/n;CY(fence,C.post,x0+(x1-x0)*f,4.5,z0+(z1-z0)*f,.45,9,{seg:6})}
+  B(fence,C.post,(x0+x1)/2,8.8,(z0+z1)/2,L,.5,.5,{ry:-a});B(fence,C.post,(x0+x1)/2,.6,(z0+z1)/2,L,.35,.35,{ry:-a});panels.push([x0,z0,x1,z1])};
+ run(-X,-Z,X,-Z);run(-X,-Z,-X,Z);run(X,-Z,X,Z);run(-X,Z,-gate/2,Z);run(gate/2,Z,X,Z);
+ // striped jersey barriers across the gate, a site cabin and a portable toilet outside the back corner, material pallets,
+ // and two floodlight masts at the front corners
+ const bar=[];for(let i=-1;i<=1;i++){const cx=i*gate*.36,cz=Z+5;for(let s=0;s<4;s++)B(bar,s%2?C.bar2:C.bar1,cx-3+s*2,1.7,cz,2,3.4,2.6);B(bar,C.bar2,cx,3.55,cz,8,.3,1.6)}
+ const cab=[];B(cab,C.cab,-X+2,3.4,-Z-8,15,6.8,6.4);B(cab,C.cab2,-X+2,6.95,-Z-8,15.4,.3,6.8);B(cab,C.cab2,-X+6.5,2.6,-Z-4.75,2.4,5,.2);
+ B(cab,'#9fc3d8',-X-1,4.2,-Z-4.75,4.2,2.2,.2,{glow:1});B(cab,C.toilet,-X+13.5,3.6,-Z-8.5,3.4,7.2,3.4);B(cab,C.roof,-X+13.5,7.35,-Z-8.5,3.7,.4,3.7);
+ const pal=[];const px=X-8,pz=-Z-7;for(let i=0;i<2;i++)for(let j=0;j<2;j++)B(pal,(i+j)%2?C.crate:C.crate2,px-i*6,2.2+j*4.2,pz,5.4,4,5.4,{ry:j*.2});
+ for(let i=0;i<3;i++)CY(pal,C.pipe,px-14,1.2+i*1.5,pz-1+i%2*1.4,1.1,11,{ax:'x',seg:8});B(pal,'#b48d58',px-14,.3,pz,12,.6,5);
+ const lamp=[];for(const sx of[-1,1]){const lx=sx*(X+3),lz=Z+3;CY(lamp,C.lamp,lx,8,lz,.5,16,{seg:6});B(lamp,C.lamp,lx,16.4,lz,4.6,1.2,1.6);
+  B(lamp,'#fff4cf',lx,16.4,lz-.9,4,.9,.3,{glow:1})}
+ // steel frame: columns on a grid, beams at every floor, a few diagonal braces on the outside faces
+ const fr=[],nx=Math.max(2,Math.round(W/16)),nz=Math.max(2,Math.round(H/16)),fh=9,nf=Math.max(1,Math.round(top/fh)),hh=top/nf,iw=W/2-3,ih=H/2-3;
+ for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++){const edge=i===0||j===0||i===nx||j===nz;if(!edge&&(i%2||j%2))continue;B(fr,C.steel,-iw+2*iw*i/nx,top/2,-ih+2*ih*j/nz,1.3,top,1.3)}
+ for(let f=1;f<=nf;f++){const y=f*hh;for(const s of[-1,1]){B(fr,C.steel2,0,y,s*ih,2*iw,.9,.9);B(fr,C.steel2,s*iw,y,0,.9,.9,2*ih)}
+  for(let i=1;i<nx;i++)B(fr,C.steel2,-iw+2*iw*i/nx,y,0,.7,.7,2*ih)}
+ for(let f=0;f<nf;f++){const y=(f+.5)*hh,bw=2*iw/nx,ln=Math.hypot(bw,hh),a=Math.atan2(hh,bw)*(f%2?1:-1);
+  B(fr,C.steel2,-iw+bw*.5,y,ih,ln,.5,.5,{rz:a});B(fr,C.steel2,iw-bw*.5,y,-ih,ln,.5,.5,{rz:-a})}
+ return siteGeo[k]={slab:build(slab),fence:build(fence),panels,bar:build(bar),cab:build(cab),pal:build(pal),lamp:build(lamp),frame:build(fr),X,Z,top}}
+// tower crane, built once per height: a lattice mast, a jib with a trolley and hook, a counter-jib with a weight and a cab
+const craneGeo={};
+function craneParts(ht,L){const k=Math.round(ht)+'|'+Math.round(L);if(craneGeo[k])return craneGeo[k];const C=SITE_C,mast=[],jib=[],hook=[],s=3.2;
+ for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]])B(mast,C.crane,a*s/2,ht/2,b*s/2,.45,ht,.45);
+ for(let y=0;y<ht-3;y+=4.5){const a=Math.atan2(4.5,s);for(const[px,pz,ry]of[[0,-s/2,0],[0,s/2,0],[-s/2,0,PI/2],[s/2,0,PI/2]])B(mast,C.crane2,px,y+2.25,pz,Math.hypot(s,4.5),.3,.3,{ry,rz:((y/4.5)%2?a:-a)})}
+ B(mast,C.crane2,0,1,0,7,2,7);
+ // jib along +x from the mast top, counter-jib along -x
+ B(jib,C.crane,L/2,0,0,L,1.1,2.4);B(jib,C.crane2,L/2,1.6,0,L,.35,.35);for(let x=2;x<L;x+=4)B(jib,C.crane2,x,.8,0,.3,1.6,.3);
+ B(jib,C.crane,-6,0,0,12,1.1,2.4);B(jib,C.weight,-10,-1.8,0,4,3.6,3);B(jib,'#cfd7dc',1.2,-2.3,1.6,2.6,3,2.4);B(jib,'#2c3e4c',1.2,-2,2.85,2.2,1.6,.1);
+ CY(jib,C.crane2,0,3.2,0,.5,6.4,{seg:6});
+ B(hook,C.cable,0,-.5,0,.18,1,.18);
+ craneGeo[k]={mast:build(mast),jib:build(jib),hook:build(hook),load:(()=>{const l=[];for(let i=0;i<3;i++)B(l,SITE_C.steel2,0,-1-i*.9,0,9,.7,.7,{ry:i*.15});return build(l)})()};return craneGeo[k]}
+// small builder drone: body, four arms, ducted rotors with a see-through blur, a welding torch underneath
+let bdroneGeo=null;
+function bdroneParts(){if(bdroneGeo)return bdroneGeo;const l=[];B(l,'#d9dde0',0,0,0,4.6,1.4,3.2);B(l,'#e8742a',0,.8,0,2.2,.3,1.6);B(l,'#3a4146',0,-1.2,1,.5,1.4,.5);
+ for(const[x,z]of[[-1,-1],[1,-1],[1,1],[-1,1]]){B(l,'#5d666d',x*2.4,.2,z*1.8,3.4,.35,.5,{ry:Math.atan2(z*1.8,x*2.4)});TOR(l,'#111416',x*3.6,.5,z*2.7,1.6);CY(l,'#3c4246',x*3.6,.5,z*2.7,1.55,.05,{seg:14,blur:1})}
+ B(l,'#ffb347',0,-2,1,.35,.35,.35,{glow:1});return bdroneGeo=build(l)}
+
+function partMesh(par,g,cast){const o=new T3.Group();addMeshes(o,g,cast,true);par.add(o);return o}
+// roof height: rays cast down onto the model inside the footprint; the median hit ignores chimneys and masts
+const _rc=new T3.Raycaster(),_rv=new T3.Vector3(),_rd=new T3.Vector3(0,-1,0);
+function roofOf(e,g,top){const hs=[],ca=Math.cos(e.rot||0),sa=Math.sin(e.rot||0),W=e.d.w*TS*.32,H=e.d.h*TS*.32,by=e.bh||0;
+ for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const lx=i/2*W,lz=j/2*H;_rv.set(e.x+lx*ca+lz*sa,by+top+40,e.y-lx*sa+lz*ca);_rc.set(_rv,_rd);const h=_rc.intersectObject(g,true)[0];if(h)hs.push(h.point.y-by)}
+ hs.sort((a,b)=>a-b);return hs.length?Math.max(8,hs[hs.length>>1]):top}
+function siteInit(e,g){g.updateMatrixWorld(true);const top=(()=>{const bb=new T3.Box3().setFromObject(g);return Math.max(10,bb.max.y-(e.bh||0))})(),roof=Math.min(top,roofOf(e,g,top)+1.5);
+ const P=siteParts(e.type,roof),S={grp:new T3.Group(),plane:new T3.Plane(new T3.Vector3(0,-1,0),0),fplane:new T3.Plane(new T3.Vector3(0,-1,0),0),top,P,mats:new Map(),fin:0,seed:e.id*1.7};
+ SC.add(S.grp);S.slab=partMesh(S.grp,P.slab,false);S.props=[];
+ for(const k of['fence','bar','cab','pal','lamp']){const o=partMesh(S.grp,P[k],true);o.userData.at=k==='fence'?.015:k==='bar'?.03:k==='lamp'?.045:k==='cab'?.055:.07;S.props.push(o)}
+ // chain-link panels, UVs stretched so the mesh stays square however long the panel is
+ const pg=new T3.Group();for(const[x0,z0,x1,z1]of P.panels){const L=Math.hypot(x1-x0,z1-z0),q=new T3.PlaneGeometry(L,8);const uv=q.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*L/5,uv.getY(i)*8/5);
+  const m=new T3.Mesh(q,fenceMat);m.position.set((x0+x1)/2,4.6,(z0+z1)/2);m.rotation.y=-Math.atan2(z1-z0,x1-x0);pg.add(m)}
+ pg.userData.at=.02;S.grp.add(pg);S.props.push(pg);
+ // the frame is clipped at its own rising line
+ S.frame=partMesh(S.grp,P.frame,true);S.frame.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.clippingPlanes=[S.fplane];m.material.clipShadows=true}});
+ // a crane for the big buildings, on the back-right corner outside the fence
+ const d=e.d;if(d.w*d.h>=6||d.bt>=16){const L=Math.hypot(d.w*TS,d.h*TS)*.62,ht=top+22,C=craneParts(ht,L),cr=new T3.Group();cr.position.set(P.X+6,0,-P.Z-6);partMesh(cr,C.mast,true);
+  const jb=new T3.Group();jb.position.y=ht;partMesh(jb,C.jib,true);const tr=new T3.Group();jb.add(tr);const hk=partMesh(tr,C.hook,false),ld=partMesh(tr,C.load,true);cr.add(jb);
+  cr.userData.at=.06;S.grp.add(cr);S.props.push(cr);S.crane={jb,tr,hk,ld,L,ht,a0:Math.atan2(P.Z+6,-(P.X+6))}}
+ // builder drones
+ S.drones=[];const nd=d.w*d.h>=4?2:1;for(let i=0;i<nd;i++){const o=new T3.Group();addMeshes(o,bdroneParts(),true,false);o.scale.setScalar(1.25);S.grp.add(o);S.drones.push(o)}
+ // the building itself: its materials get the build-line clip; its lights stay off until it is finished
+ g.traverse(m=>{if(!m.isMesh)return;if(m.material===MATG){m.visible=false;m.userData.lightOff=1;return}const om=m.material;let c=S.mats.get(om);
+  if(!c){c=om.clone();c.clippingPlanes=[S.plane];c.clipShadows=true;S.mats.set(om,c)}m.userData.om=om;m.material=c});
+ SITES.set(e.id,S);return S}
+const easeB=x=>{x=clamp(x,0,1);const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};// a little overshoot for pop-ins
+function siteUpd(e,g,p,dt,tt,fn){let S=SITES.get(e.id);if(!S)S=siteInit(e,g);S.sf=fn;S.grp.visible=true;const by=e.bh||0,P=S.P,top=S.top;
+ S.grp.position.set(e.x,by,e.y);S.grp.rotation.y=e.rot||0;
+ // set-up: slab spreads out, props pop in one after another
+ const sl=easeB(p/.06);S.slab.scale.set(Math.max(.01,sl),1,Math.max(.01,sl));
+ for(const o of S.props){const k=easeB((p-o.userData.at)/.03);o.scale.set(1,Math.max(.001,k),1);o.visible=k>0}
+ // frame rises ahead of the cladding; the cladding line follows
+ const fy=top*clamp((p-.06)/.56,0,1),cy=top*clamp((p-.22)/.78,0,1);S.fplane.constant=by+fy+.01;S.plane.constant=by+cy+.01;S.frame.visible=fy>.5;
+ // crane: the jib swings between the stock pile and the building, the hook rises with the load and lowers empty
+ const C=S.crane;if(C){const ph=(tt*.12+S.seed)%1,swing=Math.sin(ph*TAU),carry=ph<.5;C.jb.rotation.y=C.a0+swing*.65;const tx=C.L*(.45+.3*Math.sin(ph*TAU+1));C.tr.position.x=tx;
+  const hy=carry?Math.max(cy+6,4)+(C.ht-cy-14)*(.5+.5*Math.sin(ph*TAU*2)):C.ht-12;const len=Math.max(1,C.ht-hy);C.hk.scale.y=len;C.tr.position.y=0;C.ld.position.y=-len;C.ld.visible=carry}
+ // builder drones circle just above the build line and weld; sparks fall from the torch
+ const R=Math.max(P.X,P.Z)*.72,vis=dt>0&&visAt(e.x,e.y);
+ S.drones.forEach((o,i)=>{const a=tt*.55+i*PI+S.seed,lx=Math.cos(a)*R*.85,lz=Math.sin(a)*R*.7,h=Math.max(cy,8)+7+Math.sin(tt*2.3+i)*1.2;o.position.set(lx,h,lz);o.rotation.y=-a-PI/2;
+  o.visible=p>.04;if(vis&&o.visible&&Math.random()<dt*9){const ca=Math.cos(e.rot||0),sa=Math.sin(e.rot||0),wx=e.x+lx*ca+lz*sa,wz=e.y-lx*sa+lz*ca,wy=by+Math.max(cy,1);
+   psF.add(wx,wy,wz,0,0,0,.16,5,1,1,.85,.5,1);for(let k=0;k<4;k++)psF.add(wx,wy,wz,R1()*30,8+Math.random()*18,R1()*30,.4+Math.random()*.3,1.5,.6,1,.72+Math.random()*.2,.32,1,90)}});
+ if(vis){e.bds=(e.bds||0)-dt;if(e.bds<=0){e.bds=.4+Math.random()*.3;psS.add(e.x+R1()*P.X*.7,by+3,e.y+R1()*P.Z*.7,R1()*8,5+Math.random()*5,R1()*8,1.4+Math.random()*.6,8,22,.74,.7,.62,.28)}}}
+// finished: the building's own materials and lights come back and it joins the batched mesh; the site sinks away
+function siteDone(e,g,tt){const S=SITES.get(e.id);g.traverse(m=>{if(!m.isMesh)return;if(m.userData.lightOff){m.visible=true;m.userData.lightOff=0}if(m.userData.om){m.material=m.userData.om;m.userData.om=null}});
+ if(!S)return;for(const c of S.mats.values())c.dispose();S.mats.clear();S.fin=tt;S.plane.constant=1e6}
+function siteFinish(S,tt,dt){const k=clamp((tt-S.fin)/.9,0,1);S.grp.position.y-=0;const sink=k*k;
+ for(const o of S.props)o.scale.y=Math.max(.001,1-sink);S.slab.scale.set(1,1,1);S.slab.position.y=-sink*1.2;
+ S.fplane.constant=S.grp.position.y+S.top*(1-Math.min(1,k*1.6));S.drones.forEach((o,i)=>{o.position.y+=dt*(30+i*8);o.position.x+=dt*(i?14:-14)});return k>=1}
+function siteDrop(id){const S=SITES.get(id);if(!S)return;SC.remove(S.grp);S.frame.traverse(m=>{if(m.isMesh)m.material.dispose()});for(const c of S.mats.values())c.dispose();SITES.delete(id)}
+// once a frame: finish or hide sites that weren't drawn this frame
+function sitesTick(tt,dt,fn){for(const[id,S]of SITES){const e=byId.get(id);if(!e||e.dead){siteDrop(id);continue}
+ if(S.fin){if(siteFinish(S,tt,dt))siteDrop(id);continue}if(S.sf!==fn)S.grp.visible=false}}
+/* ---------- base life (visual only) ----------
+ Production doors and beacons, units leaving their building, and small signs of life on finished buildings: steam and
+ smoke, blinking warning lights, runway lights, waving flags. All of it reads the simulation and draws; nothing here
+ changes what units do. spawn() (07-bridges.js) only stamps a new unit with the building it came from (u.xb) and the
+ time (u.xt), and the building with when it last let a unit out (b.xt).
+
+ Per building type, in the model's own frame (x across, z towards the front, y up):
+   door   {x,y,z,w,h,k}  the doorway: k='roll' rolls up, 'slide' parts sideways
+   path   [[x,z],[x,z]]  a ground unit starts at the first point, inside, and drives through the door to the second
+   bea    [x,y,z]        amber production beacon
+   smoke  [[x,y,z,'steam'|'smoke']]  plumes; red [[x,y,z]] blinking warning lights; flag [x,y,z,w,h] */
+const LIFE={
+ wf:{door:{x:0,y:10.5,z:24.7,w:42,h:19,k:'roll'},path:[[0,4],[0,34]],bea:[24,21.5,25.4],smoke:[[-32,47,-30,'smoke'],[30,35,-26,'steam']]},
+ sc:{door:{x:-12,y:7.5,z:17.5,w:24,h:13,k:'roll'},path:[[-12,-6],[-12,26]],bea:[2,15.5,17.8],smoke:[[-38,14,22,'steam']]},
+ bk:{door:{x:-2,y:5,z:12.5,w:8,h:8.5,k:'slide'},path:[[-2,-2],[-2,22]],bea:[4.5,10,12.8],flag:[30.4,25.5,22.5,8,5.4]},
+ af:{door:{x:11.7,y:7.5,z:-30,w:22,h:12,k:'slide',ax:'x'},path:[[-12,-30],[22,-30]],bea:[13,15,-30],red:[[34,40.8,-32]],runway:1},
+ ny:{bea:[0,32.5,24],red:[[-36,38.4,-37]],dock:[[0,-12],[0,52]]},
+ pp:{smoke:[[-15,22,-8,'steam'],[15,22,-8,'steam']]},
+ cc:{red:[[-24,47.4,-22]]},tc:{red:[[18,46.6,-12]]},stc:{red:[[16,39.4,-6.4],[30,41,28]]},sfc:{flag:[30.8,24.6,25.4,7.6,4.8]},rdr:{},
+};
+const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
+ g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);const t=new T3.CanvasTexture(c);t.colorSpace=T3.SRGBColorSpace;return t})();
+const glowMat=col=>new T3.SpriteMaterial({map:glowTex,color:col,transparent:true,depthWrite:false,blending:T3.AdditiveBlending,fog:false});
+const GM={red:glowMat(0xff3b30),amber:glowMat(0xffa21f),teal:glowMat(0x5ff0d0)};
+const LIVES=new Map();
+// local point of a building -> world (x, height, y)
+function bLoc(b,lx,ly,lz){const r=b.rot||0,c=Math.cos(r),s=Math.sin(r);return{x:b.x+lx*c+lz*s,y:(b.bh||0)+ly,z:b.y-lx*s+lz*c}}
+function doorParts(L){const d=L.door,l=[],warm=[],lv=[];if(d.k==='roll'){B(l,KC.door,0,-d.h/2,0,d.w,d.h,.8);for(let i=1;i<d.h/2.2;i++)B(l,KC.mt,0,-i*2.2,.45,d.w,.35,.25)}
+ else{B(lv,KC.door,-d.w/4,-d.h/2,0,d.w/2,d.h,.8);B(lv,KC.mt,-d.w/4,-d.h*.45,.45,d.w/2-1,.4,.2);B(lv,KC.mt,-.6,-d.h/2,.45,.4,d.h-1,.2)}
+ // a lit interior behind the door: warm floor-to-ceiling glow with a darker band at the top
+ B(warm,'#ffc66e',0,-d.h/2,-.45,d.w-1,d.h-1,.1,{glow:1});B(warm,'#5a4630',0,-1.6,-.4,d.w-1,2.4,.12,{glow:1});for(let i=-1;i<=1;i+=2)B(warm,'#fff1cc',i*d.w/4,-2.2,-.38,d.w/5,.5,.1,{glow:1});return{door:l.length?build(l):null,leaf:lv.length?build(lv):null,warm:build(warm)}}
+const doorGeo={};
+function lifeInit(e){const L=LIFE[e.type],V={grp:new T3.Group(),L,open:0,t:0,red:[],run:[]};SC.add(V.grp);
+ if(L.door){const G=doorGeo[e.type]||(doorGeo[e.type]=doorParts(L)),d=L.door,dg=new T3.Group();if(d.ax==='x'){dg.position.set(d.x+.6,d.y+d.h/2,d.z);dg.rotation.y=PI/2}else dg.position.set(d.x,d.y+d.h/2,d.z+.6);
+  const w=new T3.Group();addMeshes(w,G.warm,false,false);dg.add(w);if(d.k==='roll'){const p=new T3.Group();addMeshes(p,G.door,true,true);dg.add(p);V.panel=p}
+  else{// two leaves that part sideways: the right one is the left one turned round
+   const lg=new T3.Group(),rg=new T3.Group();addMeshes(lg,G.leaf,true,true);addMeshes(rg,G.leaf,true,true);rg.rotation.y=PI;rg.children.forEach(m=>{m.position.z=0});
+   lg.userData.s=-1;rg.userData.s=1;dg.add(lg,rg);V.leaves=[lg,rg]}
+  V.grp.add(dg);V.dg=dg}
+ if(L.bea){const s=new T3.Sprite(GM.amber);s.scale.set(9,9,1);s.position.set(...L.bea);V.grp.add(s);V.bea=s}
+ for(const p of L.red||[]){const s=new T3.Sprite(GM.red);s.scale.set(7,7,1);s.position.set(...p);V.grp.add(s);V.red.push(s)}
+ if(L.runway)for(const sd of[-1,1])for(let i=0;i<5;i++){const s=new T3.Sprite(GM.teal);s.scale.set(5,5,1);s.position.set(-38+i*19,3,10+sd*27);V.grp.add(s);V.run.push([s,i])}
+ if(L.flag){const[fx,fy,fz,fw,fh]=L.flag,q=new T3.PlaneGeometry(fw,fh,8,3);q.translate(fw/2,0,0);const col=teams&&teams[e.team]?teams[e.team].col:'#3d6fa8';
+  const m=new T3.Mesh(q,new T3.MeshStandardMaterial({color:col,side:T3.DoubleSide,roughness:.8}));m.position.set(fx-fw/2,fy,fz);m.castShadow=true;V.grp.add(m);V.flag=m;V.f0=q.attributes.position.array.slice()}
+ LIVES.set(e.id,V);return V}
+// called from sync for every finished, visible building
+function lifeUpd(e,tt,dt,fn){const L=LIFE[e.type];if(!L)return;const V=LIVES.get(e.id)||lifeInit(e);V.sf=fn;V.grp.visible=true;V.grp.position.set(e.x,e.bh||0,e.y);V.grp.rotation.y=e.rot||0;
+ const q=e.queue&&e.queue.length?D[e.queue[0]]:null,soon=q&&e.prog>=q.bt-.9&&!teams[e.team].low,out=e.xt!==undefined&&time-e.xt<1.7;
+ V.open=clamp(V.open+(soon||out?1:-1)*dt*2.6,0,1);const k=V.open*V.open*(3-2*V.open);
+ if(V.panel)V.panel.scale.y=Math.max(.04,1-k*.94);
+ if(V.leaves){const d=L.door;for(const g of V.leaves)g.position.x=g.userData.s*k*d.w*.48}
+ if(V.bea){const on=!!q;V.bea.visible=on;if(on)V.bea.material.opacity=.5+.5*Math.max(0,Math.sin(tt*9))}
+ for(const s of V.red)s.material.opacity=((tt*.6+e.id*.13)%1)<.18?1:.12;
+ for(const[s,i]of V.run)s.material.opacity=((tt*1.6-i*.2)%1+1)%1<.22?1:.08;
+ if(V.flag){const a=V.flag.geometry.attributes.position,o=V.f0,fw=L.flag[3];for(let i=0;i<a.count;i++){const x=o[i*3],w=x/fw;a.array[i*3+2]=o[i*3+2]+Math.sin(tt*5-x*.55+e.id)*1.1*w}a.needsUpdate=true}
+ if(dt>0&&L.smoke&&visAt(e.x,e.y)){V.t-=dt;if(V.t<=0){V.t=.14+Math.random()*.08;const busy=!!q;
+  for(const[x,y,z,kd]of L.smoke){if(kd==='smoke'&&!busy&&Math.random()<.6)continue;const p=bLoc(e,x,y,z);
+   if(kd==='steam')psS.add(p.x+R1()*2,p.y,p.z+R1()*2,R1()*3+5,11+Math.random()*5,R1()*3,3+Math.random()*.8,7,34,.95,.96,.97,.5);
+   else psS.add(p.x,p.y,p.z,R1()*2+6,13+Math.random()*5,R1()*2,2.6+Math.random()*.6,5,24,.3,.3,.32,.62)}}}}
+function lifeTick(fn){for(const[id,V]of LIVES){const e=byId.get(id);if(!e||e.dead){SC.remove(V.grp);if(V.flag){V.flag.geometry.dispose();V.flag.material.dispose()}LIVES.delete(id);continue}if(V.sf!==fn)V.grp.visible=false}}
+
+/* a unit leaving its building: for the first moments its drawn position follows an exit path, then eases onto where the
+   simulation actually has it (which has been moving towards the rally point all along) */
+const sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)},EXIT_T={gnd:1.5,air:2.6,heli:2.2,nav:2.6};
+function exitPose(e,y,tt){const b=byId.get(e.xb);if(!b||b.dead)return null;const el=time-e.xt,d=e.d,L=LIFE[b.type]||{};
+ const kind=d.air?(e.type==='heli'||e.type==='sdr'?'heli':'air'):(d.nav||L.dock)?'nav':'gnd',T=EXIT_T[kind];if(el<0||el>T)return null;
+ let x,z,h,a;const sim={x:e.x,z:e.y};
+ if(kind==='gnd'&&L.path){const[s,t]=L.path,t1=.65,p0=bLoc(b,s[0],0,s[1]),p1=bLoc(b,t[0],0,t[1]),ax=Math.atan2(p1.z-p0.z,p1.x-p0.x);
+  if(el<t1){const k=sm(el/t1);x=p0.x+(p1.x-p0.x)*k;z=p0.z+(p1.z-p0.z)*k;h=p0.y;a=ax}
+  else{const k=sm((el-t1)/(T-t1));x=p1.x+(sim.x-p1.x)*k;z=p1.z+(sim.z-p1.z)*k;h=p0.y+(y-p0.y)*k;a=ax+((((e.ang-ax)%TAU)+3*PI)%TAU-PI)*k}
+  return{x,y:h,z,a}}
+ if(kind==='nav'&&L.dock){const[s,t]=L.dock,t1=1.6,p0=bLoc(b,s[0],0,s[1]),p1=bLoc(b,t[0],0,t[1]),ax=Math.atan2(p1.z-p0.z,p1.x-p0.x);
+  if(el<t1){const k=sm(el/t1);x=p0.x+(p1.x-p0.x)*k;z=p0.z+(p1.z-p0.z)*k;a=ax;if(Math.random()<.5)psS.add(x+Math.cos(ax)*e.r,1,z+Math.sin(ax)*e.r,R1()*6,2,R1()*6,1.2,4,10,.95,.97,1,.5)}
+  else{const k=sm((el-t1)/(T-t1));x=p1.x+(sim.x-p1.x)*k;z=p1.z+(sim.z-p1.z)*k;a=ax+((((e.ang-ax)%TAU)+3*PI)%TAU-PI)*k}return{x,y,z,a}}
+ if(kind==='heli'){// spin up on the pad, lift straight up with a dust ring, then join the flight
+  const pad=b.type==='af'?bLoc(b,-22,0,12):L.path?bLoc(b,L.path[1][0],0,L.path[1][1]-4):bLoc(b,0,0,0),t1=.5,t2=1.4;
+  if(el<t1&&L.path&&b.type!=='af'){const p0=bLoc(b,L.path[0][0],0,L.path[0][1]),k=sm(el/t1);return{x:p0.x+(pad.x-p0.x)*k,y:pad.y+2,z:p0.z+(pad.z-p0.z)*k,a:Math.atan2(pad.z-p0.z,pad.x-p0.x)}}
+  if(el<t1){if(Math.random()<.4)psS.add(pad.x+R1()*12,pad.y+1,pad.z+R1()*12,R1()*20,2,R1()*20,1.2,6,16,.8,.76,.68,.35);return{x:pad.x,y:pad.y+2,z:pad.z,a:e.ang}}
+  if(el<t2){const k=sm((el-t1)/(t2-t1));return{x:pad.x,y:pad.y+2+(y-pad.y-2)*k*.8,z:pad.z,a:e.ang}}
+  const k=sm((el-t2)/(T-t2));return{x:pad.x+(sim.x-pad.x)*k,y:pad.y+2+(y-pad.y-2)*(.8+.2*k),z:pad.z+(sim.z-pad.z)*k,a:e.ang}}
+ if(kind==='air'&&b.type==='af'){// roll out of the hangar, take-off run down the runway, climb, then join the flight
+  const p0=bLoc(b,-8,2,-30),p1=bLoc(b,22,2,-30),r0=bLoc(b,36,2.4,10),r1=bLoc(b,-42,2.4,10),t1=.6,t2=.9,t3=1.9,rw=Math.atan2(r1.z-r0.z,r1.x-r0.x);
+  if(el<t1){const k=sm(el/t1);return{x:p0.x+(p1.x-p0.x)*k,y:p0.y,z:p0.z+(p1.z-p0.z)*k,a:Math.atan2(p1.z-p0.z,p1.x-p0.x)}}
+  if(el<t2){const k=sm((el-t1)/(t2-t1));return{x:p1.x+(r0.x-p1.x)*k,y:p0.y,z:p1.z+(r0.z-p1.z)*k,a:rw}}
+  if(el<t3){const k=(el-t2)/(t3-t2),run=k*k;const px=r0.x+(r1.x-r0.x)*run,pz=r0.z+(r1.z-r0.z)*run,ph=r0.y+Math.max(0,run-.45)*40;
+   if(Math.random()<.6)psS.add(px-Math.cos(rw)*8,ph,pz-Math.sin(rw)*8,0,1,0,.7,3,7,.85,.85,.85,.25);return{x:px,y:ph,z:pz,a:rw}}
+  const k=sm((el-t3)/(T-t3)),c={x:r1.x,y:r1.y+22,z:r1.z};return{x:c.x+(sim.x-c.x)*k,y:c.y+(y-c.y)*k,z:c.z+(sim.z-c.z)*k,a:rw+((((e.ang-rw)%TAU)+3*PI)%TAU-PI)*k}}
+ return null}
 /* 2D overlay */
 function circ(x,y,r,h){hx.beginPath();for(let i=0;i<=26;i++){const a=i/26*TAU,s=w2s(x+Math.cos(a)*r,y+Math.sin(a)*r,h||0);if(i)hx.lineTo(s.x,s.y);else hx.moveTo(s.x,s.y)}}
 const wpLive=w=>{if(w.id){const T=byId.get(w.id);if(T&&!T.dead){w.x=T.x;w.y=T.y}}};
@@ -2830,6 +3023,9 @@ function drawRally(e,a){const c=w2s(e.x,e.y,0),r=w2s(e.rally.x,e.rally.y,0),L=hy
  hx.strokeStyle='#e8fff0';hx.lineWidth=1.6;hx.beginPath();hx.moveTo(r.x,r.y);hx.lineTo(r.x,r.y-20);hx.stroke();hx.fillStyle='#7dffa8';hx.beginPath();hx.moveTo(r.x,r.y-20);hx.lineTo(r.x+11,r.y-16);hx.lineTo(r.x,r.y-12);hx.closePath();hx.fill();hx.restore()}
 // health bar setting: all = every unit, dmg = damaged units only (even when selected), sel = selected units only
 const hbOn=(e,s)=>SET.hb==='dmg'?e.hp<e.max:SET.hb==='all'?!e.pile:s;
+// your own building sites: name, percentage and seconds left above the progress bar
+function siteLabel(e,top){const p=clamp(e.build/e.d.bt,0,1),t=Math.max(0,Math.ceil(e.d.bt-e.build)),s=e.d.n+'  '+Math.floor(p*100)+'%  ·  '+t+'s';hx.font="600 11px 'Chakra Petch',system-ui,sans-serif";hx.textAlign='center';
+ hx.lineWidth=3;hx.strokeStyle='rgba(8,12,10,.8)';hx.strokeText(s,top.x,top.y-9);hx.fillStyle='#f6d58a';hx.fillText(s,top.x,top.y-9);hx.textAlign='left'}
 function hud(){hx.setTransform(dpr,0,0,dpr,0,0);hx.clearRect(0,0,W,H);const pp=ppu(),ss=new Set(sel),tt=performance.now()/1000;hx.lineJoin='round';if(!RP){drawClears();drawSweeps()}
  for(const e of ents){if(RP)break;if(e.dead||e.pile||!seen(e))continue;if(e.b&&e.rally&&e.team===0&&e.rallyT>time&&!ss.has(e))drawRally(e,Math.min(1,(e.rallyT-time)/.6));const s=ss.has(e),lowp=e.b&&e.team===0&&e.done&&teams[0].low&&e.d.pw<0;if(!s&&!hbOn(e,s)&&e.done!==false&&!lowp&&!e.rank&&!e.repairing&&!(e.cargoU&&e.cargoU.length)&&!(e.d.aim&&e.team===0)&&!(e.team===0&&e.hold&&!e.ord&&!e.b)&&!(e.d.truck&&e.team===0&&(e.st==='load'||e.st==='unload'))&&!(e.d.dozer&&e.dz>0)&&!(e.b&&e.sabT>time)&&!e.d.sf)continue;
   const c=w2s(e.x,e.y,0);if(c.x<-80||c.y<-80||c.x>W+80||c.y>H+120)continue;
@@ -2837,7 +3033,7 @@ function hud(){hx.setTransform(dpr,0,0,dpr,0,0);hx.clearRect(0,0,W,H);const pp=p
     if(e.rally)drawRally(e,1)}
    else{if(e.d.air){const t0=w2sA(e.x,e.y,altOf(e)-4);hx.globalAlpha=.4;hx.beginPath();hx.moveTo(t0.x,t0.y);hx.lineTo(c.x,c.y);hx.stroke();hx.globalAlpha=1}}}
   const top=w2s(e.x,e.y,e.b?e.d.ht+6:altOf(e)+(e.d.air?10:e.d.nav?20:12));
-  if(e.b&&!e.done)bar2(top,Math.max(30,e.d.w*TS*.6*pp),e.build/e.d.bt,'#f2b33d');else if(hbOn(e,s))bar2(top,e.b?Math.max(30,e.d.w*TS*.6*pp):Math.max(20,e.r*2.2*pp),e.hp/e.max);
+  if(e.b&&!e.done){bar2(top,Math.max(30,e.d.w*TS*.6*pp),e.build/e.d.bt,'#f2b33d');if(e.team===0)siteLabel(e,top)}else if(hbOn(e,s))bar2(top,e.b?Math.max(30,e.d.w*TS*.6*pp):Math.max(20,e.r*2.2*pp),e.hp/e.max);
   if(e.b&&e.sabT>time){const sx=top.x,sy=top.y-14,w=Math.max(30,e.r*2*pp);hx.fillStyle='rgba(30,8,6,.85)';hx.beginPath();hx.arc(sx,sy,8,0,TAU);hx.fill();hx.strokeStyle='#ff6a5a';hx.lineWidth=1.6;hx.stroke();hx.fillStyle='#ffd24a';hx.beginPath();hx.moveTo(sx+1.5,sy-5.5);hx.lineTo(sx-3,sy+.8);hx.lineTo(sx,sy+.8);hx.lineTo(sx-1.5,sy+5.5);hx.lineTo(sx+3,sy-.8);hx.lineTo(sx,sy-.8);hx.closePath();hx.fill();hx.strokeStyle='#ff6a5a';hx.lineWidth=1.8;hx.beginPath();hx.moveTo(sx-6,sy-6);hx.lineTo(sx+6,sy+6);hx.stroke();bar2({x:top.x,y:top.y+(s||e.hp<e.max?6:0)},w,(e.sabT-time)/sabDur(e),'#ff6a5a')}
   if(e.d.dozer&&e.dz>0){const shown=s||e.hp<e.max;bar2({x:top.x,y:top.y+(shown?6:0)},Math.max(22,e.r*2.2*pp),e.dz/(e.ord&&e.ord.pad&&e.ord.q&&!clearable(terr[e.ord.q[0]])?PAD_T:CLR_T),'#ffb347')}
   if(e.d.truck&&e.team===0&&e.cargo>0&&(s||e.st==='load'||e.st==='unload')){const shown=s||e.hp<e.max;bar2({x:top.x,y:top.y+(shown?6:0)},Math.max(20,e.r*2.2*pp),e.cargo/(e.d.carry||150),'#f2b33d')}

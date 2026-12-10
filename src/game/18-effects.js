@@ -128,18 +128,7 @@ function pjGet(k){const pool=pjPool[k];let m=pool[pjN[k]];if(!m){m=new T3.Mesh(p
 function projH(p){if(p.k==='torp')return -1.6;const ds=hyp(p.tx-p.x,p.ty-p.y),k=1-clamp(ds/p.d0,0,1),arc=p.k==='brk'?Math.min(p.d0*.36,820):p.k==='rocket'?Math.min(240,60+p.d0*.3):p.k==='missile'?16:p.k==='fpv'?24:0;return p.h0+(p.h1-p.h0)*k+arc*Math.sin(k*PI)}
 const ghost=new T3.Mesh(new T3.BoxGeometry(1,1,1),new T3.MeshBasicMaterial({color:0x5fd38a,transparent:true,opacity:.6,depthWrite:false}));ghost.renderOrder=3;ghost.visible=false;SC.add(ghost);
 
-const SCAF=new Map(),scafG={},scafM=new T3.LineBasicMaterial({color:0xf2c14a,transparent:true,opacity:.85});
-function scafGeo(w,h,ht){const k=w+'|'+h+'|'+ht;if(scafG[k])return scafG[k];const P=[],x0=-w/2-1.5,x1=w/2+1.5,z0=-h/2-1.5,z1=h/2+1.5,L=(a,b,c,d,e,f)=>P.push(a,b,c,d,e,f);
- const nx=Math.max(2,Math.round(w/14)),nz=Math.max(2,Math.round(h/14)),ny=Math.max(3,Math.round(ht/8));
- for(let i=0;i<=nx;i++){const x=x0+(x1-x0)*i/nx;L(x,0,z0,x,ht,z0);L(x,0,z1,x,ht,z1)}for(let i=1;i<nz;i++){const z=z0+(z1-z0)*i/nz;L(x0,0,z,x0,ht,z);L(x1,0,z,x1,ht,z)}
- for(let j=1;j<=ny;j++){const y=ht*j/ny;L(x0,y,z0,x1,y,z0);L(x1,y,z0,x1,y,z1);L(x1,y,z1,x0,y,z1);L(x0,y,z1,x0,y,z0)}
- for(let i=0;i<nx;i++)for(let j=0;j<ny;j+=2){const xa=x0+(x1-x0)*i/nx,xb=x0+(x1-x0)*(i+1)/nx,ya=ht*j/ny,yb=ht*(j+1)/ny;L(xa,ya,z0,xb,yb,z0);L(xb,ya,z1,xa,yb,z1)}
- const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));return scafG[k]=g}
-function bldScaf(e,sc,dt,fn){let o=SCAF.get(e.id);const w=e.d.w*TS-4,h=e.d.h*TS-4,ht=(e.d.ht||24)*1.08;if(!o){o=new T3.LineSegments(scafGeo(w,h,ht),scafM);SC.add(o);SCAF.set(e.id,o)}
- o.position.set(e.x,e.bh||0,e.y);o.rotation.y=e.rot||0;o.visible=true;o.userData.sf=fn;
- if(dt>0&&visAt(e.x,e.y)){const y=(e.bh||0)+ht*sc*.93;e.spk=(e.spk||0)-dt;if(e.spk<=0){e.spk=.09+Math.random()*.12;const sd=Math.random()*4|0,t=Math.random()-.5,px=e.x+(sd<2?t*w:(sd===2?-.5:.5)*w),pz=e.y+(sd<2?(sd?-.5:.5)*h:t*h);
-   psF.add(px,y,pz,0,0,0,.18,5,1,1,.85,.5,1);for(let k=0;k<5;k++)psF.add(px,y,pz,R1()*36,10+Math.random()*24,R1()*36,.45+Math.random()*.3,1.6,.6,1,.72+Math.random()*.2,.32,1,90)}
-  e.bds=(e.bds||0)-dt;if(e.bds<=0){e.bds=.35+Math.random()*.3;psS.add(e.x+R1()*w*.5,(e.bh||0)+3,e.y+R1()*h*.5,R1()*8,5+Math.random()*5,R1()*8,1.4+Math.random()*.6,8,22,.74,.7,.62,.28)}}}
+
 function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
  for(let i=0,n=ents.length;i<n;i++){const e=ents[i];if(e.dead)continue;let g=e.m;if(!g){g=e.m=e.pile?makePile():makeModel(e);entRoot.add(g);live.set(e.id,g)}else if(g.parent!==entRoot){entRoot.add(g);live.set(e.id,g)}g.userData.sf=fn;
   const v=!!(seen(e)||(e.camo&&vis[tile(e.y)*MW+tile(e.x)]));g.visible=v;if(!v)continue;
@@ -147,15 +136,14 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
   const ud=g.userData;
   if(dt>0)fxDamage(e,dt);
   if(e.b){g.position.set(e.x,e.bh||0,e.y);if(e.rot)g.rotation.y=e.rot;
-   if(!e.done){const bp=clamp(e.build/e.d.bt,0,1),FL=Math.max(3,Math.round((e.d.ht||24)/9)),st=Math.min(FL-1,Math.floor(bp*FL)),fr=bp*FL-st,sc=(st+1-Math.pow(1-Math.min(1,fr*1.5),3))/FL;
-    g.scale.set(1,.05+.95*sc,1);ud.bld=1;bldScaf(e,sc,dt,fn)}
-   else if(ud.bld){ud.bld=0;ud.pop=tt;if(dt>0&&visAt(e.x,e.y)){const w=e.d.w*TS,h=e.d.h*TS;for(let k=0;k<18;k++){const a=k/18*TAU,c=Math.cos(a),sn=Math.sin(a);psS.add(e.x+c*w*.55,3+(e.bh||0),e.y+sn*h*.55,c*26,6+Math.random()*6,sn*26,1.1+Math.random()*.5,8,26,.78,.74,.66,.4)}}}
-   if(e.done){const k_=ud.pop?(tt-ud.pop)/.45:1;if(k_<1){const f=1+Math.sin(k_*PI)*.06*(1-k_);g.scale.set(1/Math.sqrt(f),f,1/Math.sqrt(f))}else{if(ud.pop)ud.pop=0;g.scale.set(1,1,1)}}if(ud.tur)ud.tur.rotation.y=e.d.range||e.d.aim?-e.tang:tt*1.2;continue}
+   if(!e.done){ud.bld=1;g.scale.set(1,1,1);siteUpd(e,g,clamp(e.build/e.d.bt,0,1),dt,tt,fn)}
+   else if(ud.bld){ud.bld=0;ud.pop=tt;siteDone(e,g,tt);if(dt>0&&visAt(e.x,e.y)){const w=e.d.w*TS,h=e.d.h*TS;for(let k=0;k<18;k++){const a=k/18*TAU,c=Math.cos(a),sn=Math.sin(a);psS.add(e.x+c*w*.55,3+(e.bh||0),e.y+sn*h*.55,c*26,6+Math.random()*6,sn*26,1.1+Math.random()*.5,8,26,.78,.74,.66,.4)}}}
+   if(e.done){const k_=ud.pop?(tt-ud.pop)/.45:1;if(k_<1){const f=1+Math.sin(k_*PI)*.06*(1-k_);g.scale.set(1/Math.sqrt(f),f,1/Math.sqrt(f))}else{if(ud.pop)ud.pop=0;g.scale.set(1,1,1)}}if(e.done)lifeUpd(e,tt,dt,fn);if(ud.tur)ud.tur.rotation.y=e.d.range||e.d.aim?-e.tang:tt*1.2;continue}
   /* height: aircraft at their altitude (carrier drones also bank), ships on the water (a sub runs submerged: only the sail
      breaks the surface), everything else on the ground under it */
   let y;if(e.d.air){y=altOf(e)+(e.cdA!==undefined?0:Math.sin(tt*2+e.id)*1.6);if(e.d.cdr){g.rotation.order='YXZ';g.rotation.x=clamp(e.bank||0,-.9,.9)}}
   else if(e.d.nav)y=(e.d.sub?-9.5:0)+Math.sin(tt*1.5+e.id)*.6;else y=surfH(e);
-  g.position.set(e.x,y,e.y);g.rotation.y=-e.ang;
+  const xp=e.xb&&time-e.xt<3?exitPose(e,y,tt):null;if(xp){g.position.set(xp.x,xp.y,xp.z);g.rotation.y=-xp.a}else{g.position.set(e.x,y,e.y);g.rotation.y=-e.ang}
   if(!e.d.air&&!e.d.nav){let pt=0,rl=0;if(e.d.arm!=='inf'&&HMAX&&y-GH(e.x,e.y)<1){const c=Math.cos(e.ang),sn=Math.sin(e.ang),d=Math.max(9,e.r*.85),h0=GH(e.x,e.y),
      hs=(px,py)=>{const ti=tile(clamp(py,0,WORLD-1))*MW+tile(clamp(px,0,WORLD-1));return terr[ti]===9?h0:GH(px,py)};
     pt=clamp(Math.atan2(hs(e.x+c*d,e.y+sn*d)-hs(e.x-c*d,e.y-sn*d),2*d),-.56,.56);rl=-clamp(Math.atan2(hs(e.x-sn*d,e.y+c*d)-hs(e.x+sn*d,e.y-c*d),2*d),-.4,.4)}
@@ -184,7 +172,7 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
   else if((e.path||e.mv)&&!e.d.air&&e.d.arm!=='inf'&&dt>0){e.dust=(e.dust||0)-dt;if(e.dust<=0){e.dust=.13+Math.random()*.1;psS.add(e.x-Math.cos(e.ang)*e.r+R1()*6,1.5+(e.gh||0),e.y-Math.sin(e.ang)*e.r+R1()*6,R1()*5,5+Math.random()*4,R1()*5,.7+Math.random()*.4,4,13,.72,.65,.5,.2)}}}
  for(const[id,g]of live)if(!byId.has(id)||g.userData.sf!==fn){entRoot.remove(g);live.delete(id)}
  {const C=entRoot.children;for(let i=C.length-1;i>=0;i--)if(C[i].userData.sf!==fn){const g=C[i];entRoot.remove(g);for(const[id,h]of live)if(h===g)live.delete(id)}}
- for(const[id,o]of SCAF){if(o.userData.sf===fn)continue;const e=byId.get(id);if(!e||e.dead||e.done){SC.remove(o);SCAF.delete(id)}else o.visible=false}
+ sitesTick(tt,dt,fn);lifeTick(fn);
  pjN.shell=pjN.missile=pjN.fpv=pjN.torp=0;
  for(const p of projs){if(!visAt(p.x,p.y))continue;const k=p.k==='shell'?'shell':p.k==='fpv'?'fpv':p.k==='torp'?'torp':'missile',m=pjGet(k);const ph_=pH(p);m.position.set(p.x,ph_,p.y);if(k==='torp'&&dt>0&&Math.random()<.6)psS.add(p.x-Math.cos(p.a)*6,1,p.y-Math.sin(p.a)*6,R1()*3,1.5,R1()*3,.9,2,7,.92,.97,1,.55);const s=p.k==='brk'?2.6:p.k==='rocket'?1.5:1;m.scale.set(s,s,s);
   {let yaw=Math.atan2(p.ty-p.y,p.tx-p.x),pit=0;if(p.lx!==undefined){const dx=p.x-p.lx,dz=p.y-p.lz,hd=Math.hypot(dx,dz);const dh=ph_-p.lh;if(hd>.05){yaw=Math.atan2(dz,dx);pit=Math.atan2(dh,hd)}else if(dh>.05){yaw=p.yw!==undefined?p.yw:yaw;pit=PI/2-.02}else if(p.yw!==undefined){yaw=p.yw;pit=p.pt}}
