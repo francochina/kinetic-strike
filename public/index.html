@@ -185,7 +185,8 @@ canvas#hud{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;dis
 #chips{top:calc(48px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));gap:6px}
 .chip{width:42px;height:40px;font-size:15px;display:flex;align-items:center;justify-content:center}.chip.ico svg{width:21px;height:21px}
 #alert{top:calc(48px + env(safe-area-inset-top));right:calc(58px + env(safe-area-inset-right));height:40px;align-items:center;gap:5px;font-size:12px}#alert svg{width:18px;height:18px}
-#chips .chip.plus{position:absolute;left:0;top:45px;height:38px;width:42px;font-size:17px;font-weight:700}
+/* +1 sits in the row, well clear of the swords, and is the biggest chip so it is easy to hit */
+#chips .chip.plus{width:58px;height:44px;margin:0 8px 0 12px;font-size:20px;font-weight:700;align-self:center}
 #cats{position:fixed;left:calc(8px + env(safe-area-inset-left));top:calc(130px + env(safe-area-inset-top));bottom:calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;gap:6px;z-index:5;pointer-events:none}
 .cat{position:relative;width:64px;flex:0 1 54px;max-height:58px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;font-size:10px;letter-spacing:.03em;pointer-events:auto;overflow:hidden}
 .cat svg{width:24px;height:24px}.cat.on{border-color:var(--acc);color:var(--acc);background:rgba(70,52,12,.45)}.cat.dim>svg,.cat.dim>span{opacity:.42}
@@ -203,7 +204,7 @@ canvas#hud{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;dis
 @media (max-height:400px){#cats{gap:4px}#cats .cat{min-height:37px}.cat{min-height:40px}.cat span{font-size:9px}#mm{width:118px;height:118px}#pows{bottom:calc(134px + env(safe-area-inset-bottom))}.pw.gl{height:36px}#ctx{right:calc(138px + env(safe-area-inset-right))}}
 @media (max-width:820px){#top #pwr i{display:none}}
 @media (max-width:520px){#top .lw{display:none}#top{gap:6px;font-size:12.5px}#top>span{gap:4px}#top i svg{width:17px;height:17px}#top .ib{min-width:32px;height:30px;padding:0 5px}#top .ib.wide{min-width:44px;font-size:11px}#pwr i,#top #clock{display:none}#ver{font-size:10px}
- #chips{gap:4px}.chip{width:35px;height:36px;font-size:13px}#chips .chip.plus{width:35px;height:34px;font-size:15px}#fsb{height:36px;min-width:36px}#alert{top:calc(92px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right))}
+ #chips{gap:4px}.chip{width:35px;height:36px;font-size:13px}#chips .chip.plus{width:50px;height:40px;margin:0 6px 0 10px;font-size:18px}#fsb{height:36px;min-width:36px}#alert{top:calc(92px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right))}
  #cats{top:calc(92px + env(safe-area-inset-top))}.cat{width:58px}#tray{left:calc(72px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right))}
  #mm{width:112px;height:112px}#pows{bottom:calc(128px + env(safe-area-inset-bottom))}.pw.gl{width:60px}#ctx{left:calc(72px + env(safe-area-inset-left));right:calc(128px + env(safe-area-inset-right))}#info{display:none}}
 
@@ -3664,7 +3665,7 @@ function buildChips(){const c=$('chips');c.innerHTML='';if(litSq.size&&!sameIds(
   if(lv===1){const a=free.filter(onScr);if(a.length&&a.length<free.length){setS(a);selAllT={n:1,t:now};toast(a.length+' on screen · tap again for the whole map');return}lv=2}
   if(lv===2){if(free.length){setS(free);selAllT={n:2,t:now};toast('All units selected'+(gN?' · '+gN+' on guard left out (tap again to add them)':''));return}if(!gN)return;lv=3}
   for(const e of all)if(e.hold&&!e.ord)e.hold=false;setS(all);selAllT={n:3,t:now};toast(gN?'All units selected · '+gN+' taken off guard':'All units selected')};
- add('+1','plus').onclick=ev=>{const now=ev&&ev.timeStamp?ev.timeStamp:performance.now();if(now-plusT<450&&now>=plusT){plusT=0;selectAllTypes()}else{plusT=now;plusOne()}};
+ add('+1','plus').onclick=ev=>{const now=ev&&ev.timeStamp?ev.timeStamp:performance.now();if(now-plusT<260&&now>=plusT){plusT=0;selectAllTypes()}/* only a quick double tap selects every unit of the type, so tapping +1 two or three times just adds units */else{plusT=now;plusOne()}};
  squads.forEach((sq,i)=>{const lv=()=>sqLive(i),n=lv().length,b=add('<i class="sqn">'+(i+1)+'</i>','sq'+(n?' has':'')+(litSq.has(i)?' lit':''));if(n){const c={};for(const u of lv())c[u.type]=(c[u.type]||0)+1;const ks=Object.keys(c).sort((a,b2)=>c[b2]-c[a]).slice(0,3),rw=el('span','rows');for(const k of ks){const r_=el('span','rw'),im=document.createElement('img');im.src=sil(k);im.alt=short(D[k].n);r_.appendChild(im);r_.appendChild(el('b','',String(c[k])));rw.appendChild(r_)}b.appendChild(rw)}let tm=0,held=false;
   b.onpointerdown=()=>{held=false;clearTimeout(tm);tm=setTimeout(()=>{held=true;const us=selU();if(!us.length){toast('Select units, then hold to save a squad');return}squads[i]=us.map(u=>u.id);litSq.clear();litSq.add(i);buzz(30);toast('Squad '+(i+1)+' saved');uiDirty=true},450)};
   b.onpointerup=()=>{clearTimeout(tm);if(held)return;sqTap(i)};b.onpointerleave=()=>clearTimeout(tm)});
@@ -3753,7 +3754,7 @@ function tap(sx,sy,ts){if(over||!running)return;const g=s2wT(sx,sy);if(!g)return
  if(sel.length){sel=[];uiDirty=true}else if(trayOpen){trayOpen=null;uiDirty=true}}
 const ptrs=new Map();let G=null,pinch=null;
 function grab(ax,ay,bx,by,k){const a=s2w(ax,ay),b=s2w(bx,by);if(a&&b){k=k||1;cam.x+=(a.x-b.x)*k;cam.y+=(a.y-b.y)*k;clampCam()}}
-cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}if(wheelOpen){closeWheel();return}if(e.isPrimary||e.pointerType==='mouse'){if(ptrs.size){ptrs.clear();pinch=null}if(G){clearTimeout(G.lp);G=null}}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp});
+cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}if(wheelOpen){closeWheel();return}if(trayOpen){trayOpen=null;uiDirty=true}/* touching the map always closes an open build or type tray */if(e.isPrimary||e.pointerType==='mouse'){if(ptrs.size){ptrs.clear();pinch=null}if(G){clearTimeout(G.lp);G=null}}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp});
  if(ptrs.size===1){const x=e.clientX,y=e.clientY;let mode='pan',unit=null;
   if(placing)mode='ghost';else if(brMode){mode='aim';const w=s2wT(x,y);if(w)brAim(w.x,w.y)}else if(!targeting&&running&&!over){const p=pick(x,y);if(p&&p.team===0&&!p.b){unit=p;mode=sel.includes(p)?'path':'lasso'}}
   G={sx:x,sy:y,x,y,moved:false,mode,unit,pts:[],lp:0};if(mode==='lasso')G.pts.push({x,y});if(mode==='path')G.pts.push({x:unit.x,y:unit.y});
