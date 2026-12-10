@@ -1,5 +1,5 @@
 /* ---------- menu poster: composed live from the poster's pieces so it fits any screen shape ---------- */
-const POS={img:{},ok:0,want:['emblem','title','heli','jet','tank','dog','mtnL','mtnR','parts']};
+const POS={img:{},ok:0,want:['emblem','title','heli','jet','tank','dog','mtnL','mtnR','parts','globefg','land']};
 POS.want.forEach(k=>{const i=new Image();i.onload=()=>{POS.ok++;if(POS.ok===POS.want.length&&POS.cb)POS.cb()};i.src='art/'+k+'.webp';POS.img[k]=i});
 const PPARTS=[[0,0,35,35],[37,0,20,18],[59,0,20,18],[81,0,19,17],[102,0,17,17],[121,0,18,17],[141,0,17,16],[160,0,16,16],[178,0,17,16],[197,0,16,15],[215,0,16,15],[233,0,36,35],[271,0,15,16],[288,0,15,14],[305,0,16,16],[323,0,16,16],[341,0,36,35],[379,0,34,36],[415,0,26,25],[443,0,24,23],[469,0,19,19],[490,0,20,18],[512,0,18,17]];
 // positions in the original artwork, relative to the globe's centre (source px)
@@ -38,6 +38,7 @@ function drawPoster(cv,W,H,A){const dpr=Math.min(2,window.devicePixelRatio||1);c
    c.globalAlpha=1;x+=bw+(R()<.3?R()*14*s:0)}}
  // globe emblem
  c.save();c.shadowColor='rgba(255,170,80,.8)';c.shadowBlur=40*s;c.drawImage(I.emblem,ex-250*s,ey-250*s,500*s,500*s);c.restore();
+ POS.at={x:ex-250*s,y:ey-250*s,w:500*s};
  // ground
  const gg=c.createLinearGradient(0,gy-14*s,0,H);gg.addColorStop(0,'rgba(22,10,8,0)');gg.addColorStop(.12,'#1a0b08');gg.addColorStop(1,'#080405');c.fillStyle=gg;c.fillRect(0,gy-14*s,W,H-gy+14*s);
  // vehicles and aircraft: spread outwards when the screen is wide
@@ -54,8 +55,34 @@ function drawPoster(cv,W,H,A){const dpr=Math.min(2,window.devicePixelRatio||1);c
 function menuPoster(){const m=$('menu'),cv=$('mpos');if(!cv||m.classList.contains('hide')||POS.ok<POS.want.length)return;const W=m.clientWidth,H=m.clientHeight;if(!W||!H)return;
  const b=m.querySelector('.box').getBoundingClientRect(),mr=m.getBoundingClientRect();let A;
  if(W>=H)A={x:0,y:0,w:Math.max(W*.45,b.left-mr.left-12),h:H};else A={x:0,y:0,w:W,h:Math.max(H*.42,b.top-mr.top-6)};
- drawPoster(cv,W,H,A);cv.classList.add('on');
+ drawPoster(cv,W,H,A);cv.classList.add('on');globeStart();
  clearTimeout(menuPoster.t);menuPoster.t=setTimeout(()=>{try{cv.toBlob(bl=>{if(!bl)return;if(menuPoster.u)URL.revokeObjectURL(menuPoster.u);menuPoster.u=URL.createObjectURL(bl);$('loadS').style.setProperty('background-image','url('+menuPoster.u+')','important')},'image/jpeg',.85)}catch(e){}},400)}
+/* the emblem's globe turns: a canvas laid exactly over the emblem draws the globe (orthographic view of a land map,
+   tilted towards the north and turning west to east) and then the emblem's own rings, crosshair, city and tank on top
+   (art/globefg.webp, the emblem with the globe cut out). The poster underneath keeps the still emblem, so the
+   loading screen's snapshot and reduced-motion users see the original. */
+const GLB={cv:null,land:null,lut:null,n:0,raf:0,t0:0,last:0};
+function globeLand(){if(GLB.land)return GLB.land;const im=POS.img.land,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
+ const d=x.getImageData(0,0,c.width,c.height).data,L=new Uint8Array(c.width*c.height);for(let i=0;i<L.length;i++)L[i]=d[i*4];return GLB.land={a:L,w:c.width,h:c.height}}
+// per pixel of the globe: map row, longitude before turning, shading and colours (rebuilt when the size changes)
+function globeLut(n){const T=globeLand(),R=n*196/500,RD=n*206/500,tilt=.38,ct=Math.cos(tilt),st=Math.sin(tilt),px=[],row=[],lon=[],oc=[],ln=[];
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const dx=x+.5-n*249.5/500,dy=y+.5-n*248.5/500,r=Math.hypot(dx,dy);if(r>RD)continue;px.push(y*n+x);
+  const u=dx/R,v=-dy/R,q=u*u+v*v;if(q>=1){row.push(-1);lon.push(0);oc.push(0xff0a0608);ln.push(0);continue}const z=Math.sqrt(1-q),Y=v*ct+z*st,Z=-v*st+z*ct;
+  row.push(Math.min(T.h-1,Math.max(0,((.5-Math.asin(Y)/PI)*T.h)|0)));lon.push((Math.atan2(u,Z)/TAU+.5)*T.w);
+  const k=.72+.28*z,gl=Math.max(0,1-Math.hypot(u,v+.75)/1.1),o=[18+70*gl,9+26*gl,10+8*gl].map(a=>a*k),w=Math.max(0,Math.min(1,(-v+.35)/1.3)),l=[255-6*w,246-58*w,232-104*w].map(a=>a*k);
+  oc.push(0xff000000|(o[2]<<16)|(o[1]<<8)|o[0]);ln.push(0xff000000|(l[2]<<16)|(l[1]<<8)|l[0])}
+ return{n,px:Int32Array.from(px),row:Int16Array.from(row),lon:Float32Array.from(lon),oc:Uint32Array.from(oc),ln:Uint32Array.from(ln)}}
+function globeFrame(ts){GLB.raf=0;const m=$('menu');if(!GLB.cv||m.classList.contains('hide')||!POS.at)return;GLB.raf=requestAnimationFrame(globeFrame);if(ts-GLB.last<33)return;GLB.last=ts;
+ const cv=GLB.cv,L=GLB.lut,T=globeLand(),n=L.n,g=cv.getContext('2d');if(!GLB.id||GLB.id.width!==n){GLB.id=g.createImageData(n,n);GLB.u32=new Uint32Array(GLB.id.data.buffer);GLB.off=document.createElement('canvas');GLB.off.width=GLB.off.height=n}
+ const off=(ts-GLB.t0)/1000*T.w/60,U=GLB.u32,a=T.a,w=T.w;U.fill(0);
+ for(let i=0;i<L.px.length;i++){const r=L.row[i];if(r<0){U[L.px[i]]=L.oc[i];continue}let c=(L.lon[i]+off)%w|0;const k=a[r*w+c];
+  if(k<10)U[L.px[i]]=L.oc[i];else if(k>245)U[L.px[i]]=L.ln[i];else{const o=L.oc[i],l=L.ln[i],f=k/255,mix=s_=>((o>>s_&255)*(1-f)+(l>>s_&255)*f)&255;U[L.px[i]]=0xff000000|(mix(16)<<16)|(mix(8)<<8)|mix(0)}}
+ GLB.off.getContext('2d').putImageData(GLB.id,0,0);g.clearRect(0,0,n,n);g.drawImage(GLB.off,0,0);
+ g.strokeStyle='rgba(255,238,214,.92)';g.lineWidth=n*5/500;g.beginPath();g.arc(n*249.5/500,n*248.5/500,n*109/500,0,TAU);g.stroke();g.drawImage(POS.img.globefg,0,0,n,n)}
+function globeStart(){if(!POS.at||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;const m=$('menu');
+ if(!GLB.cv){GLB.cv=document.createElement('canvas');GLB.cv.id='mglobe';GLB.cv.setAttribute('aria-hidden','true');$('mpos').after(GLB.cv);GLB.t0=performance.now()}
+ const A=POS.at,dpr=Math.min(2,window.devicePixelRatio||1),n=Math.max(64,Math.min(420,Math.round(A.w*dpr)));Object.assign(GLB.cv.style,{left:A.x+'px',top:A.y+'px',width:A.w+'px',height:A.w+'px'});
+ if(GLB.cv.width!==n){try{GLB.lut=globeLut(n)}catch(e){GLB.cv.remove();GLB.cv=null;return}GLB.cv.width=GLB.cv.height=n}if(!GLB.raf&&!m.classList.contains('hide'))GLB.raf=requestAnimationFrame(globeFrame)}
 POS.cb=menuPoster;addEventListener('resize',()=>{clearTimeout(menuPoster.r);menuPoster.r=setTimeout(menuPoster,120)});
 new MutationObserver(()=>{if(!$('menu').classList.contains('hide'))requestAnimationFrame(menuPoster)}).observe($('menu'),{attributes:true,attributeFilter:['class']});
 const DIFF_C=['#7cf08a','#6ec3ff','#ffb34a','#ff5a4a'];
