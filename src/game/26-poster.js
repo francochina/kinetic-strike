@@ -5,7 +5,7 @@ const PPARTS=[[0,0,35,35],[37,0,20,18],[59,0,20,18],[81,0,19,17],[102,0,17,17],[
 // positions in the original artwork, relative to the globe's centre (source px)
 const PL={title:[-254,-439,506,177],heli:[-391,-261,311,201],jet:[95,-246,282,147],tank:[-428,137,350,212],dog:[135,101,290,297],ER:241,G:386};
 // cv: canvas, W/H: css px, A: the area the artwork should fill {x,y,w,h}
-function drawPoster(cv,W,H,A){const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+function drawPoster(cv,W,H,A,cvF){const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const I=POS.img;let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
  const ar=A.w/A.h,f=Math.max(1,Math.min(1.5,1+(ar-1.05)*.55)),
   s=Math.min(A.w*.97/(880*f),A.h*.95/850,1.25),
@@ -39,6 +39,9 @@ function drawPoster(cv,W,H,A){const dpr=Math.min(2,window.devicePixelRatio||1);c
  // globe emblem
  c.save();c.shadowColor='rgba(255,170,80,.8)';c.shadowBlur=40*s;c.drawImage(I.emblem,ex-250*s,ey-250*s,500*s,500*s);c.restore();
  POS.at={x:ex-250*s,y:ey-250*s,w:500*s};
+ // everything after the emblem is drawn twice: onto the poster, and onto a clear layer above the turning globe
+ // (#mposF) so the vehicles and aircraft stay in front of it
+ const seed0=seed,front=c=>{seed=seed0;
  // ground
  const gg=c.createLinearGradient(0,gy-14*s,0,H);gg.addColorStop(0,'rgba(22,10,8,0)');gg.addColorStop(.12,'#1a0b08');gg.addColorStop(1,'#080405');c.fillStyle=gg;c.fillRect(0,gy-14*s,W,H-gy+14*s);
  // vehicles and aircraft: spread outwards when the screen is wide
@@ -50,12 +53,13 @@ function drawPoster(cv,W,H,A){const dpr=Math.min(2,window.devicePixelRatio||1);c
  c.drawImage(I.title,ex-tw/2,Math.min(ty,ty0),tw,th);
  // glowing embers
  for(let i=0;i<26;i++){const P=PPARTS[i%PPARTS.length],x=R()*W,y=R()*gy*.92,k=(.5+R()*.8)*Math.max(s,.45);if(Math.hypot(x-ex,y-ey)<er*1.05)continue;c.globalAlpha=.55+R()*.45;c.drawImage(I.parts,P[0],P[1],P[2],P[3],x,y,P[2]*k,P[3]*k)}
- c.globalAlpha=1}
+ c.globalAlpha=1};
+ front(c);if(cvF){cvF.width=cv.width;cvF.height=cv.height;const cf=cvF.getContext('2d');cf.setTransform(dpr,0,0,dpr,0,0);front(cf)}}
 
 function menuPoster(){const m=$('menu'),cv=$('mpos');if(!cv||m.classList.contains('hide')||POS.ok<POS.want.length)return;const W=m.clientWidth,H=m.clientHeight;if(!W||!H)return;
  const b=m.querySelector('.box').getBoundingClientRect(),mr=m.getBoundingClientRect();let A;
  if(W>=H)A={x:0,y:0,w:Math.max(W*.45,b.left-mr.left-12),h:H};else A={x:0,y:0,w:W,h:Math.max(H*.42,b.top-mr.top-6)};
- drawPoster(cv,W,H,A);cv.classList.add('on');globeStart();
+ globePrep();drawPoster(cv,W,H,A,$('mposF'));cv.classList.add('on');globeStart();for(const id of['mglobe','mposF'])if($(id))$(id).classList.add('on');
  clearTimeout(menuPoster.t);menuPoster.t=setTimeout(()=>{try{cv.toBlob(bl=>{if(!bl)return;if(menuPoster.u)URL.revokeObjectURL(menuPoster.u);menuPoster.u=URL.createObjectURL(bl);$('loadS').style.setProperty('background-image','url('+menuPoster.u+')','important')},'image/jpeg',.85)}catch(e){}},400)}
 /* the emblem's globe turns: a canvas laid exactly over the emblem draws the globe (orthographic view of a land map,
    tilted towards the north and turning west to east) and then the emblem's own rings, crosshair, city and tank on top
@@ -79,10 +83,13 @@ function globeFrame(ts){GLB.raf=0;const m=$('menu');if(!GLB.cv||m.classList.cont
   if(k<10)U[L.px[i]]=L.oc[i];else if(k>245)U[L.px[i]]=L.ln[i];else{const o=L.oc[i],l=L.ln[i],f=k/255,mix=s_=>((o>>s_&255)*(1-f)+(l>>s_&255)*f)&255;U[L.px[i]]=0xff000000|(mix(16)<<16)|(mix(8)<<8)|mix(0)}}
  GLB.off.getContext('2d').putImageData(GLB.id,0,0);g.clearRect(0,0,n,n);g.drawImage(GLB.off,0,0);
  g.strokeStyle='rgba(255,238,214,.92)';g.lineWidth=n*5/500;g.beginPath();g.arc(n*249.5/500,n*248.5/500,n*109/500,0,TAU);g.stroke();g.drawImage(POS.img.globefg,0,0,n,n)}
-function globeStart(){if(!POS.at||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;const m=$('menu');
- if(!GLB.cv){GLB.cv=document.createElement('canvas');GLB.cv.id='mglobe';GLB.cv.setAttribute('aria-hidden','true');$('mpos').after(GLB.cv);GLB.t0=performance.now()}
+// the globe layer and the clear layer above it are made before the poster is drawn, unless motion is reduced
+function globePrep(){if(GLB.cv||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+ GLB.cv=document.createElement('canvas');GLB.cv.id='mglobe';GLB.cv.setAttribute('aria-hidden','true');$('mpos').after(GLB.cv);
+ const F=document.createElement('canvas');F.id='mposF';F.setAttribute('aria-hidden','true');GLB.cv.after(F);GLB.t0=performance.now()}
+function globeStart(){if(!POS.at||!GLB.cv)return;const m=$('menu');
  const A=POS.at,dpr=Math.min(2,window.devicePixelRatio||1),n=Math.max(64,Math.min(420,Math.round(A.w*dpr)));Object.assign(GLB.cv.style,{left:A.x+'px',top:A.y+'px',width:A.w+'px',height:A.w+'px'});
- if(GLB.cv.width!==n){try{GLB.lut=globeLut(n)}catch(e){GLB.cv.remove();GLB.cv=null;return}GLB.cv.width=GLB.cv.height=n}if(!GLB.raf&&!m.classList.contains('hide'))GLB.raf=requestAnimationFrame(globeFrame)}
+ if(GLB.cv.width!==n){try{GLB.lut=globeLut(n)}catch(e){GLB.cv.remove();GLB.cv=null;$('mposF').remove();return}GLB.cv.width=GLB.cv.height=n}if(!GLB.raf&&!m.classList.contains('hide'))GLB.raf=requestAnimationFrame(globeFrame)}
 POS.cb=menuPoster;addEventListener('resize',()=>{clearTimeout(menuPoster.r);menuPoster.r=setTimeout(menuPoster,120)});
 new MutationObserver(()=>{if(!$('menu').classList.contains('hide'))requestAnimationFrame(menuPoster)}).observe($('menu'),{attributes:true,attributeFilter:['class']});
 const DIFF_C=['#7cf08a','#6ec3ff','#ffb34a','#ff5a4a'];
