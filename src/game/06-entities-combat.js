@@ -108,6 +108,7 @@ const acqR=u=>Math.max(u.d.range,u.d.kami?240:150)+(u.ord&&u.ord.t==='amove'?70:
 
 function updUnit(u,dt){const d=u.d;u.cd-=dt;u.scan-=dt;u.rp-=dt;u.mv=false;if(u.hit>0)u.hit-=dt;
  if(u.life!==undefined&&(u.life-=dt)<=0){kill(u);return}
+ if(u.xw>time)return;// still driving out of the building it was built in
  if(d.aps&&u.aps>0)u.aps-=dt;
  if(u.rank>1&&u.hp<u.max)u.hp=Math.min(u.max,u.hp+u.max*(u.rank-1)*.01*dt);
  {const B=blkOf(u);if(B&&B[tile(u.y)*MW+tile(u.x)]){const f=nearFree(tile(u.x),tile(u.y),u.x,u.y,B);if(f){u.x=(f[0]+.5)*TS;u.y=(f[1]+.5)*TS;grdMoved(u);u.path=null;const o_=u.ord;if(o_&&(o_.t==='move'||o_.t==='amove')&&!u.fg)setPath(u,o_.x,o_.y)}}}

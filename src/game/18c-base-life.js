@@ -76,9 +76,13 @@ function lifeTick(fn){for(const[id,V]of LIVES){const e=byId.get(id);if(!e||e.dea
    simulation actually has it (which has been moving towards the rally point all along) */
 const sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)},EXIT_T={gnd:1.5,air:2.8,heli:2.6,nav:2.6};
 function exitPose(e,y,tt){const b=byId.get(e.xb);if(!b||b.dead)return null;const el=time-e.xt,d=e.d,L=LIFE[b.type]||{};
- const kind=d.air?(e.type==='heli'||e.type==='sdr'?'heli':'air'):(d.nav||L.dock)?'nav':'gnd',T=EXIT_T[kind];if(el<0||el>T)return null;
+ const kind=d.air?(e.type==='heli'||e.type==='sdr'?'heli':'air'):(d.nav||L.dock)?'nav':'gnd',T=kind==='gnd'&&e.xw!==undefined?e.xw-e.xt:EXIT_T[kind];if(el<0||el>T)return null;
  let x,z,h,a;const sim={x:e.x,z:e.y};
- if(kind==='gnd'&&L.path){const[s,t]=L.path,t1=.65,p0=bLoc(b,s[0],0,s[1]),p1=bLoc(b,t[0],0,t[1]),ax=Math.atan2(p1.z-p0.z,p1.x-p0.x);
+ if(kind==='gnd'&&L.path){const s=L.path[0],p0=bLoc(b,s[0],0,s[1]);
+  // drives from inside the door to where the simulation holds it, at its own speed (a short pull-away at the start)
+  if(e.xw!==undefined){const dur=e.xw-e.xt;if(el>=dur)return null;const u_=el/dur,a0=.12,k=u_<a0?u_*u_/(2*a0*(1-a0/2)):(u_-a0/2)/(1-a0/2);
+   return{x:p0.x+(sim.x-p0.x)*k,y:p0.y+(y-p0.y)*k,z:p0.z+(sim.z-p0.z)*k,a:Math.atan2(sim.z-p0.z,sim.x-p0.x)}}
+  const t=L.path[1],t1=.65,p1=bLoc(b,t[0],0,t[1]),ax=Math.atan2(p1.z-p0.z,p1.x-p0.x);
   if(el<t1){const k=sm(el/t1);x=p0.x+(p1.x-p0.x)*k;z=p0.z+(p1.z-p0.z)*k;h=p0.y;a=ax}
   else{const k=sm((el-t1)/(T-t1));x=p1.x+(sim.x-p1.x)*k;z=p1.z+(sim.z-p1.z)*k;h=p0.y+(y-p0.y)*k;a=ax+((((e.ang-ax)%TAU)+3*PI)%TAU-PI)*k}
   return{x,y:h,z,a}}

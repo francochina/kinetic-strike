@@ -195,6 +195,9 @@ function spawn(b,k){const d=D[k];let x=b.x,y=b.y;
  const u=mk(k,b.team,x,y);u.xb=b.id;u.xt=time;b.xt=time;// for the exit animation only (18c-base-life.js)
  if(d.truck){const p=nearestOf(u,e=>e.pile);if(p)order(u,{t:'harv',pile:p.id})}
  else{const r=b.rally||(b.d.coastal?{x:x+(b.fx||0)*(70+rnd()*60)+(rnd()-.5)*60,y:y+(b.fy||0)*(70+rnd()*60)+(rnd()-.5)*60}:{x:x+(teams[b.team].dx<0?-50-rnd()*70:40+rnd()*70),y:y+(teams[b.team].dy>0?50+rnd()*60:20+rnd()*50)});order(u,{t:'move',x:r.x+(rnd()-.5)*30,y:r.y+(rnd()-.5)*30})}
+ // a ground unit is built inside: it waits at the door's threshold for as long as it takes to drive out at its own speed
+ // (the renderer moves it from the door to here meanwhile, 18c-base-life.js), so it never has to rush to catch up
+ if(!d.air&&!b.d.coastal){const L=LIFE[b.type];if(L&&L.path){const r=b.rot||0,c=Math.cos(r),sn=Math.sin(r),lx=L.path[0][0],lz=L.path[0][1],dx=b.x+lx*c+lz*sn,dy=b.y-lx*sn+lz*c;u.xw=time+Math.min(2.8,hyp(x-dx,y-dy)/d.spd);u.ang=u.tang=Math.atan2(y-dy,x-dx)}}
  // drive straight out of the door to a point clear of the building, then on to the rally point (or the supplies)
  if(!d.air&&!b.d.coastal){const ex=x,ey=Math.min(WORLD-8,y+TS*1.6),o=u.ord;if(o&&o.t==='harv'){setPath(u,ex,ey)}
   else if(o&&o.t==='move'&&hyp(o.x-ex,o.y-ey)>TS*1.5){const rx=o.x,ry=o.y;u.path=null;setPath(u,ex,ey);if(u.path)u.wq=[{x:rx,y:ry}];else setPath(u,rx,ry)}}
