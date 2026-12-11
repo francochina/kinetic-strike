@@ -1,6 +1,7 @@
 00-core.js
 01-unit-types.js
 02-state-audio.js
+02b-music.js
 03-maps.js
 04-high-ground.js
 05-pathfinding.js
