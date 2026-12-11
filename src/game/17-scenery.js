@@ -67,15 +67,18 @@ function buildCliffs(rk,RN){const cl=[];
 
 /* ---------- civilian details: farms, cars, power lines, turbines, fuel station, boats ---------- */
 let BOATS=[],DECO=[],DECO_AT=null,decoG=null,TURB=[],boatG=null;
-function decoXf(L,x,z,a,g){const c=Math.cos(a),s=Math.sin(a);for(const p of L){const px=p.x,pz=p.z;p.x=x+px*c+pz*s;p.z=z-px*s+pz*c;p.ry+=a;p.y+=g}return L}
+/* civilian props are drawn larger than their simple footprint so they read at true size next to the units
+   (a car about half a supply truck, a farmhouse clearly bigger than a tank, a container ship many times a warship) */
+const DECK={car:1.9,trac:1.8,hay:1.5,fuel:1.6,boat:2,bigship:2.3,pier:1.6,house:1.45};
+function decoXf(L,x,z,a,g,k){const c=Math.cos(a),s=Math.sin(a);k=k||1;for(const p of L){if(k!==1){p.x*=k;p.y*=k;p.z*=k;p.sx*=k;p.sy*=k;p.sz*=k}const px=p.x,pz=p.z;p.x=x+px*c+pz*s;p.z=z-px*s+pz*c;p.ry+=a;p.y+=g}return L}
 const DCAR=['#b8312b','#2f5f9c','#d9d4c8','#2b2e31','#7c8a94','#c9a227','#3f6b45','#8a8f93'];
 function dCar(x,z,a,g,RN){const L=[],c=DCAR[RN()*DCAR.length|0],pick=RN();
  if(pick<.6){B(L,c,0,2.5,0,6,2.2,12);B(L,c,0,4.5,-.6,5.4,2,6.4);B(L,'#22394a',0,4.6,-.6,5.6,1.3,5.8);B(L,'#e9e6c8',0,2.8,6.05,4.6,.7,.1);}
  else{B(L,c,0,2.8,-2.6,6.2,3,5.6);B(L,'#22394a',0,4.2,-2.4,6.4,1.4,4.4);B(L,c,0,3,4.1,6.2,1.4,7.4);B(L,'#5a5d60',0,3.9,4.1,5.4,.3,6.6);B(L,c,0,2.4,0,6.2,1.6,13.4)}
- for(const sx of[-1,1])for(const sz of[-1,1])CY(L,'#151719',sx*3.1,1.2,sz*3.8,1.25,1,{ax:'x',seg:8});return decoXf(L,x,z,a,g)}
+ for(const sx of[-1,1])for(const sz of[-1,1])CY(L,'#151719',sx*3.1,1.2,sz*3.8,1.25,1,{ax:'x',seg:8});return decoXf(L,x,z,a,g,DECK.car)}
 function dTractor(x,z,a,g,RN){const L=[],c=RN()<.5?'#3f7a3a':'#b8322b';B(L,c,0,4,1.6,4.6,3,8);B(L,c,0,7.6,-2,4.8,4.6,4.6);B(L,'#22394a',0,8.4,-2,5,2.6,4.8);B(L,'#1b1d1f',0,10.2,-2,5.2,.4,5.2);CY(L,'#2b2d2f',0,7.6,3.8,.35,3.4,{seg:5});
- for(const s of[-1,1]){CY(L,'#151719',s*3.2,3.6,-2.6,3.6,1.6,{ax:'x',seg:10});CY(L,'#c9a227',s*3.2,3.6,-2.6,1.4,1.7,{ax:'x',seg:8});CY(L,'#151719',s*2.8,1.9,4.6,1.9,1.2,{ax:'x',seg:8})}return decoXf(L,x,z,a,g)}
-function dHay(x,z,a,g){const L=[];CY(L,'#d6b45a',0,2.3,0,2.3,3.6,{ax:'x',seg:10});CY(L,'#c4a24c',0,2.3,0,1.2,3.7,{ax:'x',seg:8});return decoXf(L,x,z,a,g)}
+ for(const s of[-1,1]){CY(L,'#151719',s*3.2,3.6,-2.6,3.6,1.6,{ax:'x',seg:10});CY(L,'#c9a227',s*3.2,3.6,-2.6,1.4,1.7,{ax:'x',seg:8});CY(L,'#151719',s*2.8,1.9,4.6,1.9,1.2,{ax:'x',seg:8})}return decoXf(L,x,z,a,g,DECK.trac)}
+function dHay(x,z,a,g){const L=[];CY(L,'#d6b45a',0,2.3,0,2.3,3.6,{ax:'x',seg:10});CY(L,'#c4a24c',0,2.3,0,1.2,3.7,{ax:'x',seg:8});return decoXf(L,x,z,a,g,DECK.hay)}
 function dFence(L,x0,z0,x1,z1){const len=hyp(x1-x0,z1-z0),n=Math.max(1,Math.round(len/11)),a=Math.atan2(-(z1-z0),x1-x0);for(let k=0;k<=n;k++){const t=k/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t;B(L,'#6b5236',x,GH(x,z)+2.2,z,.7,4.4,.7)}
  const mx=(x0+x1)/2,mz=(z0+z1)/2,g=GH(mx,mz);for(const y of[2,3.7])B(L,'#8a6a46',mx,g+y,mz,len,.45,.35,{ry:a})}
 function dPole(L,x,z){const g=GH(x,z);CY(L,'#5a4632',x,g+11,z,.55,22,{seg:6});B(L,'#5a4632',x,g+20.5,z,7,.6,.6);for(const o of[-3,0,3])B(L,'#cfd6da',x+o,g+21.3,z,.4,.9,.4);return[x,g+21,z]}
@@ -85,15 +88,15 @@ function dTurbine(x,z,RN){const L=[],g=GH(x,z);CY(L,'#e7eaec',x,g+36,z,1.7,72,{s
  const r=new T3.Group(),RL=[];CY(RL,'#d5dade',0,0,0,1.4,2.4,{ax:'z',seg:8});for(let k=0;k<3;k++){const a=k*TAU/3;B(RL,'#f1f3f4',Math.cos(a)*13,Math.sin(a)*13,0,26,2.2,.5,{rz:a})}addMeshes(r,build(RL),true,false);r.position.set(x,g+73,z+4.6);r.rotation.y=0;r.userData.sp=.7+RN()*.5;return{L,rotor:r}}
 function dFuel(x,z,a){const L=[];B(L,'#e9eef0',0,13.2,0,30,1.6,20);B(L,'#c22f2a',0,12.1,0,30.4,.8,20.4);for(const sx of[-12,12])for(const sz of[-7,7])B(L,'#cfd5d9',sx,6.4,sz,1.2,12.8,1.2);
  for(const sx of[-5,5]){B(L,'#d9dde0',sx,2.6,0,2.4,5.2,1.6);B(L,'#c22f2a',sx,4.6,.85,1.6,1,.1)}B(L,'#bfb7a3',0,5,-17,22,10,10);B(L,'#22394a',0,5,-11.9,16,4,.2);B(L,'#6c6e70',0,10.4,-17,23,.8,11);
- CY(L,'#8a8f94',16,9,8,.5,18,{seg:6});B(L,'#c22f2a',16,18,8,1,5,6,{glow:1});return decoXf(L,x,z,a,0).map(p=>(p.y+=GH(x,z),p))}
+ CY(L,'#8a8f94',16,9,8,.5,18,{seg:6});B(L,'#c22f2a',16,18,8,1,5,6,{glow:1});return decoXf(L,x,z,a,0,DECK.fuel).map(p=>(p.y+=GH(x,z),p))}
 function dBoat(L,x,z,a,kind,RN){const P=[];
  if(kind===0){const c=['#c74431','#2f5f9c','#e9e6df','#3f6b45'][RN()*4|0];B(P,c,0,1.4,0,6,2.6,15);PR(P,c,0,0,9,6,2.6,3,{ry:PI/2,rz:0});B(P,'#e9e6df',0,4,-2.5,4.4,3.4,4.6);B(P,'#22394a',0,4.6,-.2,4.6,1.2,.2);CY(P,'#8a8f94',0,8,2.6,.25,9,{seg:5});B(P,'#8a8f94',0,10,4.8,.2,.2,4.4)}
  else if(kind===1){B(P,'#f1efe9',0,1.2,0,4.6,2.2,13);B(P,'#2f5f9c',0,.5,0,4.8,.8,13.2);CY(P,'#d7dbdd',0,11,1,.22,19,{seg:5});PR(P,'#f6f3ea',0,2.6,-1.6,.2,16,7.4,{ry:0})}
  else if(kind===2){B(P,'#7a5a38',0,.9,0,3.2,1.4,7.4);B(P,'#5e4429',0,1.4,0,2.4,.4,6)}
  else{const H='#4a5560';B(P,H,0,3,0,16,6,92);B(P,'#a3342a',0,.6,0,16.2,1.4,92.4);PR(P,H,0,0,50,16,6,8,{ry:PI/2});B(P,'#e9ecee',0,10,-36,14,8,14);B(P,'#e9ecee',0,16,-37,10,5,9);B(P,'#22394a',0,16.4,-32.4,10.4,1.6,.2);CY(P,'#c22f2a',0,21.5,-39,1.4,6,{seg:8});
   const CC=['#c2402f','#2f6aa8','#d9a227','#3f7a4a','#8a8f94','#e2e5e7'];for(let r=0;r<5;r++)for(let s=-1;s<=1;s+=2)for(let h=0;h<(RN()<.7?2:1);h++)B(P,CC[RN()*CC.length|0],s*3.7,8.2+h*3.6,-20+r*13,7,3.4,12)}
- for(const p of decoXf(P,x,z,a,.6))L.push(p)}
-function dPier(L,x,z,dx,dz,n){const a=Math.atan2(-dz,dx)+PI/2;const P=[];for(let k=0;k<n;k++){B(P,'#7a5a38',0,1.6,k*11,9,.9,10.6);for(const s of[-1,1])CY(P,'#5e4429',s*4,0,k*11+4,.6,5,{seg:5})}for(const p of decoXf(P,x,z,a,0))L.push(p)}
+ for(const p of decoXf(P,x,z,a,.6,kind===3?DECK.bigship:kind===2?1.4:DECK.boat))L.push(p)}
+function dPier(L,x,z,dx,dz,n){const a=Math.atan2(-dz,dx)+PI/2;const P=[];for(let k=0;k<n;k++){B(P,'#7a5a38',0,1.6,k*11,9,.9,10.6);for(const s of[-1,1])CY(P,'#5e4429',s*4,0,k*11+4,.6,5,{seg:5})}for(const p of decoXf(P,x,z,a,0,DECK.pier))L.push(p)}
 function buildDecor(RN){DECO=[];BOATS=[];TURB=[];decoG=null;boatG=null;DECO_AT=new Int32Array(NT).fill(-1);const rec=MAPS[CFG.map]||{},on=!rec.custom||(rec.auto||{}).deco!==false;if(!on)return rebuildDecor();
  const BCs=IMG.map(im=>im.f(BASEC[0],BASEC[1])),nearB=(x,y,r)=>BCs.some(b=>hyp(x-b[0],y-b[1])<r),pileN=(x,y)=>mapPiles.some(p=>Math.abs(p[0]-x)<=1&&Math.abs(p[1]-y)<=1);
  const land=i=>(terr[i]===0||terr[i]===1)&&!(LV[i]%1)&&!hgt[i];
@@ -167,7 +170,7 @@ function countryHouse(L,i,cx,cy,g0,RN){const kind=CTRY[i]===2?(RN()<.35?2:1):(RN
   B(P,'#5e4429',-4,3.8,6.6,3.4,7,.4);for(const s of[3,8])B(P,'#2f4a66',s,4.6,6.6,3,3,.3);for(const s of[-6,0,6])B(P,'#2f4a66',s,12,6.6,3,3,.3);B(P,'#7a6e62',6,20,-4,2.6,7,2.6);ht=23}
  else{B(P,wc,0,5.5,0,19,11,14);PR(P,rc,0,11,0,21.6,7,16.6);B(P,'#5e4429',-3,3.5,7.1,3.2,7,.4);for(const s of[2.5,7])B(P,'#2f4a66',s,6,7.1,2.8,2.8,.3);B(P,'#2f4a66',-6,6,-7.1,2.8,2.8,.3);B(P,'#7a6e62',5,15.5,-2.5,2.4,6,2.4);ht=17;
   if(kind===0&&RN()<.5){B(P,'#6b5236',-12.5,1.6,0,.5,3.2,26);B(P,'#6b5236',0,1.6,-13.5,26,3.2,.5)}}
- for(const p of decoXf(P,cx,cy,a,g0))L.push(p);return ht}
+ for(const p of decoXf(P,cx,cy,a,g0,DECK.house))L.push(p);return ht*DECK.house}
 
 function buildWorld(){if(world){SC.remove(world);world.traverse(o=>{if(o.isInstancedMesh){o.dispose();o.geometry.dispose()}else if(o.isMesh&&o.userData.own)o.geometry.dispose()})}world=new T3.Group();SC.add(world);
  while(entRoot.children.length)entRoot.remove(entRoot.children[0]);live.clear();

@@ -109,9 +109,9 @@ $('snd').onclick=()=>setMute(!mute);
 $('setB').innerHTML=IC.gear;$('setB').onclick=setOpen;$('set2').onclick=setOpen;$('sDone').onclick=setClose;
 $('smenu').addEventListener('pointerdown',e=>{if(e.target===$('smenu'))setClose()});
 for(const[id,k]of[['sVo','vo'],['sFx','fx'],['sMu','mu']]){const r=$(id);r.addEventListener('input',()=>{VOL[k]=+r.value;setFill(r,k);applyVol();try{localStorage.setItem('ks_vol',JSON.stringify(VOL))}catch(e){}});
- r.addEventListener('change',()=>{if(k==='vo')testVo();else if(k==='fx')sfx('ok')})}
+ r.addEventListener('change',()=>{if(k==='vo')testVo();else if(k==='fx')sfx('ok');else if(k==='mu'&&!MUS.mode)musTest()})}
 function testVo(){if(mute)setMute(false);audioKick();VO.last[8]=-99;if(VO.cur){try{VO.cur.stop()}catch(e){}VO.cur=null}say(8,1)}
-$('tVo').onclick=testVo;
+$('tVo').onclick=testVo;$('tMu').onclick=()=>{if(mute)setMute(false);audioKick();musTest()};
 setTimeout(()=>{try{applyQuality()}catch(e){}},0);
 for(const[id,k]of[['sCs','cs'],['sZs','zs']]){const r=$(id);r.addEventListener('input',()=>{SET[k]=+r.value;r.style.setProperty('--p',((r.value-50)/150*100)+'%');$(id+'V').textContent=r.value+'%';saveSet()})}
 function segSync(){document.querySelectorAll('#smenu .sseg').forEach(g=>{const k=g.dataset.k;g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(SET[k])===b.dataset.v))});

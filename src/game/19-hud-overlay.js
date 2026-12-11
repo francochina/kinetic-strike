@@ -86,7 +86,7 @@ let hudDt=.016;
 function render(dt){hudDt=Math.min(.1,Math.max(.001,(performance.now()-(render.lt||performance.now()))/1000));render.lt=performance.now();{const n_=performance.now();if(n_-terrChk>8000){terrChk=n_;repaintTerrain()}}cam.sh=Math.max(0,cam.sh-dt*2.2);camUpdate();const tt=performance.now()/1000,e=cam.d*1.05,sc=sun.shadow.camera;
  if(sc.right!==e){sc.left=-e;sc.right=e;sc.top=e;sc.bottom=-e;sc.near=100;sc.far=3000;sc.updateProjectionMatrix()}
  sun.position.set(cam.x+SUN.x*1400,SUN.y*1400,cam.y-cam.d*.12+SUN.z*1400);sun.target.position.set(cam.x,0,cam.y-cam.d*.12);sun.target.updateMatrixWorld();
- const sd=paused&&!RP?0:dt;sync(tt,sd);brgFx(sd);batSync();voTick();sfxLoops();updSelGlow(tt);fxUpd(sd);psF.upd(sd);psS.upd(sd);updFog(dt);waterMat.uniforms.t.value=tt;decoAnim(dt,tt);REN.render(SC,CAMR);if(SNAP.want){SNAP.want=0;snapNow()}hud();
+ const sd=paused&&!RP?0:dt;sync(tt,sd);subShadeTick(sync.n);brgFx(sd);batSync();voTick();sfxLoops();updSelGlow(tt);fxUpd(sd);psF.upd(sd);psS.upd(sd);updFog(dt);waterMat.uniforms.t.value=tt;decoAnim(dt,tt);REN.render(SC,CAMR);if(SNAP.want){SNAP.want=0;snapNow()}hud();
  if(gfx&&autoG&&!paused&&!RP){emaDt+=(dt-emaDt)*.05;if(emaDt>.036){slowT+=dt;if(slowT>5){setGfx(0);toast('Graphics lowered for smoother play')}}else slowT=0}}
 const icons={};
 const sils={};

@@ -109,13 +109,18 @@ function updEng(u,dt){const o=u.ord;let T=null;
  if(o&&o.t==='sab'){const S=byId.get(o.id);if(!S||S.dead||!foe(u.team,S.team)){u.ord=null;u.sw=0}else{const ds=rectDist(u,S);
    if(ds<34){u.path=null;u.ang=lerpA(u.ang,Math.atan2(S.y-u.y,S.x-u.x),dt*8);u.sw=(u.sw||0)+dt;if(rnd()<dt*8)addFx({k:'fl',x:u.x+Math.cos(u.ang)*6,y:u.y+Math.sin(u.ang)*6,h:4});if(u.sw>=SAB_T){sabotage(S,u);u.sw=0;u.sabCD=time+SAB_CD;u.ord=null}}
    else{u.sw=0;if(u.rp<=0||!u.path){pathAdj(u,S);u.rp=.8}}stepMove(u,dt);return}}const inForm=!!(u.fg&&!u.fg.lead&&u.fg.g.active&&o&&(o.t==='move'||o.t==='amove'));
- if(o&&o.t==='rep'){T=byId.get(o.id);if(!T||T.dead||T.hp>=T.max){u.ord=null;T=null}}
- if(!T&&!u.ord&&u.scan<=0){u.scan=.6;const f=nearestOf(u,e=>e!==u&&e.team===u.team&&!e.pile&&!e.d.air&&!e.d.nav&&e.d.arm!=='inf'&&e.hp<e.max&&(!e.b||e.done)&&hyp(e.x-u.x,e.y-u.y)<190);if(f){u.ord={t:'rep',id:f.id};T=f}}
+ if(o&&o.t==='rep'){T=byId.get(o.id);if(!T||T.dead||T.hp>=T.max){T=null;u.ord=null;// a repair stop on a patrol or escort: pick up where it left off
+   const R_=o.res;if(R_&&!(R_.t==='fol'&&(()=>{const F=byId.get(R_.id);return!F||F.dead})())){u.ord=R_;u.path=null;u.rp=0;if(R_.t==='move')setPath(u,R_.x,R_.y)}}}
+ const fixable=e=>e!==u&&e.team===u.team&&!e.pile&&!e.d.air&&!e.d.nav&&e.d.arm!=='inf'&&e.hp<e.max&&(!e.b||e.done);
+ if(!T&&!u.ord&&u.scan<=0){u.scan=.6;const f=nearestOf(u,e=>fixable(e)&&hyp(e.x-u.x,e.y-u.y)<190);if(f){u.ord={t:'rep',id:f.id};T=f}}
+ // on patrol or escorting: stop for anything damaged close by, fix it, then carry on
+ else if(!T&&o&&(o.t==='fol'||(o.t==='move'&&u.rte))&&u.scan<=0){u.scan=.6;const F=o.t==='fol'?byId.get(o.id):null,f=F&&fixable(F)?F:nearestOf(u,e=>fixable(e)&&hyp(e.x-u.x,e.y-u.y)<150);if(f){u.ord={t:'rep',id:f.id,res:o,rte:o.rte};T=f}}
  if(T){const dist=T.b?rectDist(u,T):hyp(T.x-u.x,T.y-u.y)-T.r;
   if(dist<24){u.path=null;T.hp=Math.min(T.max,T.hp+T.max*(T.b?.03:.05)*dt);u.ang=lerpA(u.ang,Math.atan2(T.y-u.y,T.x-u.x),dt*8);u.rpT=(u.rpT||0)-dt;if(u.rpT<=0){u.rpT=.35;addFx({k:'heal',x:T.x+(rnd()-.5)*T.r,y:T.y+(rnd()-.5)*T.r,t:0,life:.6})}}
   else if(u.rp<=0||!u.path){if(T.b)pathAdj(u,T);else setPath(u,T.x,T.y);u.rp=.8}}
  else if(inForm){}
  else if(o&&(o.t==='move'||o.t==='amove')){if(!u.path){if(u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y)}else u.ord=null}}
+ else if(o&&o.t==='fol')folStep(u,o);
  if(inForm&&!T)formStep(u,dt);else stepMove(u,dt)}
 function fireRL(b,x,y){if(NETC&&!NETAPPLY){netCmd({c:'rl',id:b.id,x:Math.round(x),y:Math.round(y)});return true}const d=b.d,tm=teams[b.team],me=b.team===0;
  if(!b.done){if(me)toast(d.n+' is still being built');return false}

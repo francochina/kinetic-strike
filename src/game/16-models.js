@@ -28,6 +28,10 @@ function AESA(l,S,yk,sz){const y=S.y0+S.h*yk,t1=Math.atan2(S.f,S.h),t2=Math.atan
 function MAST(l,x,y0,h,s,p,z){z=z||0;const R=w=>[[w,-w],[w,w],[-w,w],[-w,-w]].map(q=>[q[0]+x,q[1]+z]);LF(l,NAVS,R(s),y0,R(s*.34),y0+h);
  B(l,p.m,x,y0+h*.78,z,s*.7,h*.08,s*.7);CY(l,'#d9dee1',x,y0+h+.9,z,s*.32,1.8,{seg:8});CY(l,KC.mt,x,y0+h+2.6,z,.12,2.6,{seg:4});for(const sd of[-1,1])B(l,'#1f262b',x+sd*s*.66,y0+h*.55,z,.16,h*.3,s*.5,{rz:sd*Math.atan2(s*.66,h)})}
 // vertical launch cells
+// the cruiser's cruise-missile silos: a raised armoured bank of upright launch tubes with open dark mouths and hazard rings
+function SILO(l,x,z,nx,nz,y){const P=1.9,W=nx*P+.8,D=nz*P+.8,x0=x+(nx-1)*P*.5;B(l,'#4c545a',x0,y+1.1,z,W,2.2,D);B(l,'#6b747a',x0,y+2.25,z,W+.3,.25,D+.3);
+ for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const cx=x+i*P,cz=z+(j-(nz-1)/2)*P;CY(l,'#8d969c',cx,y+3.4,cz,.78,2.4,{seg:10});CY(l,'#d9a227',cx,y+4.35,cz,.84,.45,{seg:10});CY(l,'#121518',cx,y+4.62,cz,.56,.1,{seg:10})}
+ for(const s of[-1,1])B(l,'#d9a227',x0,y+1.4,z+s*(D*.5+.02),W*.9,.35,.06)}
 function VLS(l,x,z,nx,nz,y){for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)B(l,'#353b40',x+i*1.5,y,z+(j-(nz-1)/2)*1.5,1.25,.12,1.25);B(l,'#596167',x+(nx-1)*.75,y-.04,z,nx*1.5+.4,.06,nz*1.5+.4)}
 function HPAD(l,x,y,r){CY(l,'#e6e9eb',x,y,0,r,.06,{seg:20});CY(l,'#454c51',x,y+.04,0,r*.88,.06,{seg:20});B(l,'#e6e9eb',x,y+.08,0,r*.9,.04,.3);B(l,'#e6e9eb',x+r*.45,y+.08,0,.3,.04,r*.9);B(l,'#e6e9eb',x-r*.45,y+.08,0,.3,.04,r*.9)}
 function CIWS(l,x,y,z){CY(l,'#d9dee1',x,y+.7,z,.9,1.4,{seg:8});ICO(l,'#e6eaec',x,y+2,z,.85,.9,.85);CY(l,KC.gun,x+1.1,y+1.2,z,.18,1.6,{ax:'x',seg:5})}
@@ -208,7 +212,7 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
  case'cg':{const H=mixC(NAVG,p.h,.16),dh=6;SHIP(b,62,15,dh,H,p);
   const S=SUPER(b,H,0,15,6.3,dh,8,{f:3.6,s:1.2});AESA(b,S,.52,3.2);B(b,KC.gl,13.6,dh+6.4,0,.2,1.2,7.6,{rz:Math.atan2(3.6,8)});MAST(b,6,dh+8,8.5,3.6,p);
   const S2=SUPER(b,H,-15,-3,5.6,dh,6.6,{f:1.4,k:.5});AESA(b,S2,.5,2.4);MAST(b,-9,dh+6.6,5.6,2.4,p);SUPER(b,H,-3,0,3.8,dh,4.4,{f:0,k:0,s:.8});
-  VLS(b,16.6,0,2,4,dh+.2);VLS(b,-21.4,0,4,4,dh+.2);CIWS(b,13,dh+8,0);CIWS(b,-13,dh+6.6,0);
+  SILO(b,17.6,0,2,4,dh);SILO(b,-22,0,3,4,dh);CIWS(b,13,dh+8,0);CIWS(b,-13,dh+6.6,0);
   tp=[23,dh+.1,0];{const R=a=>[[3.4*a,-2.4*a],[3.4*a,2.4*a],[-3*a,2.6*a],[-3*a,-2.6*a]];LF(u,NAVS,R(1),0,R(.8),1.4)}
   B(u,NAVS,0,4.2,0,8,4.4,6.4,{rz:.35});B(u,NAVK,3.5,5.6,0,.3,4,5.6,{rz:.35});for(const z of[-1.4,1.4])for(const y of[-1,1])CY(u,KC.gun,3.7*Math.cos(.35)-y*Math.sin(.35),4.2+3.7*Math.sin(.35)+y*Math.cos(.35),z,.75,.3,{seg:8,rz:PI/2+.35});break}
  case'dcs':{const H=mixC(NAVG,p.h,.16),dh=8.8;SHIP(b,60,15,dh,H,p,{deck:'#3e454a'});
@@ -225,7 +229,7 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
   const S=SUPER(b,H,-6,15,6.2,dh,7.4,{f:3.4,s:1.3});AESA(b,S,.5,2.8);B(b,KC.gl,13.6,dh+5.9,0,.2,1.1,7.2,{rz:Math.atan2(3.4,7.4)});MAST(b,4.5,dh+7.4,8.5,3.2,p);
   SUPER(b,H,-22,-6,6.6,dh,4.2,{f:0,k:.2,s:.6});HPAD(b,-15,dh+4.36,3.4);HPAD(b,-27.5,dh+.16,3.4);CIWS(b,12,dh+7.4,0);CIWS(b,-21,dh+4.2,4.6);
   VLS(b,17.5,0,2,2,dh+.2);for(const s of[-1,1])B(b,'#d9dee1',-9,dh+5.2,s*5.4,4,1.4,1.6);
-  B(b,NAVK,-32.9,dh*.4,0,.12,dh*.8,10.6);rot=[];rp=[-33.1,-.8,0];B(rot,H,-.25,dh*.5,0,.5,dh+.6,10);for(let y=1.6;y<dh;y+=1.6)B(rot,NAVK,-.55,y,0,.12,.25,9.4);
+  B(b,NAVK,-32.9,dh*.4,0,.12,dh*.8,10.6);B(b,H,-33.05,.7,0,.34,3,10.2);/* stern ramp hinged above the waterline: opened, it slopes gently down onto the beach */rot=[];rp=[-33.1,2.1,0];B(rot,H,-.25,(dh-1.9)*.5,0,.5,dh-1.9,10);for(let y=1.1;y<dh-2.2;y+=1.4)B(rot,NAVK,-.55,y,0,.12,.25,9.4);for(const z of[-4.9,4.9])B(rot,'#e2c55a',-.55,(dh-1.9)*.5,z,.1,dh-2.2,.3);
   tp=[25,dh+.1,0];NGUN(u,.55,4);break}
  case'aav':trk(b,25,5,4.8,5,{w:3.6});B(b,HV,0,7,0,25,5.4,12.4);B(b,HV,12,6.4,0,5,4,12.4,{rz:-.7});B(b,HW,-2,10,0,16,.8,11);B(b,KC.mt,-12.8,7,0,.6,4,9);for(const s of[-1,1])B(b,HW,0,6,s*6.4,24,1.4,.4);
   tp=[3,10.4,0];B(u,HV,0,2,0,7,3.6,6.4);CY(u,KC.gun,6,2.2,0,.5,9,{ax:'x',seg:6});B(u,KC.gl,-1.5,4,2,1.6,1.2,1.6);B(b,p.m,-2,10.45,0,9,.2,8);for(const z of[-1,1])B(b,p.m,2,8,z*6.3,8,1,.15);break}

@@ -177,8 +177,10 @@ function updTruck(u,dt){if(u.d.sdr){const lo=u.st==='load'||u.st==='unload',f=fl
  if(o.t==='move'||o.t==='amove'){if(!u.path){if(u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y)}else u.ord=null}stepMove(u,dt);return}
  if(o.t!=='harv'){u.ord=null;return}
  if(u.st==='toPile'){let p=byId.get(o.pile);if(!p||p.dead){p=nearestOf(u,e=>e.pile);if(!p){u.ord=null;return}o.pile=p.id;u.path=null}
-  if(rectDist(u,p)<TS*.95){u.path=null;u.st='load';u.ltm=3}else if(!u.path&&u.rp<=0){(u.d.air?setPath(u,p.x,p.y):pathAdj(u,p));u.rp=1}}
+  if(u.d.sdr?hyp(u.x-p.x,u.y-p.y)<TS*.5:rectDist(u,p)<TS*.95){u.path=null;u.st='load';u.ltm=3}else if(!u.path&&u.rp<=0){(u.d.air?setPath(u,p.x,p.y):pathAdj(u,p));u.rp=1}}
  else if(u.st==='load'){const p=byId.get(o.pile);if(!p||p.dead){u.st=u.cargo>1?'toBase':'toPile';return}
+  // a supply drone settles right over the stack and lowers its hook; it only takes the load once it is down
+  if(u.d.sdr){const k=Math.min(1,dt*4);u.x+=(p.x-u.x)*k;u.y+=(p.y-u.y)*k;grdMoved(u);if(u.hov>Math.max(26,flyFloor(u)+20)+3)return}
   const CAP_=u.d.carry||150,take=Math.min(50*dt,p.amt,CAP_-u.cargo);u.cargo+=take;p.amt-=take;if(p.amt<=.01)kill(p);if(u.cargo>=CAP_-.01||p.dead){u.cargo=Math.min(CAP_,Math.round(u.cargo));u.st=u.cargo>1?'toBase':'toPile'}}
  else if(u.st==='unload'){const s=nearestOf(u,e=>e.b&&e.team===u.team&&e.done&&(e.type==='sc'||(e.type==='cc'&&!u.d.sdr))),dk=s&&dockOf(u,s);if(!s||(dk?hyp(u.x-dk.x,u.y-dk.y)>TS*1.8:rectDist(u,s)>TS*1.6)){u.st='toBase';return}
   const g=Math.min(u.cargo,100*dt),tm=teams[u.team];u.cargo-=g;u.dlv=(u.dlv||0)+g;tm.money+=g*tm.inc;if(u.team===0&&stats)stats.sup+=g*tm.inc;if(NETS&&NETS.st&&NETS.st[u.team])NETS.st[u.team].sup+=g*tm.inc;if(u.cargo<=.01){u.cargo=0;if(u.team===0)addFx({k:'txt',x:u.x,y:u.y-10,s:'+$'+Math.round(u.dlv*tm.inc),t:0,life:.9});u.dlv=0;u.st='toPile'}}
@@ -193,6 +195,9 @@ function spawn(b,k){const d=D[k];let x=b.x,y=b.y;
  const u=mk(k,b.team,x,y);u.xb=b.id;u.xt=time;b.xt=time;// for the exit animation only (18c-base-life.js)
  if(d.truck){const p=nearestOf(u,e=>e.pile);if(p)order(u,{t:'harv',pile:p.id})}
  else{const r=b.rally||(b.d.coastal?{x:x+(b.fx||0)*(70+rnd()*60)+(rnd()-.5)*60,y:y+(b.fy||0)*(70+rnd()*60)+(rnd()-.5)*60}:{x:x+(teams[b.team].dx<0?-50-rnd()*70:40+rnd()*70),y:y+(teams[b.team].dy>0?50+rnd()*60:20+rnd()*50)});order(u,{t:'move',x:r.x+(rnd()-.5)*30,y:r.y+(rnd()-.5)*30})}
+ // drive straight out of the door to a point clear of the building, then on to the rally point (or the supplies)
+ if(!d.air&&!b.d.coastal){const ex=x,ey=Math.min(WORLD-8,y+TS*1.6),o=u.ord;if(o&&o.t==='harv'){setPath(u,ex,ey)}
+  else if(o&&o.t==='move'&&hyp(o.x-ex,o.y-ey)>TS*1.5){const rx=o.x,ry=o.y;u.path=null;setPath(u,ex,ey);if(u.path)u.wq=[{x:rx,y:ry}];else setPath(u,rx,ry)}}
  if(b.team===0){sfx('ok');if(stats)stats.bu++}if(NETS&&NETS.st&&NETS.st[b.team])NETS.st[b.team].bu++;return u}
 function updBldg(b,dt){const d=b.d,tm=teams[b.team];if(b.hit>0)b.hit-=dt;if(d.gar){garUpd(b,dt);return}
  if(!b.done){b.build+=dt;b.hp=Math.min(b.max,b.hp+b.max*.9/d.bt*dt);if(b.build>=d.bt){b.done=true;if(d.free)spawn(b,d.free);if(b.team===0){toast(d.n+' online');sfx('ok');uiDirty=true}calcTeams()}return}

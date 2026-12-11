@@ -14,11 +14,13 @@ function update(dt){if(VIEW_)return;if(NETC){netUpdate(dt);return}time+=dt;grdBu
 function edgeScroll(dt){if(!placing||!G||G.mode!=='ghost'||!G.moved)return;const m=Math.min(56,W*.08);let vx=0,vy=0;if(G.x<m)vx=-1;else if(G.x>W-m)vx=1;if(G.y<m+34)vy=-1;else if(G.y>H-m)vy=1;if(!vx&&!vy)return;
  const k=Math.min(W,H)*1.15*dt*SET.cs/100;grab(W/2,H/2,W/2-vx*k,H/2-vy*k);ghostTo(G.x,G.y-(G.go||0))}
 let last=0;
-function frame(t){if(SRVMODE)return;requestAnimationFrame(frame);const cap=+SET.fps;if(cap&&t-last<1000/cap-1.5)return;const dt=Math.min((t-last)/1000,.05);last=t;if(!running)return;
- if(XR&&!NETC){xrStep(dt);render(dt);xrHud();return}
- if(RP){hlStep(dt);render(dt);hlCap();return}
- if(!paused){const ks=cam.d*1.1*dt*SET.cs/100;let mv=false;if(keys.arrowleft){cam.x-=ks;mv=true}if(keys.arrowright){cam.x+=ks;mv=true}if(keys.arrowup){cam.y-=ks;mv=true}if(keys.arrowdown){cam.y+=ks;mv=true}if(mv)clampCam();edgeScroll(dt);for(let k=0;k<(NETC?1:speed);k++)update(dt);coachTick(dt)}
- if(uiDirty)rebuildBar();render(dt)}
+/* game time follows the wall clock on every device: a slow frame is made up with extra simulation steps of at most
+   50 ms each (up to a quarter second per frame), so a phone at 60 fps and a busy PC at 15 fps play at the same speed */
+function frame(t){if(SRVMODE)return;requestAnimationFrame(frame);const cap=+SET.fps;if(cap&&t-last<1000/cap-1.5)return;const real=Math.min(Math.max(0,(t-last)/1000),.25),ns=Math.max(1,Math.ceil(real/.05-1e-6)),dt=real/ns;last=t;if(!running)return;
+ if(XR&&!NETC){xrStep(Math.min(real,.05));render(Math.min(real,.05));xrHud();return}
+ if(RP){hlStep(Math.min(real,.05));render(Math.min(real,.05));hlCap();return}
+ if(!paused){const ks=cam.d*1.1*real*SET.cs/100;let mv=false;if(keys.arrowleft){cam.x-=ks;mv=true}if(keys.arrowright){cam.x+=ks;mv=true}if(keys.arrowup){cam.y-=ks;mv=true}if(keys.arrowdown){cam.y+=ks;mv=true}if(mv)clampCam();edgeScroll(real);for(let k=0;k<(NETC?1:speed)*ns;k++)update(dt);coachTick(real)}
+ if(uiDirty)rebuildBar();render(Math.min(real,.1))}
 requestAnimationFrame(frame);
 
 

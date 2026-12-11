@@ -1,5 +1,6 @@
 /* ---------- wrecks and break-ups (visual only) ----------
- A destroyed vehicle leaves its own model, charred, instead of a generic box. About a third of the time a tank's turret
+ A destroyed vehicle leaves its own model, charred, dented and crushed, instead of a generic box; it may be rolled onto
+ its side, flipped onto its roof, or left slumped at an angle. About a third of the time a tank's turret
  is blown off: it flies up trailing smoke, crashes down and bounces once. Wheeled vehicles throw two to four wheels
  and a few plates that bounce away trailing smoke and then fade. Ships burn and capsize onto their side as they sink;
  one killed by a torpedo breaks in two at the middle, bow and stern rising as the halves go down. Submarines sink nose
@@ -20,9 +21,24 @@ function halfGeo(g,s){const k=g.uuid+s;if(halfC.has(k))return halfC.get(k);const
  const h=new T3.BufferGeometry();h.setAttribute('position',new T3.BufferAttribute(pos,3));h.setAttribute('normal',new T3.BufferAttribute(nor,3));h.setAttribute('color',new T3.BufferAttribute(col,3));halfC.set(k,h);return h}
 // a free-flying piece: turret, wheel or plate, with gravity, spin, bounces and a smoke trail
 function fling(o,x,h,y,vx,vh,vy,spin,o2){FLY.push(Object.assign({o,x,h,y,vx,vh,vy,sx:spin[0],sz:spin[1],t:0,b:0,smk:0,trail:1,life:3,rest:0},o2||{}));o.position.set(x,h,y);SC.add(o)}
-function wkVehicle(e){const G=modelGeo(e.type,colOf(e)),k=unitK(e),g=new T3.Group(),h=surfH(e),a=-e.ang;wkMesh(G.body.lit,MATW,g);
- let tur=null;if(G.tur&&G.tur.lit){tur=new T3.Group();tur.position.set(G.tp[0],G.tp[1],G.tp[2]);wkMesh(G.tur.lit,MATW,tur);tur.rotation.y=-((e.tang===undefined?e.ang:e.tang)-e.ang);g.add(tur)}
- g.scale.set(k,k,k);g.position.set(e.x,h,e.y);g.rotation.set(0,a+R1()*.12,R1()*.05);SC.add(g);const W={g,x:e.x,y:e.y,h,r:e.r,t:0,l:28,smk:0};WK.push(W);
+/* a battered copy of a model: corners pushed about by a few percent of its size and the top crushed down a little.
+   Points are moved by a hash of where they are, so faces that share a corner stay joined. Two variants per model. */
+const crumC=new Map();
+function crumple(g,v){const key=g.uuid+v;if(crumC.has(key))return crumC.get(key);const c=g.clone(),P=c.attributes.position;c.computeBoundingBox();const bb=c.boundingBox,sz=new T3.Vector3();bb.getSize(sz);
+ const amp=Math.max(sz.x,sz.y,sz.z)*.045,ym=bb.min.y+sz.y*.45,hs=(x,y,z,q)=>{const s_=Math.sin(x*12.9898+y*78.233+z*37.719+q*19.19+v*7.3)*43758.5453;return s_-Math.floor(s_)};
+ for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),rx=Math.round(x*8)/8,ry=Math.round(y*8)/8,rz=Math.round(z*8)/8;
+  let nx=x+(hs(rx,ry,rz,1)-.5)*amp*2,ny=y+(hs(rx,ry,rz,2)-.5)*amp*1.4,nz=z+(hs(rx,ry,rz,3)-.5)*amp*2;
+  if(y>ym){const k=(y-ym)/(sz.y*.55);ny-=k*sz.y*(.08+hs(Math.round(x/4),0,Math.round(z/4),4)*.18);nx+=k*(hs(rx,0,0,5)-.5)*amp*3}
+  P.setXYZ(i,nx,ny,nz)}
+ c.computeVertexNormals();crumC.set(key,c);return c}
+function wkVehicle(e){const G=modelGeo(e.type,colOf(e)),k=unitK(e),g=new T3.Group(),h=surfH(e),a=-e.ang,cv=Math.random()<.5?0:1;wkMesh(crumple(G.body.lit,cv),MATW,g);
+ let tur=null;if(G.tur&&G.tur.lit){tur=new T3.Group();tur.position.set(G.tp[0],G.tp[1],G.tp[2]);wkMesh(crumple(G.tur.lit,cv),MATW,tur);tur.rotation.y=-((e.tang===undefined?e.ang:e.tang)-e.ang);g.add(tur)}
+ /* how it ends up: rolled onto its side, upside down, or upright but slumped and askew (light vehicles roll over more) */
+ const light=e.d.arm!=='heavy',r=Math.random(),pose=r<(light?.34:.18)?'side':r<(light?.5:.26)?'roof':'up';
+ g.rotation.order='YXZ';g.scale.set(k,k*(pose==='up'?.86:1),k);g.position.set(e.x,h,e.y);g.rotation.set(0,a+R1()*.35,0);SC.add(g);
+ const W={g,x:e.x,y:e.y,h,r:e.r,t:0,l:28,smk:0,pose,rx:0,rz:0,lift:0};
+ if(pose==='side'){W.rx=(Math.random()<.5?1:-1)*(PI/2-.12);W.lift=e.r*.32}else if(pose==='roof'){W.rx=PI*(Math.random()<.5?1:-1);W.lift=e.r*.42;W.rz=R1()*.12}else{W.rx=R1()*.22;W.rz=R1()*.2;if(tur&&Math.random()<.35){tur.rotation.y+=R1()*1.2;tur.rotation.z=R1()*.35;tur.position.y-=1.2}}
+ WK.push(W);
  // turret blown off
  if(tur&&TOSS[e.type]&&Math.random()<1/3){g.updateMatrixWorld(true);const p=new T3.Vector3();tur.getWorldPosition(p);g.remove(tur);const T=new T3.Group();T.add(tur);tur.position.set(0,0,0);T.scale.set(k,k,k);T.rotation.y=a+tur.rotation.y;tur.rotation.y=0;
   const side=Math.random()*TAU,sp=26+Math.random()*20;fling(T,p.x,p.y,p.z,Math.cos(side)*sp,105+Math.random()*30,Math.sin(side)*sp,[R1()*7,R1()*7],{life:26,rest:1,big:1});
@@ -61,7 +77,8 @@ function wrecksUpd(dt){if(!dt)return;
      psS.add(px,hh,py,R1()*5,12+Math.random()*8,R1()*5,2.2+Math.random(),W.r*.35,W.r*1.4,.12,.11,.1,.55);if(t<W.l*.7)psF.add(px,hh,py,R1()*4,10,R1()*4,.35,W.r*.4,W.r*.15,1,.5+Math.random()*.3,.12,.9);
      if(dn>4&&Math.random()<.5)psS.add(px,1,py,R1()*10,4,R1()*10,.9,4,10,.9,.95,1,.45)}}
    if(t>=W.l){for(const P of W.parts)SC.remove(P.g);WK.splice(i,1)}continue}
-  if(t>W.l-3)W.g.position.y=W.h-(t-(W.l-3))*W.r*.25;
+  if(W.pose&&t<.7){const q=sm(t/.55),hop=W.pose==='up'?0:Math.sin(Math.min(1,t/.55)*PI)*W.r*.7;W.g.rotation.x=W.rx*q;W.g.rotation.z=W.rz*q;W.g.position.y=W.h+W.lift*q+hop}
+  if(t>W.l-3)W.g.position.y=W.h+(W.lift||0)-(t-(W.l-3))*W.r*.25;
   if(t<12&&vis){W.smk-=dt;if(W.smk<=0){W.smk=(.18+t*.04)/FXQ();psS.add(W.x+R1()*W.r,W.h+W.r*.6,W.y+R1()*W.r,R1()*4,10+Math.random()*8,R1()*4,2+Math.random(),W.r*.5,W.r*2.2,.13,.12,.11,.5);
    if(t<4)psF.add(W.x+R1()*W.r*.8,W.h+W.r*.5,W.y+R1()*W.r*.8,R1()*4,12,R1()*4,.35,W.r*.6,W.r*.2,1,.5+Math.random()*.3,.12,.85)}}
   if(t>=W.l){SC.remove(W.g);WK.splice(i,1)}}
@@ -69,3 +86,15 @@ function wrecksUpd(dt){if(!dt)return;
  while(WK.length>40){const W=WK.shift();if(W.g)SC.remove(W.g);if(W.parts)for(const P of W.parts)SC.remove(P.g)}}
 // hidden stand-ins so warmShaders() (17-scenery.js) compiles the wreck materials up front and the first kill doesn't stutter
 {const g=new T3.BoxGeometry(1,1,1);for(const m of[MATW,MATWS]){const q=new T3.Mesh(g,m);q.castShadow=true;q.visible=false;q.position.y=-999;SC.add(q)}}
+
+/* a submerged submarine: the hull itself sits under opaque water, so a dark-blue silhouette of it is laid just under the
+   surface, as if seen through the water, with a paler ridge along the spine; only the sail breaks the surface */
+const SUBSH=new Map(),SUBG=(()=>{const P=[[0,-21.5],[.9,-21],[2.2,-18.5],[3.6,-14],[4.2,-9],[4.2,10],[3.9,15],[2.9,18.6],[1.4,20.4],[0,20.9]],k=1.06,
+ mk=(w)=>{const S=new T3.Shape();S.moveTo(P[0][1]*k,0);for(const[r,x]of P)S.lineTo(x*k,r*k*w);for(let i=P.length-1;i>=0;i--)S.lineTo(P[i][1]*k,-P[i][0]*k*w);const g=new T3.ShapeGeometry(S);g.rotateX(-PI/2);return g},
+ fin=new T3.ShapeGeometry(new T3.Shape([new T3.Vector2(-17,0),new T3.Vector2(-21.6,7.4),new T3.Vector2(-22.4,7.4),new T3.Vector2(-21.2,0),new T3.Vector2(-22.4,-7.4),new T3.Vector2(-21.6,-7.4)]));fin.rotateX(-PI/2);
+ const M=(c,o)=>new T3.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,fog:false});
+ return{hull:mk(1),spine:mk(.4),fin,mH:M(0x072536,.55),mS:M(0x2f6a84,.2)}})();
+function subShade(e,g,fn){let V=SUBSH.get(e.id);if(!V){const G=new T3.Group(),h=new T3.Mesh(SUBG.hull,SUBG.mH),f=new T3.Mesh(SUBG.fin,SUBG.mH),s=new T3.Mesh(SUBG.spine,SUBG.mS);s.position.y=.05;G.add(h,f,s);
+  for(const m of G.children)m.renderOrder=1;const k=SHIPK.ss||1.9;G.scale.set(k,1,k);SC.add(G);V={G};SUBSH.set(e.id,V)}
+ V.f=fn;V.G.visible=g.visible;V.G.position.set(g.position.x,.85,g.position.z);V.G.rotation.y=g.rotation.y}
+function subShadeTick(fn){for(const[id,V]of SUBSH){if(V.f===fn)continue;const e=byId.get(id);if(!e||e.dead){SC.remove(V.G);SUBSH.delete(id)}else V.G.visible=false}}

@@ -102,6 +102,8 @@ function stepMove(u,dt){if(!u.path)return;const p=u.path[u.pi];
  if(ds<=sp){u.x=q.x;u.y=q.y;if(++u.pi>=u.path.length)u.path=null}else{u.x+=dx/ds*sp;u.y+=dy/ds*sp;u.ang=lerpA(u.ang,Math.atan2(dy,dx),dt*(u.d.nav?3.5:9))}u.mv=true;
  if(B&&!u.d.nav){const t=terr[tile(u.y)*MW+tile(u.x)];u.gh=u.d.amph&&WET[t]&&(t!==5||u.gh<8)?-2.5:groundH(u.x,u.y)}}
 function order(u,o){if(NETC&&!NETAPPLY){if(u&&u.team===0&&o)netCmd({c:'o',id:u.id,o:netSer(o)});return}if(FR&&u.team===0&&o&&(o.t==='move'||o.t==='amove'||o.t==='atk'))frOrd(u,o);u.orb=null;if(!o.rte)u.rte=null;if(!o.rq&&u.rqB){u.rqB=0;u.rqT=undefined}u.fg=null;u.ord=o;u.tgt=0;u.path=null;u.rp=0;u.wq=null;u.hold=false;if(o.t==='move'||o.t==='amove'){setPath(u,o.x,o.y);if(u.path){const f=u.path[u.path.length-1];o.x=f.x;o.y=f.y}}if(o.t==='harv')u.st=u.cargo?'toBase':'toPile'}
+// escorting a unit: keep a little way off it, each escort on its own side
+function folStep(u,o){const F=byId.get(o.id);if(!F||F.dead||F.team!==u.team){u.ord=null;u.path=null;return}const ds=hyp(F.x-u.x,F.y-u.y),keep=F.r+u.r+28+(u.rte?Math.hypot(u.rte.off.x,u.rte.off.y)*.6:0);if(ds>keep+26&&u.rp<=0){const a=Math.atan2(u.y-F.y,u.x-F.x);setPath(u,F.x+Math.cos(a)*keep,F.y+Math.sin(a)*keep);u.rp=.5}else if(ds<keep)u.path=null}
 const acqR=u=>Math.max(u.d.range,u.d.kami?240:150)+(u.ord&&u.ord.t==='amove'?70:35);
 
 function updUnit(u,dt){const d=u.d;u.cd-=dt;u.scan-=dt;u.rp-=dt;u.mv=false;if(u.hit>0)u.hit-=dt;
@@ -135,7 +137,7 @@ function updUnit(u,dt){const d=u.d;u.cd-=dt;u.scan-=dt;u.rp-=dt;u.mv=false;if(u.
   else if(!inForm&&u.rp<=0&&!(d.minR&&ds<d.minR)&&d.range>0&&!(u.hold&&!o)){setPath(u,T.x,T.y);u.rp=.6}
  }else if(inForm){}
  else if(o&&o.t==='amove'){if(!u.path&&u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y)}else if(!u.path){const ds=hyp(o.x-u.x,o.y-u.y);if(ds<=22)u.ord=null;else if(u.rp<=0){setPath(u,o.x,o.y);u.rp=.5;if(!u.path)u.ord=null}}}
- else if(o&&o.t==='fol'){const F=byId.get(o.id);if(!F||F.dead||F.team!==u.team){u.ord=null;u.path=null}else{const ds=hyp(F.x-u.x,F.y-u.y),keep=F.r+u.r+28+(u.rte?Math.hypot(u.rte.off.x,u.rte.off.y)*.6:0);if(ds>keep+26&&u.rp<=0){const a=Math.atan2(u.y-F.y,u.x-F.x);setPath(u,F.x+Math.cos(a)*keep,F.y+Math.sin(a)*keep);u.rp=.5}else if(ds<keep)u.path=null}}
+ else if(o&&o.t==='fol')folStep(u,o);
  else if(o&&o.t==='move'){if(!u.path){if(u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y)}else if(hyp(o.x-u.x,o.y-u.y)>48&&(o.rt||0)<4&&u.rp<=0){o.rt=(o.rt||0)+1;u.rp=.5;setPath(u,o.x,o.y);if(!u.path)u.ord=null}else if(u.rp<=0||hyp(o.x-u.x,o.y-u.y)<=48)u.ord=null}}
  if(T&&inR&&!d.kami){const a=Math.atan2(T.y-u.y,T.x-u.x);u.tang=lerpA(u.tang,a,dt*10);if(!d.tur&&!u.path)u.ang=lerpA(u.ang,a,dt*10);if(u.cd<=0)fire(u,T)}
  else if(d.tur)u.tang=lerpA(u.tang,u.ang,dt*4);
