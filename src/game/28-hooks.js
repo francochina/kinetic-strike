@@ -96,7 +96,14 @@ $('mpStart').onclick=()=>mpSend({t:'start'});$('netQ').onclick=()=>{if(confirm('
 if(location.hash==='#mp'){try{const r=JSON.parse(sessionStorage.getItem('ks_mprej')||'null');sessionStorage.removeItem('ks_mprej');history.replaceState(null,'',location.pathname+location.search);if(r&&r.code){mpOpen();$('mpUrl').value=r.url;mpConnect(()=>mpSend({t:'join',code:r.code,rejoin:1}))}}catch(e){}}
 $('hlSkip').onclick=()=>{if(RP){RP.t=RP.end;hlStep(0)}};
 
-function goFS(){const d=document.documentElement;try{if(document.fullscreenElement||document.webkitFullscreenElement){const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document);return}
+/* iPhone browsers have no fullscreen for web pages (only for videos). Added to the Home Screen the game opens with no
+   browser bars, so on an iPhone the fullscreen buttons explain how to do that, and in the Home Screen app they are hidden. */
+const IPHONE=/iPhone|iPod/.test(navigator.userAgent),STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+function iosGuide(){$('iosG').classList.remove('hide')}
+$('iosOk').onclick=()=>{$('iosG').classList.add('hide');try{localStorage.setItem('ks_iosg','1')}catch(e){}const t=$('iosTip');if(t)t.remove()};
+if(STANDALONE)for(const id of['fs','fs2','fsb'])$(id).style.display='none';
+else if(IPHONE){let seen=null;try{seen=localStorage.getItem('ks_iosg')}catch(e){}if(!seen){const b=document.createElement('button');b.id='iosTip';b.className='gl';b.textContent='PLAY FULL SCREEN: ADD TO HOME SCREEN';b.onclick=iosGuide;$('menu').appendChild(b)}}
+function goFS(){const d=document.documentElement;if(IPHONE&&!(d.requestFullscreen||d.webkitRequestFullscreen)){iosGuide();return}try{if(document.fullscreenElement||document.webkitFullscreenElement){const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document);return}
  const f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f){toast('This browser cannot switch to fullscreen',1);return}
  const p=f.call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(e=>toast('The browser refused fullscreen ('+((e&&e.message)||'no reason given')+')',1))}catch(e){toast('The browser refused fullscreen ('+e.message+')',1)}}
 $('start').onclick=()=>{initAudio();try{AC&&AC.resume()}catch(e){}$('menu').classList.add('hide');$('setup').classList.remove('hide');SETUP.open()};

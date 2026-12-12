@@ -35,7 +35,7 @@ const SZN=z=>z>200?'XL':z>128?'L':'M';
 const GO_=!!CFG.go;delete CFG.go;const VIEW_=!!CFG.view;delete CFG.view;
 if(GO_){const ls=document.getElementById('loadS');if(ls)ls.classList.remove('hide');document.getElementById('menu').classList.add('hide');
  setTimeout(()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}newGame();if(ls)ls.classList.add('hide');
-  const fs=CFG.fs;delete CFG.fs;const g=()=>{removeEventListener('pointerup',g,true);try{initAudio();AC&&AC.resume()}catch(e){}if(fs&&!document.fullscreenElement)try{goFS()}catch(e){}};addEventListener('pointerup',g,true)},80)}
+  const fs=CFG.fs;delete CFG.fs;const g=()=>{removeEventListener('pointerup',g,true);try{initAudio();AC&&AC.resume()}catch(e){}if(fs&&!document.fullscreenElement&&!IPHONE)try{goFS()}catch(e){}};addEventListener('pointerup',g,true)},80)}
 else if(location.hash.startsWith('#cfg='))setTimeout(()=>{const b=document.getElementById('start');if(b)b.click()},60);
 function mkPV(rec,sy){genMap(rec,sy);const r=[];let pv=-1,n=0;for(let i=0;i<NT;i++){const t=terr[i],k=t===5?11:WET[t]?(seaM[i]?12:13):(seaD[i]<=1&&t<2)?14:t;if(k===pv&&n<255)n++;else{if(n)r.push(pv,n);pv=k;n=1}}r.push(pv,n);
  return{mw:MW,rle:btoa(String.fromCharCode(...r)),piles:mapPiles.map(p=>[p[0],p[1]]),bases:[0,1,2,3].map(cn=>IMG[cn]?IMG[cn].f(BASEC[0],BASEC[1]).map(Math.round):null)}}

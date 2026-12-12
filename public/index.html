@@ -6,9 +6,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kinetic Strike">
+<link rel="apple-touch-icon" href="icon192.png">
 <meta name="copyright" content="© 2026 Kinetic Strike. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Kinetic Strike v8.9</title>
+<title>Kinetic Strike v9.0</title>
 <meta name="description" content="Real-time strategy in your browser: build a base, command tanks, drones, helicopters and warships, and destroy the enemy HQ. Free on phone or PC.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kinetic Strike">
 <meta property="og:title" content="Kinetic Strike · real-time strategy in your browser">
@@ -295,12 +298,15 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
 #mvBar{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-radius:10px;background:rgba(8,14,18,.86);border:1px solid rgba(150,205,225,.35);color:#dfe8ec;font:600 12px system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap;max-width:96vw}
 #mvBar b{color:#f2b33d;letter-spacing:.14em}#mvBar i{font-style:normal;color:#dfe8ec;margin-left:6px}#mvBar span{overflow:hidden;text-overflow:ellipsis}
 #mvBar button{font:inherit;color:#e8f2f4;background:rgba(30,46,54,.9);border:1px solid rgba(150,205,225,.4);border-radius:7px;padding:7px 11px;cursor:pointer}#mvBar #mvPlay{background:#2d5a3a;border-color:#4f9a66}
+/* iPhone: how to play full screen (Home Screen web app) */
+#iosG{z-index:30}.iosg{max-width:min(520px,92vw);line-height:1.45;font-size:14px;text-align:left}#iosG .iosg p{display:block;margin:6px 0}.iosg h2{font-size:15px;letter-spacing:.12em;margin:0 0 8px}.iosg ol{padding-left:22px;margin:8px 0}.iosg li{margin:6px 0}.iosg svg{vertical-align:-3px}.iosn{font-size:12px;opacity:.7}
+#iosTip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));z-index:3;font-size:12px;letter-spacing:.06em;padding:8px 14px;border-radius:18px;white-space:nowrap}
 </style>
 <script src="three.r187.min.js"></script>
 </head>
 <body>
 <canvas id="g"></canvas><div id="grade"></div><canvas id="hud"></canvas>
-<div id="top"><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><span class="sp"></span><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="setB" class="gl ib" aria-label="Settings"></button><button id="sndT" class="gl ib"></button><button id="spd" class="gl ib wide"></button><span id="ver">v8.9</span><button id="netQ" class="gl">LEAVE</button><button id="pause" class="gl ib"></button></div>
+<div id="top"><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><span class="sp"></span><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="setB" class="gl ib" aria-label="Settings"></button><button id="sndT" class="gl ib"></button><button id="spd" class="gl ib wide"></button><span id="ver">v9.0</span><button id="netQ" class="gl">LEAVE</button><button id="pause" class="gl ib"></button></div>
 <div id="chips"></div><button id="alert" class="gl"></button>
 <div id="cats"></div><div id="tray"></div><div id="pows"></div>
 <canvas id="mm" width="384" height="384"></canvas>
@@ -321,17 +327,17 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
 </svg><small>MODERN COMBINED-ARMS RTS</small><span class="wm"><span>KINETIC</span> <b>STRIKE</b></span></h1>
   <p>Build a base, secure supply, and break the enemy with drones, armour and precision fires.</p>
   <div class="row"><button class="big pri" id="start">PLAY</button><button class="big" id="howB">TUTORIAL</button><button class="big" id="mpB">MULTIPLAYER</button><button class="big" id="xrOpenB">WATCH REPLAY</button><button class="big" id="edB">MAP EDITOR</button><input type="file" id="xrFile" accept=".ksreplay,application/octet-stream,application/gzip" hidden><button class="big" id="fs">FULLSCREEN</button></div>
-  <div class="vtag">v8.9 · © 2026 Kinetic Strike · All rights reserved</div>
+  <div class="vtag">v9.0 · © 2026 Kinetic Strike · All rights reserved</div>
 </div></div>
 <div class="ov hide" id="mpS"><div class="sbox mpBox">
-  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v8.9</span></div>
+  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v9.0</span></div>
   <div id="mpEntry"><label>Your name<input id="mpName" maxlength="16" placeholder="Player"></label><label>Server<input id="mpUrl" spellcheck="false" placeholder="e.g. nuc.tail1234.ts.net"></label>
    <div class="row"><button class="big pri" id="mpCreate">CREATE ROOM</button><input id="mpJoinCode" maxlength="5" placeholder="CODE" autocapitalize="characters"><button class="big" id="mpJoin">JOIN</button></div></div>
   <div id="mpLobby" class="hide"><div class="mpHead">ROOM <b id="mpCode"></b><span>Share this code with your friends</span></div><label>Map<select id="mpMap"></select></label><div id="mpSlots"></div>
    <div class="row"><button class="big pri" id="mpStart">START BATTLE</button><span id="mpWait" class="hide"></span><button class="big" id="mpLeave">LEAVE ROOM</button></div></div>
   <p id="mpMsg"></p></div></div>
 <div class="ov hide" id="setup"><div class="sbox">
-  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v8.9</span></div>
+  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v9.0</span></div>
   <div class="sgrid">
    <div class="spv"><canvas id="sPrev" width="384" height="384"></canvas><div id="sMapN"></div><div id="sMapD"></div></div>
    <div class="slist" id="sMaps"></div>
@@ -379,12 +385,18 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
   <h1 id="ptitle">PAUSED</h1><p id="ptext"></p>
   <div class="row"><button class="big pri" id="resume">RESUME</button><button class="big" id="restart">NEW BATTLE</button></div>
   <div class="row"><button class="big" id="snd">SOUND: ON</button><button class="big" id="set2">SETTINGS</button><button class="big" id="fs2">FULLSCREEN</button></div>
-  <div class="vtag">KINETIC STRIKE v8.9</div>
+  <div class="vtag">KINETIC STRIKE v9.0</div>
 </div></div>
 
+<div class="ov hide" id="iosG" role="dialog" aria-label="Play full screen on iPhone"><div class="box iosg"><h2>PLAY FULL SCREEN ON IPHONE</h2>
+<p>iPhone browsers don't let web pages go full screen. Add Kinetic Strike to your Home Screen instead: it then opens like an app, with no browser bars.</p>
+<ol><li>In Safari, tap the <b>Share</b> button <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v9h14v-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> (on newer iPhones it's under the <b>&middot;&middot;&middot;</b> button).</li>
+<li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Close Safari and start the game from the new <b>Kinetic Strike</b> icon on your Home Screen.</li></ol>
+<p class="iosn">Your settings and saved progress don't carry over from Safari to the Home Screen app.</p>
+<div class="row"><button class="big pri" id="iosOk">GOT IT</button></div></div></div>
 <script>
 (()=>{'use strict';
-const VERSION='v8.9';
+const VERSION='v9.0';
 const SZ=(()=>{try{const v=+new URLSearchParams(location.search).get('sz');return v===176||v===224?v:128}catch(e){return 128}})(),TEXW=SZ>128?3072:2048;
 const TS=32,MW=SZ,MH=SZ,WORLD=TS*MW,NT=MW*MH,CAP=150,TSC=TEXW/WORLD;
 const $=id=>document.getElementById(id);
@@ -1773,7 +1785,7 @@ const SZN=z=>z>200?'XL':z>128?'L':'M';
 const GO_=!!CFG.go;delete CFG.go;const VIEW_=!!CFG.view;delete CFG.view;
 if(GO_){const ls=document.getElementById('loadS');if(ls)ls.classList.remove('hide');document.getElementById('menu').classList.add('hide');
  setTimeout(()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}newGame();if(ls)ls.classList.add('hide');
-  const fs=CFG.fs;delete CFG.fs;const g=()=>{removeEventListener('pointerup',g,true);try{initAudio();AC&&AC.resume()}catch(e){}if(fs&&!document.fullscreenElement)try{goFS()}catch(e){}};addEventListener('pointerup',g,true)},80)}
+  const fs=CFG.fs;delete CFG.fs;const g=()=>{removeEventListener('pointerup',g,true);try{initAudio();AC&&AC.resume()}catch(e){}if(fs&&!document.fullscreenElement&&!IPHONE)try{goFS()}catch(e){}};addEventListener('pointerup',g,true)},80)}
 else if(location.hash.startsWith('#cfg='))setTimeout(()=>{const b=document.getElementById('start');if(b)b.click()},60);
 function mkPV(rec,sy){genMap(rec,sy);const r=[];let pv=-1,n=0;for(let i=0;i<NT;i++){const t=terr[i],k=t===5?11:WET[t]?(seaM[i]?12:13):(seaD[i]<=1&&t<2)?14:t;if(k===pv&&n<255)n++;else{if(n)r.push(pv,n);pv=k;n=1}}r.push(pv,n);
  return{mw:MW,rle:btoa(String.fromCharCode(...r)),piles:mapPiles.map(p=>[p[0],p[1]]),bases:[0,1,2,3].map(cn=>IMG[cn]?IMG[cn].f(BASEC[0],BASEC[1]).map(Math.round):null)}}
@@ -4620,7 +4632,14 @@ $('mpStart').onclick=()=>mpSend({t:'start'});$('netQ').onclick=()=>{if(confirm('
 if(location.hash==='#mp'){try{const r=JSON.parse(sessionStorage.getItem('ks_mprej')||'null');sessionStorage.removeItem('ks_mprej');history.replaceState(null,'',location.pathname+location.search);if(r&&r.code){mpOpen();$('mpUrl').value=r.url;mpConnect(()=>mpSend({t:'join',code:r.code,rejoin:1}))}}catch(e){}}
 $('hlSkip').onclick=()=>{if(RP){RP.t=RP.end;hlStep(0)}};
 
-function goFS(){const d=document.documentElement;try{if(document.fullscreenElement||document.webkitFullscreenElement){const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document);return}
+/* iPhone browsers have no fullscreen for web pages (only for videos). Added to the Home Screen the game opens with no
+   browser bars, so on an iPhone the fullscreen buttons explain how to do that, and in the Home Screen app they are hidden. */
+const IPHONE=/iPhone|iPod/.test(navigator.userAgent),STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+function iosGuide(){$('iosG').classList.remove('hide')}
+$('iosOk').onclick=()=>{$('iosG').classList.add('hide');try{localStorage.setItem('ks_iosg','1')}catch(e){}const t=$('iosTip');if(t)t.remove()};
+if(STANDALONE)for(const id of['fs','fs2','fsb'])$(id).style.display='none';
+else if(IPHONE){let seen=null;try{seen=localStorage.getItem('ks_iosg')}catch(e){}if(!seen){const b=document.createElement('button');b.id='iosTip';b.className='gl';b.textContent='PLAY FULL SCREEN: ADD TO HOME SCREEN';b.onclick=iosGuide;$('menu').appendChild(b)}}
+function goFS(){const d=document.documentElement;if(IPHONE&&!(d.requestFullscreen||d.webkitRequestFullscreen)){iosGuide();return}try{if(document.fullscreenElement||document.webkitFullscreenElement){const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document);return}
  const f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f){toast('This browser cannot switch to fullscreen',1);return}
  const p=f.call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(e=>toast('The browser refused fullscreen ('+((e&&e.message)||'no reason given')+')',1))}catch(e){toast('The browser refused fullscreen ('+e.message+')',1)}}
 $('start').onclick=()=>{initAudio();try{AC&&AC.resume()}catch(e){}$('menu').classList.add('hide');$('setup').classList.remove('hide');SETUP.open()};
