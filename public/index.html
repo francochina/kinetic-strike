@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon192.png">
 <meta name="copyright" content="© 2026 Kinetic Strike. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Kinetic Strike v9.0</title>
+<title>Kinetic Strike v9.1</title>
 <meta name="description" content="Real-time strategy in your browser: build a base, command tanks, drones, helicopters and warships, and destroy the enemy HQ. Free on phone or PC.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kinetic Strike">
 <meta property="og:title" content="Kinetic Strike · real-time strategy in your browser">
@@ -306,7 +306,7 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
 </head>
 <body>
 <canvas id="g"></canvas><div id="grade"></div><canvas id="hud"></canvas>
-<div id="top"><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><span class="sp"></span><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="setB" class="gl ib" aria-label="Settings"></button><button id="sndT" class="gl ib"></button><button id="spd" class="gl ib wide"></button><span id="ver">v9.0</span><button id="netQ" class="gl">LEAVE</button><button id="pause" class="gl ib"></button></div>
+<div id="top"><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><span class="sp"></span><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="setB" class="gl ib" aria-label="Settings"></button><button id="sndT" class="gl ib"></button><button id="spd" class="gl ib wide"></button><span id="ver">v9.1</span><button id="netQ" class="gl">LEAVE</button><button id="pause" class="gl ib"></button></div>
 <div id="chips"></div><button id="alert" class="gl"></button>
 <div id="cats"></div><div id="tray"></div><div id="pows"></div>
 <canvas id="mm" width="384" height="384"></canvas>
@@ -327,17 +327,17 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
 </svg><small>MODERN COMBINED-ARMS RTS</small><span class="wm"><span>KINETIC</span> <b>STRIKE</b></span></h1>
   <p>Build a base, secure supply, and break the enemy with drones, armour and precision fires.</p>
   <div class="row"><button class="big pri" id="start">PLAY</button><button class="big" id="howB">TUTORIAL</button><button class="big" id="mpB">MULTIPLAYER</button><button class="big" id="xrOpenB">WATCH REPLAY</button><button class="big" id="edB">MAP EDITOR</button><input type="file" id="xrFile" accept=".ksreplay,application/octet-stream,application/gzip" hidden><button class="big" id="fs">FULLSCREEN</button></div>
-  <div class="vtag">v9.0 · © 2026 Kinetic Strike · All rights reserved</div>
+  <div class="vtag">v9.1 · © 2026 Kinetic Strike · All rights reserved</div>
 </div></div>
 <div class="ov hide" id="mpS"><div class="sbox mpBox">
-  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v9.0</span></div>
+  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v9.1</span></div>
   <div id="mpEntry"><label>Your name<input id="mpName" maxlength="16" placeholder="Player"></label><label>Server<input id="mpUrl" spellcheck="false" placeholder="e.g. nuc.tail1234.ts.net"></label>
    <div class="row"><button class="big pri" id="mpCreate">CREATE ROOM</button><input id="mpJoinCode" maxlength="5" placeholder="CODE" autocapitalize="characters"><button class="big" id="mpJoin">JOIN</button></div></div>
   <div id="mpLobby" class="hide"><div class="mpHead">ROOM <b id="mpCode"></b><span>Share this code with your friends</span></div><label>Map<select id="mpMap"></select></label><div id="mpSlots"></div>
    <div class="row"><button class="big pri" id="mpStart">START BATTLE</button><span id="mpWait" class="hide"></span><button class="big" id="mpLeave">LEAVE ROOM</button></div></div>
   <p id="mpMsg"></p></div></div>
 <div class="ov hide" id="setup"><div class="sbox">
-  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v9.0</span></div>
+  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v9.1</span></div>
   <div class="sgrid">
    <div class="spv"><canvas id="sPrev" width="384" height="384"></canvas><div id="sMapN"></div><div id="sMapD"></div></div>
    <div class="slist" id="sMaps"></div>
@@ -385,7 +385,7 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
   <h1 id="ptitle">PAUSED</h1><p id="ptext"></p>
   <div class="row"><button class="big pri" id="resume">RESUME</button><button class="big" id="restart">NEW BATTLE</button></div>
   <div class="row"><button class="big" id="snd">SOUND: ON</button><button class="big" id="set2">SETTINGS</button><button class="big" id="fs2">FULLSCREEN</button></div>
-  <div class="vtag">KINETIC STRIKE v9.0</div>
+  <div class="vtag">KINETIC STRIKE v9.1</div>
 </div></div>
 
 <div class="ov hide" id="iosG" role="dialog" aria-label="Play full screen on iPhone"><div class="box iosg"><h2>PLAY FULL SCREEN ON IPHONE</h2>
@@ -396,7 +396,7 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
 <div class="row"><button class="big pri" id="iosOk">GOT IT</button></div></div></div>
 <script>
 (()=>{'use strict';
-const VERSION='v9.0';
+const VERSION='v9.1';
 const SZ=(()=>{try{const v=+new URLSearchParams(location.search).get('sz');return v===176||v===224?v:128}catch(e){return 128}})(),TEXW=SZ>128?3072:2048;
 const TS=32,MW=SZ,MH=SZ,WORLD=TS*MW,NT=MW*MH,CAP=150,TSC=TEXW/WORLD;
 const $=id=>document.getElementById(id);
@@ -2495,8 +2495,12 @@ function SHIP(l,L,Bm,dh,col,p,o){o=o||{};
  const W=hullR(L,Bm,.74,L*.41,-L*.47),C=hullR(L,Bm,.95,L*.47,-L*.495),Dk=hullR(L,Bm,1,L*.5,-L*.5);
  LF(l,NAVK,hullR(L,Bm,.66,L*.38,-L*.45),-3.2,W,-1.2);LF(l,col,W,-1.2,C,dh*.45);LF(l,col,C,dh*.45,Dk,dh);
  LF(l,o.deck||NAVD,hullR(L,Bm,.97,L*.485,-L*.49),dh,hullR(L,Bm,.97,L*.485,-L*.49),dh+.14);
- for(const s of[-1,1])B(l,p.m,-L*.06,dh-.5,s*(Bm/2+.02),L*.62,.45,.12);
- B(l,'#e8ecee',L*.33,dh*.62,Bm*.43,2.6,1.6,.1,{ry:-.25});B(l,'#e8ecee',L*.33,dh*.62,-Bm*.43,2.6,1.6,.1,{ry:.25})}
+ // team stripe along the deck edge, bending in with the bow so it stays on the plating (points from hullR)
+ {const hw=Bm/2*.99,Q=[[-L*.37,1],[0,1],[L*.18,.86],[L*.3,.53]];for(const sd of[-1,1])for(let i=0;i<3;i++){const[x0,a]=Q[i],[x1,b]=Q[i+1],z0=a*hw+.03,z1=b*hw+.03,ln=Math.hypot(x1-x0,z1-z0);B(l,p.m,(x0+x1)/2,dh-.5,sd*(z0+z1)/2,ln+.12,.45,.12,{ry:-sd*Math.atan2(z1-z0,x1-x0)})}}
+ // white hull-number panels on the upright upper band of the hull side, between the flare and the deck stripe, where the bow
+ // starts to narrow (x = .22 L, where the side runs at
+ // .75 of the half-beam and angles inward, see hullR) so they sit on the plating instead of hanging beside it
+ {const c=dh*.45,ph=Math.min(1.5,(dh-.75-c)*.9),y=c+(dh-.75-c)/2,k=.95+.05*(y-c)/(dh-c),hw=Bm/2*k,z=hw*.75+.07,ry=Math.atan2(hw*.44,L*.16),pl=2.6*Math.min(1,L/45);for(const sd of[-1,1])B(l,'#e8ecee',L*.22,y,sd*z,pl,ph,.1,{ry:sd*ry})}}
 // sloped superstructure block with chamfered front corners; s side inset, f front inset, k back inset
 function SUPER(l,c,x0,x1,w,y0,h,o){o=o||{};const s=o.s===undefined?h*.16:o.s,f=o.f===undefined?h*.42:o.f,k=o.k===undefined?h*.1:o.k,z=o.z||0,ch=Math.min(w*.45,(x1-x0)*.25);
  const R=(a,b,ww,c2)=>[[b,-ww+c2],[b,ww-c2],[b-c2,ww],[a,ww],[a,-ww],[b-c2,-ww]];

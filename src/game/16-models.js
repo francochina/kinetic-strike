@@ -15,8 +15,12 @@ function SHIP(l,L,Bm,dh,col,p,o){o=o||{};
  const W=hullR(L,Bm,.74,L*.41,-L*.47),C=hullR(L,Bm,.95,L*.47,-L*.495),Dk=hullR(L,Bm,1,L*.5,-L*.5);
  LF(l,NAVK,hullR(L,Bm,.66,L*.38,-L*.45),-3.2,W,-1.2);LF(l,col,W,-1.2,C,dh*.45);LF(l,col,C,dh*.45,Dk,dh);
  LF(l,o.deck||NAVD,hullR(L,Bm,.97,L*.485,-L*.49),dh,hullR(L,Bm,.97,L*.485,-L*.49),dh+.14);
- for(const s of[-1,1])B(l,p.m,-L*.06,dh-.5,s*(Bm/2+.02),L*.62,.45,.12);
- B(l,'#e8ecee',L*.33,dh*.62,Bm*.43,2.6,1.6,.1,{ry:-.25});B(l,'#e8ecee',L*.33,dh*.62,-Bm*.43,2.6,1.6,.1,{ry:.25})}
+ // team stripe along the deck edge, bending in with the bow so it stays on the plating (points from hullR)
+ {const hw=Bm/2*.99,Q=[[-L*.37,1],[0,1],[L*.18,.86],[L*.3,.53]];for(const sd of[-1,1])for(let i=0;i<3;i++){const[x0,a]=Q[i],[x1,b]=Q[i+1],z0=a*hw+.03,z1=b*hw+.03,ln=Math.hypot(x1-x0,z1-z0);B(l,p.m,(x0+x1)/2,dh-.5,sd*(z0+z1)/2,ln+.12,.45,.12,{ry:-sd*Math.atan2(z1-z0,x1-x0)})}}
+ // white hull-number panels on the upright upper band of the hull side, between the flare and the deck stripe, where the bow
+ // starts to narrow (x = .22 L, where the side runs at
+ // .75 of the half-beam and angles inward, see hullR) so they sit on the plating instead of hanging beside it
+ {const c=dh*.45,ph=Math.min(1.5,(dh-.75-c)*.9),y=c+(dh-.75-c)/2,k=.95+.05*(y-c)/(dh-c),hw=Bm/2*k,z=hw*.75+.07,ry=Math.atan2(hw*.44,L*.16),pl=2.6*Math.min(1,L/45);for(const sd of[-1,1])B(l,'#e8ecee',L*.22,y,sd*z,pl,ph,.1,{ry:sd*ry})}}
 // sloped superstructure block with chamfered front corners; s side inset, f front inset, k back inset
 function SUPER(l,c,x0,x1,w,y0,h,o){o=o||{};const s=o.s===undefined?h*.16:o.s,f=o.f===undefined?h*.42:o.f,k=o.k===undefined?h*.1:o.k,z=o.z||0,ch=Math.min(w*.45,(x1-x0)*.25);
  const R=(a,b,ww,c2)=>[[b,-ww+c2],[b,ww-c2],[b-c2,ww],[a,ww],[a,-ww],[b-c2,-ww]];
