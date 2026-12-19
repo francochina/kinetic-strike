@@ -152,23 +152,26 @@ const surfH=e=>e.d&&e.d.amph&&(e.gh||0)<0?e.gh:groundH(e.x,e.y);
 function bridgeH(x,y){const tx=tile(x),ty=tile(y),i=ty*MW+tx,h0=hgt[i];
  if(hax[i]===2){const t=y/TS-.5-ty,j=t>=0?(ty<NN?i+MW:i):(ty>0?i-MW:i),hn=hax[j]===1?h0:hgt[j];return h0+(hn-h0)*Math.min(Math.abs(t),1)}
  const t=x/TS-.5-tx,j=t>=0?(tx<NN?i+1:i):(tx>0?i-1:i),hn=hax[j]===2?h0:hgt[j];return h0+(hn-h0)*Math.min(Math.abs(t),1)}
-function paintTerrain(){const c=terrC.getContext('2d'),m=miniT.getContext('2d'),sm=document.createElement('canvas');sm.width=MW;sm.height=MH;const s=sm.getContext('2d');c.setTransform(1,0,0,1,0,0);
- const base=TH.g,mc=TH.mc;
- for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=y*MW+x,t=terr[i];let b=base[t];
+function paintTerrain(){const c=terrC.getContext('2d'),m=miniT.getContext('2d');c.setTransform(1,0,0,1,0,0);
+ const base=TH.g,mc=TH.mc,colOf=i=>{const t=terr[i];let b=base[t]||base[0];
   if(WET[t]){const k=clamp(landD[i]/5,0,1),S_=TH.sh,P_=TH.dp;b=[S_[0]+(P_[0]-S_[0])*k,S_[1]+(P_[1]-S_[1])*k,S_[2]+(P_[2]-S_[2])*k]}else if(seaD[i]<=1&&t!==3&&t!==7&&t!==8)b=TH.beach;
-  const sf=SURF[i];if(sf&&(t===0||t===1)&&!(seaD[i]<=1)){const q=SURFC[sf];b=[b[0]*.3+q[0]*.7,b[1]*.3+q[1]*.7,b[2]*.3+q[2]*.7]}
-  const v=(.92+Math.random()*.16)*(1+.085*Math.floor(LV[i]));s.fillStyle=`rgb(${b[0]*v|0},${b[1]*v|0},${b[2]*v|0})`;s.fillRect(x,y,1,1);m.fillStyle=t===5?mc[5]:WET[t]?mc[seaM[i]?4:2]:(seaD[i]<=1&&t<2)?TH.bmc:(sf&&t<2)?`rgb(${b[0]|0},${b[1]|0},${b[2]|0})`:mc[t];m.fillRect(x,y,1,1);if(LV[i]>=1&&t!==9){m.fillStyle='rgba(255,246,220,'+(.13*Math.floor(LV[i]))+')';m.fillRect(x,y,1,1)}}
- c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(sm,0,0,terrC.width,terrC.height);c.setTransform(TSC,0,0,TSC,0,0);
- for(let i=0;i<9000;i++){const x=Math.random()*WORLD,y=Math.random()*WORLD;if(WET[terr[tile(y)*MW+tile(x)]])continue;const r=16+Math.random()*80,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,TH.spk[Math.random()<.5?0:1]);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}
- for(let i=0;i<90000;i++){const x=Math.random()*WORLD,y=Math.random()*WORLD,t=terr[tile(y)*MW+tile(x)];if(WET[t])continue;c.fillStyle=Math.random()<.55?(t===1||t===6?TH.gr[0]:TH.gr[1]):TH.gr[2];const z=2+Math.random()*3.4;c.fillRect(x,y,z,z)}
- for(let i=0;i<1400;i++){const x=Math.random()*WORLD,y=Math.random()*WORLD;if(terr[tile(y)*MW+tile(x)]>1)continue;c.strokeStyle='rgba(50,42,26,.14)';c.lineWidth=2;c.beginPath();c.moveTo(x,y);let px=x,py=y;for(let j=0;j<4;j++){px+=(Math.random()-.5)*50;py+=(Math.random()-.5)*50;c.lineTo(px,py)}c.stroke()}
+  const sf=SURF[i];if(sf&&(t===0||t===1)&&!(seaD[i]<=1)){const q=SURFC[sf];b=[b[0]*.3+q[0]*.7,b[1]*.3+q[1]*.7,b[2]*.3+q[2]*.7]}return b};
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=y*MW+x,t=terr[i],sf=SURF[i],b=colOf(i);
+  m.fillStyle=t===5?mc[5]:WET[t]?mc[seaM[i]?4:2]:(seaD[i]<=1&&t<2)?TH.bmc:(sf&&t<2)?`rgb(${b[0]|0},${b[1]|0},${b[2]|0})`:mc[t];m.fillRect(x,y,1,1);if(LV[i]>=1&&t!==9){m.fillStyle='rgba(255,246,220,'+(.13*Math.floor(LV[i]))+')';m.fillRect(x,y,1,1)}}
+ /* v9.2: base colour drawn with a ragged natural warp (16a-ground.js), plus the surface-pattern weight maps */
+ gdWarp();gdColour(c,colOf,i=>1+.085*Math.floor(LV[i]));gdWeights();c.setTransform(TSC,0,0,TSC,0,0);
+ for(let i=0;i<2600;i++){const x=Math.random()*WORLD,y=Math.random()*WORLD;if(WET[terr[tile(y)*MW+tile(x)]])continue;const r=40+Math.random()*110,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,TH.spk[Math.random()<.5?0:1]);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}
  paintSurf(c);
  const cuR=MAPS[CFG.map]&&MAPS[CFG.map].custom;
- for(let i=0;i<NT;i++){if(terr[i]!==8&&!(terr[i]===7&&!hgt[i]))continue;if(terr[i]===7&&cuR){const x=(i%MW)*TS,y=((i/MW)|0)*TS;c.fillStyle='rgba(62,63,66,.92)';c.fillRect(x-1,y-1,TS+2,TS+2);continue}if(terr[i]===7){const tx=i%MW,ty=(i/MW)|0;let town=false;for(let dy=-1;dy<=1&&!town;dy++)for(let dx=-1;dx<=1;dx++){const xx=tx+dx,yy=ty+dy;if(xx>=0&&yy>=0&&xx<MW&&yy<MH&&terr[yy*MW+xx]===8){town=true;break}}if(!town)continue}const x=(i%MW)*TS,y=((i/MW)|0)*TS;if(terr[i]===8&&isCountry(i)){const g=c.createRadialGradient(x+TS/2,y+TS/2,4,x+TS/2,y+TS/2,TS*.78);g.addColorStop(0,'rgba(112,92,64,.7)');g.addColorStop(.7,'rgba(112,92,64,.4)');g.addColorStop(1,'rgba(112,92,64,0)');c.fillStyle=g;c.fillRect(x-10,y-10,TS+20,TS+20);continue}c.fillStyle=terr[i]===8?'rgba(96,94,90,.85)':'rgba(70,70,68,.55)';c.fillRect(x-2,y-2,TS+4,TS+4)}
+ const TPV=new Set(),TST=new Set();
+ for(let i=0;i<NT;i++){if(terr[i]!==8&&!(terr[i]===7&&!hgt[i]))continue;if(terr[i]===7&&cuR)continue;if(terr[i]===7){const tx=i%MW,ty=(i/MW)|0;let town=false;for(let dy=-1;dy<=1&&!town;dy++)for(let dx=-1;dx<=1;dx++){const xx=tx+dx,yy=ty+dy;if(xx>=0&&yy>=0&&xx<MW&&yy<MH&&terr[yy*MW+xx]===8){town=true;break}}if(!town)continue}const x=(i%MW)*TS,y=((i/MW)|0)*TS;if(terr[i]===8&&isCountry(i)){const g=c.createRadialGradient(x+TS/2,y+TS/2,4,x+TS/2,y+TS/2,TS*.78);g.addColorStop(0,'rgba(112,92,64,.7)');g.addColorStop(.7,'rgba(112,92,64,.4)');g.addColorStop(1,'rgba(112,92,64,0)');c.fillStyle=g;c.fillRect(x-10,y-10,TS+20,TS+20);continue}(terr[i]===8?TPV:TST).add(i)}
+ /* v9.2: paved town blocks, town streets and editor roads as smooth rounded shapes, not one square per tile */
+ gdRoadNet(c,i=>TPV.has(i),[['rgb(96,94,90)',.3,.85]]);gdRoadNet(c,i=>TST.has(i),[['rgb(70,70,68)',.36,.6]]);
+ if(cuR)gdRoadNet(c,i=>terr[i]===7&&!hgt[i]);
  paintCliffs(c);
  const chaikin=p=>{let a=p.map(q=>[(q[0]+.5)*TS,(q[1]+.5)*TS]);for(let it=0;it<3;it++){const o=[a[0]];for(let k=0;k<a.length-1;k++){const A=a[k],Bq=a[k+1];o.push([A[0]*.75+Bq[0]*.25,A[1]*.75+Bq[1]*.25],[A[0]*.25+Bq[0]*.75,A[1]*.25+Bq[1]*.75])}o.push(a[a.length-1]);a=o}return a};
  c.lineCap=c.lineJoin='round';
- for(const r of roads){const p=chaikin(r);const line=()=>{c.beginPath();p.forEach((q,k)=>k?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]))};
+ for(const r of gdJoinRoads(roads.map(r=>r.slice()))){const p=chaikin(r);const line=()=>{c.beginPath();p.forEach((q,k)=>k?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]))};
   line();c.strokeStyle='rgba(120,108,80,.55)';c.lineWidth=34;c.stroke();line();c.strokeStyle='#45464a';c.lineWidth=26;c.stroke();line();c.strokeStyle='rgba(225,200,96,.8)';c.lineWidth=2;c.setLineDash([16,16]);c.stroke();c.setLineDash([])}
  c.setTransform(1,0,0,1,0,0)}
 /* Android may discard 2D canvas memory while the game sits paused/backgrounded: detect a wiped terrain and repaint it */

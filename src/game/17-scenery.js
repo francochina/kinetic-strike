@@ -150,16 +150,12 @@ function paintSurf(c){const RR=Math.random;
   if(sf>=7){const F=sf===7?['rgba(52,84,30,.55)','rgba(130,160,70,.35)']:sf===8?['rgba(150,112,40,.45)','rgba(236,206,120,.4)']:['rgba(70,48,28,.6)','rgba(160,128,92,.35)'],hor=(()=>{for(const f of FIELDS)if(f.v===sf&&(i%MW)>=f.x0&&(i%MW)<=f.x1&&((i/MW)|0)>=f.y0&&((i/MW)|0)<=f.y1)return f.dir===0;return true})();
    for(let k=0;k<TS;k+=5.33){c.fillStyle=F[0];hor?c.fillRect(x,y+k,TS,1.9):c.fillRect(x+k,y,1.9,TS);c.fillStyle=F[1];hor?c.fillRect(x,y+k+2.6,TS,1.1):c.fillRect(x+k+2.6,y,1.1,TS)}
    const X=i%MW,Y=(i/MW)|0;c.fillStyle='rgba(58,66,36,.6)';for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=X+dx,yy=Y+dy;if(xx>=0&&yy>=0&&xx<MW&&yy<MH&&SURF[yy*MW+xx]===sf)continue;c.fillRect(dx>0?x+TS-2.4:x,dy>0?y+TS-2.4:y,dx?2.4:TS,dy?2.4:TS)}}
-  else if(sf===6){for(let k=0;k<14;k++){c.fillStyle=['#f4f1e6','#ecd24a','#b58ad8','#e07a6a'][RR()*4|0];c.fillRect(x+RR()*TS,y+RR()*TS,1.8,1.8)}}
-  else if(sf===4){for(let k=0;k<16;k++){c.fillStyle=RR()<.5?'rgba(190,186,176,.6)':'rgba(70,68,64,.5)';c.fillRect(x+RR()*TS,y+RR()*TS,1.6+RR()*1.6,1.4+RR()*1.2)}}
-  else if(sf===2){c.strokeStyle='rgba(240,226,190,.35)';c.lineWidth=1.4;for(let k=0;k<3;k++){const yy=y+5+k*10+RR()*3;c.beginPath();c.moveTo(x,yy);c.quadraticCurveTo(x+TS/2,yy+R1()*4,x+TS,yy+R1()*2);c.stroke()}}
-  else if(sf===3){for(let k=0;k<2;k++){const px=x+RR()*TS,py=y+RR()*TS,r=5+RR()*7,g=c.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'rgba(48,40,30,.55)');g.addColorStop(1,'rgba(48,40,30,0)');c.fillStyle=g;c.fillRect(px-r,py-r,r*2,r*2)}}
-  else if(sf===5){c.strokeStyle='rgba(120,100,58,.45)';c.lineWidth=1;for(let k=0;k<8;k++){const px=x+RR()*TS,py=y+RR()*TS;c.beginPath();c.moveTo(px,py);c.lineTo(px+R1()*3,py-3);c.stroke()}}
-  else if(sf===1){for(let k=0;k<6;k++){c.fillStyle='rgba(80,62,40,.35)';c.fillRect(x+RR()*TS,y+RR()*TS,3,2)}}}}
+  else if(sf===6){for(let k=0;k<14;k++){c.fillStyle=['#f4f1e6','#ecd24a','#b58ad8','#e07a6a'][RR()*4|0];c.fillRect(x+(RR()*1.5-.25)*TS,y+(RR()*1.5-.25)*TS,1.8,1.8)}}
+}}
 function paintCliffs(c){const rc=TH.g[9],RR=Math.random;
  for(let i=0;i<NT;i++){if(terr[i]!==9)continue;const X=i%MW,Y=(i/MW)|0,x=X*TS,y=Y*TS,cx=x+TS/2,cz=y+TS/2,gx=GH(cx-12,cz)-GH(cx+12,cz),gz=GH(cx,cz-12)-GH(cx,cz+12),gl=Math.hypot(gx,gz)||1,ux=gx/gl,uz=gz/gl;
-  c.fillStyle=`rgba(${rc[0]+18},${rc[1]+16},${rc[2]+14},.9)`;c.fillRect(x-1,y-1,TS+2,TS+2);
-  const gr=c.createLinearGradient(cx-ux*16,cz-uz*16,cx+ux*16,cz+uz*16);gr.addColorStop(0,'rgba(255,248,230,.14)');gr.addColorStop(1,'rgba(20,16,12,.38)');c.fillStyle=gr;c.fillRect(x-1,y-1,TS+2,TS+2);
+  c.fillStyle=`rgba(${rc[0]+18},${rc[1]+16},${rc[2]+14},.9)`;c.beginPath();c.ellipse(cx,cz,TS*.7,TS*.7,0,0,TAU);c.fill();
+  const gr=c.createLinearGradient(cx-ux*16,cz-uz*16,cx+ux*16,cz+uz*16);gr.addColorStop(0,'rgba(255,248,230,.14)');gr.addColorStop(1,'rgba(20,16,12,.38)');c.fillStyle=gr;c.beginPath();c.ellipse(cx,cz,TS*.66,TS*.66,0,0,TAU);c.fill();
   c.strokeStyle='rgba(36,32,26,.5)';c.lineWidth=1.6;for(let k=0;k<5;k++){const o=-13+k*6.5+R1()*1.5;c.beginPath();c.moveTo(cx+ux*o-uz*17,cz+uz*o+ux*17);c.lineTo(cx+ux*(o+R1()*2.5),cz+uz*(o+R1()*2.5));c.lineTo(cx+ux*o+uz*17,cz+uz*o-ux*17);c.stroke()}
   for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=X+dx,yy=Y+dy;if(xx<0||yy<0||xx>=MW||yy>=MH)continue;const j=yy*MW+xx;if(terr[j]===9||WET[terr[j]]||LV[j]>=LV[i])continue;
    for(let k=0;k<12;k++){const a=RR(),b=RR()*RR()*14,px=dx?(dx>0?xx*TS+b:(xx+1)*TS-b):xx*TS+a*TS,py=dy?(dy>0?yy*TS+b:(yy+1)*TS-b):yy*TS+a*TS;c.fillStyle=RR()<.5?`rgba(${rc[0]+40},${rc[1]+36},${rc[2]+30},.7)`:'rgba(40,36,30,.5)';c.fillRect(px,py,1.6+RR()*2.4,1.4+RR()*2)}}}}

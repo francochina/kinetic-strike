@@ -109,13 +109,19 @@ function pathAdj(u,e){const hw=e.b?e.d.w:1,hh=e.b?e.d.h:1,tx=e.b?e.tx:tile(e.x),
  if(b)setPath(u,(b[0]+.5)*TS,(b[1]+.5)*TS);else setPath(u,e.x,e.y)}
 const CLR_T=4,CLR_MAX=10,clearable=t=>t===3||t===6||t===9||t===10;
 let trG=null;
-function paintTrench(){const c=terrC.getContext('2d'),k=terrC.width/MW;c.save();c.setTransform(1,0,0,1,0,0);for(const i of TRN){const x=i%MW,y=(i/MW)|0,X=x*k,Y=y*k,nb=(dx,dy)=>TRN.has((y+dy)*MW+x+dx);
-  c.fillStyle='#7a5e3c';c.fillRect(X,Y,k,k);const L=[[nb(-1,0),nb(1,0),nb(0,-1),nb(0,1)]][0];
+function paintTrench(){const c=terrC.getContext('2d'),k=terrC.width/MW;c.save();c.setTransform(1,0,0,1,0,0);
+ /* spoil: loose dug earth spread on both banks, ragged, under the ridge in the ground (trenchVH) */
+ for(const i of TRN){const x=i%MW,y=(i/MW)|0;for(let n=0;n<26;n++){const a=Math.random()*TAU,r=k*(.5+Math.random()*.75),px=(x+.5)*k+Math.cos(a)*r,py=(y+.5)*k+Math.sin(a)*r,z=k*(.08+Math.random()*.16);
+  c.fillStyle=Math.random()<.6?'rgba(122,94,60,.38)':'rgba(92,70,44,.32)';c.beginPath();c.ellipse(px,py,z,z*.7,Math.random()*PI,0,TAU);c.fill()}}
+ for(const i of TRN){const x=i%MW,y=(i/MW)|0,X=x*k,Y=y*k,nb=(dx,dy)=>TRN.has((y+dy)*MW+x+dx);
+  c.fillStyle='#7a5e3c';c.fillRect(X,Y,k,k);const L=[nb(-1,0),nb(1,0),nb(0,-1),nb(0,1)];
   for(const[ins,col]of[[.18,'#5a4329'],[.3,'#3d2d1b'],[.4,'#271c11']]){const a=L[0]?0:k*ins,b=L[1]?0:k*ins,t=L[2]?0:k*ins,d=L[3]?0:k*ins;c.fillStyle=col;c.fillRect(X+a,Y+t,k-a-b,k-t-d)}}c.restore();groundTex.needsUpdate=true}
 function rebuildTrench(){if(!world)return;if(trG){world.remove(trG);trG.traverse(o=>{if(o.isMesh)o.geometry.dispose()})}trG=new T3.Group();const L=[];
+ /* a few small clods and stones on top of the spoil ridge; the ridge itself is ground (trenchVH) */
  for(const i of TRN){const x=i%MW,y=(i/MW)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=MW||yy>=MH)continue;const j=yy*MW+xx;if(TRN.has(j)||WET[terr[j]]||terr[j]===8)continue;
-  const vert=dx!==0,ex=(x+.5+dx*.66)*TS,ez=(y+.5+dy*.66)*TS,h=(i*7+j*3)%5;
-  for(let q=0;q<4;q++){const r3=(h+q*7)%5,o=(q-1.5)*8.5+(r3-2)*1.2,off=(r3%2?1.5:-1),px=vert?ex+dx*off:ex+o,pz=vert?ez+o:ez+dy*off,g=GH(px,pz),ln=6.5+r3*.6,wd=4+r3*.35;ICO(L,['#6a5134','#5e472d','#735839','#665036','#584330'][r3],px,g+.8,pz,vert?wd:ln,1.6+r3*.35,vert?ln:wd,{ry:(r3-2)*.25})}}}
+  const hs=n=>{const v=Math.sin(i*12.9898+j*78.233+n*37.719)*43758.5453;return v-Math.floor(v)};
+  for(let q=0;q<3;q++){const al=(hs(q)-.5)*28,ac=(.62+hs(q+5)*.62)*TS,px=(x+.5)*TS+(dx?dx*ac:al),pz=(y+.5)*TS+(dy?dy*ac:al),s=.7+hs(q+9)*1.1,r3=hs(q+13)*7|0;
+   ICO(L,['#6a5134','#5e472d','#735839','#7d7466','#584330','#665036','#8a8274'][r3],px,GH(px,pz)+s*.15,pz,s*1.5,s*.55,s*1.2,{ry:hs(q+17)*6})}}}
  if(L.length)addMeshes(trG,build(L),true,true);world.add(trG)}
 function digTrench(i){if(!digOK(i))return false;const x=i%MW,y=(i/MW)|0;terr[i]=10;TRN.add(i);blockDirty=true;computeVH();updGround();
  paintTrench();rebuildTrench();const c=terrC.getContext('2d'),k=terrC.width/MW;c.save();c.setTransform(1,0,0,1,0,0);const X=x*k,Y=y*k;
