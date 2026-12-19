@@ -279,3 +279,7 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
 /* iPhone: how to play full screen (Home Screen web app) */
 #iosG{z-index:30}.iosg{max-width:min(520px,92vw);line-height:1.45;font-size:14px;text-align:left}#iosG .iosg p{display:block;margin:6px 0}.iosg h2{font-size:15px;letter-spacing:.12em;margin:0 0 8px}.iosg ol{padding-left:22px;margin:8px 0}.iosg li{margin:6px 0}.iosg svg{vertical-align:-3px}.iosn{font-size:12px;opacity:.7}
 #iosTip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));z-index:3;font-size:12px;letter-spacing:.06em;padding:8px 14px;border-radius:18px;white-space:nowrap}
+
+/* v9.3 map view: grid button, and the editor's live 3D pane hides the bar */
+#mvBar #mvGrid.on{background:#2b2412;border-color:#f2b33d;color:#ffe2a6}
+body.embed #mvBar,body.embed #toast,body.embed #mm,body.embed #mmw,body.embed #tipBox,body.embed #coach{display:none!important}

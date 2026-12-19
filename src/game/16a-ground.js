@@ -109,8 +109,11 @@ function gdColour(c,colOf,lvOf){const CR=Math.min(terrC.width>>1,MW*6),img=new I
  for(let i=0;i<NT;i++){const b=colOf(i),v=lvOf(i);C[i*3]=b[0]*v;C[i*3+1]=b[1]*v;C[i*3+2]=b[2]*v;wet[i]=WET[terr[i]]?1:0}
  const bw=TH.beach.map(v=>v*.72);for(let i=0;i<NT;i++)if(wet[i]&&landD[i]<=1&&terr[i]!==5){C[i*3]=bw[0];C[i*3+1]=bw[1];C[i*3+2]=bw[2]}
  const vN=gdField(GWN,3,3);
+ /* v9.3 hillshade: slopes facing the sun (from the west) lighter, the far sides darker, so hills read from above */
+ let SH=null;if(RHM){SH=new Float32Array(NV*NV);for(let vy=0;vy<NV;vy++)for(let vx=0;vx<NV;vx++){const a=RH[vy*NV+Math.max(0,vx-1)],b=RH[vy*NV+Math.min(NV-1,vx+1)],c=RH[Math.max(0,vy-1)*NV+vx],d=RH[Math.min(NV-1,vy+1)*NV+vx],gx=(b-a)/32,gy=(d-c)/32;SH[vy*NV+vx]=clamp(1+1.15*(.8*gx-.28*gy),.72,1.3)}}
+ const shAt=(fx,fy)=>{if(!SH)return 1;const gx=clamp(fx*2,0,NV-1.001),gy=clamp(fy*2,0,NV-1.001),ix=gx|0,iy=gy|0,ax=gx-ix,ay=gy-iy,i=iy*NV+ix;return SH[i]*(1-ax)*(1-ay)+SH[i+1]*ax*(1-ay)+SH[i+NV]*(1-ax)*ay+SH[i+NV+1]*ax*ay};
  for(let y=0;y<CR;y++)for(let x=0;x<CR;x++){const fx=(x+.5)*sc,fy=(y+.5)*sc,ti=Math.min(MH-1,fy|0)*MW+Math.min(MW-1,fx|0),p=(y*CR+x)*4;
-  const nx=clamp(fx*2,0,GWN-1.001),ny=clamp(fy*2,0,GWN-1.001),vb=.93+.14*vN[(ny|0)*GWN+(nx|0)];
+  const nx=clamp(fx*2,0,GWN-1.001),ny=clamp(fy*2,0,GWN-1.001),vb=(.93+.14*vN[(ny|0)*GWN+(nx|0)])*shAt(fx,fy);
   if(IN[ti]&&!wet[ti]){const b=ti*3;D[p]=C[b]*vb;D[p+1]=C[b+1]*vb;D[p+2]=C[b+2]*vb}
   else if(wet[ti]&&landD[ti]>1){const gx=clamp(fx-.5,0,MW-1.001),gy=clamp(fy-.5,0,MH-1.001),ix=gx|0,iy=gy|0,ax=gx-ix,ay=gy-iy,a=(iy*MW+ix)*3,b=a+3,cc=a+MW*3,d=cc+3;
    for(let k=0;k<3;k++)D[p+k]=((C[a+k]*(1-ax)+C[b+k]*ax)*(1-ay)+(C[cc+k]*(1-ax)+C[d+k]*ax)*ay)*vb}

@@ -5,12 +5,15 @@ function computeVH(){VH=new Float32Array(NV*NV);HMAX=0;const baseOf=i=>{const l=
  for(let vy=0;vy<NV;vy++)for(let vx=0;vx<NV;vx++){let h=0;
   if(vx&1&&vy&1){const i=(vy>>1)*MW+(vx>>1),l=LV[i];h=l%1?(terr[i]===9?(l+.5)*LH:l*LH):l*LH}
   else{const xs=vx&1?[vx>>1]:[(vx>>1)-1,vx>>1],ys=vy&1?[vy>>1]:[(vy>>1)-1,vy>>1];for(const ty of ys)for(const tx of xs){if(tx<0||ty<0||tx>=MW||ty>=MH)continue;const b=baseOf(ty*MW+tx);if(b>h)h=b}}
-  VH[vy*NV+vx]=h;if(h>HMAX)HMAX=h}if(HMAX)rampSmooth();trenchVH()}
-const lvlOf=e=>{const l=LV[tile(e.y)*MW+tile(e.x)];return Math.floor(l+.01)};
+  VH[vy*NV+vx]=h;if(h>HMAX)HMAX=h}
+ if(RH){for(let i=0;i<VH.length;i++){VH[i]+=RH[i];if(VH[i]>HMAX)HMAX=VH[i]}HMAX=Math.max(HMAX,1)}/* v9.3 hills */
+ if(HMAX)rampSmooth();trenchVH();
+ {let lo=0;for(let i=0;i<VH.length;i++)if(VH[i]<lo)lo=VH[i];if(typeof skirt!=='undefined')skirt.position.y=Math.min(0,lo-1)}/* keep the outer skirt below any valley */}
+const lvlOf=e=>{const l=LV[tile(e.y)*MW+tile(e.x)];return Math.floor(l+.01)+(RHM?RHat(e.x,e.y)/LH:0)};/* v9.3: hills add their real height */
 const hgB=(u,T)=>!HMAX||u.d.air||T.d.air||u.d.nav||T.d.nav?1:1+.2*Math.max(0,lvlOf(u)-lvlOf(T));
-const upP=(u,T)=>{if(!HMAX||u.d.air||T.d.air||u.d.nav||T.d.nav)return 1;const dl=lvlOf(T)-lvlOf(u);return dl>0?Math.pow(.75,dl):1};
+const upP=(u,T)=>{if(!HMAX||u.d.air||T.d.air||u.d.nav||T.d.nav)return 1;const dl=lvlOf(T)-lvlOf(u);if(dl<=0)return 1;const w=Math.floor(dl);return Math.pow(.75,w)*(1-.25*(dl-w))};
 
-function genMap(rec,sym){setBaseOff(rec);
+function genMap(rec,sym){setBaseOff(rec);RH=null;RHM=0;const RS0=rs|0;
  setSym(sym);TH=THEMES[rec.th]||THEMES.temperate;if(!TH.g[9]){TH.g[9]=(TH.g[3]||[104,96,84]).map(v=>v*.62|0);TH.mc[9]='#3e3932'}LV=new Float32Array(NT);
  terr=new Uint8Array(NT).fill(rec.fill||0);hgt=new Float32Array(NT);hax=new Uint8Array(NT);bridges=[];roads=[];SURF=new Uint8Array(NT);CTRY=new Uint8Array(NT);SCEN_TH=rec.th||'temperate';
  const Z=new Uint8Array(NT),ZD={4:1,0:2,2:3,1:4,6:5,8:6,7:7,3:8,9:9},nz=mkNoise(1),nz2=mkNoise(1.7),avn=[];
@@ -144,7 +147,7 @@ function genPlateaus(){const per=rec.plat||(IMG.length===4?1:2),P_=[],okT=t=>t==
   for(let r=0;r<20&&!got;r++)for(let dy=-r;dy<=r&&!got;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=px+dx,y=py+dy;if(x<2||y<2||x>NN-2||y>NN-2)continue;const i=y*MW+x;
    if((rd[i]>=999&&!rec.custom)||terr[i]>1||hgt[i]>0||used.has(i)||nearBase(x,y,6)||LV[i]%1||LV[i-MW-1]!==LV[i]||LV[i+MW+1]!==LV[i]||LV[i-MW+1]!==LV[i]||LV[i+MW-1]!==LV[i])continue;let n=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(PASS_V[terr[(y+a)*MW+x+b]])n++;if(n<9)continue;got=[x,y];break}
   if(!got)continue;for(const im of rec.custom?IMG.slice(0,1):IMG){const m=im.f(got[0],got[1]),k=m[1]*MW+m[0];if(used.has(k))continue;used.add(k);mapPiles.push([m[0],m[1],amt])}}
- genScenery(rec,rd,nearBase);computeVH()}
+ genScenery(rec,rd,nearBase);if(!rec.custom)hillsBuiltin(rec,BC,RS0);rhFinish();computeVH()}
 function groundH(x,y){return bridgeH(x,y)+GH(x,y)}
 // where a ground unit stands, from its position now: the stored e.gh is only refreshed while the unit walks, so it goes
 // stale when a unit is pushed, unstuck, unloaded or spawned. Amphibious vehicles afloat keep their water line (gh<0).

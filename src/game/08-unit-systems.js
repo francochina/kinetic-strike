@@ -178,7 +178,7 @@ function formStep(u,dt){const g=u.fg.g,L=g.lead,B=blkOf(u);if(u.path){stepMove(u
   const q=found||g.trail[0];if(q){tx=q.x;ty=q.y}
   if(bad(tx,ty)||!los(u.x,u.y,tx,ty,B)){u.fg.lag=hyp(tx-u.x,ty-u.y);if(u.rp<=0){setPath(u,tx,ty);u.rp=1}if(u.path){stepMove(u,dt);u.mv=true}return}}
  const dx=tx-u.x,dy=ty-u.y,ds=hyp(dx,dy);u.fg.lag=ds;if(ds<3){u.ang=lerpA(u.ang,g.hd,dt*4);return}
- let sp=Math.min(u.d.spd*1.25,(L.mv?g.spd*g.wait:0)+ds*2.2)*dt;const t=terr[tile(u.y)*MW+tile(u.x)];if(t===7||t===5)sp*=u.d.arm==='inf'?1.1:1.3;else if(t===6)sp*=.75;else if(u.d.amph&&WET[t])sp*=.8;
+ let sp=Math.min(u.d.spd*1.25,(L.mv?g.spd*g.wait:0)+ds*2.2)*dt;const t=terr[tile(u.y)*MW+tile(u.x)];if(t===7||t===5)sp*=u.d.arm==='inf'?1.1:1.3;else if(t===6)sp*=.75;else if(u.d.amph&&WET[t])sp*=.8;if(RHM)sp*=hillF(u,dx,dy,ds);
  sp=Math.min(sp,ds);const nx=u.x+dx/ds*sp,ny=u.y+dy/ds*sp;if(bad(nx,ny)){if(u.rp<=0){setPath(u,tx,ty);u.rp=1}return}
  u.x=nx;u.y=ny;u.mv=true;u.ang=lerpA(u.ang,ds>8?Math.atan2(dy,dx):g.hd,dt*8);const tt=terr[tile(u.y)*MW+tile(u.x)];u.gh=u.d.amph&&WET[tt]&&(tt!==5||u.gh<8)?-2.5:groundH(u.x,u.y)}
 function updGroups(){for(let i=FG.length-1;i>=0;i--){const g=FG[i],L=g.lead;g.mem=g.mem.filter(m=>!m.dead&&m.fg&&m.fg.g===g);

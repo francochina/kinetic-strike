@@ -47,12 +47,15 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
 - Ship parts: three.js `ry` rotates +x toward −z; check side-mounted parts on both sides in a render.
 
 ## Open items (update when they change)
-- Terrain/editor plan agreed with Isaac (Dec 2026), in stages: v9.2 ground looks (done: 16a-ground.js detail patterns +
-  ragged edges, smooth roads/towns, wavy shores + wet sand, D9 spoil ridges); v9.3 height system (smooth hills that
-  affect combat like high ground, vehicles slower uphill) + editor hills/smooth brushes, live 3D preview pane and a
-  wireframe-grid toggle; v9.4 scenery placement, line/rect/ellipse tools, symmetry choice, random map generator.
+- Terrain/editor plan agreed with Isaac (Dec 2026), in stages. Done: v9.2 ground looks (16a-ground.js detail patterns,
+  ragged edges, smooth roads/towns, wavy shores + wet sand, D9 spoil ridges); v9.3 hills (04b-hills.js: RH relief
+  added to VH; built-in maps get symmetric hash-noise hills seeded by the match seed; custom maps use editor M.h corner
+  bytes, 40 = flat, 0.75 units/step; hills scale hgB/upP via lvlOf, hillF slows vehicles uphill, canPlace needs <=10
+  units relief under a footprint, >16 units across a tile = rock) + editor v1.6 (hill brushes, contours, steep marks,
+  3D pane = index.html?embed=1 fed by postMessage, Grid = elevation wireframe, also on the map view bar).
+  Next: v9.4 scenery placement, line/rect/ellipse tools, symmetry choice, random map generator with sliders.
   Keep trees/rocks geometric (Isaac likes the look; watch phone performance). Hexagons rejected: stay on squares.
-  Resource mechanics changes: separate later task.
+  Resource mechanics changes: separate later task. Hills don't block line of sight (possible later idea).
 - Isaac still to drop v9.1 zip on Netlify (live site was v7.8, possibly newer if he uploaded).
 - Sound effects: batch 1 (welding, winch, clunk/rattle, mid part, rumble) awaiting his verdict; batches 2–3 on hold.
 - Ideas discussed, not started: model editor (plan: convert models to parts lists first, ~2–3 days), player flags

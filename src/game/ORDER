@@ -4,6 +4,7 @@
 02b-music.js
 03-maps.js
 04-high-ground.js
+04b-hills.js
 05-pathfinding.js
 06-entities-combat.js
 07-bridges.js
@@ -11,6 +12,7 @@
 09-teams-fog-powers.js
 10-ai.js
 11-game-setup.js
+11b-mapview-live.js
 12-map-preview-data.js
 13-game-setup-2.js
 14-how-to-play.js

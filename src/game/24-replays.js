@@ -47,6 +47,7 @@ function xrOpen(R){if(!R||R.k!=='ksr'||!Array.isArray(R.f)){toast('That file is 
  Object.assign(CFG,JSON.parse(JSON.stringify(R.cfg)),{map:mi});for(const id of['menu','setup','endS','pmenu','loadS'])$(id)&&$(id).classList.add('hide');
  try{initAudio()}catch(e){}newGame()}
 function xrBegin(){over=true;paused=false;FR=null;document.body.classList.add('xr');const R=XR.R;
+ {const v=parseFloat(String(R.ver||'').replace(/^v/,''));if(v&&v<9.3)setTimeout(()=>toast('This replay was recorded before hills were added (v9.3), so it may not play back exactly.'),1500)}
  $('xrTi').innerHTML=`<b class="${R.st.win?'w':'l'}">${R.st.win?'VICTORY':'DEFEAT'}</b> ${R.info.brag} · ${R.info.map}`;
  const mk=$('xrMk');mk.innerHTML='';const D_=XR.dur||1;for(const v of R.ev)if(v[1]==='d'&&v[3]===1){const i=document.createElement('i');i.className=v[4]===0?'l':'w';i.style.left=(100*v[0]/10/D_).toFixed(2)+'%';mk.appendChild(i)}
  $('xrO').classList.remove('hide');xrMode('follow');xrSeek(0);xrUI(true)}

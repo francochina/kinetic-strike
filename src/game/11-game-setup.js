@@ -6,7 +6,7 @@ function newGame(){TRN.clear();coachReset();applyCB();rs=CFG.seed||((Date.now()&
   return{i,corner,al,col,name:CNAME[col],mm:MMC[col],im,cx:(c[0]+.5)*TS,cy:(c[1]+.5)*TS,dx,dy,ang:Math.atan2(dy,dx),money:d===null?5000:[3500,5000,5000,5000][d],inc:d===null?1:[.85,1,1,1][d],pcd:{sweep:0,scan:0,strike:d===null?0:90,swarm:0},
    ai:d===null?null:mkAI(i,d)}};
  teams=[mkTeam(0,0,0,CFG.pc,null)];MD.cn.forEach((cn,k)=>{const sl=CFG.ai[k];teams.push(mkTeam(k+1,cn,MD.al[k],sl.c,sl.d))});if(NETTEAMS)teams=NETTEAMS.map((t,i)=>{const o=mkTeam(i,t.corner,t.al,t.col,t.ai===null||t.ai===undefined?null:t.ai);if(t.name)o.name=t.name;o.human=t.ai===null||t.ai===undefined;return o});AIF.length=0;for(const t of teams)AIF[t.i]=!!(t.ai&&t.ai.diff>1);
- paintTerrain();buildWorld();if(HMAX)setTimeout(()=>{if(running)toast('High ground: units up on plateaus shoot further and see further. Climb via the ramps.')},3500);
+ paintTerrain();buildWorld();if(HMAX&&!VIEW_)setTimeout(()=>{if(running)toast(RHM?'Hills and high ground: units higher up shoot further and are harder to hit. Vehicles slow down going uphill.':'High ground: units up on plateaus shoot further and see further. Climb via the ramps.')},3500);
  for(const[x,y,a]of mapPiles)mkPile(x,y,a);
  const SU=[['truck',2,4],['truck',4,4],['rifle',-1,-3],['rifle',0,-3],['rifle',1,-3]].map(([t,x,y])=>[t,BASEC[0]+x,BASEC[1]+y]);
  if(!VIEW_&&!XR&&!NETC)for(const tm of teams){const im=tm.im,T=tm.i;mk('cc',T,...imgB(P_CC[0],P_CC[1],3,3,im));mk('sc',T,...imgB(P_SC[0],P_SC[1],3,2,im));if(tm.ai)mk('pp',T,...imgB(P_PP[0],P_PP[1],2,2,im))}
@@ -19,6 +19,7 @@ function mapView(){vis.fill(1);expl.fill(1);document.body.classList.add('mview')
  const rec=MAPS[CFG.map];let b=document.getElementById('mvBar');if(!b){b=document.createElement('div');b.id='mvBar';document.body.appendChild(b)}
  b.innerHTML='<span><b>MAP VIEW</b> <i></i></span><button id="mvEd">◀ Back to editor</button>'+(CM_?'<button id="mvPlay">▶ Play this map</button>':'');b.querySelector('i').textContent=rec.n;
  b.querySelector('#mvEd').onclick=()=>{leaving=true;location.href='editor.html'};
+ mvGridBtn();if(WIRE_ON)buildWire();
  const pb=b.querySelector('#mvPlay');if(pb)pb.onclick=()=>{leaving=true;location.href=location.pathname+'?sz='+SZ+'#cfg='+encodeURIComponent(JSON.stringify({cm:CM_,mode:CFG.mode,go:1}))};
  toast('Drag to look around · pinch or scroll to zoom')}
 const SNAP={want:0,c:null};

@@ -19,6 +19,7 @@ function calcVis(){vis.fill(0);calcHV();for(const e of ents)if(!e.dead&&ally0(e.
 function canPlace(team,type,tx,ty,m){const d=D[type],co=d.coastal;let land=0,wf=0,lv0=-1;for(let y=ty-m;y<ty+d.h+m;y++)for(let x=tx-m;x<tx+d.w+m;x++){const inF=x>=tx&&x<tx+d.w&&y>=ty&&y<ty+d.h;if(x<0||y<0||x>=MW||y>=MH){if(inF)return false;continue}const i=y*MW+x;
   if(co&&inF&&seaM[i]&&terr[i]!==5&&!blkA[i]&&!hgt[i]){if(team===0&&!expl[i])return false;wf++;continue}
   if(blk[i])return false;if(inF&&(hgt[i]>0||terr[i]===5))return false;if(team===0&&inF&&!expl[i])return false;if(inF){const l=LV[i];if(l%1)return false;if(lv0<0)lv0=l;else if(l!==lv0)return false;land++}}
+ if(RHM&&!rhFlatOK(tx,ty,d.w,d.h))return false;/* v9.3: no buildings on steep hillsides */
  if(co){if(land<3)return false;let n=wf;for(let y=ty-1;y<=ty+d.h;y++)for(let x=tx-1;x<=tx+d.w;x++){if(x<0||y<0||x>=MW||y>=MH||(x>=tx&&x<tx+d.w&&y>=ty&&y<ty+d.h))continue;const i=y*MW+x;if(seaM[i]&&terr[i]!==5)n++}if(n<4)return false}
  if(d.shore&&seaD[ty*MW+tx]>4)return false;
  if(co){for(const e of ents){if(e.dead||!e.b||!foe(team,e.team))continue;const gx=Math.max(e.tx-(tx+d.w),tx-(e.tx+e.d.w),0),gy=Math.max(e.ty-(ty+d.h),ty-(e.ty+e.d.h),0);if(Math.max(gx,gy)<16)return false}}

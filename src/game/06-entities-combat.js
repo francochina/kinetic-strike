@@ -45,7 +45,7 @@ const GRD={cs:256,nx:0,cells:null,arr:null,n0:0,ex:[],br:0,lvA:null,hg:1};
 function grdBuild(){const cs=GRD.cs,nx=Math.ceil(WORLD/cs);if(!GRD.cells||GRD.nx!==nx){GRD.nx=nx;GRD.cells=[];for(let i=0;i<nx*nx;i++)GRD.cells.push([])}else for(const c of GRD.cells)c.length=0;
  let br=0;for(let i=0,n=ents.length;i<n;i++){const e=ents[i];if(e.dead)continue;const cx=Math.min(nx-1,Math.max(0,e.x/cs|0)),cy=Math.min(nx-1,Math.max(0,e.y/cs|0));GRD.cells[cy*nx+cx].push(i);if(e.b&&e.r>br)br=e.r}
  GRD.arr=ents;GRD.n0=ents.length;GRD.ex.length=0;GRD.br=br;
- if(GRD.lvA!==LV){GRD.lvA=LV;let m=0;for(let i=0;i<LV.length;i++)if(LV[i]>m)m=LV[i];GRD.hg=1+.2*Math.ceil(m)}}
+ if(GRD.lvA!==LV){GRD.lvA=LV;let m=0;for(let i=0;i<LV.length;i++)if(LV[i]>m)m=LV[i];GRD.hg=1+.2*(Math.ceil(m)+Math.ceil(RHM*2/LH))}}
 const grdMoved=e=>{if(GRD.arr)GRD.ex.push(e)};
 const AQ={u:null,range:0,d:null,bd:1e9,best:null,bi:-1};
 function acqTest(e,i){const u=AQ.u,d=AQ.d;if(e.dead||!foe(e.team,u.team)||!canHit(d,e)||hidden(e,u.team)||(u.team!==0&&conc(e)))return;
@@ -97,7 +97,7 @@ const lerpA=(a,b,t)=>{let d=((b-a+PI)%TAU+TAU)%TAU-PI;return a+d*Math.min(1,t)};
 function stepMove(u,dt){if(!u.path)return;const p=u.path[u.pi];
  const B=blkOf(u);if(B&&B[tile(p.y)*MW+tile(p.x)]){const f=u.path[u.path.length-1];setPath(u,f.x,f.y);if(!u.path)return}
  const q=u.path[u.pi],dx=q.x-u.x,dy=q.y-u.y,ds=hyp(dx,dy);let sp=u.d.spd*dt;
- if(B&&!u.d.nav){const t=terr[tile(u.y)*MW+tile(u.x)];if(t===7||t===5)sp*=u.d.arm==='inf'?1.1:1.3;else if(t===6)sp*=.75;else if(t===10)sp*=.5;else if(u.d.amph&&WET[t])sp*=.8}
+ if(B&&!u.d.nav){const t=terr[tile(u.y)*MW+tile(u.x)];if(t===7||t===5)sp*=u.d.arm==='inf'?1.1:1.3;else if(t===6)sp*=.75;else if(t===10)sp*=.5;else if(u.d.amph&&WET[t])sp*=.8;if(RHM)sp*=hillF(u,dx,dy,ds)}
  if(u.fg&&u.fg.lead&&u.fg.g.active){const g=u.fg.g;sp*=Math.min(1,g.spd/u.d.spd)*g.wait}
  if(ds<=sp){u.x=q.x;u.y=q.y;if(++u.pi>=u.path.length)u.path=null}else{u.x+=dx/ds*sp;u.y+=dy/ds*sp;u.ang=lerpA(u.ang,Math.atan2(dy,dx),dt*(u.d.nav?3.5:9))}u.mv=true;
  if(B&&!u.d.nav){const t=terr[tile(u.y)*MW+tile(u.x)];u.gh=u.d.amph&&WET[t]&&(t!==5||u.gh<8)?-2.5:groundH(u.x,u.y)}}

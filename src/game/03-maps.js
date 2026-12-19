@@ -111,11 +111,15 @@ function custGen(c,M){const T=custDec(M.t,NT),L=custDec(M.l,NT),bc=IMG.map(im=>i
   for(let dy=-1;dy<=1&&!ring;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<=NN&&yy<=NN&&lv[yy*MW+xx]<k){ring=true;break}}
   if(ring){LV[i]=k-.5;if(rp[i]){if(!PASS_V[terr[i]])terr[i]=0}else terr[i]=9}else LV[i]=k}
  for(const b of M.br||[])if(Array.isArray(b)&&b.length===3)c.seed(b[0]|0,b[1]|0,b[2]|0);
- if(typeof M.s==='string'&&M.s){try{const S=custDec(M.s,NT);for(let i=0;i<NT;i++)SURF[i]=S[i]<10?S[i]:0}catch(e){}}}
+ if(typeof M.s==='string'&&M.s){try{const S=custDec(M.s,NT);for(let i=0;i<NT;i++)SURF[i]=S[i]<10?S[i]:0}catch(e){}}
+ hillsCustom(M,bc)}
+function addCustom(M,id){if(!M||!M.t||![128,176,224].includes(+M.sz))return null;const rec={id:'c_'+(id||M.id),n:String(M.n||'Custom map').slice(0,28),d:String(M.d||'').trim()||'A map made in the Map Editor.',th:THEMES[M.th]?M.th:'temperate',sz:+M.sz,custom:1,cs:M.sym===4?4:2,plat:0,M,auto:(M.auto&&typeof M.auto==='object')?M.auto:{},
+  pc:(M.ore||[]).filter(o=>Array.isArray(o)).map(o=>[o[0]|0,o[1]|0,+o[2]||20000]),gen(c){custGen(c,this.M)}};MAPS.push(rec);return rec}
+/* editor's live 3D pane: index.html?embed=1 loads the map being edited (ks_livemap) as custom map "__live" */
+const EMBED_=/[?&]embed=1\b/.test(location.search);
 {let CL=[];try{CL=JSON.parse(localStorage.getItem('ks_maps')||'[]')}catch(e){}
- for(const M of Array.isArray(CL)?CL:[]){if(!M||!M.t||![128,176,224].includes(+M.sz))continue;
-  MAPS.push({id:'c_'+M.id,n:String(M.n||'Custom map').slice(0,28),d:String(M.d||'').trim()||'A map made in the Map Editor.',th:THEMES[M.th]?M.th:'temperate',sz:+M.sz,custom:1,cs:M.sym===4?4:2,plat:0,M,auto:(M.auto&&typeof M.auto==='object')?M.auto:{},
-   pc:(M.ore||[]).filter(o=>Array.isArray(o)).map(o=>[o[0]|0,o[1]|0,+o[2]||20000]),gen(c){custGen(c,M)}})}}
+ for(const M of Array.isArray(CL)?CL:[])addCustom(M);
+ if(EMBED_){try{addCustom(JSON.parse(localStorage.getItem('ks_livemap')||'null'),'__live')}catch(e){}}}
 function custPV(rec,sy){rec._pv=rec._pv||{};if(rec._pv[sy])return rec._pv[sy];const M=rec.M,sz=rec.sz,n=sz*sz,N=sz-1,T=custDec(M.t,n),L=custDec(M.l,n),mc=(THEMES[rec.th]||THEMES.temperate).mc.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
  const cv_=document.createElement('canvas');cv_.width=cv_.height=sz;const g=cv_.getContext('2d'),im=g.createImageData(sz,sz);
  for(let i=0;i<n;i++){const c=mc[T[i]]||mc[0],f=1+.12*(L[i]&3);im.data[i*4]=c[0]*f;im.data[i*4+1]=c[1]*f;im.data[i*4+2]=c[2]*f;im.data[i*4+3]=255}g.putImageData(im,0,0);

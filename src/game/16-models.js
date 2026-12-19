@@ -280,8 +280,8 @@ const quad=(x0,z0,x1,z1,y)=>{const g=new T3.BufferGeometry();g.setAttribute('pos
 const groundMat=new T3.MeshStandardMaterial({map:groundTex,roughness:1,metalness:0});
 /* v9.2 ground shader: surface patterns from 16a-ground.js at two sizes (the second turned, so no repeat shows), mixed by
    the weight maps, a large-scale light/dark variation, and a little bump lighting from the same patterns */
-groundMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{gMk:{value:maskTex},gdA:{value:GDA},gdB:{value:GDB},gwA:{value:GWA},gwB:{value:GWB},gdW:{value:WORLD},gdQ:{value:gfx?1:0}});groundMat.userData.sh=sh;
- sh.fragmentShader=sh.fragmentShader.replace('void main','uniform sampler2D gdA,gdB,gwA,gwB,gMk;uniform float gdW,gdQ;float gdH;\nvoid main')
+groundMat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('void main','varying float gdY;\nvoid main').replace('#include <begin_vertex>','#include <begin_vertex>\n gdY=position.y;');Object.assign(sh.uniforms,{gMk:{value:maskTex},gdA:{value:GDA},gdB:{value:GDB},gwA:{value:GWA},gwB:{value:GWB},gdW:{value:WORLD},gdQ:{value:gfx?1:0}});groundMat.userData.sh=sh;
+ sh.fragmentShader=sh.fragmentShader.replace('void main','uniform sampler2D gdA,gdB,gwA,gwB,gMk;uniform float gdW,gdQ;varying float gdY;float gdH;\nvoid main')
  .replace('#include <map_fragment>',`#include <map_fragment>
  vec2 gwp=vMapUv*gdW,gp1=gwp/64.,gp2=mat2(.8,.6,-.6,.8)*gwp/151.+.31;
  vec4 gA=texture2D(gdA,gp1),gB=texture2D(gdB,gp1);
@@ -291,6 +291,7 @@ groundMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{gMk:{value:maskTex},gd
  float gm=texture2D(gdB,gwp/1100.).a,gm2=texture2D(gdB,gwp/2900.+.37).a,gm3=texture2D(gdB,mat2(.6,-.8,.8,.6)*gwp/330.+.71).a;
  diffuseColor.rgb*=(1.+gdH*1.25)*(.86+.28*gm)*(.93+.14*gm3);
  diffuseColor.rgb*=mix(vec3(1.04,1.,.94),vec3(.95,1.,1.05),gm2);
+ diffuseColor.rgb*=.95+clamp(gdY,-30.,90.)*.0024;
  vec2 gwo=vec2(texture2D(gdB,gwp/620.).a,texture2D(gdB,gwp/620.+.5).a)-.5;gwo=gwo*1.5+(vec2(texture2D(gdB,gwp/170.+.2).a,texture2D(gdB,gwp/170.+.7).a)-.5)*.5;
  float gwet=smoothstep(.1,.36,texture2D(gMk,vMapUv+gwo*32./gdW).r);diffuseColor.rgb*=1.-.3*gwet;gdH*=1.-.6*gwet;`)
  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
