@@ -1,0 +1,54 @@
+# Kinetic Strike — working brief
+
+Isaac's mobile-first 3D real-time strategy game (C&C Generals style, modern military), Three.js r187, plays in the
+browser on phones and PCs, with online multiplayer through a small Node server. Isaac reviews by playing and sends
+numbered lists of notes (often dictated); he is not a programmer, so answers stay in plain language.
+
+## Where things are
+- Code: this repo (github.com/francochina/kinetic-strike, branch main). Readable source in `src/`
+  (`page.html`, `style.css`, `game/*.js` joined in the order of `game/ORDER`, one shared scope). `tools/README.md`
+  explains the build. Never edit `public/index.html` or `dist/` by hand.
+- Version: `src/VERSION` only (shown in the title and menus). Bump it for every release (v9.1 → v9.2 …).
+- Claude artifact (Isaac's test copy): slug `c328d12c-aca7-462a-bac9-54df4e339f7d`. Publish `public/index.html` as
+  `index.html` with publish_files (other files stay). Check get_artifact first: Isaac sometimes edits the page from
+  inside it; if its version moved since our last publish, read its index.html and merge those edits into `src/`.
+- Netlify: site kinetic-strike (https://kinetic-strike.netlify.app), serves `dist/`.
+- Multiplayer server: `server/` (runs on Isaac's NUC; not online yet, waiting for him to run SETUP.cmd/ONLINE.cmd).
+
+## Isaac's standing rules
+1. Every release gets a new version number.
+2. Upload to Netlify only when he asks (credits). Pushing to GitHub is fine.
+3. Netlify gets the lightly scrambled, domain-locked build (`dist/`), tested; after uploading, check the live game.
+4. Close any browser tabs you open. Never put secrets (tokens) in commands, files or git.
+5. Runway credits (music/sound): be frugal — several sounds per generation, cut into pieces afterwards.
+
+## Workflow
+- Fresh workspace: `sh tools/setup.sh` (≈1 min).
+- After editing `src/`: `node tools/lint.mjs && node tools/assemble.mjs`.
+- Check: `python3 tests/ks.py all` (smoke on 4 maps + golden replay, ≈30 s). Before a release, also
+  `node tools/build.mjs && python3 tests/ks.py all --dist`.
+- Golden: changes meant to alter the simulation (movement, combat, economy, AI) change the hashes — confirm they are
+  intended, then `python3 tests/ks.py golden record` and commit `tests/golden.json` with the change. Visual or UI-only
+  changes must still MATCH.
+- Pictures for review or self-checks: `python3 tests/ks.py shot mbt cc ships --name review` → `tests/out/review.jpg`.
+  Send Isaac only what he needs to judge; look at renders yourself before claiming a visual fix works.
+- Extra: `python3 tests/high_ground.py 3` after terrain/height changes.
+- Release: bump VERSION → lint/assemble/tests → commit + push → publish artifact → (only if asked) Netlify.
+- Netlify upload: the zip of `dist/` is ~7 MB, above the 3.8 MB browser-upload limit, so send Isaac
+  `ks_dist_vX.Y.zip` to drag onto https://app.netlify.com/projects/kinetic-strike/deploys (or, once he approves,
+  link the site to GitHub with deploys only from a `release` branch).
+
+## Code conventions that have bitten before
+- In one-line code use `/* */` comments, never `//` (it swallows the rest of the line; lint catches most cases).
+- New page elements must sit before the game `<script>` in `page.html` (the script runs at load and looks them up).
+- Units and buildings are built from primitives in `16-models.js` / `15b-buildings.js` and drawn through BatchedMesh;
+  moving parts are named kits. Visual-only per-frame logic lives in `18*-*.js`; the simulation must stay deterministic
+  (use `rnd()`, never Math.random, in simulation code).
+- Ship parts: three.js `ry` rotates +x toward −z; check side-mounted parts on both sides in a render.
+
+## Open items (update when they change)
+- Isaac still to drop v9.1 zip on Netlify (live site was v7.8, possibly newer if he uploaded).
+- Sound effects: batch 1 (welding, winch, clunk/rattle, mid part, rumble) awaiting his verdict; batches 2–3 on hold.
+- Ideas discussed, not started: model editor (plan: convert models to parts lists first, ~2–3 days), player flags
+  (mock-up done, parked), procedural surface detail, more distinct ship silhouettes.
+- Known: online clients don't see factory exit animations.

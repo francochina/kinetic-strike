@@ -14,7 +14,7 @@ def open_game(p, viewport=(915, 412), scale=1, query=''):
     html = PAGE.read_text()
     assert html.count(ANCHOR) == 1, 'test hook anchor not found in public/index.html'
     html = html.replace(ANCHOR, ANCHOR + HOOK)
-    b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
+    b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-background-networking', '--disable-component-update', '--no-first-run'])
     pg = b.new_context(viewport={'width': viewport[0], 'height': viewport[1]}, device_scale_factor=scale).new_page()
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     url = (ROOT / 'public' / 'index.html').as_uri()
