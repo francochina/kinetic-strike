@@ -34,9 +34,11 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   Send Isaac only what he needs to judge; look at renders yourself before claiming a visual fix works.
 - Extra: `python3 tests/high_ground.py 3` after terrain/height changes.
 - Release: bump VERSION → lint/assemble/tests → commit + push → publish artifact → (only if asked) Netlify.
-- Netlify upload: the zip of `dist/` is ~7 MB, above the 3.8 MB browser-upload limit, so send Isaac
-  `ks_dist_vX.Y.zip` to drag onto https://app.netlify.com/projects/kinetic-strike/deploys (or, once he approves,
-  link the site to GitHub with deploys only from a `release` branch).
+- Netlify upload (only when Isaac asks): use the Netlify connector's deploy-site operation (site id
+  b6caf47c-6b52-4173-8ba7-2740b169cc55). It returns a one-time `npx -y @netlify/mcp@latest ...` command; run it in a
+  clean copy (`git archive HEAD | tar -x -C <empty dir>`, no node_modules). Netlify then builds remotely from
+  netlify.toml (`node tools/build.mjs` -> dist, plus netlify/functions). Don't save that command anywhere. Afterwards
+  open https://kinetic-strike.netlify.app in Chrome, check the version and start a battle, then close the tab.
 
 ## Code conventions that have bitten before
 - In one-line code use `/* */` comments, never `//` (it swallows the rest of the line; lint catches most cases).
@@ -56,7 +58,7 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   Next: v9.4 scenery placement, line/rect/ellipse tools, symmetry choice, random map generator with sliders.
   Keep trees/rocks geometric (Isaac likes the look; watch phone performance). Hexagons rejected: stay on squares.
   Resource mechanics changes: separate later task. Hills don't block line of sight (possible later idea).
-- Isaac still to drop v9.1 zip on Netlify (live site was v7.8, possibly newer if he uploaded).
+- Live on Netlify: v9.3 (deployed 2026-12-21 through the Netlify connector).
 - Sound effects: batch 1 (welding, winch, clunk/rattle, mid part, rumble) awaiting his verdict; batches 2–3 on hold.
 - Ideas discussed, not started: model editor (plan: convert models to parts lists first, ~2–3 days), player flags
   (mock-up done, parked), procedural surface detail, more distinct ship silhouettes.
