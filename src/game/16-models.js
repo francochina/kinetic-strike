@@ -8,6 +8,12 @@ function loftG(R0,y0,R1,y1){const n=R0.length,P=[],v=(r,y)=>[r[0],y,r[1]];
 const LF=(l,c,R0,y0,R1,y1,o)=>l.push(mkP(loftG(R0,y0,R1,y1),c,0,0,0,1,1,1,o));
 /* exact mirror (z -> -z) of a loft, winding flipped: use it to copy one side of an aircraft onto the other */
 function mirG(g){const a=g.attributes.position.array;for(let i=0;i<a.length;i+=9){a[i+2]=-a[i+2];a[i+5]=-a[i+5];a[i+8]=-a[i+8];for(let k=0;k<3;k++){const t=a[i+3+k];a[i+3+k]=a[i+6+k];a[i+6+k]=t}}g.computeVertexNormals();return g}
+/* smooth body from elliptical cross-sections along x: S=[[x,yCentre,halfWidth,halfHeight],...] from nose to tail */
+function tubeG(S,n){n=n||14;const P=[],pt=(q,k)=>{const a=k/n*TAU;return[q[0],q[1]+Math.sin(a)*q[3],Math.cos(a)*q[2]]};
+ for(let i=0;i<S.length-1;i++)for(let k=0;k<n;k++){const a=pt(S[i],k),b=pt(S[i],k+1),c=pt(S[i+1],k+1),d=pt(S[i+1],k);P.push(...a,...b,...c,...a,...c,...d)}
+ for(const[q,f]of[[S[0],1],[S[S.length-1],0]])for(let k=0;k<n;k++){const c=[q[0],q[1],0],a=pt(q,k),b=pt(q,k+1);f?P.push(...c,...b,...a):P.push(...c,...a,...b)}
+ const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(P),3));g.computeVertexNormals();return g}
+const TB=(l,c,S,n,o)=>l.push(mkP(tubeG(S,n),c,0,0,0,1,1,1,o));
 const LF2=(l,c,R0,y0,R1,y1,o)=>{l.push(mkP(loftG(R0,y0,R1,y1),c,0,0,0,1,1,1,o));l.push(mkP(mirG(loftG(R0,y0,R1,y1)),c,0,0,0,1,1,1,o))};
 const mvR=(R,dx,dz)=>R.map(p=>[p[0]+(dx||0),p[1]+(dz||0)]);
 // hull plan at a given height: sharp raked bow, flat transom stern
@@ -280,22 +286,22 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
    for(let k=0;k<6;k++){const a=k*PI/3;CY(b,'#0e1012',-1.55,-2.4+Math.cos(a)*.6,s*9+Math.sin(a)*.6,.22,.1,{ax:'x',seg:5})}B(b,p.m,-6.8,-2.4,s*9,1,2.35,2.35)}
   if(t==='f47p'){/* parked: gear down */for(const[x,z]of[[11,0],[-5,3.6],[-5,-3.6]]){CY(b,STL,x,-3,z,.3,3.2,{seg:5});CY(b,RUB,x,-4.3,z,1,.8,{ax:'z',seg:10})}}
   break}
- case'tlt':case'tltc':{/* heavy lifter (Bell high-speed VTOL style, from Isaac's picture): sleek lifting fuselage, short mid wings, wingtip
-   nacelles that tilt up for hover (tlt) and forward for cruise with the blades folded back (tltc), V-tail, jet exhaust */
+ case'tlt':case'tltc':{/* heavy lifter, rev B per Isaac's mark-up: smooth wide oval fuselage with rounded nose and upswept tail, H-tail
+   (tailplane with end fins), wingtip nacelles reaching down to landing feet in hover (tlt); cruise (tltc): pods forward, blades folded back */
   const J='#4e5459',J2='#3d4247',J3='#565c62',cr=t==='tltc';
-  const R0=[[13,0],[10,2.4],[-10,2.6],[-18,1],[-18,-1],[-10,-2.6],[10,-2.4]],R1=[[19.5,0],[13,3.6],[-9,3.9],[-21,1.5],[-21,-1.5],[-9,-3.9],[13,-3.6]],
-   R2=[[15,0],[9,3.2],[-10,3.4],[-21,1.4],[-21,-1.4],[-10,-3.4],[9,-3.2]],R3=[[9,0],[5,2.2],[-10,2.4],[-20,1],[-20,-1],[-10,-2.4],[5,-2.2]];
-  LF(b,J2,R0,-3.2,R1,-.6);LF(b,J,R1,-.6,R2,2.2);LF(b,J,R2,2.2,R3,3.9);
-  ICO(b,'#1d2a33',12.4,2.45,0,3.8,1.1,2.5);B(b,KC.win,13.4,2.75,0,1.4,.08,1.8,{rz:-.3,glow:1});
-  for(const s of[-1,1]){B(b,'#262b30',-1,.6,s*3.92,6.4,3.4,.1);B(b,J2,-1,2.5,s*3.95,6.6,.2,.12);B(b,p.m,4,1.5,s*3.95,6,.6,.12);B(b,s>0?'#6dff7a':'#ff4a3a',.5,1.8,s*13.7,.6,.4,.3,{glow:1})}
-  const wg=[[2.6,-3.4],[.6,-12.4],[-5,-12.4],[-6.4,-3.4]];LF2(b,J3,wg,1.2,wg,2.1);
-  for(const s of[-1,1]){/* V-tail, canted outward */B(b,J,-17.4,5.4,s*2.1,5.4,5.2,.45,{rx:s*.62,rz:.5});B(b,p.m,-18.2,7,s*3.1,2.6,1.3,.47,{rx:s*.62,rz:.5})}
-  CY(b,J2,-20.6,1.3,0,1.3,2.2,{ax:'x',seg:12});CY(b,'#0d0f11',-21.75,1.3,0,1.05,.15,{ax:'x',seg:12});B(b,'#ffb75a',-21.7,1.3,0,.1,1.2,1.2,{glow:1});
+  TB(b,J,[[20.5,.3,.2,.2],[18.5,.2,2,1.5],[15.5,.3,3.6,2.5],[11,.4,4.9,3.1],[4,.5,5.5,3.4],[-5,.6,5.6,3.4],[-12,1.1,4.6,2.9],[-17.5,1.9,2.9,2.1],[-21.5,2.4,1.4,1.3]],16);
+  ICO(b,'#1d2a33',12.6,2.75,0,3.2,.75,2.2);B(b,KC.win,13.4,3.05,0,1.2,.08,1.6,{rz:-.3,glow:1});B(b,p.m,-2,4.02,0,10,.1,1.6);
+  for(const s of[-1,1]){B(b,'#262b30',-1,.4,s*5.35,6.4,3.6,.12,{ry:0});B(b,p.m,6,1.2,s*5.3,6,.6,.12,{ry:-s*.06});B(b,s>0?'#6dff7a':'#ff4a3a',.5,1.8,s*13.7,.6,.4,.3,{glow:1})}
+  const wg=[[2.6,-4],[.6,-12.4],[-5,-12.4],[-6.4,-4]];LF2(b,J3,wg,1.2,wg,2.1);
+  const tp=[[-17.2,-1.5],[-18.6,-10],[-22,-10],[-22,-1.5]];LF2(b,J3,tp,2.2,tp,2.8);
+  for(const s of[-1,1]){B(b,J,-20.6,4.6,s*10.15,3.6,5.6,.45,{rz:.28});B(b,p.m,-21.1,6.6,s*10.15,2.6,1.4,.47,{rz:.28})}
+  CY(b,J2,-21.9,2.4,0,1.2,1.4,{ax:'x',seg:12});CY(b,'#0d0f11',-22.65,2.4,0,1,.12,{ax:'x',seg:12});B(b,'#ffb75a',-22.6,2.4,0,.1,1.1,1.1,{glow:1});
   for(const s of[-1,1]){const z=s*13.6;
-   if(!cr){CY(b,J,-2,3,z,1.9,9.6,{seg:12});CY(b,J2,-2,-1.8,z,1.6,.6,{seg:12});ICO(b,J3,-2,8.4,z,1.9,2.2,1.9);CY(b,STL,-2,9.8,z,.35,1.4,{seg:6});
-    CY(b,'#8d959b',-2,10.4,z,10.4,.1,{seg:28,blur:1});for(let k=0;k<3;k++){const a=k*TAU/3+(s>0?0:.6);B(b,KC.tr,-2+Math.cos(a)*5.2,10.4,z+Math.sin(a)*5.2,10.2,.22,1.25,{ry:-a})}}
+   if(!cr){CY(b,J,-2,1.6,z,1.9,11.2,{seg:12});CY(b,J2,-2,-4,z,1.5,.5,{seg:12});CY(b,STL,-2,-4.6,z,.35,1,{seg:6});CY(b,RUB,-2,-5.2,z,1.3,.35,{seg:10});
+    ICO(b,J3,-2,8,z,1.9,2.2,1.9);CY(b,STL,-2,9.4,z,.35,1.4,{seg:6});
+    CY(b,'#8d959b',-2,10,z,10.4,.1,{seg:28,blur:1});for(let k=0;k<3;k++){const a=k*TAU/3+(s>0?0:.6);B(b,KC.tr,-2+Math.cos(a)*5.2,10,z+Math.sin(a)*5.2,10.2,.22,1.25,{ry:-a})}}
    else{CY(b,J,-1.5,1.65,z,1.9,10.4,{ax:'x',seg:12});ICO(b,J3,4.6,1.65,z,2.4,1.9,1.9);for(let k=0;k<3;k++){const a=k*TAU/3+.5,dy=Math.cos(a)*2.2,dz=Math.sin(a)*2.2;B(b,'#2c3136',-.8,1.65+dy,z+dz,9.4,.18,.65,{rx:a})}}}
-  for(const[x,z]of[[12,0],[-6,2.6],[-6,-2.6]]){CY(b,STL,x,-3.6,z,.3,1.6,{seg:5});CY(b,RUB,x,-4.3,z,.9,.7,{ax:'z',seg:10})}
+  for(const[x,z]of[[12,0],[-6,2.6],[-6,-2.6]]){CY(b,STL,x,-3.4,z,.3,1.6,{seg:5});CY(b,RUB,x,-4.3,z,.9,.7,{ax:'z',seg:10})}
   break}
  case'qdf':{/* heavy lift idea 2: four tilting ducted fans on a lifting body */const J=HV,J2=HW;
   LF(b,J2,[[12,-3],[12,3],[-15,3.4],[-15,-3.4]],-3,[[16,-4.4],[16,4.4],[-16,4.8],[-16,-4.8]],0);LF(b,J,[[16,-4.4],[16,4.4],[-16,4.8],[-16,-4.8]],0,[[11,-3.4],[11,3.4],[-14,3.8],[-14,-3.8]],3.6);
