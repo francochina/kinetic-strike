@@ -188,7 +188,7 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
    six road wheels under big side skirts, rear door; wedge turret set well back with a long pointed sloped front, flat side armour,
    big rear bustle with a chain-ball curtain; Trophy launchers on the turret sides */
   trk(b,31,6.1,5.4,6,{sk:HV,sl:.86});
-  for(const s of[-1,1]){B(b,HV,.5,4.65,s*8.6,29,3.9,.4);for(let k=0;k<6;k++)B(b,DK,-13+k*5.2,4.65,s*8.82,.14,3.7,.06);
+  for(const s of[-1,1]){/* skirt: top edge follows the hull, level along the side, then down with the front slope */const zi=s*8.4,zo=s*8.8,SR=(f,r)=>s>0?[[f,zi],[f,zo],[r,zo],[r,zi]]:[[f,zo],[f,zi],[r,zi],[r,zo]];LF(b,HV,SR(15.6,-14),2.7,SR(15.6,-14),5);LF(b,HV,SR(15.6,-14),5,SR(8.4,-14),6.6);for(let k=0;k<6;k++){const x=-13+k*5.2,top=Math.min(6.5,5+(16.4-x)/8.9*1.8);B(b,DK,x,(2.8+top)/2,s*8.82,.14,top-2.8,.06)}
    B(b,DK,.5,3.15,s*8.55,27.5,.25,.4);B(b,p.m,-6,4.9,s*8.75,8,.8,.12);B(b,'#e9edef',15.4,4.6,s*6.6,.3,.6,1.2,{glow:1});B(b,'#ff4a3a',-15.6,5.6,s*7.4,.25,.6,.9,{glow:1})}
   LF(b,HW,[[13.8,-5.6],[13.8,5.6],[-15,5.6],[-15,-5.6]],1.8,[[16.4,-8.4],[16.4,8.4],[-15.5,8.4],[-15.5,-8.4]],5);
   LF(b,HV,[[16.4,-8.4],[16.4,8.4],[-15.5,8.4],[-15.5,-8.4]],5,[[7.5,-8.2],[7.5,8.2],[-15.3,8.2],[-15.3,-8.2]],6.8);
