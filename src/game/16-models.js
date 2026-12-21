@@ -244,18 +244,20 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
   B(b,NAVK,-32.9,dh*.4,0,.12,dh*.8,10.6);B(b,H,-33.05,.7,0,.34,3,10.2);/* stern ramp hinged above the waterline: opened, it slopes gently down onto the beach */rot=[];rp=[-33.1,2.1,0];B(rot,H,-.25,(dh-1.9)*.5,0,.5,dh-1.9,10);for(let y=1.1;y<dh-2.2;y+=1.4)B(rot,NAVK,-.55,y,0,.12,.25,9.4);for(const z of[-4.9,4.9])B(rot,'#e2c55a',-.55,(dh-1.9)*.5,z,.1,dh-2.2,.3);
   tp=[25,dh+.1,0];NGUN(u,.55,4);break}
  /* ---------- v9.4 designs ---------- */
- case'ucav':case'zxup':{/* X-BAT style: blended wing-body, broad cranked wing, twin canted fins, dorsal intake, long vectoring nozzle; lands and hovers tail-down */
-  const J='#4a535b',J2='#353c42',J3='#5c666e';
-  LF(b,J2,[[10,0],[5,2.4],[-4,3.4],[-10,2.6],[-10,-2.6],[-4,-3.4],[5,-2.4]],-1.3,[[13.5,0],[6,3.8],[-4,5.2],[-11,3.8],[-11,-3.8],[-4,-5.2],[6,-3.8]],0);
-  LF(b,J,[[13.5,0],[6,3.8],[-4,5.2],[-11,3.8],[-11,-3.8],[-4,-5.2],[6,-3.8]],0,[[8.5,0],[4,2.1],[-4,2.9],[-10,2.2],[-10,-2.2],[-4,-2.9],[4,-2.1]],1.9);
-  const wg=[[2,4.2],[-6.5,17],[-9.5,17],[-10.5,4.2]],tip=[[-5.6,15.2],[-6.5,17],[-9.5,17],[-9.35,15.2]],M=P=>P.map(q=>[q[0],-q[1]]).reverse();
-  for(const s of[-1,1]){const W=s>0?wg:M(wg),T=s>0?tip:M(tip);LF(b,J3,W,-.28,W,.28);LF(b,p.m,T,.28,T,.36);
-   B(b,J,-8.2,2.9,s*3.1,5.4,4.4,.35,{rx:s*.55,rz:.42});B(b,p.m,-8.9,4.1,s*3.85,2.6,1.1,.38,{rx:s*.55,rz:.42});
-   B(b,s>0?'#6dff7a':'#ff4a3a',-8,0,s*17.1,1,.4,.3,{glow:1});B(b,DK,-2,-1.25,s*1.6,8,.2,.25);
-   B(b,DK,-12.2,-.2,s*2.4,2.8,.35,.35,{rz:-.2});CY(b,DK,-13.4,-.5,s*2.4,.45,.5,{ax:'x',seg:6})}
-  B(b,J2,3.6,2.05,0,3.6,.55,2.4);B(b,'#0b0e11',5.45,2.02,0,.12,.45,2.1);
-  B(b,'#1d2a33',10,.75,0,3.2,.45,1.7,{rz:-.15});B(b,KC.teal,10.6,.98,0,1.2,.1,.6,{glow:1});B(b,p.m,-4,1.95,0,8,.1,1.1);
-  CY(b,J2,-12,.2,0,2.1,2.6,{ax:'x',seg:12});CY(b,DK,-14,.2,0,1.75,1.8,{ax:'x',seg:12,top:.85});CY(b,'#2a2d31',-15.05,.2,0,1.45,.3,{ax:'x',seg:12});B(b,'#ffb75a',-15.25,.2,0,.15,2.2,2.2,{glow:1});break}
+ case'ucav':case'zxup':{/* X-BAT (from Isaac's photos): thick kite-shaped blended body with a faceted pointed nose, long straight
+   moderately swept wings with trailing-edge flaps, no tails, short rounded nozzle; charcoal with light hexagon markings */
+  const J='#30353a',J2='#262a2e',J3='#3a4045',MK='#8d949a',M=P=>P.map(q=>[q[0],-q[1]]).reverse();
+  const mid=[[14,0],[4,4.6],[-2,6.2],[-10,4],[-12.5,1.6],[-12.5,-1.6],[-10,-4],[-2,-6.2],[4,-4.6]];
+  LF(b,J2,[[9,0],[3,3],[-2,4.2],[-9,2.8],[-11,1.2],[-11,-1.2],[-9,-2.8],[-2,-4.2],[3,-3]],-1.9,mid,0);
+  LF(b,J,mid,0,[[8,0],[3,2.2],[-2,3],[-8,2.2],[-10.5,1],[-10.5,-1],[-8,-2.2],[-2,-3],[3,-2.2]],2.6);
+  const hx=(x,w)=>[[x+w,0],[x+w*.5,w*.85],[x-w*.5,w*.85],[x-w,0],[x-w*.5,-w*.85],[x+w*.5,-w*.85]];
+  for(const[x,w]of[[6.6,1.5],[3.6,1.6]]){const H=hx(x,w);LF(b,MK,H,2.63-(x-3)*.05,H,2.69-(x-3)*.05)}
+  const wg=[[1,5.4],[-8.4,19.4],[-12.4,18.6],[-7.6,5]],fl=[[-8.2,7.5],[-11.2,15.4],[-12.1,15.2],[-9.6,7.2]],ins=[[-6.4,15.6],[-7.6,18.2],[-11,17.6],[-10,15.2]];
+  for(const s of[-1,1]){const W=s>0?wg:M(wg),F=s>0?fl:M(fl),I=s>0?ins:M(ins);LF(b,J3,W,-.45,W,.45);LF(b,J2,F,.45,F,.5);LF(b,p.m,I,.45,I,.52);
+   B(b,MK,-4.4,.5,s*12,12.6,.06,.28,{ry:s*1.02});B(b,s>0?'#6dff7a':'#ff4a3a',-10.4,0,s*19.1,1,.5,.3,{glow:1});
+   }
+  B(b,'#11151a',11.4,-.6,0,2.2,.35,1.4);B(b,'#1d2a33',9,1.15,0,1.4,.1,.6);
+  ICO(b,J2,-12.2,.1,0,2.8,1.5,2.2);B(b,'#16191c',-14.3,.1,0,.6,1.5,2);B(b,'#ffb75a',-14.65,.1,0,.12,1.1,1.6,{glow:1});break}
  case'f47':case'f47g':case'f47p':{/* F-47 (from Isaac's photo): blended tailless delta, long chined nose, straight leading edges to clipped tips,
    sawtooth trailing edge, two engine humps on top, exhausts set into the trailing edge, no canards */
   const J='#737b82',J2='#5b636a',J3='#80888f',M=P=>P.map(q=>[q[0],-q[1]]).reverse();
