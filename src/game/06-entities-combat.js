@@ -96,7 +96,7 @@ function updCDr(u,dt){const m=byId.get(u.mom);if(!m||m.dead){u.cdA=undefined;if(
 const lerpA=(a,b,t)=>{let d=((b-a+PI)%TAU+TAU)%TAU-PI;return a+d*Math.min(1,t)};
 function stepMove(u,dt){if(!u.path)return;const p=u.path[u.pi];
  const B=blkOf(u);if(B&&B[tile(p.y)*MW+tile(p.x)]){const f=u.path[u.path.length-1];setPath(u,f.x,f.y);if(!u.path)return}
- const q=u.path[u.pi],dx=q.x-u.x,dy=q.y-u.y,ds=hyp(dx,dy);let sp=u.d.spd*dt*(u.run?1.35:1);/* infantry run into a fight */
+ const q=u.path[u.pi],dx=q.x-u.x,dy=q.y-u.y,ds=hyp(dx,dy);let sp=u.d.spd*dt*(u.run?1.35:1)*(u.lk||1);/* infantry run into a fight */
  if(B&&!u.d.nav){const t=terr[tile(u.y)*MW+tile(u.x)];if(t===7||t===5)sp*=u.d.arm==='inf'?1.1:1.3;else if(t===6)sp*=.75;else if(t===10)sp*=.5;else if(u.d.amph&&WET[t])sp*=.8;if(RHM)sp*=hillF(u,dx,dy,ds)}
  if(u.fg&&u.fg.lead&&u.fg.g.active){const g=u.fg.g;sp*=Math.min(1,g.spd/u.d.spd)*g.wait}
  if(ds<=sp){u.x=q.x;u.y=q.y;if(++u.pi>=u.path.length)u.path=null}else{u.x+=dx/ds*sp;u.y+=dy/ds*sp;u.ang=lerpA(u.ang,Math.atan2(dy,dx),dt*(u.d.nav?3.5:9))}u.mv=true;
@@ -114,6 +114,8 @@ function updUnit(u,dt){const d=u.d;u.cd-=dt;u.scan-=dt;u.rp-=dt;u.mv=false;if(u.
  {const B=blkOf(u);if(B&&B[tile(u.y)*MW+tile(u.x)]){const f=nearFree(tile(u.x),tile(u.y),u.x,u.y,B);if(f){u.x=(f[0]+.5)*TS;u.y=(f[1]+.5)*TS;grdMoved(u);u.path=null;const o_=u.ord;if(o_&&(o_.t==='move'||o_.t==='amove')&&!u.fg)setPath(u,o_.x,o_.y)}}}
  if(u.rte)rteStep(u);
  if(u.cargoU&&u.cargoU.length&&!d.lhd)updCargoW(u,dt);
+ if(d.lift){/* heavy lifter: slower with a vehicle on the cables; drops low to pick up or set down, ramp open for troops */const v=u.cargoU.find(isVeh);u.lk=v?(v.d.arm==='heavy'?.55:.78):1;u.ramp=u.rmT>time?1:0;
+  const cr=Math.max(58,HMAX+38),g=GH(u.x,u.y),want=u.ramp?g+15:u.lvT>time?g+34:cr;u.hov=u.hov===undefined?cr:u.hov+(want-u.hov)*Math.min(1,dt*1.6);if(u.ulq&&time>=u.ulq){u.ulq=0;u.ulGo=1;unload(u)}if(u.ulq){u.path=null;u.ord=null}}
  if(u.type==='scout')camoUpd(u,dt);else if(d.snp)snpCamo(u);
  if(d.med)medHeal(u,dt);
  if(d.truck){updTruck(u,dt);return}

@@ -5,7 +5,7 @@ const D={
  sc:{n:'Logistics Hub',b:1,w:3,h:2,hp:1500,cost:1200,bt:13,pw:-1,sight:6,lbl:'SUP',makes:['truck','sdr'],free:'truck'},
  bk:{n:'Training Center',b:1,w:2,h:2,hp:1000,cost:500,bt:9,pw:-1,sight:6,lbl:'BAR',makes:['rifle','atgm','stinger','fpv','mor','sf','snp','eng','med','cyb'],req:'pp'},
  wf:{n:'Vehicle Plant',b:1,w:3,h:3,hp:1900,cost:1500,bt:16,pw:-2,sight:6,lbl:'FAC',makes:['scout','apc','ifv','mbt','rdog','shorad','mlrs','d9','mbr'],req:'sc'},
- af:{n:'Drone Airfield',b:1,w:3,h:3,hp:1400,cost:1400,bt:16,pw:-2,sight:7,lbl:'AIR',makes:['loiter','ucav','heli','f47'],req:'wf'},
+ af:{n:'Drone Airfield',b:1,w:3,h:3,hp:1400,cost:1400,bt:16,pw:-2,sight:7,lbl:'AIR',makes:['loiter','ucav','heli','f47','tlt'],req:'wf'},
  tc:{n:'Research Lab',b:1,w:2,h:2,hp:1200,cost:1800,bt:20,pw:-3,sight:6,lbl:'TEC',req:'wf'},
  sfc:{n:'SOF Compound',b:1,w:2,h:2,hp:1300,cost:1400,bt:16,pw:-2,sight:7,lbl:'SOF',req:'bk',hint:'unlocks Special Forces at the Training Center'},
  stc:{n:'Space Command',b:1,w:3,h:3,hp:1600,cost:2500,bt:25,pw:-4,sight:7,lbl:'SAT',req:'tc',hint:'reveals the whole map (not enemy units) · unlocks SAT SWEEP'},
@@ -47,12 +47,9 @@ const D={
  cdr:{n:'Strike Drone',cost:150,bt:0,hp:80,spd:175,range:215,dmg:72,rof:1.1,wt:'missile',ag:1,aa:0,arm:'air',sight:7,r:8,air:1,pj:'missile',cdr:1,nosel:1},
  ss:{n:'Attack Submarine',cost:1200,bt:14,hp:560,spd:70,range:230,dmg:170,rof:3.6,wt:'torp',ag:1,aa:0,navOnly:1,arm:'ship',sight:8,r:26,nav:1,sub:1,pj:'torp'},
  f47:{n:'Stealth Fighter',cost:1800,bt:18,hp:380,spd:190,range:230,dmg:90,rof:1.2,wt:'aa',ag:0,aa:1,arm:'air',sight:11,r:15,air:1,pj:'aa',req:'tc',jet:1,agw:{range:220,dmg:62,rof:1.6,wt:'rocket',pj:'rocket',ag:1,aa:0,splash:22,burst:4,bi:.12}},
- snpc:{n:'Sniper Team (camouflaged)',cost:0,bt:1,hp:70,spd:42,range:0,dmg:0,rof:1,arm:'inf',sight:9,r:8},
  snp:{n:'Sniper Team',cost:600,bt:8,hp:70,spd:42,range:340,dmg:90,rof:3,wt:'bullet',ag:1,aa:0,arm:'inf',sight:11,r:8,req:'sfc',snp:1},
  mor:{n:'Mortar Team',cost:500,bt:7,hp:80,spd:38,range:360,minR:90,dmg:45,rof:3.5,wt:'rocket',ag:1,aa:0,arm:'inf',sight:7,r:9,pj:'shell',splash:30,lob:1,req:'wf'},
- /* design-review only */f47g:{n:'Stealth Fighter (ground attack)',cost:0,bt:1,hp:380,spd:190,range:0,dmg:0,rof:1,arm:'air',sight:9,r:15,air:1},f47p:{n:'Stealth Fighter (parked)',cost:0,bt:1,hp:380,spd:190,range:0,dmg:0,rof:1,arm:'air',sight:9,r:15,air:1},zxup:{n:'X-BAT hover',cost:0,bt:1,hp:270,spd:118,range:0,dmg:0,rof:1,arm:'air',sight:9,r:13,air:1},
- tltr:{n:'Heavy lifter (ramp open)',cost:0,bt:1,hp:600,spd:110,range:0,dmg:0,rof:1,arm:'air',sight:8,r:18,air:1},tlts:{n:'Heavy lifter (sling load)',cost:0,bt:1,hp:600,spd:110,range:0,dmg:0,rof:1,arm:'air',sight:8,r:18,air:1},tltc:{n:'Heavy lifter (cruise)',cost:0,bt:1,hp:600,spd:110,range:0,dmg:0,rof:1,arm:'air',sight:8,r:18,air:1},tlt:{n:'Tiltrotor',cost:900,bt:1,hp:600,spd:110,range:0,dmg:0,rof:1,arm:'air',sight:8,r:18,air:1},qdf:{n:'Ducted-fan lifter',cost:900,bt:1,hp:600,spd:110,range:0,dmg:0,rof:1,arm:'air',sight:8,r:18,air:1},cox:{n:'Coaxial compound',cost:900,bt:1,hp:600,spd:110,range:0,dmg:0,rof:1,arm:'air',sight:8,r:18,air:1},
- zpall:{n:'Stances',cost:0,bt:1,hp:95,spd:44,range:0,dmg:0,rof:1,arm:'inf',sight:6,r:8},zpw:{n:'Walk',cost:0,bt:1,hp:95,spd:44,range:0,dmg:0,rof:1,arm:'inf',sight:6,r:8},zpr:{n:'Run',cost:0,bt:1,hp:95,spd:44,range:0,dmg:0,rof:1,arm:'inf',sight:6,r:8},zpk:{n:'Kneel',cost:0,bt:1,hp:95,spd:44,range:0,dmg:0,rof:1,arm:'inf',sight:6,r:8},zpp:{n:'Prone',cost:0,bt:1,hp:95,spd:44,range:0,dmg:0,rof:1,arm:'inf',sight:6,r:8},
+ tlt:{n:'Heavy Lifter',cost:900,bt:12,hp:700,spd:105,range:0,dmg:0,rof:1,arm:'air',sight:8,r:20,air:1,cap:6,lift:1},
  cg:{n:'Missile Cruiser',cost:2400,bt:24,hp:1450,spd:62,range:580,minR:140,dmg:135,rof:6.5,wt:'rocket',ag:1,aa:0,arm:'ship',sight:10,r:44,tur:1,nav:1,pj:'rocket',splash:50,burst:3,req:'tc',w2:{range:330,dmg:66,rof:1.1,wt:'aa',ag:0,aa:1,pj:'aa'}}
 };
 for(const[w,h]of[[1,1],[2,1],[1,2],[2,2]])D['gh'+w+h]={n:'Occupied Building',b:1,w,h,hp:700+w*h*450,cost:0,bt:0,pw:0,sight:9,cap:w*h>=4?6:w*h>=2?4:3,gar:1};

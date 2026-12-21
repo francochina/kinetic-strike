@@ -72,18 +72,26 @@ function updCargoW(A,dt){let eng=0,med=0;for(const p of A.cargoU){if(p.d.med){me
  else if(eng>=2){const R_=apcHealR(eng);A.hl=(A.hl||0)-dt;if(A.hl<=0){A.hl=.5;for(const v of ents){if(v.dead||v.team!==A.team||v.b||v.pile||v.d.air||v.d.nav||v.d.arm==='inf'||v.hp>=v.max)continue;if(hyp(v.x-A.x,v.y-A.y)>R_)continue;v.hp=Math.min(v.max,v.hp+v.max*.006*eng);if(rnd()<.5)addFx({k:'heal',x:v.x,y:v.y,t:0,life:.6})}}}}
 function loadStep(u,dt){const A=byId.get(u.ord.id);if(!A||A.dead||!A.cargoU||!roomFor(A,u)){u.ord=null;return}
  if(A.d.lhd){const P=A.beach;if(!P||A.ramp<.95){if(u.rp<=0||!u.path){setPath(u,A.x,A.y);u.rp=1.2}stepMove(u,dt);return}if(hyp(P.x-u.x,P.y-u.y)<34){board(u,A);return}if(u.rp<=0||!u.path){setPath(u,P.x,P.y);u.rp=.6}stepMove(u,dt);return}
+ if(A.d.lift&&hyp(A.x-u.x,A.y-u.y)<150){A.ldT=time+1.5;if(u.d.arm==='inf')A.rmT=time+1.5;else A.lvT=time+1.5}
  if(hyp(A.x-u.x,A.y-u.y)<A.r+(A.d.gar?40:18)){board(u,A);return}
  if(u.rp<=0||!u.path){setPath(u,A.x,A.y);u.rp=.6}stepMove(u,dt)}
 function board(u,A){A.cargoU.push(u);if(A.team===0&&A.d.gar&&A.cargoU.length===1)say(46);u.dead=true;byId.delete(u.id);u.ord=null;u.path=null;u.fg=null;u.tgt=0;const i=sel.indexOf(u);if(i>=0)sel.splice(i,1);if(A.team===0){uiDirty=true;sfx('ui')}}
-function unload(A){if(A.d.lhd&&!(A.ramp>=.95&&(A.beach||NETC))){if(A.team===0&&!NETS)toast('Land the ship first: select it and tap a smooth beach. The ramp opens when it arrives.');return}if(NETC&&!NETAPPLY){netCmd({c:'ul',id:A.id});return}const n=A.cargoU.length;if(!n)return;if(A.d.lhd){lhdUnload(A);return}A.cargoU.forEach((u,i)=>{const a=A.ang+PI+(i-(n-1)/2)*.55;let x=clamp(A.x+Math.cos(a)*(A.r+16),8,WORLD-8),y=clamp(A.y+Math.sin(a)*(A.r+16),8,WORLD-8);
+function unload(A){if(A.d.lift&&A.cargoU.length&&onWater(A.x,A.y)){if(A.team===0)toast('Fly over land to unload');return}
+ if(A.d.lift&&A.cargoU.length&&!A.ulGo&&!(NETC&&!NETAPPLY)){/* stop, come down low (ramp open for troops), then set down */A.ord=null;A.path=null;A.wq=null;A.ulq=time+1.4;if(A.cargoU.some(isVeh))A.lvT=time+1.8;else A.rmT=time+3.5;return}A.ulGo=0;
+ if(A.d.lift&&A.cargoU.some(isVeh)&&!(NETC&&!NETAPPLY)){const v=A.cargoU[0],B=blkOf(v);let x=A.x,y=A.y;if(B[tile(y)*MW+tile(x)]){const f=nearFree(tile(x),tile(y),x,y,B);if(!f){if(A.team===0)toast('No room to set the vehicle down here');return}x=(f[0]+.5)*TS;y=(f[1]+.5)*TS}
+  if(v.m&&v.m.parent)v.m.parent.remove(v.m);v.m=null;v.x=x;v.y=y;v.ang=v.tang=A.ang;v.dead=false;v.ord=null;v.path=null;v.wq=null;v.tgt=0;v.fg=null;v.gh=groundH(x,y);ents.push(v);byId.set(v.id,v);A.cargoU=[];if(A.team===0){uiDirty=true;sfx('ui')}return}
+ if(A.d.lift&&A.cargoU.length)A.rmT=time+2.5;if(A.d.lhd&&!(A.ramp>=.95&&(A.beach||NETC))){if(A.team===0&&!NETS)toast('Land the ship first: select it and tap a smooth beach. The ramp opens when it arrives.');return}if(NETC&&!NETAPPLY){netCmd({c:'ul',id:A.id});return}const n=A.cargoU.length;if(!n)return;if(A.d.lhd){lhdUnload(A);return}A.cargoU.forEach((u,i)=>{const a=A.ang+PI+(i-(n-1)/2)*.55;let x=clamp(A.x+Math.cos(a)*(A.r+16),8,WORLD-8),y=clamp(A.y+Math.sin(a)*(A.r+16),8,WORLD-8);
   if(blkI[tile(y)*MW+tile(x)]){const f=nearFree(tile(A.x),tile(A.y),A.x,A.y,blkI);if(f){x=(f[0]+.5)*TS+(rnd()-.5)*12;y=(f[1]+.5)*TS+(rnd()-.5)*12}}
   if(u.m&&u.m.parent)u.m.parent.remove(u.m);u.m=null;u.x=x;u.y=y;u.dead=false;u.ord=null;u.path=null;u.wq=null;u.tgt=0;u.fg=null;u.gh=groundH(x,y);ents.push(u);byId.set(u.id,u)});
  A.cargoU=[];if(A.team===0){uiDirty=true;sfx('ui')}}
 
 /* ---------- amphibious assault ship: beaches stern-first on any smooth shore, rear ramp, 8 troops + 2 vehicles ---------- */
 const isVeh=u=>!u.b&&!u.d.air&&!u.d.nav&&u.d.arm!=='inf';
-const rideOK=(u,A)=>A.d.lhd?(u.d.arm==='inf'||isVeh(u))&&!u.d.lhd:u.d.arm==='inf';
-function roomFor(A,u,withPend){if(!A.d.lhd)return A.cargoU.length+(withPend?ents.filter(x=>x!==u&&!x.dead&&x.ord&&x.ord.t==='load'&&x.ord.id===A.id).length:0)<A.d.cap;
+const NOLIFT={d9:1,mbr:1,truck:1},liftOK=u=>u.d.arm==='inf'||(isVeh(u)&&!NOLIFT[u.type]&&!u.d.truck);
+const rideOK=(u,A)=>A.d.lift?liftOK(u):A.d.lhd?(u.d.arm==='inf'||isVeh(u))&&!u.d.lhd:u.d.arm==='inf';
+function roomFor(A,u,withPend){if(A.d.lift){/* heavy lifter: one vehicle on the cables, or up to 6 infantry through the ramp, not both */
+  const L=A.cargoU.concat(withPend?ents.filter(x=>x!==u&&!x.dead&&x.ord&&x.ord.t==='load'&&x.ord.id===A.id):[]);if(!liftOK(u))return false;return isVeh(u)?!L.length:!L.some(isVeh)&&L.length<A.d.cap}
+ if(!A.d.lhd)return A.cargoU.length+(withPend?ents.filter(x=>x!==u&&!x.dead&&x.ord&&x.ord.t==='load'&&x.ord.id===A.id).length:0)<A.d.cap;
  const v=isVeh(u),cnt=a=>a.filter(x=>isVeh(x)===v).length;let n=cnt(A.cargoU);if(withPend)n+=cnt(ents.filter(x=>x!==u&&!x.dead&&x.ord&&x.ord.t==='load'&&x.ord.id===A.id));return n<(v?A.d.vcap:A.d.icap)}
 const lhdTxt=A=>{const v=A.cargoU.filter(isVeh).length;return(A.cargoU.length-v)+'/'+A.d.icap+' troops · '+v+'/'+A.d.vcap+' vehicles'};
 function lhdBeach(A){const tx=tile(A.x),ty=tile(A.y);let best=null,bd=1e9;
