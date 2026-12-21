@@ -16,7 +16,7 @@ function aiVicious(AI,army){const T=AI.T;
  // keep one APC for every four infantry so they can ride to the fight
  {const inf=army.filter(u=>u.d.arm==='inf'&&!u.d.cyb).length,apcs=army.filter(u=>u.type==='apc').length+ents.filter(b=>!b.dead&&b.team===T&&b.type==='wf').reduce((n,b)=>n+b.queue.filter(k=>k==='apc').length,0),tm=teams[T];
   if(inf>=4&&apcs<Math.min(4,inf/4)&&tm.money>=D.apc.cost+400){const wf=ents.find(b=>!b.dead&&b.team===T&&b.type==='wf'&&b.done&&b.queue.length<2);if(wf){tm.money-=D.apc.cost;wf.queue.push('apc')}}}}
-const UW={med:.5,cyb:.8,sdr:0,rdog:1.2,stinger:.6,d9:0,mbr:0,sf:.9,dcs:1.2,eng:.3,apc:1,rifle:2,atgm:2,fpv:1.3,scout:.8,ifv:3,mbt:3,shorad:1,mlrs:1.5,loiter:1.2,ucav:2,heli:2,pb:2,aav:1,ffg:1.6,ddg:2,ss:1.2,cg:1.2,truck:0};
+const UW={f47:1.2,mor:1,snp:.7,tlt:0,med:.5,cyb:.8,sdr:0,rdog:1.2,stinger:.6,d9:0,mbr:0,sf:.9,dcs:1.2,eng:.3,apc:1,rifle:2,atgm:2,fpv:1.3,scout:.8,ifv:3,mbt:3,shorad:1,mlrs:1.5,loiter:1.2,ucav:2,heli:2,pb:2,aav:1,ffg:1.6,ddg:2,ss:1.2,cg:1.2,truck:0};
 const AIF=[];  // per team: true when its AI picks targets carefully (Hard and Vicious)
 const isAA=q=>q.d.wt==='aa'||q.d.laser||(q.d.w2&&q.d.w2.aa)||q.type==='ifv'||q.type==='heli'||q.type==='shorad'||q.type==='stinger'||q.type==='sam';
 
