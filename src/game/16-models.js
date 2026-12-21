@@ -290,16 +290,16 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
    (tailplane with end fins), wingtip nacelles reaching down to landing feet in hover (tlt); cruise (tltc): pods forward, blades folded back */
   const J='#4e5459',J2='#3d4247',J3='#565c62',cr=t==='tltc';
   TB(b,J,[[20.5,.3,.2,.2],[18.5,.2,2,1.5],[15.5,.3,3.6,2.5],[11,.4,4.9,3.1],[4,.5,5.5,3.4],[-5,.6,5.6,3.4],[-12,1.1,4.6,2.9],[-17.5,1.9,2.9,2.1],[-21.5,2.4,1.4,1.3]],16);
-  ICO(b,'#1d2a33',12.6,2.75,0,3.2,.75,2.2);B(b,KC.win,13.4,3.05,0,1.2,.08,1.6,{rz:-.3,glow:1});B(b,p.m,-2,4.02,0,10,.1,1.6);
+  /* cockpit: wide two-pane windscreen with a centre frame */LF(b,'#22303a',[[15.6,-3.2],[15.6,3.2],[9.6,3.4],[9.6,-3.4]],2.45,[[13,-2.3],[13,2.3],[11.4,2.4],[11.4,-2.4]],3.75);B(b,'#3a4046',14.3,3.12,0,2.9,.14,.22,{rz:-.45});for(const s of[-1,1])B(b,KC.win,14.35,3.13,s*1.35,2.6,.06,2,{rz:-.45,glow:1});B(b,p.m,-2,4.02,0,10,.1,1.6);
   for(const s of[-1,1]){B(b,'#262b30',-1,.4,s*5.35,6.4,3.6,.12,{ry:0});B(b,p.m,6,1.2,s*5.3,6,.6,.12,{ry:-s*.06});B(b,s>0?'#6dff7a':'#ff4a3a',.5,1.8,s*13.7,.6,.4,.3,{glow:1})}
   const wg=[[2.6,-4],[.6,-12.4],[-5,-12.4],[-6.4,-4]];LF2(b,J3,wg,1.2,wg,2.1);
   const tp=[[-17.2,-1.5],[-18.6,-10],[-22,-10],[-22,-1.5]];LF2(b,J3,tp,2.2,tp,2.8);
-  for(const s of[-1,1]){B(b,J,-20.6,4.6,s*10.15,3.6,5.6,.45,{rz:.28});B(b,p.m,-21.1,6.6,s*10.15,2.6,1.4,.47,{rz:.28})}
+  for(const s of[-1,1]){/* end fins: swept parallelogram, flat top and bottom */const z=s*10.15,R=(f,r,w)=>[[f,z-w],[f,z+w],[r,z+w],[r,z-w]];LF(b,J,R(-15.4,-18.8,.22),2.8,R(-17.4,-20.4,.22),7.7);LF(b,p.m,R(-16.9,-20,.25),6.5,R(-17.45,-20.45,.25),7.75)}
   CY(b,J2,-21.9,2.4,0,1.2,1.4,{ax:'x',seg:12});CY(b,'#0d0f11',-22.65,2.4,0,1,.12,{ax:'x',seg:12});B(b,'#ffb75a',-22.6,2.4,0,.1,1.1,1.1,{glow:1});
   for(const s of[-1,1]){const z=s*13.6;
    if(!cr){CY(b,J,-2,1.6,z,1.9,11.2,{seg:12});CY(b,J2,-2,-4,z,1.5,.5,{seg:12});CY(b,STL,-2,-4.6,z,.35,1,{seg:6});CY(b,RUB,-2,-5.2,z,1.3,.35,{seg:10});
-    ICO(b,J3,-2,8,z,1.9,2.2,1.9);CY(b,STL,-2,9.4,z,.35,1.4,{seg:6});
-    CY(b,'#8d959b',-2,10,z,10.4,.1,{seg:28,blur:1});for(let k=0;k<3;k++){const a=k*TAU/3+(s>0?0:.6);B(b,KC.tr,-2+Math.cos(a)*5.2,10,z+Math.sin(a)*5.2,10.2,.22,1.25,{ry:-a})}}
+    /* rotor at the pod top, pointed spinner above it */CY(b,J2,-2,7.55,z,1.7,.7,{seg:12});CY(b,J3,-2,9.6,z,1.75,3.6,{seg:12,top:.04});
+    CY(b,'#8d959b',-2,8,z,10.4,.1,{seg:28,blur:1});for(let k=0;k<3;k++){const a=k*TAU/3+(s>0?0:.6);B(b,KC.tr,-2+Math.cos(a)*5.2,8,z+Math.sin(a)*5.2,10.2,.22,1.25,{ry:-a})}}
    else{CY(b,J,-1.5,1.65,z,1.9,10.4,{ax:'x',seg:12});ICO(b,J3,4.6,1.65,z,2.4,1.9,1.9);for(let k=0;k<3;k++){const a=k*TAU/3+.5,dy=Math.cos(a)*2.2,dz=Math.sin(a)*2.2;B(b,'#2c3136',-.8,1.65+dy,z+dz,9.4,.18,.65,{rx:a})}}}
   for(const[x,z]of[[12,0],[-6,2.6],[-6,-2.6]]){CY(b,STL,x,-3.4,z,.3,1.6,{seg:5});CY(b,RUB,x,-4.3,z,.9,.7,{ax:'z',seg:10})}
   break}
