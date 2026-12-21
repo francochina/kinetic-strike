@@ -11,8 +11,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 VW, VH, PPU = 1800, 1500, 22   # viewport px, pixels per model unit (same scale in every view)
 JS = """([t,view,PPU,extra])=>{const iv=__iv,T3=iv.T3,REN=iv.REN,X=iv.X,o=X.PARTS(t,0),S=new T3.Scene();
- const add=(list,pos)=>{if(!list)return;const G=X.build(list);for(const k of['lit','glow','blur']){const geo=G[k];if(!geo)continue;
-  const m=new T3.Mesh(geo,k==='lit'?new T3.MeshLambertMaterial({color:0xe2e5e8,flatShading:true}):new T3.MeshBasicMaterial({color:k==='blur'?0xb8c0c8:0xe2e5e8,transparent:k==='blur',opacity:.35,side:T3.DoubleSide}));
+ const add=(list,pos)=>{if(!list)return;const G=X.build(list);for(const k of['lit','glow','blur']){const geo=G[k];if(!geo)continue;const ca=geo.attributes.color;if(ca){const a=ca.array;for(let i=0;i<a.length;i+=3){const L=.3*a[i]+.59*a[i+1]+.11*a[i+2],v=L<.012?.08:.88;a[i]=a[i+1]=a[i+2]=v}}
+  const m=new T3.Mesh(geo,k==='lit'?new T3.MeshLambertMaterial({color:0xffffff,vertexColors:true,flatShading:true}):new T3.MeshBasicMaterial({color:k==='blur'?0xb8c0c8:0xe2e5e8,transparent:k==='blur',opacity:.35,side:T3.DoubleSide}));
   if(pos)m.position.set(...pos);S.add(m);if(k!=='blur'){const e=new T3.LineSegments(new T3.EdgesGeometry(geo,22),new T3.LineBasicMaterial({color:0x111111}));if(pos)e.position.set(...pos);S.add(e)}}};
  add(o.body);add(o.tur,o.tp);add(o.rot,o.rp);
  if(extra){const q=X.PARTS(extra[0],0),off=extra[1],sh=(p)=>p?[p[0]+off[0],p[1]+off[1],p[2]+off[2]]:off;add(q.body,off);add(q.tur,sh(q.tp));}

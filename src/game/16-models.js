@@ -13,6 +13,11 @@ function tubeG(S,n){n=n||14;const P=[],pt=(q,k)=>{const a=k/n*TAU;return[q[0],q[
  for(let i=0;i<S.length-1;i++)for(let k=0;k<n;k++){const a=pt(S[i],k),b=pt(S[i],k+1),c=pt(S[i+1],k+1),d=pt(S[i+1],k);P.push(...a,...b,...c,...a,...c,...d)}
  for(const[q,f]of[[S[0],1],[S[S.length-1],0]])for(let k=0;k<n;k++){const c=[q[0],q[1],0],a=pt(q,k),b=pt(q,k+1);f?P.push(...c,...b,...a):P.push(...c,...a,...b)}
  const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(P),3));g.computeVertexNormals();return g}
+/* a painted panel lying on a tubeG body: same sections (interpolated) and facet count, facets k0..k1, lifted a hair off the skin */
+function patchG(S,n,k0,k1,lift){lift=lift||1.012;const P=[],pt=(q,k)=>{const a=k/n*TAU;return[q[0],q[1]+Math.sin(a)*q[3]*lift,Math.cos(a)*q[2]*lift]};
+ for(let i=0;i<S.length-1;i++)for(let k=k0;k<k1;k++){const a=pt(S[i],k),b=pt(S[i],k+1),c=pt(S[i+1],k+1),d=pt(S[i+1],k);P.push(...a,...b,...c,...a,...c,...d)}
+ const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(P),3));g.computeVertexNormals();return g}
+const secAt=(S,x)=>{for(let i=0;i<S.length-1;i++){const A=S[i],B_=S[i+1];if(x<=A[0]&&x>=B_[0]){const t=(A[0]-x)/(A[0]-B_[0]);return[x,A[1]+(B_[1]-A[1])*t,A[2]+(B_[2]-A[2])*t,A[3]+(B_[3]-A[3])*t]}}return S[S.length-1]};
 const TB=(l,c,S,n,o)=>l.push(mkP(tubeG(S,n),c,0,0,0,1,1,1,o));
 const LF2=(l,c,R0,y0,R1,y1,o)=>{l.push(mkP(loftG(R0,y0,R1,y1),c,0,0,0,1,1,1,o));l.push(mkP(mirG(loftG(R0,y0,R1,y1)),c,0,0,0,1,1,1,o))};
 const mvR=(R,dx,dz)=>R.map(p=>[p[0]+(dx||0),p[1]+(dz||0)]);
@@ -289,9 +294,11 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
  case'tlt':case'tltc':case'tltr':case'tlts':{/* heavy lifter, rev B per Isaac's mark-up: smooth wide oval fuselage with rounded nose and upswept tail, H-tail
    (tailplane with end fins), wingtip nacelles reaching down to landing feet in hover (tlt); cruise (tltc): pods forward, blades folded back */
   const J='#4e5459',J2='#3d4247',J3='#565c62',cr=t==='tltc';
-  TB(b,J,[[20.5,.3,.2,.2],[18.5,.2,2,1.5],[15.5,.3,3.6,2.5],[11,.4,4.9,3.1],[4,.5,5.5,3.4],[-5,.6,5.6,3.4],[-12,1.1,4.6,2.9],[-17.5,1.9,2.9,2.1],[-21.5,2.4,1.4,1.3]],16);
-  /* cockpit: wide two-pane windscreen with a centre frame */LF(b,'#22303a',[[15.6,-3.2],[15.6,3.2],[9.6,3.4],[9.6,-3.4]],2.45,[[13,-2.3],[13,2.3],[11.4,2.4],[11.4,-2.4]],3.75);B(b,'#3a4046',14.3,3.12,0,2.9,.14,.22,{rz:-.45});for(const s of[-1,1])B(b,KC.win,14.35,3.13,s*1.35,2.6,.06,2,{rz:-.45,glow:1});B(b,p.m,-2,4.02,0,10,.1,1.6);
-  for(const s of[-1,1]){B(b,'#262b30',-1,.4,s*5.35,6.4,3.6,.12,{ry:0});B(b,p.m,6,1.2,s*5.3,6,.6,.12,{ry:-s*.06});B(b,s>0?'#6dff7a':'#ff4a3a',.5,1.8,s*13.7,.6,.4,.3,{glow:1})}
+  const HS=[[20.5,.3,.2,.2],[18.5,.2,2,1.5],[15.5,.3,3.6,2.5],[11,.4,4.9,3.1],[4,.5,5.5,3.4],[-5,.6,5.6,3.4],[-12,1.1,4.6,2.9],[-17.5,1.9,2.9,2.1],[-21.5,2.4,1.4,1.3]];TB(b,J,HS,16);
+  /* cockpit windows painted black on the hull skin: two windscreen panes and a side window each side */const WS=[secAt(HS,16.4),secAt(HS,15.5),secAt(HS,13.6)],SW=[secAt(HS,15),secAt(HS,12.4)],PG=(S,k0,k1)=>b.push(mkP(patchG(S,16,k0,k1),'#0e1215',0,0,0,1,1,1));
+  PG(WS,2.12,3.92);PG(WS,4.08,5.88);PG(SW,1,1.85);PG(SW,6.15,7);
+  /* cockpit: wide two-pane windscreen with a centre frame */B(b,p.m,-2,4.02,0,10,.1,1.6);
+  for(const s of[-1,1]){B(b,'#262b30',-1,.4,s*5.35,6.4,3.6,.12,{ry:0});B(b,s>0?'#6dff7a':'#ff4a3a',.5,1.8,s*13.7,.6,.4,.3,{glow:1})}
   const wg=[[2.6,-4],[.6,-12.4],[-5,-12.4],[-6.4,-4]];LF2(b,J3,wg,1.2,wg,2.1);
   const tp=[[-17.2,-1.5],[-18.6,-10],[-22,-10],[-22,-1.5]];LF2(b,J3,tp,2.2,tp,2.8);
   for(const s of[-1,1]){/* end fins: swept parallelogram, flat top and bottom */const z=s*10.15,R=(f,r,w)=>[[f,z-w],[f,z+w],[r,z+w],[r,z-w]];LF(b,J,R(-18.6,-22,.22),2.8,R(-20.6,-23.6,.22),7.7);LF(b,p.m,R(-20.1,-23.2,.25),6.5,R(-20.65,-23.65,.25),7.75)}
@@ -302,10 +309,10 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
     CY(b,'#8d959b',-2,8,z,10.4,.1,{seg:28,blur:1});for(let k=0;k<3;k++){const a=k*TAU/3+(s>0?0:.6);B(b,KC.tr,-2+Math.cos(a)*5.2,8,z+Math.sin(a)*5.2,10.2,.22,1.25,{ry:-a})}}
    else{/* cruise: same pod lying forward, exhaust cone pointing back */CY(b,J,1,1.65,z,1.9,5.6,{ax:'x',seg:12});CY(b,J,-4.2,1.65,z,1.9,4.8,{ax:'x',seg:12,top:.605});CY(b,'#0d0f11',-6.65,1.65,z,1.05,.14,{ax:'x',seg:12});CY(b,'#ffb75a',-6.7,1.65,z,.95,.06,{ax:'x',seg:12});CY(b,J2,-7.35,1.65,z,.7,1.5,{ax:'x',seg:10,top:.06});CY(b,J2,4.15,1.65,z,1.7,.7,{ax:'x',seg:12});CY(b,J3,6.3,1.65,z,.07,3.6,{ax:'x',seg:12,top:25});for(let k=0;k<3;k++){const a=k*TAU/3+.5,dy=Math.cos(a)*2.2,dz=Math.sin(a)*2.2;B(b,'#2c3136',-.8,1.65+dy,z+dz,9.4,.18,.65,{rx:a})}}}
   /* rear loading ramp under the upswept tail: closed = panel outline (tlt/tltc/tlts); open = lowered to the ground (tltr) */
-  if(t==='tltr'){B(b,'#15181b',-17,-.45,0,6.2,.3,4.4,{rz:-.24});B(b,KC.win,-15,-.6,0,1.2,.08,3.4,{rz:-.24,glow:1});
-   B(b,J2,-17.05,-3.3,0,7.1,.35,4.4,{rz:.51});for(const k of[-2.4,-.8,.8,2.4])B(b,'#2b3035',-17.05+k*.87,-3.3+k*.49+.2,0,.25,.12,4.2,{rz:.51});
-   for(const sd of[-1,1])B(b,STL,-17.05,-2.95,sd*2.25,7.1,.5,.2,{rz:.51})}
-  else for(const[x,z,l,w]of[[-17,2.2,6.2,.12],[-17,-2.2,6.2,.12],[-14,0,.12,4.4],[-20,0,.12,4.4]])B(b,'#2b3035',x,-1.5-(x+14)*.24,z,l,.12,w||.12,{rz:-.24});
+  {const SR=[secAt(HS,-14),secAt(HS,-17),secAt(HS,-20)];if(t==='tltr'){b.push(mkP(patchG(SR,16,10.6,13.4),'#0e1215',0,0,0,1,1,1));const h=SR[0],hy=h[1]-h[3];
+   B(b,J2,-17.05,hy-1.85,0,7.1,.35,4.4,{rz:.51});for(const k of[-2.4,-.8,.8,2.4])B(b,'#2b3035',-17.05+k*.87,hy-1.85+k*.49+.2,0,.25,.12,4.2,{rz:.51});
+   for(const sd of[-1,1])B(b,STL,-17.05,hy-1.5,sd*2.25,7.1,.5,.2,{rz:.51})}
+   else b.push(mkP(patchG(SR,16,10.6,13.4),'#43494e',0,0,0,1,1,1))}
   /* cargo hook + winch under the middle of the body; tlts shows cables down to a slung vehicle */
   B(b,J2,-2,-3.05,0,3,.7,2.2);CY(b,STL,-2,-3.6,0,.5,.6,{seg:6});
   if(t==='tlts'){const L=21;for(const[dx,dz]of[[-11,-5.2],[-11,5.2],[11,-5.2],[11,5.2]])bdRod(b,'#1a1c1e',[-2,-3.9,0],[-2+dx,-3.9-L,dz],.14);B(b,'#e0a020',-2,-3.95,0,.6,.3,.6)}
