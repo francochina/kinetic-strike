@@ -17,6 +17,10 @@ function tubeG(S,n){n=n||14;const P=[],pt=(q,k)=>{const a=k/n*TAU;return[q[0],q[
 function patchG(S,n,k0,k1,lift){lift=lift||1.012;const P=[],pt=(q,k)=>{const a=k/n*TAU;return[q[0],q[1]+Math.sin(a)*q[3]*lift,Math.cos(a)*q[2]*lift]};
  for(let i=0;i<S.length-1;i++)for(let k=k0;k<k1;k++){const a=pt(S[i],k),b=pt(S[i],k+1),c=pt(S[i+1],k+1),d=pt(S[i+1],k);P.push(...a,...b,...c,...a,...c,...d)}
  const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(P),3));g.computeVertexNormals();return g}
+/* painted panel on a tubeG body with its own front (F) and rear (R) x at each facet line ks: for wrap-around windows with angled corners */
+function wrapG(HS,n,ks,F,R,m,lift){m=m||12;lift=lift||1.02;const P=[],pt=(x,k)=>{const q=secAt(HS,x),a=k/n*TAU;return[x,q[1]+Math.sin(a)*q[3]*lift,Math.cos(a)*q[2]*lift]};
+ for(let i=0;i<ks.length-1;i++)for(let j=0;j<m;j++){const x=(c,t)=>F[c]+(R[c]-F[c])*t,a=pt(x(i,j/m),ks[i]),b=pt(x(i+1,j/m),ks[i+1]),c=pt(x(i+1,(j+1)/m),ks[i+1]),d=pt(x(i,(j+1)/m),ks[i]);P.push(...a,...b,...c,...a,...c,...d)}
+ const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(P),3));g.computeVertexNormals();return g}
 const secAt=(S,x)=>{for(let i=0;i<S.length-1;i++){const A=S[i],B_=S[i+1];if(x<=A[0]&&x>=B_[0]){const t=(A[0]-x)/(A[0]-B_[0]);return[x,A[1]+(B_[1]-A[1])*t,A[2]+(B_[2]-A[2])*t,A[3]+(B_[3]-A[3])*t]}}return S[S.length-1]};
 const TB=(l,c,S,n,o)=>l.push(mkP(tubeG(S,n),c,0,0,0,1,1,1,o));
 const LF2=(l,c,R0,y0,R1,y1,o)=>{l.push(mkP(loftG(R0,y0,R1,y1),c,0,0,0,1,1,1,o));l.push(mkP(mirG(loftG(R0,y0,R1,y1)),c,0,0,0,1,1,1,o))};
@@ -295,8 +299,7 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
    (tailplane with end fins), wingtip nacelles reaching down to landing feet in hover (tlt); cruise (tltc): pods forward, blades folded back */
   const J='#4e5459',J2='#3d4247',J3='#565c62',cr=t==='tltc';
   const HS=[[20.5,.3,.2,.2],[18.5,.2,2,1.5],[15.5,.3,3.6,2.5],[11,.4,4.9,3.1],[4,.5,5.5,3.4],[-5,.6,5.6,3.4],[-12,1.1,4.6,2.9],[-17.5,1.9,2.9,2.1],[-21.5,2.4,1.4,1.3]];TB(b,J,HS,16);
-  /* cockpit windows painted black on the hull skin: two windscreen panes and a side window each side */const WS=[secAt(HS,16.4),secAt(HS,15.5),secAt(HS,13.6)],SW=[secAt(HS,15),secAt(HS,12.4)],PG=(S,k0,k1)=>b.push(mkP(patchG(S,16,k0,k1),'#0e1215',0,0,0,1,1,1));
-  PG(WS,2.12,3.92);PG(WS,4.08,5.88);PG(SW,1,1.85);PG(SW,6.15,7);
+  /* cockpit windows painted black on the hull skin: two windscreen panes and a side window each side */  /* one wrap-around window each side of the centre frame, angled corners */for(const[ks,F,R]of[[[1,2,3,3.92],[15,15.9,16.4,16.4],[12.4,12.9,13.6,13.6]],[[4.08,5,6,7],[16.4,16.4,15.9,15],[13.6,13.6,12.9,12.4]]])b.push(mkP(wrapG(HS,16,ks,F,R),'#0e1215',0,0,0,1,1,1));
   /* cockpit: wide two-pane windscreen with a centre frame */B(b,p.m,-2,4.02,0,10,.1,1.6);
   for(const s of[-1,1]){B(b,'#262b30',-1,.4,s*5.35,6.4,3.6,.12,{ry:0});B(b,s>0?'#6dff7a':'#ff4a3a',.5,1.8,s*13.7,.6,.4,.3,{glow:1})}
   const wg=[[2.6,-4],[.6,-12.4],[-5,-12.4],[-6.4,-4]];LF2(b,J3,wg,1.2,wg,2.1);
