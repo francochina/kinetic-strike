@@ -340,7 +340,7 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
   /* poses: hip, torso lean, legs [knee x,y, foot x,y, spread, foot tilt], gun [x,y,pitch] */
   const WALK={hip:[0,4.7],lean:.08,legs:[[.9,2.45,1.25,.3],[-.45,2.4,-1.5,.45,0,.25]],gun:[.9,6.6,-.32]},
    RUN={hip:[.2,4.35],lean:.34,legs:[[2.1,3.0,1.7,1.0,0,-.3],[-.7,2.0,-2.3,.35,0,.55]],gun:[1.2,6.0,.62,0]},
-   KNEEL={hip:[-.4,3.2],lean:.12,legs:[[1.6,2.6,1.55,.3],[-.1,.75,-2.4,.45,0,1.3]],gun:[.45,6.55,.02],head:-.12,hd:[.22,3.72]},
+   KNEEL={hip:[-.4,3.2],lean:.12,legs:[[1.6,2.6,1.55,.3],[-.1,.75,-2.3,1.24,0,-.75]],gun:[.45,6.55,.02],head:-.12,hd:[.22,3.72]},
    PRONE={hip:[-1.6,1.05],lean:1.42,legs:[[-3.95,.75,-6.2,.55,.35,1.2],[-3.95,.75,-6.2,.55,.35,1.2]],gun:[1.6,1.75,.03],head:1.15,hd:[-.6,3.6],elb:[[1.4,.45],[2.6,.45]]};
   if(t==='zpall'){fig(-26,0,WALK);fig(-10,0,RUN);fig(5,0,KNEEL);fig(22,0,PRONE,{bip:0})}else if(t==='zpw')fig(0,0,WALK);else if(t==='zpr')fig(0,0,RUN);else if(t==='zpk')fig(0,0,KNEEL);else if(t==='zpp')fig(0,0,PRONE,{bip:0});
   else{/* sniper (prone, Barrett .50 on its bipod) + spotter (kneeling, spotting scope); snpc = camouflage mode: ghillie suits */
