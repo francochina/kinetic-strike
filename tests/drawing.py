@@ -10,11 +10,12 @@ from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw, ImageFont
 
 VW, VH, PPU = 1800, 1500, 22   # viewport px, pixels per model unit (same scale in every view)
-JS = """([t,view,PPU])=>{const iv=__iv,T3=iv.T3,REN=iv.REN,X=iv.X,o=X.PARTS(t,0),S=new T3.Scene();
+JS = """([t,view,PPU,extra])=>{const iv=__iv,T3=iv.T3,REN=iv.REN,X=iv.X,o=X.PARTS(t,0),S=new T3.Scene();
  const add=(list,pos)=>{if(!list)return;const G=X.build(list);for(const k of['lit','glow','blur']){const geo=G[k];if(!geo)continue;
   const m=new T3.Mesh(geo,k==='lit'?new T3.MeshLambertMaterial({color:0xe2e5e8,flatShading:true}):new T3.MeshBasicMaterial({color:k==='blur'?0xb8c0c8:0xe2e5e8,transparent:k==='blur',opacity:.35,side:T3.DoubleSide}));
   if(pos)m.position.set(...pos);S.add(m);if(k!=='blur'){const e=new T3.LineSegments(new T3.EdgesGeometry(geo,22),new T3.LineBasicMaterial({color:0x111111}));if(pos)e.position.set(...pos);S.add(e)}}};
  add(o.body);add(o.tur,o.tp);add(o.rot,o.rp);
+ if(extra){const q=X.PARTS(extra[0],0),off=extra[1],sh=(p)=>p?[p[0]+off[0],p[1]+off[1],p[2]+off[2]]:off;add(q.body,off);add(q.tur,sh(q.tp));}
  S.add(new T3.AmbientLight(0xffffff,1.1));const L=new T3.DirectionalLight(0xffffff,1.6);L.position.set(1,2,1.4);S.add(L);
  const bb=new T3.Box3().setFromObject(S),c=bb.getCenter(new T3.Vector3()),W=REN.domElement.width,H=REN.domElement.height,hw=W/2/PPU,hh=H/2/PPU;
  const cam=new T3.OrthographicCamera(-hw,hw,hh,-hh,.1,1000);
@@ -28,7 +29,7 @@ def crop(im):
     g = im.convert('L').point(lambda v: 255 if v < 245 else 0); bx = g.getbbox()
     return im.crop((bx[0] - 20, bx[1] - 20, bx[2] + 20, bx[3] + 20)) if bx else im
 
-def main(t, title, out):
+def main(t, title, out, extra=None):
     ims = {}
     with sync_playwright() as p:
         b, pg, errs = page(p, False, (VW, VH), 1)
@@ -36,7 +37,7 @@ def main(t, title, out):
         pg.add_style_tag(content='body>*:not(canvas){display:none!important}')
         for v in ('top', 'side', 'front'):
             import base64
-            u = pg.evaluate(JS, [t, v, PPU])
+            u = pg.evaluate(JS, [t, v, PPU, extra])
             ims[v] = crop(Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGB'))
         if errs: print('page errors:', *errs[:3])
         b.close()
@@ -61,4 +62,7 @@ def main(t, title, out):
     S.save(out); print('saved', out, S.size)
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2], sys.argv[3])
+    ex = None
+    if len(sys.argv) > 4:
+        k, o = sys.argv[4].split('@'); ex = [k, [float(v) for v in o.split(',')]]
+    main(sys.argv[1], sys.argv[2], sys.argv[3], ex)
