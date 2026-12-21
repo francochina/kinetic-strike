@@ -58,7 +58,10 @@ function updChunks(dt){if(!dt)return;const M=new T3.Matrix4(),Z=new T3.Matrix4()
  if(any)chkM.instanceMatrix.needsUpdate=true}
 /* falling aircraft */
 const crashes=[],delayed=[];
-function addCrash(e){crashes.push({x:e.x,y:e.y,h:altOf(e),vx:Math.cos(e.ang)*(e.d.spd||80)*.55,vy:Math.sin(e.ang)*(e.d.spd||80)*.55,vh:0,r:e.r,t:0,sp:0})}
+/* v9.4: a dying unit's own model is kept for its death: aircraft spin down to the ground, soldiers fall */
+const falls=[];let fallRoot=null;
+function keepModel(e){const g=e.m;if(!g||!g.parent||!g.visible||!entRoot.parent)return null;if(!fallRoot){fallRoot=new T3.Group();entRoot.parent.add(fallRoot)}g.parent.remove(g);live.delete(e.id);e.m=null;fallRoot.add(g);return g}
+function addCrash(e){const g=keepModel(e);crashes.push({x:e.x,y:e.y,h:altOf(e),vx:Math.cos(e.ang)*(e.d.spd||80)*.55,vy:Math.sin(e.ang)*(e.d.spd||80)*.55,vh:0,r:e.r,t:0,sp:0,g,a:e.ang,sd:Math.random()<.5?-1:1})}
 function later(t,fn){delayed.push({t,fn})}
 const DUSTY=[1,1,0,1,0,0,0,0,0,0];
 function fxUpd(dt){if(!dt)return;
@@ -71,7 +74,10 @@ function fxUpd(dt){if(!dt)return;
  for(let i=delayed.length-1;i>=0;i--){const d=delayed[i];d.t-=dt;if(d.t<=0){delayed.splice(i,1);d.fn()}}
  for(let i=crashes.length-1;i>=0;i--){const c=crashes[i];c.t+=dt;c.vh-=260*dt;c.h+=c.vh*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.sp-=dt;
   if(c.sp<=0&&visAt(c.x,c.y)){c.sp=.035;psF.add(c.x,c.h,c.y,R1()*8,4,R1()*8,.25,c.r*.8,c.r*1.4,1,.55+Math.random()*.3,.15,.9);psS.add(c.x,c.h,c.y,R1()*6,6,R1()*6,1.4+Math.random()*.6,c.r*.6,c.r*2.2,.12,.11,.1,.55)}
-  if(c.h<=2){crashes.splice(i,1);fxBoom(c.x,c.y,c.r*1.5,false,2);sfx(onWater(c.x,c.y)?'SPLASH':'EXP-M',c.x,c.y)}}
+  if(c.g){c.g.position.set(c.x,c.h,c.y);c.g.rotation.order='YXZ';c.g.rotation.y=-(c.a+c.sd*c.t*2.6);c.g.rotation.x=c.sd*c.t*4.2;c.g.rotation.z=-Math.min(.9,c.t*.7)}
+  if(c.h<=2){crashes.splice(i,1);if(c.g)c.g.parent.remove(c.g);fxBoom(c.x,c.y,c.r*1.5,false,2);sfx(onWater(c.x,c.y)?'SPLASH':'EXP-M',c.x,c.y)}}
+ for(let i=falls.length-1;i>=0;i--){const f=falls[i];f.t+=dt;const g=f.g;if(!f.down){const k=Math.min(1,f.t/.55);g.rotation.order='YZX';g.rotation.z=k*k*1.45;g.position.y=f.y0+.6*Math.sin(k*PI)}
+  if(f.t>7)g.position.y=f.y0-(f.t-7)*2.2;if(f.t>9){g.parent.remove(g);falls.splice(i,1)}}
  wrecksUpd(dt);
  for(const R of RUB){if(R.t>R.l)continue;R.t+=dt;if(R.t>R.l){R.g.visible=false;continue}if(R.t>R.l-4)R.g.position.y=(R.by||0)-(R.t-(R.l-4))*5;
   if(R.t<16&&visAt(R.x,R.y)&&nearCam(R.x,R.y)){R.smk-=dt;if(R.smk<=0){R.smk=(.1+R.t*.025)/FXQ();const x=R.x+R1()*R.fw*.7,y=R.y+R1()*R.fh*.7;psS.add(x,4+R.by,y,R1()*5,12+Math.random()*10,R1()*5,2.6+Math.random()*1.4,8,30,.14,.13,.12,.55);if(R.t<7)psF.add(x,5+R.by,y,R1()*6,16,R1()*6,.4,10,3,1,.48+Math.random()*.3,.1,.9)}}}}
@@ -114,7 +120,7 @@ function fxDamage(e,dt){const f=e.hp/e.max;if(f>.5||!dt)return;if(!nearCam(e.x,e
 function fxDeath(e){if(e.pile)return;recEv(['d',Object.assign({},e)]);
  if(e.b){const w=e.d.w*TS*.4,big=e.d.w*e.d.h>=6,ht=e.d.ht||22,bh=e.bh||0;boom(e.x,e.y,e.r*.75,false,6+bh);addChunks(e.x,e.y,ht,w,big?30:20,big?135:110,big?4:3.2);later(.45,()=>addChunks(e.x,e.y,ht*.6,w*1.3,big?22:14,80,2.6));for(let k=1;k<=(big?3:2);k++)later(.18*k+Math.random()*.1,()=>fxBoom(e.x+R1()*w*2,e.y+R1()*w*2,e.r*(.6+.2*k),k===(big?3:2),4+bh));later(.5,()=>{addRubble(e);sfx('COLLAPSE',e.x,e.y)});return}
  if(e.d.air&&!e.d.kami&&!(e.life!==undefined&&e.type!=='cdr')){fxBoom(e.x,e.y,e.r*.8,false,altOf(e));sfx('EXP-AIR',e.x,e.y);addCrash(e);return}
- if(e.d.arm==='inf'){if(visAt(e.x,e.y))for(let i=0;i<nq(5);i++)psS.add(e.x+R1()*6,3,e.y+R1()*6,R1()*14,6+Math.random()*6,R1()*14,.7,3,9,.55,.5,.42,.4);return}
+ if(e.d.arm==='inf'){const g=visAt(e.x,e.y)?keepModel(e):null;if(g){const K=g.userData.kit,down=K&&K.dn&&K.dn.visible;falls.push({g,t:0,y0:g.position.y,down})}if(visAt(e.x,e.y))for(let i=0;i<nq(5);i++)psS.add(e.x+R1()*6,3,e.y+R1()*6,R1()*14,6+Math.random()*6,R1()*14,.7,3,9,.55,.5,.42,.4);return}
  boom(e.x,e.y,e.r*1.6,e.d.nav&&e.r>18,e.d.nav?altOf(e):3+surfH(e));if(visAt(e.x,e.y)){wrecksAdd(e);if(!e.d.nav)addChunks(e.x,e.y,8+surfH(e),e.r*.6,e.d.arm==='heavy'?9:6,95,1.8,1)}}
 
 /* projectiles, ghost, strikes */
@@ -140,6 +146,7 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
   /* height: aircraft at their altitude (carrier drones also bank), ships on the water (a sub runs submerged: only the sail
      breaks the surface), everything else on the ground under it */
   let y;if(e.d.air){y=altOf(e)+(e.cdA!==undefined?0:Math.sin(tt*2+e.id)*1.6);if(e.d.cdr||e.d.jet||e.d.pass){g.rotation.order='YXZ';g.rotation.x=clamp(e.bank||0,-.9,.9)}
+   if(e.type==='heli'||e.d.lift){/* rotorcraft lean into forward flight */ud.tl=(ud.tl||0)+((e.mv?-.13:0)-(ud.tl||0))*Math.min(1,dt*2.5);g.rotation.z=ud.tl}
    if(e.type==='ucav'){/* X-BAT: stands on its tail to hover when idle, levels out to fly */ud.pu=(ud.pu||0)+((e.mv?0:1)-(ud.pu||0))*Math.min(1,dt*1.8);g.rotation.order='YZX';g.rotation.z=ud.pu*1.45;y+=ud.pu*6}}
   else if(e.d.nav)y=(e.d.sub?-9.5:0)+Math.sin(tt*1.5+e.id)*.6;else{y=surfH(e);if(e.d.arm==='inf'){/* plant boots: sink infantry a touch, more on slopes (visual only) */const s_=Math.abs(GH(e.x+6,e.y)-GH(e.x-6,e.y))+Math.abs(GH(e.x,e.y+6)-GH(e.x,e.y-6));y-=.35+Math.min(1.6,s_*.18)}}
   const xp=e.xb&&time-e.xt<3?exitPose(e,y,tt):null;if(xp){g.position.set(xp.x,xp.y,xp.z);g.rotation.y=-xp.a}else{g.position.set(e.x,y,e.y);g.rotation.y=-e.ang}if(e.d.sub)subShade(e,g,fn);if(e.dpz!==undefined){g.rotation.order='YZX';g.rotation.z=e.dpz}
