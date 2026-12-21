@@ -55,9 +55,16 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   bytes, 40 = flat, 0.75 units/step; hills scale hgB/upP via lvlOf, hillF slows vehicles uphill, canPlace needs <=10
   units relief under a footprint, >16 units across a tile = rock) + editor v1.6 (hill brushes, contours, steep marks,
   3D pane = index.html?embed=1 fed by postMessage, Grid = elevation wireframe, also on the map view bar).
-  Next: v9.4 scenery placement, line/rect/ellipse tools, symmetry choice, random map generator with sliders.
+  Next: v9.5 scenery placement, line/rect/ellipse tools, symmetry choice, random map generator with sliders.
   Keep trees/rocks geometric (Isaac likes the look; watch phone performance). Hexagons rejected: stay on squares.
   Resource mechanics changes: separate later task. Hills don't block line of sight (possible later idea).
+- v9.4 (22 Dec 2026, main + artifact, NOT on Netlify yet): F-47 (2 per Airfield, stands, take-off/attack runs/return/rearm,
+  MISSILES or ROCKETS button), Heavy Lifter `tlt` (6 inf via ramp or 1 vehicle on cables, not d9/mbr/truck; speed x.55 heavy,
+  x.78 light), Sniper `snp` (req SOF Compound, ghillie camo after 2 s still, keeps firing) and Mortar `mor` (lob, minR 90),
+  soldier pose kits (16c-figures.js squadKits: st/w0-3/r0-3/dn/gh; kneel/prone = -25% damage; run x1.35 toward a fight),
+  X-BAT UCAV attack runs + tail-sitting hover, Merkava MBT, armoured hauler (600 HP, 6 crates fill in order), deaths: soldiers
+  fall, aircraft spin down. Design tools: tests/design.py, tests/drawing.py; scenario tests tests/v94_air.py, v94_lift.py,
+  perf_battle.py (big battle v9.4 vs v9.3: 84 vs 80 draw calls, 589k vs 482k tris). Possible follow-up: far-distance soldier LOD.
 - Live on Netlify: v9.3 (deployed 2026-12-21 through the Netlify connector).
 - Sound effects: batch 1 (welding, winch, clunk/rattle, mid part, rumble) awaiting his verdict; batches 2–3 on hold.
 - Ideas discussed, not started: model editor (plan: convert models to parts lists first, ~2–3 days), player flags
