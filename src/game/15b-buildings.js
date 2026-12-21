@@ -207,7 +207,7 @@ BLD.bk=(b,u,p)=>{
    with a slanted glass cab, the runway with threshold stripes, a painted pad in front of the hangar, windsock,
    fuel bowser and radome */
 BLD.af=(b,u,p)=>{
- B(b,'#474b4e',0,1.5,10,90,1.2,56);for(let i=0;i<5;i++)B(b,KC.wh,-34+i*17,2.2,10,9,.2,1.6);
+ B(b,'#474b4e',0,1.5,10,90,1.2,56);/* v9.4: two marked fighter stands, one per fighter */for(const x of[-21.5,21.5]){for(const z of[.4,27.6])B(b,BW.yel,x,2.2,z,38,.2,.8);for(const dx of[-18.6,18.6])B(b,BW.yel,x+dx,2.2,14,.8,.2,27.2);B(b,KC.wh,x+15,2.22,14,1.2,.2,8);CY(b,'#3b3f42',x-4,2.18,14,6,.08,{seg:16})}
  for(const s of[-1,1]){B(b,BW.yel,0,2.2,10+s*25,86,.2,1.2);for(let i=0;i<5;i++)if(!(s<0&&i===1))B(b,KC.teal,-38+i*19,2.6,10+s*27,1.4,1,1.4,{glow:1})}
  for(let i=0;i<6;i++)B(b,KC.wh,40,2.2,-2+i*4.8,5,.2,2.2);for(let i=0;i<6;i++)B(b,KC.wh,-40.5,2.2,-2+i*4.8,5,.2,2.2);
  CY(b,KC.wh,-24,2.15,-6,6.2,.08,{seg:20});CY(b,'#474b4e',-24,2.18,-6,5.4,.08,{seg:20});for(const dx of[-1.8,1.8])B(b,KC.wh,-24+dx,2.24,-6,.9,.06,5);B(b,KC.wh,-24,2.24,-6,3.6,.06,.9);
