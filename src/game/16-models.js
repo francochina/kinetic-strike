@@ -167,10 +167,10 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
  case'truck':{/* supply hauler, rev B from Isaac's reference (armoured sci-fi dump hauler): low faceted cab with meshed wrap-around windows,
    engine block with fan housings, big angular bed whose headboard reaches over the cab and tapers to the back, 1 + 2 axles on huge tyres */
   const HY='#ad9536',HY2='#8f7a2a',TR='#3a3328',BK='#1c1e1f';
-  /* tyres: chunky flush tread, big team-colour hubs */for(const x of[11,-5.2,-13.2])for(const s of[-1,1]){const z=s*6.7,r=4.4,w=3.6;CY(b,RUB,x,r,z,r,w,{ax:'z',seg:16});
+  /* tyres: chunky flush tread, big team-colour hubs */for(const x of[11,-5.2,-14.6])for(const s of[-1,1]){const z=s*6.7,r=4.4,w=3.6;CY(b,RUB,x,r,z,r,w,{ax:'z',seg:16});
    for(let k=0;k<16;k++){const a=k*TAU/16;B(b,'#121314',x+Math.cos(a)*r*.975,r+Math.sin(a)*r*.975,z+s*w*(k%2?.2:-.2),r*.07,r*.24,w*.55,{rz:a})}
    CY(b,'#26292b',x,r,z+s*w*.5,r*.8,.2,{ax:'z',seg:14});CY(b,p.m,x,r,z+s*w*.53,r*.55,.3,{ax:'z',seg:12});CY(b,DK,x,r,z+s*w*.6,r*.18,.4,{ax:'z',seg:6});for(let k=0;k<6;k++){const a=k*PI/3;CY(b,DK,x+Math.cos(a)*r*.36,r+Math.sin(a)*r*.36,z+s*w*.6,.22,.3,{ax:'z',seg:5})}}
-  B(b,BK,-.5,4.8,0,31,1.6,6);for(const x of[11,-5.2,-13.2])CY(b,BK,x,4.4,0,.6,11,{ax:'z',seg:6});
+  B(b,BK,-1.2,4.8,0,32.4,1.6,6);for(const x of[11,-5.2,-14.6])CY(b,BK,x,4.4,0,.6,11,{ax:'z',seg:6});
   /* cab, rev C per Isaac's mark-up: tall flat roof; nose pointed at mid height with an armoured lower front sloping back; roof slopes down
      over the engine at the back; in plan a flat nose widening to the broadest point just behind it */
   LF(b,TR,[[17.6,-4.2],[17.6,4.2],[14.7,4.2],[14.7,-4.2]],1.6,[[20.6,-4.6],[20.6,4.6],[14.7,4.6],[14.7,-4.6]],7.2);
@@ -182,14 +182,24 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
   B(b,TR,18.4,1.6,0,1.2,1.4,8.6);for(const z of[-3,0,3])B(b,BK,19.05,1.6,z,.1,.9,2);CY(b,'#2a2d31',14,11.85,0,1.3,.7,{seg:10});B(b,KC.teal,14,12.3,0,1.2,.2,.4,{glow:1});
   /* engine block (under the sloping cab roof) with fan housings */B(b,HY2,7.2,6.3,0,4.8,3,9.2);for(const s of[-1,1]){CY(b,BK,7.2,6.3,s*4.62,1.3,.2,{ax:'z',seg:12});CY(b,HY,7.2,6.3,s*4.72,.95,.12,{ax:'z',seg:12});CY(b,DK,7.2,6.3,s*4.78,.28,.12,{ax:'z',seg:6})}
   /* side pods between the wheels (tanks / lockers), tapered */for(const s of[-1,1]){const zi=s*4.6,zo=s*6.5,R=(f,r)=>s>0?[[f,zi],[f,zo],[r,zo],[r,zi]]:[[f,zo],[f,zi],[r,zi],[r,zo]];LF(b,HY2,R(3.8,1),2.8,R(4.9,-.4),7);B(b,TR,2.2,5,s*6.55,4,.25,.1)}
-  /* bed: headboard over the cab, then stepping down and tapering to the back */const BS=[[10.2,11.2,14.2,4.8,5.2],[4.4,7.8,14.6,5.6,6.4],[1.4,7.6,13.2,5.6,6.4],[-6.5,8.1,12.1,5.5,6.3],[-10.7,8.4,13.5,5.3,6.1],[-17.4,8.6,12.5,5,5.8],[-19.6,12,12.25,4.9,5.7]];b.push(mkP(secG(BS),HY,0,0,0,1,1,1));/* open tub: dark inside showing within the rim */b.push(mkP(secG([[3.9,12,14.63,5.4,5.7],[1.4,12,13.23,5.4,5.7],[-6.5,11,12.13,5.3,5.6],[-10.7,11,13.53,5.1,5.4],[-17,11,12.6,4.8,5.1]]),'#3e3626',0,0,0,1,1,1));
+  /* bed: headboard over the cab, then stepping down and tapering to the back */const BS=[[10.2,11.2,14.2,4.8,5.2],[4.4,7.8,14.6,5.6,6.4],[1.4,7.6,13.2,5.6,6.4],[-6.5,8.1,12.1,5.5,6.3],[-10.7,8.4,13.5,5.3,6.1],[-17.4,8.6,12.5,5,5.8],[-19.6,12,12.25,4.9,5.7]];
+  /* rev D: a real open tub. Solid headboard (front) and tailgate block (rear), floor slab at y FL, side walls up to the rim */
+  const FL=10,WT=.6,lerpS=(P0,P1,x)=>{const t=(x-P0[0])/(P1[0]-P0[0]);return P0.map((v,i)=>v+(P1[i]-v)*t)},hwAt=(q,y)=>q[3]+(q[4]-q[3])*(y-q[1])/(q[2]-q[1]),
+   F0=lerpS(BS[1],BS[2],3.9),TS=[F0,BS[2],BS[3],BS[4],BS[5]];
+  b.push(mkP(secG([BS[0],BS[1],F0]),HY,0,0,0,1,1,1));b.push(mkP(secG([BS[5],BS[6]]),HY,0,0,0,1,1,1));
+  b.push(mkP(secG(TS.map(q=>[q[0],q[1],FL,q[3],hwAt(q,FL)])),HY,0,0,0,1,1,1));
+  b.push(mkP(secG(TS.map(q=>[q[0],FL,FL+.08,hwAt(q,FL)-WT,hwAt(q,FL)-WT])),'#454b50',0,0,0,1,1,1));
+  for(let i=0;i<TS.length-1;i++)for(const sd of[-1,1]){const P_=q=>[[q[0],FL,sd*hwAt(q,FL)],[q[0],q[2],sd*q[4]],[q[0],q[2],sd*(q[4]-WT)],[q[0],FL,sd*(hwAt(q,FL)-WT)]];
+   b.push(mkP(hexG([...P_(TS[i]),...P_(TS[i+1])]),HY,0,0,0,1,1,1));const A_=TS[i],B_=TS[i+1];B(b,HY2,(A_[0]+B_[0])/2,(A_[2]+B_[2])/2+.06,sd*((A_[4]+B_[4])/2-WT/2),Math.hypot(A_[0]-B_[0],A_[2]-B_[2]),.14,WT+.1,{rz:Math.atan2(A_[2]-B_[2],A_[0]-B_[0])})}
+  /* floor ribs */for(const x of[2.6,-1.9,-7.1,-12.2,-16.4])B(b,'#5d646a',x,FL+.15,0,.35,.2,9);
+
   /* trims and team stripe lying on the bed sides (main section x 1.4 -> -18.6: top 13.2 -> 10.8, bottom 7.6 -> 8.8, half-width 5.6/6.4 -> 5/5.8) */
   /* trims and team stripe lying on the bed sides, section by section */
   const BT=(f,i0,i1,col,h)=>{for(let i=i0;i<i1;i++){const P0=BS[i],P1=BS[i+1],at=q=>[q[1]+(q[2]-q[1])*f,q[3]+(q[4]-q[3])*f],A=at(P0),B2=at(P1),L=Math.hypot(P0[0]-P1[0],A[0]-B2[0]);
    for(const s_ of[-1,1])B(b,col,(P0[0]+P1[0])/2,(A[0]+B2[0])/2,s_*((A[1]+B2[1])/2+.06),L,h,.12,{rz:Math.atan2(A[0]-B2[0],P0[0]-P1[0]),ry:-s_*Math.atan2(A[1]-B2[1],P0[0]-P1[0])})}};
   BT(.86,2,5,TR,.3);BT(.2,2,5,TR,.25);BT(.5,2,4,p.m,.8);
   for(const x of[-8,-11])bdRod(b,BK,[x,5.4,0],[x-.6,8.6,0],.7);
-  cargo=[];for(const[x,z,s_,top]of[[-1.5,-2.6,3.6,12.9],[-1.5,2.6,3.6,12.9],[-6.5,-2.6,3.4,12.1],[-6.5,2.6,3.4,12.1],[-11.4,0,3.4,13.3]]){const c=[],y=top-1.2+s_/2;B(c,s_>3.5?KC.cr2:KC.cr,x,y,z,s_,s_,s_);B(c,'#5c3d08',x,y+s_*.5,z,s_+.2,.4,s_+.2);cargo.push(c)}break}
+  cargo=[];/* 6 crates, 2 rows x 3, shown one by one as the load grows */for(const[x,z,s_]of[[1,-2.4,3.4],[1,2.4,3.4],[-4.6,-2.4,3.4],[-4.6,2.4,3.4],[-10.2,-2.4,3.4],[-10.2,2.4,3.4]]){const c=[],y=10.08+s_/2;B(c,(x+z)%2?KC.cr2:KC.cr,x,y,z,s_,s_,s_);B(c,'#5c3d08',x,y+s_*.5,z,s_+.2,.4,s_+.2);cargo.push(c)}break}
  case'scout':wheels([6.4,0,-6.4],6,3.1);B(b,HV,0,6.5,0,19.5,4.2,10.4);B(b,HW,10,6.3,0,2.6,3.2,10.4,{rz:-.6});B(b,HW,0,8.8,0,18,.7,9.6);for(const s_ of[-1,1]){B(b,HW,0,6.1,s_*5.4,17.5,2.2,.5);B(b,KC.wh,11.2,6.9,s_*3.5,.4,1,1.4,{glow:1})}CY(b,KC.mt,5,12.4,3,.5,7.4,{seg:6});B(b,'#2a2d31',5,16.4,3,2.6,2,2.6);B(b,KC.teal,6.35,16.4,3,.3,1,1.6,{glow:1});CY(b,KC.mt,-7.6,12.6,-3.5,.25,8,{seg:4});B(b,KC.mt,-5.4,9.9,0,4.2,1.4,6.6);B(b,KC.red,-9.85,7.4,0,.3,1,3,{glow:1});tp=[-1.4,9.2,0];CY(u,KC.mt,0,.6,0,2.6,1.2,{seg:8});B(u,HV,0,2.7,0,4.8,2.8,4.4);B(u,'#2a2d31',.6,4.6,-2.6,2,1.5,1.3);B(u,KC.teal,1.65,4.6,-2.6,.2,.8,.8,{glow:1});CY(u,KC.gun,5.4,2.8,0,.55,8.5,{ax:'x',seg:6});CY(u,KC.gun,9.4,2.8,0,.8,1.3,{ax:'x',seg:6});B(u,KC.gun,1.8,2.6,0,3,1.4,1.4);B(u,'#c9a24a',-.4,2.1,2.5,2.4,1.3,.8);kit={camR:[],camT:[]};ICO(kit.camR,'#8f897d',0,6.5,0,11,8,9.5,{ry:.5});ICO(kit.camR,'#7e786d',-6,4,4.5,6.5,5,6,{ry:1.3});ICO(kit.camR,'#9a948a',5.5,3.5,-4.5,5,4,5);CY(kit.camT,'#4a3a28',0,4,0,1.5,8,{seg:5});CY(kit.camT,'#2f5a2a',0,15,0,10.5,18,{seg:7,top:0});CY(kit.camT,'#3b6c31',0,25,0,8,14,{seg:7,top:0});ICO(kit.camT,'#36622d',7,3.6,-3.5,5,4,5);ICO(kit.camT,'#2e5627',-6,3.2,4,4.2,3.4,4.2);B(b,p.m,-2,9.2,0,7,.2,6);break;
  case'ifv':trk(b,30,6.4,6.6,6,{sk:HV,sl:.84});B(b,HV,0,8.4,0,28.5,4.2,10.8);B(b,HV,-.6,11.4,0,28,3.4,15.4);B(b,HV,12.4,9.6,0,6.4,1.2,15,{rz:-.55});B(b,HW,14.4,7.2,0,2,3,10.4,{rz:.4});
   B(b,DK,-14.3,10.2,0,.5,6,8);B(b,HW,-14.5,13.2,0,.6,.4,15);B(b,p.m,-7.5,13.2,0,6.4,.2,6.4);for(const z of[-1,1]){B(b,p.m,-3,11.4,z*7.75,10,1,.15);B(b,KC.gl,-11,12,z*7.75,1.6,1,.2);B(b,'#e9edef',15.1,10,z*5.2,.3,.6,1,{glow:1});B(b,STL,7,13.2,z*6.4,8,.4,1.4)}

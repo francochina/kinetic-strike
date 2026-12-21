@@ -159,7 +159,7 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
    if(fight&&!mv&&ud.legs){for(let i=0;i<ud.legs.length;i++)ud.legs[i].rotation.z=i&1?-.34:.3;g.rotation.z-=.1}}
   else if(ud.kit&&ud.kit.camR){const cm=e.camo;for(const c of g.children)c.visible=c===ud.kit.camR?cm==='rock':c===ud.kit.camT?cm==='tree':!cm}
   else if(ud.kit){const c=e.cargoU||[];for(const k in ud.kit)ud.kit[k].visible=k==='crate'?(e.cargo>0&&(e.st!=='load'||e.cargo>=(e.d.carry||150)-1)):k==='pack'?!e.brg&&!e.bdep:c.some(p=>p.type===k||(k==='atgm'&&p.type==='fpv'))}
-  if(ud.cargoS&&e.bay){for(let i=0;i<ud.cargoS.length;i++){const b=e.bay[i],on=b.st==='rdy'||(b.st==='rel'&&b.land!==undefined);ud.cargoS[i].visible=on;if(on){const k=b.st==='rdy'?1:clamp((time-b.land-.5)/2.2,0,1);ud.cargoS[i].rotation.y=PI*(1-(k*k*(3-2*k)))}}}else if(ud.cargoS){const n=e.cargo>0?Math.min(5,Math.ceil(e.cargo/30-1e-6)):0;for(let i=0;i<5;i++)ud.cargoS[i].visible=i<n}
+  if(ud.cargoS&&e.bay){for(let i=0;i<ud.cargoS.length;i++){const b=e.bay[i],on=b.st==='rdy'||(b.st==='rel'&&b.land!==undefined);ud.cargoS[i].visible=on;if(on){const k=b.st==='rdy'?1:clamp((time-b.land-.5)/2.2,0,1);ud.cargoS[i].rotation.y=PI*(1-(k*k*(3-2*k)))}}}else if(ud.cargoS){const N=ud.cargoS.length,n=e.cargo>0?Math.min(N,Math.ceil(e.cargo*N/(e.d.carry||150)-1e-6)):0;for(let i=0;i<N;i++)ud.cargoS[i].visible=i<n}
   if(e.d.dozer){const dig=e.dz>0;ud.rk=(ud.rk||0)+((dig?1:0)-(ud.rk||0))*(dt>0?Math.min(1,dt*4):0);
    if(ud.rk>.01){// push forward slowly, back off quickly: the blade bites, then the dozer reverses for the next pass
     if(dig)ud.rph=(ud.rph||0)+dt/1.5;const ph=(ud.rph||0)%1,f=ph<.68?Math.sin(ph/.68*PI*.5):Math.cos((ph-.68)/.32*PI*.5),off=(f*7-3)*ud.rk,c=Math.cos(e.ang),sn=Math.sin(e.ang);

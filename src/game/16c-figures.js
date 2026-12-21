@@ -53,6 +53,12 @@ function figB(l,pm,x,z,P_,o){o=o||{};const[hx,hy]=P_.hip,ln=P_.lean,cs=Math.cos(
 function ghillie(l,x0,x1,y0,y1,z0,z1,n,seed){const C=['#4f5a2e','#6b6a3a','#5d4f33','#3f4a28','#7a7448','#55603a'];let h=seed||1;const r=()=>{h=(h*16807)%2147483647;return h/2147483647};
  for(let i=0;i<n;i++){const x=x0+(x1-x0)*r(),y=y0+(y1-y0)*r(),z=z0+(z1-z0)*r();B(l,C[Math.floor(r()*C.length)],x,y,z,.7+r()*1.5,.14+r()*.12,.28+r()*.35,{rx:(r()-.5)*2.4,ry:r()*PI,rz:(r()-.5)*1.6})}}
 /* a solid swept along x through rectangular-ish sections S=[[x, yBottom, yTop, halfWidthBottom, halfWidthTop],...] (front to back): for truck beds, hulls */
+/* hexG: convex 8-corner block (any order of two quads: c[0..3] one face, c[4..7] the opposite face, same winding) */
+function hexG(c){const P=[],m=[0,0,0];for(const q of c)for(let i=0;i<3;i++)m[i]+=q[i]/8;
+ const tri=(p,q,r)=>{const e1=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],e2=[r[0]-p[0],r[1]-p[1],r[2]-p[2]],n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],d=[(p[0]+q[0]+r[0])/3-m[0],(p[1]+q[1]+r[1])/3-m[1],(p[2]+q[2]+r[2])/3-m[2]];
+  (n[0]*d[0]+n[1]*d[1]+n[2]*d[2]<0)?P.push(...p,...r,...q):P.push(...p,...q,...r)},Q=(a,b,c_,d)=>{tri(c[a],c[b],c[c_]);tri(c[a],c[c_],c[d])};
+ Q(0,1,2,3);Q(4,5,6,7);for(let k=0;k<4;k++){const j=(k+1)%4;Q(k,j,4+j,4+k)}
+ const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.computeVertexNormals();return g}
 function secG(S){const P=[],cn=q=>[[q[0],q[1],-q[3]],[q[0],q[1],q[3]],[q[0],q[2],q[4]],[q[0],q[2],-q[4]]],cen=q=>[q[0],(q[1]+q[2])/2,0],
  tri=(p,q,r,c)=>{const e1=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],e2=[r[0]-p[0],r[1]-p[1],r[2]-p[2]],n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],m=[(p[0]+q[0]+r[0])/3-c[0],(p[1]+q[1]+r[1])/3-c[1],(p[2]+q[2]+r[2])/3-c[2]];
   (n[0]*m[0]+n[1]*m[1]+n[2]*m[2]<0)?P.push(...p,...r,...q):P.push(...p,...q,...r)};
