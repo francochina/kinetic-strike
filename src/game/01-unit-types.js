@@ -47,6 +47,7 @@ const D={
  cdr:{n:'Strike Drone',cost:150,bt:0,hp:80,spd:175,range:215,dmg:72,rof:1.1,wt:'missile',ag:1,aa:0,arm:'air',sight:7,r:8,air:1,pj:'missile',cdr:1,nosel:1},
  ss:{n:'Attack Submarine',cost:1200,bt:14,hp:560,spd:70,range:230,dmg:170,rof:3.6,wt:'torp',ag:1,aa:0,navOnly:1,arm:'ship',sight:8,r:26,nav:1,sub:1,pj:'torp'},
  f47:{n:'Stealth Fighter',cost:1800,bt:18,hp:380,spd:190,range:230,dmg:90,rof:1.2,wt:'aa',ag:0,aa:1,arm:'air',sight:11,r:15,air:1,pj:'aa',req:'tc'},
+ snpc:{n:'Sniper Team (camouflaged)',cost:0,bt:1,hp:70,spd:42,range:0,dmg:0,rof:1,arm:'inf',sight:9,r:8},
  snp:{n:'Sniper Team',cost:600,bt:8,hp:70,spd:42,range:340,dmg:90,rof:3,wt:'bullet',ag:1,aa:0,arm:'inf',sight:11,r:8},
  mor:{n:'Mortar Team',cost:500,bt:7,hp:80,spd:38,range:360,minR:90,dmg:45,rof:3.5,wt:'rocket',ag:1,aa:0,arm:'inf',sight:7,r:9,pj:'shell',splash:30},
  /* design-review only */f47g:{n:'Stealth Fighter (ground attack)',cost:0,bt:1,hp:380,spd:190,range:0,dmg:0,rof:1,arm:'air',sight:9,r:15,air:1},f47p:{n:'Stealth Fighter (parked)',cost:0,bt:1,hp:380,spd:190,range:0,dmg:0,rof:1,arm:'air',sight:9,r:15,air:1},zxup:{n:'X-BAT hover',cost:0,bt:1,hp:270,spd:118,range:0,dmg:0,rof:1,arm:'air',sight:9,r:13,air:1},

@@ -335,18 +335,17 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
   for(const s of[-1,1])B(b,J,-24,1.2,s*3,4,.35,5);CY(b,'#8d959b',-31,1.2,0,5.6,.1,{rz:PI/2,seg:20,blur:1});for(let k=0;k<4;k++)B(b,KC.tr,-31,1.2,0,.25,10.6,1,{rx:k*PI/4});CY(b,J2,-30,1.2,0,1,2.4,{ax:'x',seg:8,top:.4});
   B(b,J2,1,4.6,0,7,1.6,4.2);CY(b,STL,1,6.8,0,.8,4,{seg:8});for(const y of[6,8.6]){CY(b,'#8d959b',1,y,0,19,.1,{seg:28,blur:1});for(let k=0;k<4;k++)B(b,KC.tr,1,y,0,37,.25,1.4,{ry:k*PI/4+(y>7?.4:0)})}
   B(b,p.m,1,4.0,0,5,.1,2);B(b,'#20262b',-1,-.6,3.85,7,3.6,.2);break}
- case'snp':case'zpall':case'zpp':case'zpk':case'zpw':case'zpr':{/* infantry poses (design review figures) and the sniper team */
-  const U='#4d5442',V='#5a6048',Hc='#4b5240',Pn='#3b4134',Bt='#24271f';
-  const fig=(x,z,P_,o)=>figB(b,p.m,x,z,P_,o);
+ case'snp':case'snpc':case'zpall':case'zpp':case'zpk':case'zpw':case'zpr':{/* infantry poses (design review figures) and the sniper team */
+    const fig=(x,z,P_,o)=>figB(b,p.m,x,z,P_,o);
   /* poses: hip, torso lean, legs [knee x,y, foot x,y, spread, foot tilt], gun [x,y,pitch] */
   const WALK={hip:[0,4.7],lean:.08,legs:[[.9,2.45,1.25,.3],[-.45,2.4,-1.5,.45,0,.25]],gun:[.9,6.6,-.32]},
-   RUN={hip:[.2,4.45],lean:.34,legs:[[2.1,3.1,1.7,1.1,0,-.3],[-.5,2.25,-2.6,1.05,0,.7]],gun:[1.2,6.1,.62,0]},
-   KNEEL={hip:[-.4,3.2],lean:.12,legs:[[1.6,2.6,1.55,.3],[-.1,.75,-2.4,.45,0,1.3]],gun:[.85,5.8,0]},
-   PRONE={hip:[-1.6,1.05],lean:1.42,legs:[[-3.95,.75,-6.2,.55,.35,1.2],[-3.95,.75,-6.2,.55,.35,1.2]],gun:[1.6,1.75,.03],head:-.75,elb:[[1.4,.45],[2.6,.45]]};
+   RUN={hip:[.2,4.35],lean:.34,legs:[[2.1,3.0,1.7,1.0,0,-.3],[-.7,2.0,-2.3,.35,0,.55]],gun:[1.2,6.0,.62,0]},
+   KNEEL={hip:[-.4,3.2],lean:.12,legs:[[1.6,2.6,1.55,.3],[-.1,.75,-2.4,.45,0,1.3]],gun:[.45,6.55,.02],head:-.12,hd:[.22,3.72]},
+   PRONE={hip:[-1.6,1.05],lean:1.42,legs:[[-3.95,.75,-6.2,.55,.35,1.2],[-3.95,.75,-6.2,.55,.35,1.2]],gun:[1.6,1.75,.03],head:1.15,hd:[-.6,3.6],elb:[[1.4,.45],[2.6,.45]]};
   if(t==='zpall'){fig(-26,0,WALK);fig(-10,0,RUN);fig(5,0,KNEEL);fig(22,0,PRONE,{bip:0})}else if(t==='zpw')fig(0,0,WALK);else if(t==='zpr')fig(0,0,RUN);else if(t==='zpk')fig(0,0,KNEEL);else if(t==='zpp')fig(0,0,PRONE,{bip:0});
-  else{/* sniper (prone, long rifle with bipod, ghillie wrap) + spotter (kneeling, scope) */const GH_='#6d6a45';fig(2,-3,PRONE,{long:1,bip:1,V:GH_,H:'#5d5c3c'});
-   for(const[x,y,z,s_]of[[-2.6,1.7,-3,1.6],[-5,1.3,-3.6,1.3],[-.6,1.9,-2.4,1.2],[-7.2,.9,-2.6,1.1]])ICO(b,s_>1.4?'#5f6a3c':'#76733f',x,y,z,s_*1.3,s_*.55,s_*1.1,{ry:x});
-   fig(-4,4,KNEEL,{V:GH_});const q=[-4+.85+1.2,7.2,4.6];CY(b,'#1a1d1f',q[0],q[1],q[2],.42,2.2,{ax:'x',seg:8});CY(b,'#1a1d1f',q[0]-1.6,q[1]-1.6,q[2],.12,3.2,{seg:4})}
+  else{/* sniper (prone, Barrett .50 on its bipod) + spotter (kneeling, spotting scope); snpc = camouflage mode: ghillie suits */
+   fig(2,-3,PRONE,{long:1,bip:1});fig(-4,4,KNEEL);
+   if(t==='snpc'){ghillie(b,-5.4,3.4,.7,2.9,-4.7,-1.3,110,7);ghillie(b,2.6,5.2,1.4,2.4,-3.6,-1.9,18,11);ghillie(b,-5.6,-2.2,2.2,7.4,2.9,5.1,70,13);ghillie(b,-2.6,-.8,.4,3.4,3.2,5,18,17)}}
   break}
  case'mor':{/* mortar team: tube on a bipod and baseplate, a loader and an aimer kneeling, ammo crate */
   const KN=(hx,ln)=>({hip:[hx,3.2],lean:ln,legs:[[hx+2,2.6,hx+1.95,.3],[hx+.3,.75,hx-2,.45,0,1.3]],gun:[0,0,0]});

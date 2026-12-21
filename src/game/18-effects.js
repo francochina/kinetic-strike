@@ -140,7 +140,7 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
   /* height: aircraft at their altitude (carrier drones also bank), ships on the water (a sub runs submerged: only the sail
      breaks the surface), everything else on the ground under it */
   let y;if(e.d.air){y=altOf(e)+(e.cdA!==undefined?0:Math.sin(tt*2+e.id)*1.6);if(e.d.cdr){g.rotation.order='YXZ';g.rotation.x=clamp(e.bank||0,-.9,.9)}}
-  else if(e.d.nav)y=(e.d.sub?-9.5:0)+Math.sin(tt*1.5+e.id)*.6;else y=surfH(e);
+  else if(e.d.nav)y=(e.d.sub?-9.5:0)+Math.sin(tt*1.5+e.id)*.6;else{y=surfH(e);if(e.d.arm==='inf'){/* plant boots: sink infantry a touch, more on slopes (visual only) */const s_=Math.abs(GH(e.x+6,e.y)-GH(e.x-6,e.y))+Math.abs(GH(e.x,e.y+6)-GH(e.x,e.y-6));y-=.35+Math.min(1.6,s_*.18)}}
   const xp=e.xb&&time-e.xt<3?exitPose(e,y,tt):null;if(xp){g.position.set(xp.x,xp.y,xp.z);g.rotation.y=-xp.a}else{g.position.set(e.x,y,e.y);g.rotation.y=-e.ang}if(e.d.sub)subShade(e,g,fn);if(e.dpz!==undefined){g.rotation.order='YZX';g.rotation.z=e.dpz}
   if(!e.d.air&&!e.d.nav){let pt=0,rl=0;if(e.d.arm!=='inf'&&HMAX&&y-GH(e.x,e.y)<1){const c=Math.cos(e.ang),sn=Math.sin(e.ang),d=Math.max(9,e.r*.85),h0=GH(e.x,e.y),
      hs=(px,py)=>{const ti=tile(clamp(py,0,WORLD-1))*MW+tile(clamp(px,0,WORLD-1));return terr[ti]===9?h0:GH(px,py)};

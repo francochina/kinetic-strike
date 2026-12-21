@@ -27,17 +27,25 @@ function figB(l,pm,x,z,P_,o){o=o||{};const[hx,hy]=P_.hip,ln=P_.lean,cs=Math.cos(
  SGm(l,'#2a2e26',R3(0,-.15),R3(0,.55),1.05,.8,1.02,.78);SGm(l,U,R3(0,.4),R3(0,2.95),.92,.68,1.2,.9);SGm(l,V,R3(.05,.95),R3(.05,2.7),1.3,.98,1.36,1.06);SGm(l,pm,R3(.05,2.55),R3(.05,2.8),1.38,1.08,1.38,1.08);
  {const bp=R(-1.2,1.75);B(l,'#4a4f3c',bp[0],bp[1],z,.85,2.1,1.7,{rz:-ln})}
  SGm(l,KC.skin,R3(0,2.85),R3(0,3.35),.32,.32,.3,.3,6);
- const hl=P_.head||0,hc=R(.08+hl*.25,3.8+(hl?.05:0));ICO(l,KC.skin,hc[0],hc[1],z,.55,.62,.52);
+ const hl=P_.head||0,hc=P_.hd?R(...P_.hd):R(.08,3.8);ICO(l,KC.skin,hc[0],hc[1],z,.55,.62,.52);
  l.push(mkP(helmetG(hc[0]-.05,hc[1]+.12,z,.86,-ln+hl),H,0,0,0,1,1,1));l.push(mkP(helmetG(hc[0]-.05,hc[1]+.12,z,.86,-ln+hl,1),'#22251f',0,0,0,1,1,1));
  {const a=-ln+hl,m=[hc[0]-.05+Math.cos(a)*.86*.83-Math.sin(a)*.2,hc[1]+.12+Math.sin(a)*.86*.83+Math.cos(a)*.2];B(l,'#1d1f1c',m[0],m[1],z,.2,.32,.42,{rz:a-.5})}
  const shR=R3(0,2.55,1.25),shL=R3(0,2.55,-1.25);let grip,fore;
  if(o.nogun){grip=o.hands[0];fore=o.hands[1]}else{const G=P_.gun,c=Math.cos(G[2]),s2=Math.sin(G[2]),ox=x+G[0],oy=G[1],oz=z+(G[3]===undefined?.75:G[3]),Q=(gx,gy)=>[ox+gx*c-gy*s2,oy+gx*s2+gy*c,oz],
    GB=(gx,gy,sx,sy,sz,r,col)=>{const q=Q(gx,gy);B(l,col||KC.gun,q[0],q[1],q[2],sx,sy,sz,{rz:G[2]+(r||0)})};
-  if(o.long){GB(2.4,0,5.6,.6,.45);GB(-1,-.15,1.8,.85,.42);GB(7.3,.06,3.4,.22,.22);GB(2.2,.75,2.8,.55,.55,0,'#1a1d1f');GB(2.4,-.9,.5,1.1,.35,.3)}
+  if(o.long){/* Barrett .50 (M82/M107 style), 0.62 scale: long receiver, barrel jacket, continuous barrel, square double-port muzzle brake, big scope, box magazine */
+   const k=.62,K=(gx,gy,sx,sy,sz,r,col)=>GB(gx*k,gy*k,sx*k,sy*k,sz*k,r,col);
+   K(1.5,0,6.2,.75,.6);K(.7,-.6,2.6,.55,.5);K(1.7,-1.05,1.05,1,.45);K(.1,-1.05,.5,1.1,.42,.3);K(-2.6,-.1,2.6,.95,.5);K(-3.95,-.2,.35,1.35,.55);K(-3.4,-.85,.5,.7,.4,0,'#202326');
+   K(5.6,.05,2.2,.55,.55);for(let i=0;i<4;i++)K(4.9+i*.48,.05,.18,.58,.58,0,'#2b2f33');K(9.2,.05,5.4,.26,.26);
+   K(12.2,.05,1,.62,.72);K(12.05,.05,.16,.66,.76,0,'#2b2f33');K(12.45,.05,.16,.66,.76,0,'#2b2f33');
+   K(1.6,.95,3.6,.62,.62,0,'#1a1d1f');K(3.45,.95,.25,.78,.78,0,'#1a1d1f');K(-.25,.95,.22,.72,.72,0,'#1a1d1f');K(.6,.5,.35,.4,.3);K(2.5,.5,.35,.4,.3)}
   else{GB(1.6,0,3.6,.62,.48);GB(-.5,-.1,1.4,.75,.42);GB(4.2,.08,1.6,.22,.22);GB(1.5,.42,1,.3,.3);GB(1.9,-.7,.5,1,.4,.25)}
-  if(o.bip)for(const sd of[-1,1]){const q=Q(o.long?6.4:4.4,-.15);bdRod(l,KC.gun,q,[q[0]+.3,Math.max(.1,q[1]-1.4),q[2]+sd*.7],.18)}
-  grip=Q(.6,-.35);fore=Q(o.long?3.6:2.8,-.25);fore=[fore[0],fore[1],z+.45]}
+  if(o.bip)for(const sd of[-1,1]){const q=Q(o.long?4.4*.62:4.4,-.15);bdRod(l,KC.gun,q,[q[0]+.3,Math.max(.1,q[1]-1.4),q[2]+sd*.7],.18)}
+  grip=Q(o.long?.25:.6,-.35);fore=Q(o.long?2.6:2.8,-.25);fore=[fore[0],fore[1],z+.45]}
  const elR=P_.elb?[x+P_.elb[0][0],P_.elb[0][1],z+1.5]:[(shR[0]+grip[0])/2-.25,Math.min(shR[1],grip[1])-.55,(shR[2]+grip[2])/2+.45],
   elL=P_.elb?[x+P_.elb[1][0],P_.elb[1][1],z-.9]:[(shL[0]+fore[0])/2,Math.min(shL[1],fore[1])-.45,(shL[2]+fore[2])/2-.35];
  SGm(l,U,shR,elR,.46,.46,.36,.36,6);SGm(l,U,elR,grip,.36,.36,.28,.28,6);SGm(l,U,shL,elL,.46,.46,.36,.36,6);SGm(l,U,elL,fore,.36,.36,.28,.28,6);
  ICO(l,GL,grip[0],grip[1],grip[2],.32,.32,.32);ICO(l,GL,fore[0],fore[1],fore[2],.32,.32,.32)}
+/* ghillie suit (camouflage mode): shaggy tufts of burlap in mottled greens and browns over a figure's back, legs, head and rifle */
+function ghillie(l,x0,x1,y0,y1,z0,z1,n,seed){const C=['#4f5a2e','#6b6a3a','#5d4f33','#3f4a28','#7a7448','#55603a'];let h=seed||1;const r=()=>{h=(h*16807)%2147483647;return h/2147483647};
+ for(let i=0;i<n;i++){const x=x0+(x1-x0)*r(),y=y0+(y1-y0)*r(),z=z0+(z1-z0)*r();B(l,C[Math.floor(r()*C.length)],x,y,z,.7+r()*1.5,.14+r()*.12,.28+r()*.35,{rx:(r()-.5)*2.4,ry:r()*PI,rz:(r()-.5)*1.6})}}
