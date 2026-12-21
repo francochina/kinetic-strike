@@ -59,8 +59,9 @@ function updChunks(dt){if(!dt)return;const M=new T3.Matrix4(),Z=new T3.Matrix4()
 /* falling aircraft */
 const crashes=[],delayed=[];
 /* v9.4: a dying unit's own model is kept for its death: aircraft spin down to the ground, soldiers fall */
-const falls=[];let fallRoot=null;
-function keepModel(e){const g=e.m;if(!g||!g.parent||!g.visible||!entRoot.parent)return null;if(!fallRoot){fallRoot=new T3.Group();entRoot.parent.add(fallRoot)}g.parent.remove(g);live.delete(e.id);e.m=null;fallRoot.add(g);return g}
+const falls=[];
+function keepModel(e){const g=e.m;if(!g||g.parent!==entRoot||!g.visible)return null;live.delete(e.id);e.m=null;g.userData.fall=1;return g}/* stays in entRoot (drawn by the batch) until its fall ends */
+function fallsClear(){for(const f of falls)entRoot.remove(f.g);falls.length=0;for(const c of crashes)if(c.g)entRoot.remove(c.g)}
 function addCrash(e){const g=keepModel(e);crashes.push({x:e.x,y:e.y,h:altOf(e),vx:Math.cos(e.ang)*(e.d.spd||80)*.55,vy:Math.sin(e.ang)*(e.d.spd||80)*.55,vh:0,r:e.r,t:0,sp:0,g,a:e.ang,sd:Math.random()<.5?-1:1})}
 function later(t,fn){delayed.push({t,fn})}
 const DUSTY=[1,1,0,1,0,0,0,0,0,0];
@@ -75,9 +76,9 @@ function fxUpd(dt){if(!dt)return;
  for(let i=crashes.length-1;i>=0;i--){const c=crashes[i];c.t+=dt;c.vh-=260*dt;c.h+=c.vh*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.sp-=dt;
   if(c.sp<=0&&visAt(c.x,c.y)){c.sp=.035;psF.add(c.x,c.h,c.y,R1()*8,4,R1()*8,.25,c.r*.8,c.r*1.4,1,.55+Math.random()*.3,.15,.9);psS.add(c.x,c.h,c.y,R1()*6,6,R1()*6,1.4+Math.random()*.6,c.r*.6,c.r*2.2,.12,.11,.1,.55)}
   if(c.g){c.g.position.set(c.x,c.h,c.y);c.g.rotation.order='YXZ';c.g.rotation.y=-(c.a+c.sd*c.t*2.6);c.g.rotation.x=c.sd*c.t*4.2;c.g.rotation.z=-Math.min(.9,c.t*.7)}
-  if(c.h<=2){crashes.splice(i,1);if(c.g)c.g.parent.remove(c.g);fxBoom(c.x,c.y,c.r*1.5,false,2);sfx(onWater(c.x,c.y)?'SPLASH':'EXP-M',c.x,c.y)}}
+  if(c.h<=2){crashes.splice(i,1);if(c.g)entRoot.remove(c.g);fxBoom(c.x,c.y,c.r*1.5,false,2);sfx(onWater(c.x,c.y)?'SPLASH':'EXP-M',c.x,c.y)}}
  for(let i=falls.length-1;i>=0;i--){const f=falls[i];f.t+=dt;const g=f.g;if(!f.down){const k=Math.min(1,f.t/.55);g.rotation.order='YZX';g.rotation.z=k*k*1.45;g.position.y=f.y0+.6*Math.sin(k*PI)}
-  if(f.t>7)g.position.y=f.y0-(f.t-7)*2.2;if(f.t>9){g.parent.remove(g);falls.splice(i,1)}}
+  if(f.t>7)g.position.y=f.y0-(f.t-7)*2.2;if(f.t>9){entRoot.remove(g);falls.splice(i,1)}}
  wrecksUpd(dt);
  for(const R of RUB){if(R.t>R.l)continue;R.t+=dt;if(R.t>R.l){R.g.visible=false;continue}if(R.t>R.l-4)R.g.position.y=(R.by||0)-(R.t-(R.l-4))*5;
   if(R.t<16&&visAt(R.x,R.y)&&nearCam(R.x,R.y)){R.smk-=dt;if(R.smk<=0){R.smk=(.1+R.t*.025)/FXQ();const x=R.x+R1()*R.fw*.7,y=R.y+R1()*R.fh*.7;psS.add(x,4+R.by,y,R1()*5,12+Math.random()*10,R1()*5,2.6+Math.random()*1.4,8,30,.14,.13,.12,.55);if(R.t<7)psF.add(x,5+R.by,y,R1()*6,16,R1()*6,.4,10,3,1,.48+Math.random()*.3,.1,.9)}}}}
@@ -157,13 +158,16 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
    g.rotation.order='YZX';g.rotation.z=ud.pt;g.rotation.x=ud.rl}
   if(e.d.nav)g.rotation.x=Math.sin(tt*1.1+e.id)*.025;if(ud.tur)ud.tur.rotation.y=-(e.tang-e.ang);
   if(ud.tur&&ud.tp0){const r=ud.rec>0?(ud.rec=Math.max(0,ud.rec-dt*3.2)):0,q=r*r*3.4,a=ud.tur.rotation.y;ud.tur.position.set(ud.tp0[0]-Math.cos(a)*q,ud.tp0[1],ud.tp0[2]+Math.sin(a)*q);if(r>0&&!e.d.nav)g.rotation.z+=r*r*.05}
-  if(ud.kit&&ud.kit.w0){/* v9.4 soldiers: one pose kit shown: walk / run cycle while moving, ghillie when camouflaged, kneel or prone while
-     engaging (e.dn), else standing */const K=ud.kit,mv=!!(e.mv||e.path),run=mv&&!!e.run;if(mv)ud.lph=(ud.lph||0)+dt*(run?2.6:1.6)*(e.d.spd/42);
-   const f=Math.floor(ud.lph||0)&3,want=mv?K[(run?'r':'w')+f]:e.camo&&K.gh?K.gh:e.dn&&K.dn?K.dn:K.st;if(ud.pk!==want){if(ud.pk)ud.pk.visible=false;else for(const k in K)K[k].visible=false;want.visible=true;ud.pk=want}}
+  if(ud.kit&&ud.kit.wk){/* v9.4 soldiers: walking / running upper body with swinging legs; ghillie when camouflaged; kneel or prone while
+     engaging (e.dn); else standing */const K=ud.kit,mv=!!(e.mv||e.path),run=mv&&!!e.run,want=mv?(run?K.rn:K.wk):e.camo&&K.gh?K.gh:e.dn&&K.dn?K.dn:K.st;
+   if(ud.pk!==want){if(ud.pk)ud.pk.visible=false;else for(const k in K)K[k].visible=false;want.visible=true;ud.pk=want;if(ud.legs)for(const L of ud.legs)L.visible=mv}
+   if(mv&&ud.legs){ud.lph=(ud.lph||0)+dt*(run?10.5:7)*Math.min(1.4,e.d.spd/42);const ph=ud.lph,A=run?.78:.5,L=ud.legs;for(let i=0;i<L.length;i++)L[i].rotation.z=Math.sin(ph+(i&1?PI:0)+(i>>1)*1.9)*A;g.position.y+=Math.abs(Math.cos(ph))*(run?.7:.35)}}
+  else if(ud.legs&&e.d.arm==='inf'){/* cyborg: legs swing on their own groups */const mv=!!(e.mv||e.path),k=dt>0?Math.min(1,dt*9):0;ud.la=(ud.la||0)+((mv?.62:0)-(ud.la||0))*k;if(mv)ud.lph=(ud.lph||0)+dt*(7+e.d.spd*.09);const ph=ud.lph||0,L=ud.legs;
+   for(let i=0;i<L.length;i++)L[i].rotation.z=Math.sin(ph+(i&1?PI:0)+(i>>1)*1.9)*ud.la;g.position.y+=Math.abs(Math.cos(ph))*ud.la*.9;g.rotation.z-=.08*ud.la;g.rotation.x+=Math.sin(ph)*.035*ud.la}
   else if(ud.legs){const mv=!!e.mv,k=dt>0?Math.min(1,dt*8):0;ud.la=(ud.la||0)+((mv?.55:0)-(ud.la||0))*k;if(mv)ud.lph=(ud.lph||0)+dt*e.d.spd*.16;const ph=ud.lph||0;
    for(let i=0;i<4;i++)ud.legs[i].rotation.z=Math.sin(ph+(i===0||i===3?0:PI))*ud.la;g.position.y+=Math.abs(Math.sin(ph))*ud.la*1.1}
   if(ud.rot){if(e.type==='heli')ud.rot.rotation.y=tt*26;else if(e.type==='rdog'){const f=e.bl>0||(e.cd>0&&e.cd>e.d.rof-.7);ud.sv=(ud.sv||0)+((f?48:0)-(ud.sv||0))*Math.min(1,dt*6);ud.rot.rotation.x+=ud.sv*dt}else if(e.type==='lhd'){ud.rv=(ud.rv||0)+((e.ramp||0)-(ud.rv||0))*Math.min(1,dt*5);{/* open: the ramp's lip rests on the beach, sloping down or up to meet it */const k=SHIPK.lhd,c=Math.cos(e.ang),sn=Math.sin(e.ang),L=5.6*k,sx=e.x-c*33.1*k,sy=e.y-sn*33.1*k,gt=Math.max(.5,GH(clamp(sx-c*L*.9,0,WORLD),clamp(sy-sn*L*.9,0,WORLD))+.6),hp=g.position.y+2.1*k,ph=Math.asin(clamp((hp-gt)/L,-.85,.6));ud.rot.rotation.z=ud.rv*(PI/2+ph)}}else ud.rot.rotation.x=tt*40}
-  if(ud.kit&&ud.kit.w0){}
+  if(ud.kit&&ud.kit.wk){}
   else if(ud.kit&&ud.kit.podH){/* heavy lifter: hover pods / cruise pods, ramp, slung vehicle on cables */const K=ud.kit,v=e.cargoU&&e.cargoU.find(isVeh);ud.ct=clamp((ud.ct||0)+(e.mv?dt:-dt*2),0,1);K.podC.visible=ud.ct>=.99;K.podH.visible=!K.podC.visible;K.rampO.visible=!!e.ramp;K.rampC.visible=!e.ramp;K.sling.visible=!!v;
    if(v&&(!ud.slg||ud.slgT!==v.type)){if(ud.slg)g.remove(ud.slg);ud.slg=makeModel({type:v.type,team:v.team,b:false,d:v.d});ud.slg.scale.setScalar(1.2/1.15);ud.slg.position.set(-3,-27.3,0);g.add(ud.slg);ud.slgT=v.type}else if(!v&&ud.slg){g.remove(ud.slg);ud.slg=null;ud.slgT=null}}
   else if(ud.kit&&ud.kit.gear){ud.kit.pods.visible=e.lo==='ag';ud.kit.gear.visible=e.js==='park'||(e.cdA!==undefined&&e.js!=='fly')}
@@ -182,7 +186,7 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
    if(!e.d.sub){psS.add(e.x+c*k*.8,1.2,e.y+sn*k*.8,-sn*12,1,c*12,.9,5,15,.96,.98,1,.6);psS.add(e.x+c*k*.8,1.2,e.y+sn*k*.8,sn*12,1,-c*12,.9,5,15,.96,.98,1,.6);if(!e.d.amph)for(const sd of[-1,1])psS.add(e.x-c*k*.6-sn*sd*e.r*.28,1.2,e.y-sn*k*.6+c*sd*e.r*.28,-sn*sd*10-c*4,1,c*sd*10-sn*4,1.5,5,W_*.8,.95,.98,1,.5)}}}
   else if((e.path||e.mv)&&!e.d.air&&e.d.arm!=='inf'&&dt>0){e.dust=(e.dust||0)-dt;if(e.dust<=0){e.dust=.13+Math.random()*.1;psS.add(e.x-Math.cos(e.ang)*e.r+R1()*6,1.5+(e.gh||0),e.y-Math.sin(e.ang)*e.r+R1()*6,R1()*5,5+Math.random()*4,R1()*5,.7+Math.random()*.4,4,13,.72,.65,.5,.2)}}}
  for(const[id,g]of live)if(!byId.has(id)||g.userData.sf!==fn){entRoot.remove(g);live.delete(id)}
- {const C=entRoot.children;for(let i=C.length-1;i>=0;i--)if(C[i].userData.sf!==fn){const g=C[i];entRoot.remove(g);for(const[id,h]of live)if(h===g)live.delete(id)}}
+ {const C=entRoot.children;for(let i=C.length-1;i>=0;i--)if(C[i].userData.sf!==fn&&!C[i].userData.fall){const g=C[i];entRoot.remove(g);for(const[id,h]of live)if(h===g)live.delete(id)}}
  sitesTick(tt,dt,fn);lifeTick(fn);
  pjN.shell=pjN.missile=pjN.fpv=pjN.torp=0;
  for(const p of projs){if(!visAt(p.x,p.y))continue;const k=p.k==='shell'?'shell':p.k==='fpv'?'fpv':p.k==='torp'?'torp':'missile',m=pjGet(k);const ph_=pH(p);m.position.set(p.x,ph_,p.y);if(k==='torp'&&dt>0&&Math.random()<.6)psS.add(p.x-Math.cos(p.a)*6,1,p.y-Math.sin(p.a)*6,R1()*3,1.5,R1()*3,.9,2,7,.92,.97,1,.55);const s=p.k==='brk'?2.6:p.k==='rocket'?1.5:1;m.scale.set(s,s,s);

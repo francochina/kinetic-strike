@@ -22,7 +22,7 @@ function helmetG(cx,cy,cz,r,rot,inner){const nA=12,nE=3,ry=r*.9,k=inner?.9:1,co=
    o: U uniform, V vest, H helmet colour, long (rifle), bip (bipod), nogun + hands [[x,y,z],[x,y,z]] for crew holding something */
 function figB(l,pm,x,z,P_,o){o=o||{};const[hx,hy]=P_.hip,ln=P_.lean,cs=Math.cos(ln),sn=Math.sin(ln),R=(vx,vy)=>[x+hx+vx*cs+vy*sn,hy-vx*sn+vy*cs],R3=(vx,vy,vz)=>[...R(vx,vy),z+(vz||0)];
  const U=o.U||'#4d5442',V=o.V||'#5a6048',H=o.H||'#4b5240',PN=o.P||'#3b4134',BT='#131416',GL='#2a2c28';
- for(let i=0;i<2;i++){const sd=i?1:-1,Lg=P_.legs[i],sp=Lg[4]||0,hp=[x+hx,hy,z+sd*.6],kn=[x+Lg[0],Lg[1],z+sd*(.6+sp)],an=[x+Lg[2],Lg[3]+.15,z+sd*(.6+sp*1.6)];
+ if(!o.noLegs)for(let i=0;i<2;i++){const sd=i?1:-1,Lg=P_.legs[i],sp=Lg[4]||0,hp=[x+hx,hy,z+sd*.6],kn=[x+Lg[0],Lg[1],z+sd*(.6+sp)],an=[x+Lg[2],Lg[3]+.15,z+sd*(.6+sp*1.6)];
   {const d=[kn[0]-hp[0],kn[1]-hp[1],kn[2]-hp[2]],L=Math.hypot(...d),kx=[kn[0]+d[0]/L*.3,kn[1]+d[1]/L*.3,kn[2]+d[2]/L*.3];SGm(l,PN,hp,kx,.66,.72,.45,.49,6)}/* thigh runs a little past the knee */
   IC0(l,PN,kn[0],kn[1],kn[2],.47,.47,.5);SGm(l,PN,kn,an,.46,.52,.33,.36,6);
   const fa=Lg[5]||0,dx=Math.cos(fa),dy=Math.sin(fa),hl=[an[0]-dx*.35,an[1]-.1-dy*.35,an[2]],to=[an[0]+dx*1.45,an[1]-.1+dy*1.45,an[2]];
@@ -73,16 +73,15 @@ const figPt=(x,z,P,vx,vy,vz)=>{const[hx,hy]=P.hip,c=Math.cos(P.lean),s=Math.sin(
 const FP={ST:{hip:[0,4.95],lean:.04,legs:[[.12,2.62,0,.3,.12],[-.12,2.62,-.15,.3,.12]],gun:[.95,6.25,-.6]},
  KNEEL:{hip:[-.4,3.2],lean:.12,legs:[[1.6,2.6,1.55,.3],[-.1,.75,-2.3,1.24,0,-.75]],gun:[.45,6.55,.02],head:-.12,hd:[.22,3.72]},
  PRONE:{hip:[-1.6,1.05],lean:1.42,legs:[[-3.95,.75,-6.2,.55,.35,1.2],[-3.95,.75,-6.2,.55,.35,1.2]],gun:[1.6,1.75,.03],head:1.15,hd:[-.6,3.6],elb:[[1.4,.45],[2.6,.45]]}};
-function gaitP(k,run){const ph=k*PI/2,A=run?.62:.4,Lt=2.4,Ls=2.2,hx=run?.25:0,raw=[];let lo=0;
- for(let i=0;i<2;i++){const f=ph+i*PI,a=A*Math.sin(f),sw=Math.max(0,Math.cos(f)),kb=(run?.25:.1)+(run?.95:.55)*sw,kx=Math.sin(a)*Lt,ky=-Math.cos(a)*Lt,ax=kx+Math.sin(a-kb)*Ls,ay=ky-Math.cos(a-kb)*Ls;raw.push([kx,ky,ax,ay,sw]);lo=Math.min(lo,ay)}
- const hy=.3-lo+(run?.15*Math.abs(Math.cos(ph*2)):0);
- return{hip:[hx,hy],lean:run?.32:.08,legs:raw.map(q=>[hx+q[0],hy+q[1],hx+q[2],hy+q[3],0,q[4]*.3]),gun:run?[1.2,hy+1.65,.62,0]:[.9,hy+1.9,-.32]}}
-const GAIT={w:[0,1,2,3].map(k=>gaitP(k,0)),r:[0,1,2,3].map(k=>gaitP(k,1))};
+/* moving soldiers: an upper body pose (walk / run) plus two legs that swing from the hip (18-effects.js) */
+const FPW={hip:[0,4.85],lean:.08,legs:[],gun:[.9,6.75,-.32]},FPR={hip:[.1,4.85],lean:.3,legs:[],gun:[1.2,6.5,.62,0]};
+function legG(l,PN){const BT='#131416',kn=[.08,-2.35,0],an=[0,-4.4,0];SGm(l,PN,[0,0,0],[.09,-2.65,0],.66,.72,.45,.49,6);IC0(l,PN,kn[0],kn[1],0,.47,.47,.5);SGm(l,PN,kn,an,.46,.52,.33,.36,6);
+ SGm(l,BT,[0,-4.55,0],[.06,-3.65,0],.4,.42,.38,.4,6);SGm(l,BT,[-.35,-4.6,0],[1.45,-4.6,0],.44,.34,.38,.24,6)}
 /* men: [{x,z,o (figB options), st, dn (poses; null = not shown), ex(l,x,z,P,mode) extras}]; returns the kit object */
-function squadKits(pm,men,cfg){cfg=cfg||{};const K={st:[]};const put=(l,m,P,mode)=>{if(!P)return;figB(l,pm,m.x,m.z,P,Object.assign({},m.o,mode!=='st'&&mode!=='dn'&&mode!=='gh'&&m.mo?m.mo:{},cfg.perPose?cfg.perPose(m,P):null));if(m.ex)m.ex(l,m.x,m.z,P,mode)};
+function squadKits(pm,men,cfg){cfg=cfg||{};const K={st:[]};const put=(l,m,P,mode)=>{if(!P)return;figB(l,pm,m.x,m.z,P,Object.assign({},m.o,mode!=='st'&&mode!=='dn'&&mode!=='gh'&&m.mo?m.mo:{},cfg.perPose?cfg.perPose(m,P):null,mode==='w'||mode==='r'?{noLegs:1}:null));if(m.ex)m.ex(l,m.x,m.z,P,mode)};
  if(ICN){const m=men[0],m0=Object.assign({},m,{x:0,z:0});put(K.st,m0,m.st===undefined?FP.ST:(m.st||m.dn),'st');return K}
  men.forEach(m=>put(K.st,m,m.st===undefined?FP.ST:m.st,'st'));
  if(men.some(m=>m.dn)){K.dn=[];men.forEach(m=>put(K.dn,m,m.dn||(m.st===undefined?FP.ST:m.st),'dn'))}
- for(let k=0;k<4;k++){K['w'+k]=[];K['r'+k]=[];men.forEach((m,i)=>{put(K['w'+k],m,GAIT.w[(k+i)%4],'w');put(K['r'+k],m,GAIT.r[(k+i*3)%4],'r')})}
+ K.wk=[];K.rn=[];K.legs=[];K.lp=[];men.forEach(m=>{put(K.wk,m,FPW,'w');put(K.rn,m,FPR,'r');for(const sd of[-1,1]){const L=[];legG(L,(m.o&&m.o.P)||'#3b4134');K.legs.push(L);K.lp.push([m.x+FPW.hip[0],FPW.hip[1],m.z+sd*.6])}});
  if(cfg.gh){K.gh=[];men.forEach(m=>put(K.gh,m,m.dn||m.st,'gh'));cfg.gh(K.gh)}
  return K}

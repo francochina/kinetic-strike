@@ -80,7 +80,7 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
  const tracks=(len,zh,h)=>trk(b,len,zh,h,len>29?7:6,{sk:HV});
  const wheels=(xs,zh,r)=>whl(b,xs,zh,r);
  // soldiers: drawn by squadKits (16c-figures.js) as one kit per pose; 18-effects.js shows the right one
- const SQ=(men,cfg)=>{const K=squadKits(p.m,men,cfg);if(ICN){b.push(...K.st);return}kit=K};
+ const SQ=(men,cfg)=>{const K=squadKits(p.m,men,cfg);if(ICN){b.push(...K.st);return}legs=K.legs;lp=K.lp;delete K.legs;delete K.lp;kit=K};
  if(d.b&&d.gar){B(b,KC.mt,d.w*TS*.3,30,d.h*TS*.3,.7,60,.7);B(b,p.m,d.w*TS*.3+3.6,56,d.h*TS*.3,6.4,4,.3);B(b,p.l,d.w*TS*.3+3.6,56,d.h*TS*.3+.2,2,1.4,.2,{glow:1});return{body:b,tur:null,tp}}
  if(d.b){const w=d.w*TS,dp=d.h*TS,wl=KC.wall;
   B(b,KC.cn2,0,.5,0,w-2,1,dp-2);B(b,KC.cn,0,1.1,0,w-6,1.2,dp-6);
@@ -172,7 +172,7 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
   for(const sd of[-1,1])bdRod(l,'#2c312a',[bx+Math.sin(a)*5.4,by+Math.cos(a)*5.4,0],[bx+5.6,.2,sd*2.4],.3);B(l,'#2c312a',bx+Math.sin(a)*5.4,by+Math.cos(a)*5.4+.4,1,1,.8,1.8);B(l,'#1d2a33',bx+Math.sin(a)*5,by+Math.cos(a)*5+.9,1.6,.8,.7,.7);
   /* aimer at the sight, loader holding a shell at the muzzle */figB(l,p.m,3.2,-3.4,KN(-1,.35),{nogun:1,hands:[[bx+1.4,4.4,-1.1],[bx+1.8,4.9,-1.9]]});figB(l,p.m,7.4,3.4,KN(-1,.2),{nogun:1,hands:[[tx-1.2,ty-.6,.9],[tx-.6,ty+.4,.9]]});CY(l,'#b8a24a',tx-.9,ty+.1,.9,.42,1.6,{seg:6,rz:-.6});
   B(l,'#4a5236',-6,1.1,0,4.2,2.2,2.6);B(l,'#373e2a',-6,2.3,0,4.3,.25,2.7);for(const z of[-.6,.6])CY(l,'#b8a24a',-6.9,2.9,z,.42,1.4,{seg:6,rz:.3});};
-  const st=[];dep(st);if(ICN){b.push(...st);break}const K=squadKits(p.m,[{x:3.2,z:-3.4,st:null},{x:7.4,z:3.4,st:null,ex:(l,x,z,P,m)=>{const c=figPt(x,z,P,-1.5,1.9);CY(l,'#3a4034',c[0],c[1],z,.62,7,{seg:8,rz:-P.lean-.3})}}]);K.st=st;kit=K;break}
+  const st=[];dep(st);if(ICN){b.push(...st);break}const K=squadKits(p.m,[{x:3.2,z:-3.4,st:null},{x:7.4,z:3.4,st:null,ex:(l,x,z,P,m)=>{const c=figPt(x,z,P,-1.5,1.9);CY(l,'#3a4034',c[0],c[1],z,.62,7,{seg:8,rz:-P.lean-.3})}}]);K.st=st;legs=K.legs;lp=K.lp;delete K.legs;delete K.lp;kit=K;break}
  
  
  
@@ -393,14 +393,14 @@ function modelGeo(type,tm){const k=type+tm+(ICN?'i':'');if(geoCache[k])return ge
 function tipOf(gg,yf){const P=gg&&gg.lit&&gg.lit.attributes.position;if(!P)return null;let y0=1e9,y1=-1e9;for(let i=0;i<P.count;i++){const y=P.getY(i);if(y<y0)y0=y;if(y>y1)y1=y}
  const ym=y0+(y1-y0)*yf;let mx=-1e9;for(let i=0;i<P.count;i++)if(P.getY(i)>=ym&&P.getX(i)>mx)mx=P.getX(i);let sy=0,sz=0,n=0;for(let i=0;i<P.count;i++)if(P.getY(i)>=ym&&P.getX(i)>mx-1.4){sy+=P.getY(i);sz+=P.getZ(i);n++}
  return n?[mx+.6,sy/n,sz/n,y1]:null}
-function muzOf(G,type){const d=D[type]||{};const t=G.tur?tipOf(G.tur,0):null,b=G.kit&&G.kit.w0?tipOf(G.kit.dn||G.kit.st,type==='mor'?.4:0):tipOf(G.body,d.arm==='inf'?.35:.3);let dk=null;
+function muzOf(G,type){const d=D[type]||{};const t=G.tur?tipOf(G.tur,0):null,b=G.kit&&G.kit.wk?tipOf(G.kit.dn||G.kit.st,type==='mor'?.4:0):tipOf(G.body,d.arm==='inf'?.35:.3);let dk=null;
  if(d.nav&&b){const P=G.body.lit.attributes.position;let x0=1e9,x1=-1e9;for(let i=0;i<P.count;i++){const x=P.getX(i);if(x<x0)x0=x;if(x>x1)x1=x}dk=[x0+(x1-x0)*.62,b[3]*.62,0]}
  return{t:!!t,p:t||b,dk}}
 function addMeshes(par,g,sh,rc){let m=null;if(g.lit){m=new T3.Mesh(g.lit,rc?MAT_RS:MAT);m.castShadow=sh;m.receiveShadow=!!rc;par.add(m)}if(g.glow)par.add(new T3.Mesh(g.glow,MATG));if(g.blur){const q=new T3.Mesh(g.blur,MATB);q.renderOrder=2;par.add(q)}return m}
 function makeModel(e){const g=modelGeo(e.type,e.team>=0&&teams&&teams[e.team]?teams[e.team].col:0),o=new T3.Group();addMeshes(o,g.body,true,e.b);
  if(g.tur){const t=new T3.Group();t.position.set(g.tp[0],g.tp[1],g.tp[2]);addMeshes(t,g.tur,true,false);o.add(t);o.userData.tur=t;o.userData.tp0=[g.tp[0],g.tp[1],g.tp[2]]}o.userData.muz=g.muz;
  if(g.rot){const t=new T3.Group();t.position.set(g.rp[0],g.rp[1],g.rp[2]);addMeshes(t,g.rot,e.type==='rdog',false);(e.type==='rdog'&&o.userData.tur?o.userData.tur:o).add(t);o.userData.rot=t}
- if(g.legs)o.userData.legs=g.legs.map((L,i)=>{const t=new T3.Group();t.position.set(g.lp[i][0],g.lp[i][1],g.lp[i][2]);addMeshes(t,L,true,false);o.add(t);return t});
+ if(g.legs)o.userData.legs=g.legs.map((L,i)=>{const t=new T3.Group();t.position.set(g.lp[i][0],g.lp[i][1],g.lp[i][2]);addMeshes(t,L,true,false);t.visible=!(g.kit&&g.kit.wk);o.add(t);return t});
  if(g.kit){o.userData.kit={};for(const k in g.kit){const t=new T3.Group();addMeshes(t,g.kit[k],true,false);t.visible=k==='st';o.add(t);o.userData.kit[k]=t}}
  if(g.cargo)o.userData.cargoS=g.cargo.map((c,i)=>{const t=new T3.Group();addMeshes(t,c,true,false);t.visible=false;if(g.cargoP)t.position.set(...g.cargoP[i]);o.add(t);return t});if(!e.b){const d=D[e.type],k=e.type==='cdr'?.7:d.arm==='inf'?1.15:d.air?1.15:d.nav?(SHIPK[e.type]||1.9):1.2;o.scale.set(k,k,k)}return o}
 let pileGeo=null;
