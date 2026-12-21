@@ -52,3 +52,10 @@ function figB(l,pm,x,z,P_,o){o=o||{};const[hx,hy]=P_.hip,ln=P_.lean,cs=Math.cos(
 /* ghillie suit (camouflage mode): shaggy tufts of burlap in mottled greens and browns over a figure's back, legs, head and rifle */
 function ghillie(l,x0,x1,y0,y1,z0,z1,n,seed){const C=['#4f5a2e','#6b6a3a','#5d4f33','#3f4a28','#7a7448','#55603a'];let h=seed||1;const r=()=>{h=(h*16807)%2147483647;return h/2147483647};
  for(let i=0;i<n;i++){const x=x0+(x1-x0)*r(),y=y0+(y1-y0)*r(),z=z0+(z1-z0)*r();B(l,C[Math.floor(r()*C.length)],x,y,z,.7+r()*1.5,.14+r()*.12,.28+r()*.35,{rx:(r()-.5)*2.4,ry:r()*PI,rz:(r()-.5)*1.6})}}
+/* a solid swept along x through rectangular-ish sections S=[[x, yBottom, yTop, halfWidthBottom, halfWidthTop],...] (front to back): for truck beds, hulls */
+function secG(S){const P=[],cn=q=>[[q[0],q[1],-q[3]],[q[0],q[1],q[3]],[q[0],q[2],q[4]],[q[0],q[2],-q[4]]],cen=q=>[q[0],(q[1]+q[2])/2,0],
+ tri=(p,q,r,c)=>{const e1=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],e2=[r[0]-p[0],r[1]-p[1],r[2]-p[2]],n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],m=[(p[0]+q[0]+r[0])/3-c[0],(p[1]+q[1]+r[1])/3-c[1],(p[2]+q[2]+r[2])/3-c[2]];
+  (n[0]*m[0]+n[1]*m[1]+n[2]*m[2]<0)?P.push(...p,...r,...q):P.push(...p,...q,...r)};
+ for(let i=0;i<S.length-1;i++){const A=cn(S[i]),B_=cn(S[i+1]),c0=cen(S[i]),c1=cen(S[i+1]),c=[(c0[0]+c1[0])/2,(c0[1]+c1[1])/2,0];for(let k=0;k<4;k++){const j=(k+1)%4;tri(A[k],A[j],B_[j],c);tri(A[k],B_[j],B_[k],c)}}
+ for(const[q,dx]of[[S[0],1],[S[S.length-1],-1]]){const C=cn(q),c=[q[0]-dx,(q[1]+q[2])/2,0];tri(C[0],C[1],C[2],c);tri(C[0],C[2],C[3],c)}
+ const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(P),3));g.computeVertexNormals();return g}
