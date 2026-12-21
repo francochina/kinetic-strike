@@ -1,4 +1,6 @@
 /* ---------- soldier figures (v9.4): tapered limbs and torso, army boots, modern helmet ---------- */
+/* kept light for phones: 6-sided limbs, 20-triangle joints, 12x3 helmet (about 2x the old soldier, not 5x) */
+const ICO0G=new T3.IcosahedronGeometry(1,0),IC0=(l,c,x,y,z,sx,sy,sz)=>l.push(mkP(ICO0G,c,x,y,z,sx,sy,sz));
 /* a tapered, octagonal limb segment from point a to point b; w = half-width sideways (z), d = half-depth, at each end */
 function segG(a,b,w0,d0,w1,d1,n){n=n||8;const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],L=Math.hypot(...u)||1;u[0]/=L;u[1]/=L;u[2]/=L;
  let s=[-u[2]*u[0],-u[2]*u[1],1-u[2]*u[2]];if(Math.hypot(...s)<.2)s=[1-u[0]*u[0],-u[0]*u[1],-u[0]*u[2]];const sl=Math.hypot(...s);s=s.map(v=>v/sl);
@@ -10,7 +12,7 @@ function segG(a,b,w0,d0,w1,d1,n){n=n||8;const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],
  const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(P),3));g.computeVertexNormals();return g}
 const SGm=(l,c,a,b,w0,d0,w1,d1,n)=>l.push(mkP(segG(a,b,w0,d0,w1,d1,n),c,0,0,0,1,1,1));
 /* modern combat helmet: round shell, brow cut above the eyes, sides cut high over the ears, longer at the back; inner shell dark */
-function helmetG(cx,cy,cz,r,rot,inner){const nA=18,nE=4,ry=r*.9,k=inner?.9:1,co=Math.cos(rot),si=Math.sin(rot),P=[],
+function helmetG(cx,cy,cz,r,rot,inner){const nA=12,nE=3,ry=r*.9,k=inner?.9:1,co=Math.cos(rot),si=Math.sin(rot),P=[],
  el=ph=>{const sd=Math.sin(ph)**2,fr=Math.max(0,Math.cos(ph));return -.32+.62*sd+.28*fr*fr},
  pt=(ph,e)=>{const x=Math.cos(e)*Math.cos(ph)*r*k,y=Math.sin(e)*ry*k,z=Math.cos(e)*Math.sin(ph)*r*k;return[cx+x*co-y*si,cy+x*si+y*co,cz+z]};
  for(let i=0;i<nA;i++){const p0=i/nA*TAU,p1=(i+1)/nA*TAU,e0=el(p0),e1=el(p1);for(let j=0;j<nE;j++){const t0=j/nE,t1=(j+1)/nE,
@@ -21,14 +23,14 @@ function helmetG(cx,cy,cz,r,rot,inner){const nA=18,nE=4,ry=r*.9,k=inner?.9:1,co=
 function figB(l,pm,x,z,P_,o){o=o||{};const[hx,hy]=P_.hip,ln=P_.lean,cs=Math.cos(ln),sn=Math.sin(ln),R=(vx,vy)=>[x+hx+vx*cs+vy*sn,hy-vx*sn+vy*cs],R3=(vx,vy,vz)=>[...R(vx,vy),z+(vz||0)];
  const U=o.U||'#4d5442',V=o.V||'#5a6048',H=o.H||'#4b5240',PN=o.P||'#3b4134',BT='#131416',GL='#2a2c28';
  for(let i=0;i<2;i++){const sd=i?1:-1,Lg=P_.legs[i],sp=Lg[4]||0,hp=[x+hx,hy,z+sd*.6],kn=[x+Lg[0],Lg[1],z+sd*(.6+sp)],an=[x+Lg[2],Lg[3]+.15,z+sd*(.6+sp*1.6)];
-  {const d=[kn[0]-hp[0],kn[1]-hp[1],kn[2]-hp[2]],L=Math.hypot(...d),kx=[kn[0]+d[0]/L*.3,kn[1]+d[1]/L*.3,kn[2]+d[2]/L*.3];SGm(l,PN,hp,kx,.66,.72,.45,.49)}/* thigh runs a little past the knee */
-  ICO(l,PN,kn[0],kn[1],kn[2],.47,.47,.5);SGm(l,PN,kn,an,.46,.52,.33,.36);
+  {const d=[kn[0]-hp[0],kn[1]-hp[1],kn[2]-hp[2]],L=Math.hypot(...d),kx=[kn[0]+d[0]/L*.3,kn[1]+d[1]/L*.3,kn[2]+d[2]/L*.3];SGm(l,PN,hp,kx,.66,.72,.45,.49,6)}/* thigh runs a little past the knee */
+  IC0(l,PN,kn[0],kn[1],kn[2],.47,.47,.5);SGm(l,PN,kn,an,.46,.52,.33,.36,6);
   const fa=Lg[5]||0,dx=Math.cos(fa),dy=Math.sin(fa),hl=[an[0]-dx*.35,an[1]-.1-dy*.35,an[2]],to=[an[0]+dx*1.45,an[1]-.1+dy*1.45,an[2]];
-  {const d=[kn[0]-an[0],kn[1]-an[1],kn[2]-an[2]],L=Math.hypot(...d);SGm(l,BT,[an[0]-d[0]/L*.15,an[1]-d[1]/L*.15,an[2]],[an[0]+d[0]/L*.75,an[1]+d[1]/L*.75,an[2]],.4,.42,.38,.4)}/* boot shaft follows the shin */SGm(l,BT,hl,to,.44,.34,.38,.24)}
- SGm(l,'#2a2e26',R3(0,-.15),R3(0,.55),1.05,.8,1.02,.78);SGm(l,U,R3(0,.4),R3(0,2.95),.92,.68,1.2,.9);SGm(l,V,R3(.05,.95),R3(.05,2.7),1.3,.98,1.36,1.06);SGm(l,pm,R3(.05,2.55),R3(.05,2.8),1.38,1.08,1.38,1.08);
+  {const d=[kn[0]-an[0],kn[1]-an[1],kn[2]-an[2]],L=Math.hypot(...d);SGm(l,BT,[an[0]-d[0]/L*.15,an[1]-d[1]/L*.15,an[2]],[an[0]+d[0]/L*.75,an[1]+d[1]/L*.75,an[2]],.4,.42,.38,.4,6)}/* boot shaft follows the shin */SGm(l,BT,hl,to,.44,.34,.38,.24,6)}
+ SGm(l,'#2a2e26',R3(0,-.15),R3(0,.55),1.05,.8,1.02,.78,6);SGm(l,U,R3(0,.4),R3(0,2.95),.92,.68,1.2,.9);SGm(l,V,R3(.05,.95),R3(.05,2.7),1.3,.98,1.36,1.06);SGm(l,pm,R3(.05,2.55),R3(.05,2.8),1.38,1.08,1.38,1.08);
  {const bp=R(-1.2,1.75);B(l,'#4a4f3c',bp[0],bp[1],z,.85,2.1,1.7,{rz:-ln})}
  SGm(l,KC.skin,R3(0,2.85),R3(0,3.35),.32,.32,.3,.3,6);
- const hl=P_.head||0,hc=P_.hd?R(...P_.hd):R(.08,3.8);ICO(l,KC.skin,hc[0],hc[1],z,.55,.62,.52);
+ const hl=P_.head||0,hc=P_.hd?R(...P_.hd):R(.08,3.8);IC0(l,KC.skin,hc[0],hc[1],z,.55,.62,.52);
  l.push(mkP(helmetG(hc[0]-.05,hc[1]+.12,z,.86,-ln+hl),H,0,0,0,1,1,1));l.push(mkP(helmetG(hc[0]-.05,hc[1]+.12,z,.86,-ln+hl,1),'#22251f',0,0,0,1,1,1));
  {const a=-ln+hl,m=[hc[0]-.05+Math.cos(a)*.86*.83-Math.sin(a)*.2,hc[1]+.12+Math.sin(a)*.86*.83+Math.cos(a)*.2];B(l,'#1d1f1c',m[0],m[1],z,.2,.32,.42,{rz:a-.5})}
  const shR=R3(0,2.55,1.25),shL=R3(0,2.55,-1.25);let grip,fore;
@@ -45,8 +47,8 @@ function figB(l,pm,x,z,P_,o){o=o||{};const[hx,hy]=P_.hip,ln=P_.lean,cs=Math.cos(
   grip=Q(o.long?.25:.6,-.35);fore=Q(o.long?2.6:2.8,-.25);fore=[fore[0],fore[1],z+.45]}
  const elR=P_.elb?[x+P_.elb[0][0],P_.elb[0][1],z+1.5]:[(shR[0]+grip[0])/2-.25,Math.min(shR[1],grip[1])-.55,(shR[2]+grip[2])/2+.45],
   elL=P_.elb?[x+P_.elb[1][0],P_.elb[1][1],z-.9]:[(shL[0]+fore[0])/2,Math.min(shL[1],fore[1])-.45,(shL[2]+fore[2])/2-.35];
- SGm(l,U,shR,elR,.46,.46,.36,.36,6);SGm(l,U,elR,grip,.36,.36,.28,.28,6);SGm(l,U,shL,elL,.46,.46,.36,.36,6);SGm(l,U,elL,fore,.36,.36,.28,.28,6);ICO(l,U,elR[0],elR[1],elR[2],.37,.37,.37);ICO(l,U,elL[0],elL[1],elL[2],.37,.37,.37);ICO(l,U,shR[0],shR[1],shR[2],.48,.48,.48);ICO(l,U,shL[0],shL[1],shL[2],.48,.48,.48);
- ICO(l,GL,grip[0],grip[1],grip[2],.32,.32,.32);ICO(l,GL,fore[0],fore[1],fore[2],.32,.32,.32)}
+ SGm(l,U,shR,elR,.46,.46,.36,.36,6);SGm(l,U,elR,grip,.36,.36,.28,.28,6);SGm(l,U,shL,elL,.46,.46,.36,.36,6);SGm(l,U,elL,fore,.36,.36,.28,.28,6);IC0(l,U,elR[0],elR[1],elR[2],.37,.37,.37);IC0(l,U,elL[0],elL[1],elL[2],.37,.37,.37);IC0(l,U,shR[0],shR[1],shR[2],.48,.48,.48);IC0(l,U,shL[0],shL[1],shL[2],.48,.48,.48);
+ IC0(l,GL,grip[0],grip[1],grip[2],.32,.32,.32);IC0(l,GL,fore[0],fore[1],fore[2],.32,.32,.32)}
 /* ghillie suit (camouflage mode): shaggy tufts of burlap in mottled greens and browns over a figure's back, legs, head and rifle */
 function ghillie(l,x0,x1,y0,y1,z0,z1,n,seed){const C=['#4f5a2e','#6b6a3a','#5d4f33','#3f4a28','#7a7448','#55603a'];let h=seed||1;const r=()=>{h=(h*16807)%2147483647;return h/2147483647};
  for(let i=0;i<n;i++){const x=x0+(x1-x0)*r(),y=y0+(y1-y0)*r(),z=z0+(z1-z0)*r();B(l,C[Math.floor(r()*C.length)],x,y,z,.7+r()*1.5,.14+r()*.12,.28+r()*.35,{rx:(r()-.5)*2.4,ry:r()*PI,rz:(r()-.5)*1.6})}}

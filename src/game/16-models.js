@@ -345,7 +345,7 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
   if(t==='zpall'){fig(-26,0,WALK);fig(-10,0,RUN);fig(5,0,KNEEL);fig(22,0,PRONE,{bip:0})}else if(t==='zpw')fig(0,0,WALK);else if(t==='zpr')fig(0,0,RUN);else if(t==='zpk')fig(0,0,KNEEL);else if(t==='zpp')fig(0,0,PRONE,{bip:0});
   else{/* sniper (prone, Barrett .50 on its bipod) + spotter (kneeling, spotting scope); snpc = camouflage mode: ghillie suits */
    fig(2,-3,PRONE,{long:1,bip:1});fig(-4,4,KNEEL);
-   if(t==='snpc'){ghillie(b,-5.4,3.4,.7,2.9,-4.7,-1.3,110,7);ghillie(b,2.6,5.2,1.4,2.4,-3.6,-1.9,18,11);ghillie(b,-5.6,-2.2,2.2,7.4,2.9,5.1,70,13);ghillie(b,-2.6,-.8,.4,3.4,3.2,5,18,17)}}
+   if(t==='snpc'){ghillie(b,-5.4,3.4,.7,2.9,-4.7,-1.3,60,7);ghillie(b,2.6,5.2,1.4,2.4,-3.6,-1.9,10,11);ghillie(b,-5.6,-2.2,2.2,7.4,2.9,5.1,40,13);ghillie(b,-2.6,-.8,.4,3.4,3.2,5,10,17)}}
   break}
  case'mor':{/* mortar team: tube on a bipod and baseplate, a loader and an aimer kneeling, ammo crate */
   const KN=(hx,ln)=>({hip:[hx,3.2],lean:ln,legs:[[hx+2,2.6,hx+1.95,.3],[hx+.3,.75,hx-2,.45,0,1.3]],gun:[0,0,0]});
