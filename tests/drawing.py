@@ -9,7 +9,7 @@ from ks import page
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw, ImageFont
 
-VW, VH, PPU = 1400, 900, 22   # viewport px, pixels per model unit (same scale in every view)
+VW, VH, PPU = 1800, 1500, 22   # viewport px, pixels per model unit (same scale in every view)
 JS = """([t,view,PPU])=>{const iv=__iv,T3=iv.T3,REN=iv.REN,X=iv.X,o=X.PARTS(t,0),S=new T3.Scene();
  const add=(list,pos)=>{if(!list)return;const G=X.build(list);for(const k of['lit','glow','blur']){const geo=G[k];if(!geo)continue;
   const m=new T3.Mesh(geo,k==='lit'?new T3.MeshLambertMaterial({color:0xe2e5e8,flatShading:true}):new T3.MeshBasicMaterial({color:k==='blur'?0xb8c0c8:0xe2e5e8,transparent:k==='blur',opacity:.35,side:T3.DoubleSide}));
