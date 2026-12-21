@@ -1,0 +1,43 @@
+/* ---------- soldier figures (v9.4): tapered limbs and torso, army boots, modern helmet ---------- */
+/* a tapered, octagonal limb segment from point a to point b; w = half-width sideways (z), d = half-depth, at each end */
+function segG(a,b,w0,d0,w1,d1,n){n=n||8;const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],L=Math.hypot(...u)||1;u[0]/=L;u[1]/=L;u[2]/=L;
+ let s=[-u[2]*u[0],-u[2]*u[1],1-u[2]*u[2]];if(Math.hypot(...s)<.2)s=[1-u[0]*u[0],-u[0]*u[1],-u[0]*u[2]];const sl=Math.hypot(...s);s=s.map(v=>v/sl);
+ const f=[u[1]*s[2]-u[2]*s[1],u[2]*s[0]-u[0]*s[2],u[0]*s[1]-u[1]*s[0]],ring=(p,w,d)=>{const R=[];for(let k=0;k<n;k++){const t=(k+.5)/n*TAU,c=Math.cos(t)*w,si=Math.sin(t)*d;R.push([p[0]+s[0]*c+f[0]*si,p[1]+s[1]*c+f[1]*si,p[2]+s[2]*c+f[2]*si])}return R};
+ const A=ring(a,w0,d0),Bq=ring(b,w1,d1),P=[],tri=(p,q,r,ref)=>{const e1=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],e2=[r[0]-p[0],r[1]-p[1],r[2]-p[2]],nx=e1[1]*e2[2]-e1[2]*e2[1],ny=e1[2]*e2[0]-e1[0]*e2[2],nz=e1[0]*e2[1]-e1[1]*e2[0];
+  (nx*ref[0]+ny*ref[1]+nz*ref[2]<0)?P.push(...p,...r,...q):P.push(...p,...q,...r)};
+ for(let k=0;k<n;k++){const j=(k+1)%n,cx=(A[k][0]+Bq[j][0])/2,cy=(A[k][1]+Bq[j][1])/2,cz=(A[k][2]+Bq[j][2])/2,t=(cx-a[0])*u[0]+(cy-a[1])*u[1]+(cz-a[2])*u[2],rad=[cx-a[0]-u[0]*t,cy-a[1]-u[1]*t,cz-a[2]-u[2]*t];
+  tri(A[k],A[j],Bq[j],rad);tri(A[k],Bq[j],Bq[k],rad);if(k>0&&k<n-1){tri(A[0],A[k],A[k+1],[-u[0],-u[1],-u[2]]);tri(Bq[0],Bq[k],Bq[k+1],u)}}
+ const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(P),3));g.computeVertexNormals();return g}
+const SGm=(l,c,a,b,w0,d0,w1,d1,n)=>l.push(mkP(segG(a,b,w0,d0,w1,d1,n),c,0,0,0,1,1,1));
+/* modern combat helmet: round shell, brow cut above the eyes, sides cut high over the ears, longer at the back; inner shell dark */
+function helmetG(cx,cy,cz,r,rot,inner){const nA=18,nE=4,ry=r*.9,k=inner?.9:1,co=Math.cos(rot),si=Math.sin(rot),P=[],
+ el=ph=>{const sd=Math.sin(ph)**2,fr=Math.max(0,Math.cos(ph));return -.32+.62*sd+.28*fr*fr},
+ pt=(ph,e)=>{const x=Math.cos(e)*Math.cos(ph)*r*k,y=Math.sin(e)*ry*k,z=Math.cos(e)*Math.sin(ph)*r*k;return[cx+x*co-y*si,cy+x*si+y*co,cz+z]};
+ for(let i=0;i<nA;i++){const p0=i/nA*TAU,p1=(i+1)/nA*TAU,e0=el(p0),e1=el(p1);for(let j=0;j<nE;j++){const t0=j/nE,t1=(j+1)/nE,
+  a=pt(p0,e0+(PI/2-e0)*t0),b=pt(p1,e1+(PI/2-e1)*t0),c=pt(p1,e1+(PI/2-e1)*t1),d=pt(p0,e0+(PI/2-e0)*t1);inner?P.push(...a,...b,...c,...a,...c,...d):P.push(...a,...c,...b,...a,...d,...c)}}
+ const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(P),3));g.computeVertexNormals();return g}
+/* one soldier. P_: hip [x,y], torso lean, legs [[kneeX,kneeY,ankleX,ankleY,spread,footTilt]x2], gun [x,y,pitch(,z)], head tilt, elbows.
+   o: U uniform, V vest, H helmet colour, long (rifle), bip (bipod), nogun + hands [[x,y,z],[x,y,z]] for crew holding something */
+function figB(l,pm,x,z,P_,o){o=o||{};const[hx,hy]=P_.hip,ln=P_.lean,cs=Math.cos(ln),sn=Math.sin(ln),R=(vx,vy)=>[x+hx+vx*cs+vy*sn,hy-vx*sn+vy*cs],R3=(vx,vy,vz)=>[...R(vx,vy),z+(vz||0)];
+ const U=o.U||'#4d5442',V=o.V||'#5a6048',H=o.H||'#4b5240',PN=o.P||'#3b4134',BT='#131416',GL='#2a2c28';
+ for(let i=0;i<2;i++){const sd=i?1:-1,Lg=P_.legs[i],sp=Lg[4]||0,hp=[x+hx,hy,z+sd*.6],kn=[x+Lg[0],Lg[1],z+sd*(.6+sp)],an=[x+Lg[2],Lg[3]+.15,z+sd*(.6+sp*1.6)];
+  SGm(l,PN,hp,kn,.66,.72,.46,.5);SGm(l,PN,kn,an,.46,.52,.33,.36);
+  const fa=Lg[5]||0,dx=Math.cos(fa),dy=Math.sin(fa),hl=[an[0]-dx*.35,an[1]-.1-dy*.35,an[2]],to=[an[0]+dx*1.45,an[1]-.1+dy*1.45,an[2]];
+  SGm(l,BT,[an[0],an[1]-.15,an[2]],[an[0]+dy*.1,an[1]+.75,an[2]],.4,.42,.38,.4);SGm(l,BT,hl,to,.44,.34,.38,.24)}
+ SGm(l,'#2a2e26',R3(0,-.15),R3(0,.55),1.05,.8,1.02,.78);SGm(l,U,R3(0,.4),R3(0,2.95),.92,.68,1.2,.9);SGm(l,V,R3(.05,.95),R3(.05,2.7),1.3,.98,1.36,1.06);SGm(l,pm,R3(.05,2.55),R3(.05,2.8),1.38,1.08,1.38,1.08);
+ {const bp=R(-1.2,1.75);B(l,'#4a4f3c',bp[0],bp[1],z,.85,2.1,1.7,{rz:-ln})}
+ SGm(l,KC.skin,R3(0,2.85),R3(0,3.35),.32,.32,.3,.3,6);
+ const hl=P_.head||0,hc=R(.08+hl*.25,3.8+(hl?.05:0));ICO(l,KC.skin,hc[0],hc[1],z,.55,.62,.52);
+ l.push(mkP(helmetG(hc[0]-.05,hc[1]+.12,z,.86,-ln+hl),H,0,0,0,1,1,1));l.push(mkP(helmetG(hc[0]-.05,hc[1]+.12,z,.86,-ln+hl,1),'#22251f',0,0,0,1,1,1));
+ {const a=-ln+hl,m=[hc[0]-.05+Math.cos(a)*.86*.83-Math.sin(a)*.2,hc[1]+.12+Math.sin(a)*.86*.83+Math.cos(a)*.2];B(l,'#1d1f1c',m[0],m[1],z,.2,.32,.42,{rz:a-.5})}
+ const shR=R3(0,2.55,1.25),shL=R3(0,2.55,-1.25);let grip,fore;
+ if(o.nogun){grip=o.hands[0];fore=o.hands[1]}else{const G=P_.gun,c=Math.cos(G[2]),s2=Math.sin(G[2]),ox=x+G[0],oy=G[1],oz=z+(G[3]===undefined?.75:G[3]),Q=(gx,gy)=>[ox+gx*c-gy*s2,oy+gx*s2+gy*c,oz],
+   GB=(gx,gy,sx,sy,sz,r,col)=>{const q=Q(gx,gy);B(l,col||KC.gun,q[0],q[1],q[2],sx,sy,sz,{rz:G[2]+(r||0)})};
+  if(o.long){GB(2.4,0,5.6,.6,.45);GB(-1,-.15,1.8,.85,.42);GB(7.3,.06,3.4,.22,.22);GB(2.2,.75,2.8,.55,.55,0,'#1a1d1f');GB(2.4,-.9,.5,1.1,.35,.3)}
+  else{GB(1.6,0,3.6,.62,.48);GB(-.5,-.1,1.4,.75,.42);GB(4.2,.08,1.6,.22,.22);GB(1.5,.42,1,.3,.3);GB(1.9,-.7,.5,1,.4,.25)}
+  if(o.bip)for(const sd of[-1,1]){const q=Q(o.long?6.4:4.4,-.15);bdRod(l,KC.gun,q,[q[0]+.3,Math.max(.1,q[1]-1.4),q[2]+sd*.7],.18)}
+  grip=Q(.6,-.35);fore=Q(o.long?3.6:2.8,-.25);fore=[fore[0],fore[1],z+.45]}
+ const elR=P_.elb?[x+P_.elb[0][0],P_.elb[0][1],z+1.5]:[(shR[0]+grip[0])/2-.25,Math.min(shR[1],grip[1])-.55,(shR[2]+grip[2])/2+.45],
+  elL=P_.elb?[x+P_.elb[1][0],P_.elb[1][1],z-.9]:[(shL[0]+fore[0])/2,Math.min(shL[1],fore[1])-.45,(shL[2]+fore[2])/2-.35];
+ SGm(l,U,shR,elR,.46,.46,.36,.36,6);SGm(l,U,elR,grip,.36,.36,.28,.28,6);SGm(l,U,shL,elL,.46,.46,.36,.36,6);SGm(l,U,elL,fore,.36,.36,.28,.28,6);
+ ICO(l,GL,grip[0],grip[1],grip[2],.32,.32,.32);ICO(l,GL,fore[0],fore[1],fore[2],.32,.32,.32)}

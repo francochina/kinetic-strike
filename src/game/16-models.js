@@ -337,21 +337,7 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
   B(b,p.m,1,4.0,0,5,.1,2);B(b,'#20262b',-1,-.6,3.85,7,3.6,.2);break}
  case'snp':case'zpall':case'zpp':case'zpk':case'zpw':case'zpr':{/* infantry poses (design review figures) and the sniper team */
   const U='#4d5442',V='#5a6048',Hc='#4b5240',Pn='#3b4134',Bt='#24271f';
-  const fig=(x,z,P_,o)=>{o=o||{};const l=b,[hx,hy]=P_.hip,ln=P_.lean,cs=Math.cos(ln),sn=Math.sin(ln),R=(vx,vy)=>[x+hx+vx*cs+vy*sn,hy-vx*sn+vy*cs];
-   const u_=o.U||U,v_=o.V||V,h_=o.H||Hc;
-   for(let i=0;i<2;i++){const sd=i?1:-1,Lg=P_.legs[i],hp=[x+hx,hy,z+sd*.62],kn=[x+Lg[0],Lg[1],z+sd*(.62+(Lg[4]||0))],ft=[x+Lg[2],Lg[3],z+sd*(.62+(Lg[4]||0)*1.6)];
-    bdRod(l,o.P||Pn,hp,kn,1.05);bdRod(l,o.P||Pn,kn,ft,.92);const fa=Lg[5]||0;B(l,Bt,ft[0]+.35*Math.cos(fa),ft[1]-.1+.35*Math.sin(fa),ft[2],1.85,.6,1.05,{rz:fa})}
-   const tc=R(0,1.6);B(l,'#2a2e26',...R(0,.15),z,1.5,.8,2.3,{rz:-ln});B(l,u_,tc[0],tc[1],z,1.55,2.7,2.25,{rz:-ln});const vc=R(.1,1.75);B(l,v_,vc[0],vc[1],z,1.95,2.2,2.45,{rz:-ln});
-   const st=R(0,2.85);B(l,p.m,st[0],st[1],z,1.75,.26,2.5,{rz:-ln});const bp=R(-1.15,1.75);B(l,'#4a4f3c',bp[0],bp[1],z,.85,2.2,1.8,{rz:-ln});
-   const hl=P_.head||0,hc=R(.05+hl*.3,3.75+(hl?.1:0)),hm=R(0+hl*.45,4.35);B(l,KC.skin,hc[0],hc[1],z,1.05,1.15,1,{rz:-ln+hl});CY(l,h_,hm[0],hm[1],z,.92,.82,{seg:8,top:.74,rz:-ln+hl});CY(l,h_,hm[0]-.05,hm[1]-.34,z,1.04,.24,{seg:8,rz:-ln+hl});
-   const G=P_.gun,c=Math.cos(G[2]),s2=Math.sin(G[2]),ox=x+G[0],oy=G[1],oz=z+(G[3]===undefined?.75:G[3]),Q=(gx,gy)=>[ox+gx*c-gy*s2,oy+gx*s2+gy*c,oz],
-    GB=(gx,gy,sx,sy,sz,r,col)=>{const q=Q(gx,gy);B(l,col||KC.gun,q[0],q[1],q[2],sx,sy,sz,{rz:G[2]+(r||0)})};
-   if(o.long){GB(2.4,0,5.6,.6,.45);GB(-1,-.15,1.8,.85,.42);GB(7.3,.06,3.4,.22,.22);GB(2.2,.75,2.8,.55,.55,0,'#1a1d1f');GB(2.4,-.9,.5,1.1,.35,.3)}
-   else{GB(1.6,0,3.6,.62,.48);GB(-.5,-.1,1.4,.75,.42);GB(4.2,.08,1.6,.22,.22);GB(1.5,.42,1,.3,.3);GB(1.9,-.7,.5,1,.4,.25)}
-   if(o.bip)for(const sd of[-1,1]){const q=Q(o.long?6.4:4.4,-.15);bdRod(l,KC.gun,q,[q[0]+.3,Math.max(.1,q[1]-1.4),q[2]+sd*.7],.18)}
-   const grip=Q(.6,-.35),fore=Q(o.long?3.6:2.8,-.25),shR=[...R(0,2.6),z+1.2],shL=[...R(0,2.6),z-1.2];
-   const elR=P_.elb?[x+P_.elb[0][0],P_.elb[0][1],z+1.5]:[(shR[0]+grip[0])/2-.25,Math.min(shR[1],grip[1])-.55,z+1.55],elL=P_.elb?[x+P_.elb[1][0],P_.elb[1][1],z-.9]:[(shL[0]+fore[0])/2,Math.min(shL[1],fore[1])-.45,z-.55];
-   bdRod(l,u_,shR,elR,.72);bdRod(l,u_,elR,grip,.62);bdRod(l,u_,shL,elL,.72);bdRod(l,u_,elL,[fore[0],fore[1],z+.45],.62);B(l,KC.skin,grip[0],grip[1],grip[2]+.15,.55,.55,.55);B(l,KC.skin,fore[0],fore[1],z+.5,.55,.55,.55)};
+  const fig=(x,z,P_,o)=>figB(b,p.m,x,z,P_,o);
   /* poses: hip, torso lean, legs [knee x,y, foot x,y, spread, foot tilt], gun [x,y,pitch] */
   const WALK={hip:[0,4.7],lean:.08,legs:[[.9,2.45,1.25,.3],[-.45,2.4,-1.5,.45,0,.25]],gun:[.9,6.6,-.32]},
    RUN={hip:[.2,4.45],lean:.34,legs:[[2.1,3.1,1.7,1.1,0,-.3],[-.5,2.25,-2.6,1.05,0,.7]],gun:[1.2,6.1,.62,0]},
@@ -363,14 +349,10 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
    fig(-4,4,KNEEL,{V:GH_});const q=[-4+.85+1.2,7.2,4.6];CY(b,'#1a1d1f',q[0],q[1],q[2],.42,2.2,{ax:'x',seg:8});CY(b,'#1a1d1f',q[0]-1.6,q[1]-1.6,q[2],.12,3.2,{seg:4})}
   break}
  case'mor':{/* mortar team: tube on a bipod and baseplate, a loader and an aimer kneeling, ammo crate */
-  const fig=(x,z,hipx,ln,gun)=>{const Pn='#3b4134',hp=[x+hipx,3.2],R=(vx,vy)=>[hp[0]+vx*Math.cos(ln)+vy*Math.sin(ln),hp[1]-vx*Math.sin(ln)+vy*Math.cos(ln)];
-   for(const[sd,k,f,fa]of[[-1,[x+hipx+2,2.6],[x+hipx+1.95,.3],0],[1,[x+hipx+.3,.75],[x+hipx-2,.45],1.3]]){const H=[hp[0],hp[1],z+sd*.62],K=[k[0],k[1],z+sd*.62],F=[f[0],f[1],z+sd*.62];bdRod(b,Pn,H,K,1.05);bdRod(b,Pn,K,F,.92);B(b,'#24271f',F[0]+.35*Math.cos(fa),F[1]-.1+.35*Math.sin(fa),F[2],1.85,.6,1.05,{rz:fa})}
-   const tc=R(0,1.6),vc=R(.1,1.75),hc=R(.05,3.75),hm=R(0,4.35);B(b,'#4d5442',tc[0],tc[1],z,1.55,2.7,2.25,{rz:-ln});B(b,'#5a6048',vc[0],vc[1],z,1.95,2.2,2.45,{rz:-ln});const st=R(0,2.85);B(b,p.m,st[0],st[1],z,1.75,.26,2.5,{rz:-ln});
-   B(b,KC.skin,hc[0],hc[1],z,1.05,1.15,1,{rz:-ln});CY(b,'#4b5240',hm[0],hm[1],z,.92,.82,{seg:8,top:.74,rz:-ln});CY(b,'#4b5240',hm[0]-.05,hm[1]-.34,z,1.04,.24,{seg:8,rz:-ln});
-   const sh=R(.2,2.6);for(const sd of[-1,1])bdRod(b,'#4d5442',[sh[0],sh[1],z+sd*1.2],[gun[0],gun[1],gun[2]+sd*.4],.66)};
+  const KN=(hx,ln)=>({hip:[hx,3.2],lean:ln,legs:[[hx+2,2.6,hx+1.95,.3],[hx+.3,.75,hx-2,.45,0,1.3]],gun:[0,0,0]});
   CY(b,'#2c312a',4,.35,0,2.4,.5,{seg:10});const a=.8,L=8.6,bx=4,by=.8,tx=bx+Math.sin(a)*L,ty=by+Math.cos(a)*L;CY(b,'#3a4034',(bx+tx)/2,(by+ty)/2,0,.62,L,{seg:10,rz:-a});CY(b,'#22261f',tx,ty,0,.75,.5,{seg:10,rz:-a});
   for(const sd of[-1,1])bdRod(b,'#2c312a',[bx+Math.sin(a)*5.4,by+Math.cos(a)*5.4,0],[bx+5.6,.2,sd*2.4],.3);B(b,'#2c312a',bx+Math.sin(a)*5.4,by+Math.cos(a)*5.4+.4,1,1,.8,1.8);B(b,'#1d2a33',bx+Math.sin(a)*5,by+Math.cos(a)*5+.9,1.6,.8,.7,.7);
-  fig(0,-4,-1,.35,[bx+1.6,4.2,-1.4]);fig(-1,4.6,-1,.2,[bx+3.2,5.4,1.5]);
+  /* aimer at the sight, loader holding a shell at the muzzle */figB(b,p.m,3.2,-3.4,KN(-1,.35),{nogun:1,hands:[[bx+1.4,4.4,-1.1],[bx+1.8,4.9,-1.9]]});figB(b,p.m,7.4,3.4,KN(-1,.2),{nogun:1,hands:[[tx-1.2,ty-.6,.9],[tx-.6,ty+.4,.9]]});CY(b,'#b8a24a',tx-.9,ty+.1,.9,.42,1.6,{seg:6,rz:-.6});
   B(b,'#4a5236',-6,1.1,0,4.2,2.2,2.6);B(b,'#373e2a',-6,2.3,0,4.3,.25,2.7);for(const z of[-.6,.6])CY(b,'#b8a24a',-6.9,2.9,z,.42,1.4,{seg:6,rz:.3});
   break}
  case'aav':trk(b,25,5,4.8,5,{w:3.6});B(b,HV,0,7,0,25,5.4,12.4);B(b,HV,12,6.4,0,5,4,12.4,{rz:-.7});B(b,HW,-2,10,0,16,.8,11);B(b,KC.mt,-12.8,7,0,.6,4,9);for(const s of[-1,1])B(b,HW,0,6,s*6.4,24,1.4,.4);
