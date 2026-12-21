@@ -348,9 +348,10 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
    B(b,J3,-7,1.05,s*15.55,3.2,1.6,.3,{rx:s*.28});B(b,p.m,-7.3,1.35,s*15.65,2.2,.7,.32,{rx:s*.28});B(b,s>0?'#6dff7a':'#ff4a3a',-5.4,.1,s*15.4,.6,.4,.3,{glow:1});
    B(b,J2,-2,-1.25,s*2.6,9,.5,1.7);B(b,'#121518',2.6,-1.2,s*2.6,.15,.4,1.5);B(b,'#4f575d',-4.8,.32,s*9.6,6,.05,.12,{ry:-s*.76})}
   B(b,p.m,1,1.92,0,6,.08,.9);
-  if(t==='f47g')for(const s of[-1,1]){/* ground attack: a rocket pod under each wing */B(b,DK,-5.9,-.9,s*9,1,1.2,.5);CY(b,'#4b5258',-5.5,-2.4,s*9,1.15,7,{ax:'x',seg:10});CY(b,'#2a2d31',-1.9,-2.4,s*9,1.15,.6,{ax:'x',seg:10,top:.6});
-   for(let k=0;k<6;k++){const a=k*PI/3;CY(b,'#0e1012',-1.55,-2.4+Math.cos(a)*.6,s*9+Math.sin(a)*.6,.22,.1,{ax:'x',seg:5})}B(b,p.m,-6.8,-2.4,s*9,1,2.35,2.35)}
-  if(t==='f47p'){/* parked: gear down */for(const[x,z]of[[11,0],[-5,3.6],[-5,-3.6]]){CY(b,STL,x,-3,z,.3,3.2,{seg:5});CY(b,RUB,x,-4.3,z,1,.8,{ax:'z',seg:10})}}
+  {const pods=[],gear=[];for(const s of[-1,1]){/* ground attack: a rocket pod under each wing */B(pods,DK,-5.9,-.9,s*9,1,1.2,.5);CY(pods,'#4b5258',-5.5,-2.4,s*9,1.15,7,{ax:'x',seg:10});CY(pods,'#2a2d31',-1.9,-2.4,s*9,1.15,.6,{ax:'x',seg:10,top:.6});
+   for(let k=0;k<6;k++){const a=k*PI/3;CY(pods,'#0e1012',-1.55,-2.4+Math.cos(a)*.6,s*9+Math.sin(a)*.6,.22,.1,{ax:'x',seg:5})}B(pods,p.m,-6.8,-2.4,s*9,1,2.35,2.35)}
+  {/* gear down: parked, taking off, landing */for(const[x,z]of[[11,0],[-5,3.6],[-5,-3.6]]){CY(gear,STL,x,-3,z,.3,3.2,{seg:5});CY(gear,RUB,x,-4.3,z,1,.8,{ax:'z',seg:10})}}
+  if(t==='f47g')b.push(...pods);else if(t==='f47p')b.push(...gear);else kit={pods,gear}}
   break}
  case'tlt':case'tltc':case'tltr':case'tlts':{/* heavy lifter, rev B per Isaac's mark-up: smooth wide oval fuselage with rounded nose and upswept tail, H-tail
    (tailplane with end fins), wingtip nacelles reaching down to landing feet in hover (tlt); cruise (tltc): pods forward, blades folded back */

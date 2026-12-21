@@ -145,7 +145,7 @@ function aiThink(AI){const T=AI.T,diff=AI.diff,tm=teams[T],cnt={};let constructi
  const saveExp=diff>0&&!AI.expNone&&time>(AI.expT||1e9)&&army.length>=4,reserve=(next?Math.min(700,D[next].cost*.5):0)+(saveExp?D.sc.cost:0),navN=army.filter(u=>u.d.nav).length,mix=aiMix(AI,army),cap=AI.cap;
  for(const b of ents){if(b.dead||b.team!==T||!b.b||!b.done||!b.d.makes||b.queue.length>(diff>1?1:0))continue;
   if(b.type==='sc')continue;
-  if(army.length>=cap||tm.units>=CAP)continue;if(tShort&&tm.money<D.truck.cost*3+400)continue;if(b.type==='ny'&&navN>=cap*(AI.land?.4:.6))continue;const ops=b.d.makes.filter(k=>(!D[k].req||tm.has[D[k].req])&&tm.money>=D[k].cost+reserve&&!D[k].truck);if(!ops.length)continue;
+  if(army.length>=cap||tm.units>=CAP)continue;if(tShort&&tm.money<D.truck.cost*3+400)continue;if(b.type==='ny'&&navN>=cap*(AI.land?.4:.6))continue;const ops=b.d.makes.filter(k=>(!D[k].req||tm.has[D[k].req])&&(k!=='f47'||f47Room(T))&&tm.money>=D[k].cost+reserve&&!D[k].truck);if(!ops.length)continue;
   let tot=0;const w=ops.map(k=>{const v=aiWeight(AI,k,mix,army)*(diff>2&&(k==='apc'||k==='med')&&army.filter(u=>u.d.arm==='inf').length>4?2.5:1);tot+=v;return v});if(tot<=0)continue;let r=rnd()*tot,pick=ops[0];for(let i=0;i<ops.length;i++){r-=w[i];if(r<=0){pick=ops[i];break}}
   tm.money-=D[pick].cost;b.queue.push(pick)}
  // spare money with a full army: Hard and Vicious add defences and tech

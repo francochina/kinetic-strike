@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw, ImageFont
 
 SPOT = """()=>{const iv=__iv,s=iv.s,W=iv.X.water,tm=s.teams[0],en=s.teams[1];for(let r=520;r<3000;r+=40)for(let a=0;a<6.28;a+=.2){
- const x=tm.cx+Math.cos(a)*r,y=tm.cy+Math.sin(a)*r;if(Math.hypot(x-en.cx,y-en.cy)<700)continue;let ok=1;
+ const x=tm.cx+Math.cos(a)*r,y=tm.cy+Math.sin(a)*r,Wd=iv.M.blk?Math.sqrt(iv.M.terr.length)*32:4096;if(x<260||y<260||x>Wd-260||y>Wd-260)continue;if(Math.hypot(x-en.cx,y-en.cy)<700)continue;let ok=1;
  const G=iv.X.GH,h0=G(x,y);for(let dx=-200;dx<=200;dx+=40)for(let dy=-160;dy<=160;dy+=40)if(W(x+dx,y+dy)||Math.abs(G(x+dx,y+dy)-h0)>3)ok=0;if(ok)return[x,y]}return null}"""
 SCENE = """([sc,P])=>{const iv=__iv,s=iv.s;for(const e of s.ents)if(e.__ds)e.dead=true;iv.X.run(.05);const L=[];let LB=null;
  for(const it of sc.items){let e;if(it.onB&&LB){it.x=LB.x-P[0]+(it.bx||0);it.y=LB.y-P[1]+(it.by||0)}if(iv.D[it.k].b){const tx=Math.floor((P[0]+(it.x||0))/32),ty=Math.floor((P[1]+(it.y||0))/32);e=iv.placeB(it.tm||0,it.k,tx,ty);if(e){e.build=iv.D[it.k].bt;e.done=true;e.hp=e.max;e.__ds=1;LB=e}continue}e=iv.mk(it.k,it.tm||0,P[0]+(it.x||0),P[1]+(it.y||0));if(!e)continue;e.__ds=1;L.push([e,it])}
