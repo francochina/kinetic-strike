@@ -318,8 +318,10 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
    else b.push(mkP(patchG(SR,16,10.6,13.4),'#43494e',0,0,0,1,1,1))}
   /* cargo hook + winch under the middle of the body; tlts shows cables down to a slung vehicle */
   B(b,J2,-2,-3.05,0,3,.7,2.2);CY(b,STL,-2,-3.6,0,.5,.6,{seg:6});
-  if(t==='tlts'){const L=21;for(const[dx,dz]of[[-11,-5.2],[-11,5.2],[11,-5.2],[11,5.2]])bdRod(b,'#1a1c1e',[-2,-3.9,0],[-2+dx,-3.9-L,dz],.14);B(b,'#e0a020',-2,-3.95,0,.6,.3,.6)}
+  
   CY(b,STL,12,-3.4,0,.3,1.6,{seg:5});CY(b,RUB,12,-4.3,0,.9,.7,{ax:'z',seg:10});/* rear wheels out near the hull edge on short sponson struts */for(const z of[-4.7,4.7]){B(b,J2,-6,-2.2,z*.86,2.4,1.2,1.4);CY(b,STL,-6,-3.3,z,.3,1.6,{seg:5});CY(b,RUB,-6,-4.3,z,.9,.7,{ax:'z',seg:10})}
+  /* whole lifter 50% bigger (Isaac, 22 Dec) */for(const q of b){q.x*=1.5;q.y*=1.5;q.z*=1.5;q.sx*=1.5;q.sy*=1.5;q.sz*=1.5}
+  if(t==='tlts'){/* cables (added after scaling: they run to the hull corners of a normal-size vehicle) */const L=21;for(const[dx,dz]of[[-11,-5.2],[-11,5.2],[11,-5.2],[11,5.2]])bdRod(b,'#1a1c1e',[-3,-6.3,0],[-3+dx,-6.3-L,dz],.18);B(b,'#e0a020',-3,-6.3,0,.8,.4,.8)}
   break}
  case'qdf':{/* heavy lift idea 2: four tilting ducted fans on a lifting body */const J=HV,J2=HW;
   LF(b,J2,[[12,-3],[12,3],[-15,3.4],[-15,-3.4]],-3,[[16,-4.4],[16,4.4],[-16,4.8],[-16,-4.8]],0);LF(b,J,[[16,-4.4],[16,4.4],[-16,4.8],[-16,-4.8]],0,[[11,-3.4],[11,3.4],[-14,3.8],[-14,-3.8]],3.6);
