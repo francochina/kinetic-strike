@@ -54,6 +54,8 @@ const apcLoad=A=>{const c={};for(const p of A.cargoU)c[p.type]=(c[p.type]||0)+1;
 const apcHealR=n=>n<2?0:60+n*40;
 function medHeal(u,dt){u.mh=(u.mh||0)-dt;if(u.mh>0)return;u.mh=.5;for(const v of ents){if(v.dead||v.team!==u.team||v.b||v.pile||v.d.arm!=='inf'||v.hp>=v.max)continue;if(hyp(v.x-u.x,v.y-u.y)>90)continue;v.hp=Math.min(v.max,v.hp+v.max*.035);if(rnd()<.6)addFx({k:'heal',x:v.x,y:v.y,t:0,life:.6})}}
 
+/* sniper: still for 2 s anywhere -> ghillie camouflage (hidden unless an enemy comes within 90); keeps firing; moving breaks it */
+function snpCamo(u){if(u.path||u.mv){if(u.camo){u.camo=null;if(u.team===0)uiDirty=true}u.ci=time;return}if(!u.camo&&time-(u.ci===undefined?(u.ci=time):u.ci)>=2){u.camo='gh';u.det=[0,0,0,0];if(u.team===0)uiDirty=true}}
 function camoUpd(u,dt){const moving=!!(u.path||u.mv),fired=time-(u.lfT||-99)<2.5;
  if(moving||fired){if(u.camo){u.camo=null;if(u.team===0)uiDirty=true}u.ci=0;return}
  u.ci=(u.ci||0)+dt;if(u.camo||u.ci<2)return;const x=tile(u.x),y=tile(u.y);let r=0,t=0;

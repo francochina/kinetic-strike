@@ -121,7 +121,7 @@ function fxDeath(e){if(e.pile)return;recEv(['d',Object.assign({},e)]);
 const pjG={shell:build((l=>{B(l,'#fff0b0',0,0,0,7,1.1,1.1,{glow:1});return l})([])),missile:build((l=>{CY(l,KC.wh,0,0,0,.75,7,{ax:'x',seg:6,glow:1});B(l,'#ff9a3a',-5,0,0,3.4,1.3,1.3,{glow:1});B(l,'#c9ced1',-2.6,0,0,1.6,.3,3.4,{glow:1});B(l,'#c9ced1',-2.6,0,0,1.6,3.4,.3,{glow:1});return l})([])),torp:build((l=>{CY(l,'#2a2e33',0,0,0,.9,9,{ax:'x',seg:6,glow:1});B(l,'#c9a24a',-4.6,0,0,.6,2.4,.3,{glow:1});return l})([])),fpv:build((l=>{B(l,'#20242a',0,0,0,3.6,.9,3.6,{glow:1});for(const[x,z]of[[-2.4,-2.4],[2.4,-2.4],[-2.4,2.4],[2.4,2.4]])CY(l,'#aeb6bc',x,.7,z,2,.2,{seg:8,glow:1});B(l,KC.red,2,0,0,.7,.7,.7,{glow:1});return l})([]))};
 const pjPool={shell:[],missile:[],fpv:[],torp:[]},pjN={shell:0,missile:0,fpv:0,torp:0};
 function pjGet(k){const pool=pjPool[k];let m=pool[pjN[k]];if(!m){m=new T3.Mesh(pjG[k].glow,MATG);SC.add(m);pool.push(m)}pjN[k]++;m.visible=true;return m}
-function projH(p){if(p.k==='torp')return -1.6;const ds=hyp(p.tx-p.x,p.ty-p.y),k=1-clamp(ds/p.d0,0,1),arc=p.k==='brk'?Math.min(p.d0*.36,820):p.k==='rocket'?Math.min(240,60+p.d0*.3):p.k==='missile'?16:p.k==='fpv'?24:0;return p.h0+(p.h1-p.h0)*k+arc*Math.sin(k*PI)}
+function projH(p){if(p.k==='torp')return -1.6;const ds=hyp(p.tx-p.x,p.ty-p.y),k=1-clamp(ds/p.d0,0,1),arc=p.lob?Math.min(320,p.d0*.6):p.k==='brk'?Math.min(p.d0*.36,820):p.k==='rocket'?Math.min(240,60+p.d0*.3):p.k==='missile'?16:p.k==='fpv'?24:0;return p.h0+(p.h1-p.h0)*k+arc*Math.sin(k*PI)}
 const ghost=new T3.Mesh(new T3.BoxGeometry(1,1,1),new T3.MeshBasicMaterial({color:0x5fd38a,transparent:true,opacity:.6,depthWrite:false}));ghost.renderOrder=3;ghost.visible=false;SC.add(ghost);
 
 
@@ -149,14 +149,13 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
    g.rotation.order='YZX';g.rotation.z=ud.pt;g.rotation.x=ud.rl}
   if(e.d.nav)g.rotation.x=Math.sin(tt*1.1+e.id)*.025;if(ud.tur)ud.tur.rotation.y=-(e.tang-e.ang);
   if(ud.tur&&ud.tp0){const r=ud.rec>0?(ud.rec=Math.max(0,ud.rec-dt*3.2)):0,q=r*r*3.4,a=ud.tur.rotation.y;ud.tur.position.set(ud.tp0[0]-Math.cos(a)*q,ud.tp0[1],ud.tp0[2]+Math.sin(a)*q);if(r>0&&!e.d.nav)g.rotation.z+=r*r*.05}
-  if(ud.legs&&e.d.arm==='inf'){const mv=!!(e.mv||e.path),k=dt>0?Math.min(1,dt*9):0;ud.la=(ud.la||0)+((mv?.62:0)-(ud.la||0))*k;if(mv)ud.lph=(ud.lph||0)+dt*(7+e.d.spd*.09);const ph=ud.lph||0,L=ud.legs;
-   for(let i=0;i<L.length;i++)L[i].rotation.z=Math.sin(ph+(i&1?PI:0)+(i>>1)*1.9)*ud.la;g.position.y+=Math.abs(Math.cos(ph))*ud.la*.9;g.rotation.z-=.08*ud.la;g.rotation.x+=Math.sin(ph)*.035*ud.la}
+  if(ud.kit&&ud.kit.w0){/* v9.4 soldiers: one pose kit shown: walk / run cycle while moving, ghillie when camouflaged, kneel or prone while
+     engaging (e.dn), else standing */const K=ud.kit,mv=!!(e.mv||e.path),run=mv&&!!e.run;if(mv)ud.lph=(ud.lph||0)+dt*(run?2.6:1.6)*(e.d.spd/42);
+   const f=Math.floor(ud.lph||0)&3,want=mv?K[(run?'r':'w')+f]:e.camo&&K.gh?K.gh:e.dn&&K.dn?K.dn:K.st;if(ud.pk!==want){if(ud.pk)ud.pk.visible=false;else for(const k in K)K[k].visible=false;want.visible=true;ud.pk=want}}
   else if(ud.legs){const mv=!!e.mv,k=dt>0?Math.min(1,dt*8):0;ud.la=(ud.la||0)+((mv?.55:0)-(ud.la||0))*k;if(mv)ud.lph=(ud.lph||0)+dt*e.d.spd*.16;const ph=ud.lph||0;
    for(let i=0;i<4;i++)ud.legs[i].rotation.z=Math.sin(ph+(i===0||i===3?0:PI))*ud.la;g.position.y+=Math.abs(Math.sin(ph))*ud.la*1.1}
   if(ud.rot){if(e.type==='heli')ud.rot.rotation.y=tt*26;else if(e.type==='rdog'){const f=e.bl>0||(e.cd>0&&e.cd>e.d.rof-.7);ud.sv=(ud.sv||0)+((f?48:0)-(ud.sv||0))*Math.min(1,dt*6);ud.rot.rotation.x+=ud.sv*dt}else if(e.type==='lhd'){ud.rv=(ud.rv||0)+((e.ramp||0)-(ud.rv||0))*Math.min(1,dt*5);{/* open: the ramp's lip rests on the beach, sloping down or up to meet it */const k=SHIPK.lhd,c=Math.cos(e.ang),sn=Math.sin(e.ang),L=5.6*k,sx=e.x-c*33.1*k,sy=e.y-sn*33.1*k,gt=Math.max(.5,GH(clamp(sx-c*L*.9,0,WORLD),clamp(sy-sn*L*.9,0,WORLD))+.6),hp=g.position.y+2.1*k,ph=Math.asin(clamp((hp-gt)/L,-.85,.6));ud.rot.rotation.z=ud.rv*(PI/2+ph)}}else ud.rot.rotation.x=tt*40}
-  if(ud.kit&&ud.kit.aim){// soldiers: weapon down at rest, up when moving or engaging, a firing stance while shooting from a halt
-   const fight=e.lfT!==undefined&&time-e.lfT<1.6,mv=!!(e.mv||e.path),up=fight||mv||!!e.tgt;ud.kit.aim.visible=up;ud.kit.low.visible=!up;
-   if(fight&&!mv&&ud.legs){for(let i=0;i<ud.legs.length;i++)ud.legs[i].rotation.z=i&1?-.34:.3;g.rotation.z-=.1}}
+  if(ud.kit&&ud.kit.w0){}
   else if(ud.kit&&ud.kit.camR){const cm=e.camo;for(const c of g.children)c.visible=c===ud.kit.camR?cm==='rock':c===ud.kit.camT?cm==='tree':!cm}
   else if(ud.kit){const c=e.cargoU||[];for(const k in ud.kit)ud.kit[k].visible=k==='crate'?(e.cargo>0&&(e.st!=='load'||e.cargo>=(e.d.carry||150)-1)):k==='pack'?!e.brg&&!e.bdep:c.some(p=>p.type===k||(k==='atgm'&&p.type==='fpv'))}
   if(ud.cargoS&&e.bay){for(let i=0;i<ud.cargoS.length;i++){const b=e.bay[i],on=b.st==='rdy'||(b.st==='rel'&&b.land!==undefined);ud.cargoS[i].visible=on;if(on){const k=b.st==='rdy'?1:clamp((time-b.land-.5)/2.2,0,1);ud.cargoS[i].rotation.y=PI*(1-(k*k*(3-2*k)))}}}else if(ud.cargoS){const N=ud.cargoS.length,n=e.cargo>0?Math.min(N,Math.ceil(e.cargo*N/(e.d.carry||150)-1e-6)):0;for(let i=0;i<N;i++)ud.cargoS[i].visible=i<n}

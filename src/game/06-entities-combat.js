@@ -18,7 +18,7 @@ const seen=e=>ally0(e.team)||(e.b||e.pile?expl[tile(e.y)*MW+tile(e.x)]:vis[tile(
 function boom(x,y,r,big,h){fxBoom(x,y,r,big,h);sfx(big||r>30?'EXP-L':r>13?'EXP-M':'EXP-S',x,y);if((h||3)<6&&onWater(x,y))sfx('SPLASH',x,y)}
 const HINT_RE=/^(Tap |Pick |Hold |Select units, then|Park |Attack Move:|Attack waypoint|Follow waypoint|FOLLOW |Guarding|Patrolling|Nothing queued|Satellite sweep:)/;
 function toast(msg,warn){if(SET.hint==='0'&&!warn&&HINT_RE.test(msg))return;voToast(msg);const t=$('toast');t.textContent=msg;try{const c=$('chips').getBoundingClientRect(),tr=$('tray'),tb=tr&&tr.classList.contains('open')?tr.getBoundingClientRect():null,ct=$('top').getBoundingClientRect();t.style.top=Math.round(Math.max(ct.bottom,c.height?c.bottom:0,tb&&tb.height?tb.bottom:0)+8)+'px'}catch(_){}t.className='show'+(warn?' warn':'');clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',2400)}
-function hurt(T,dmg,src){if(dmg<=0||T.dead)return;if(src&&src.team!==T.team&&(T.team===0||src.team===0))musHit();if(T.gt){const V=entAt(T.x,T.y,src);if(V)hurt(V,dmg,src);return}if(T.brg){brgDmg(T.brg,dmg,src);return}T.hp-=dmg;T.hit=.12;
+function hurt(T,dmg,src){if(dmg<=0||T.dead)return;if(src&&src.team!==T.team&&(T.team===0||src.team===0))musHit();if(T.gt){const V=entAt(T.x,T.y,src);if(V)hurt(V,dmg,src);return}if(T.brg){brgDmg(T.brg,dmg,src);return}if(T.dn)dmg*=.75;/* kneeling or prone */T.hp-=dmg;T.hit=.12;
  if(T.team===0&&T.type==='cc'&&T.hp<T.max*.3)say(28);if(T.team===0&&!T.b&&!T.d.truck&&src&&src.team>=0&&hyp(T.x-cam.x,T.y-cam.y)>cam.d*1.4)say(23);
  if(T.team===0&&(T.b||T.d.truck)&&time-lastAlert>14){lastAlert=time;say(T.d.truck?24:22);toast('Base under attack',1);sfx('bad');alertAt(T.x,T.y)}
  if((T.b||T.d.truck)&&src&&T.team>=0){const A_=teams[T.team].ai;if(A_)A_.alert={x:src.x,y:src.y,t:time};if(T.team===0)for(const t of teams)if(t.ai&&t.al===teams[0].al&&!(t.ai.alert&&time-t.ai.alert.t<8))t.ai.alert={x:src.x,y:src.y,t:time}}
@@ -51,7 +51,7 @@ const AQ={u:null,range:0,d:null,bd:1e9,best:null,bi:-1};
 function acqTest(e,i){const u=AQ.u,d=AQ.d;if(e.dead||!foe(e.team,u.team)||!canHit(d,e)||hidden(e,u.team)||(u.team!==0&&conc(e)))return;
  let ds=edge(u,e);if(ds>AQ.range*hgB(u,e)||(d.minR&&ds<d.minR))return;if(!upOK(u,e))return;if(u.team===0&&!vis[tile(e.y)*MW+tile(e.x)])return;if(e.b&&!e.d.range)ds=ds*1.6+60;if(AIF[u.team]){ds*=.5+.5*e.hp/(e.max||1);if(e.d.range>0&&!e.b)ds-=25;if(e.d.truck)ds-=20}
  if(ds<AQ.bd||(ds===AQ.bd&&i<AQ.bi)){AQ.bd=ds;AQ.best=e;AQ.bi=i}}
-function acquire(u,range,w){if(u.camo&&!(u.ord&&u.ord.t==='atk'))return null;AQ.u=u;AQ.range=range;AQ.d=w||u.d;AQ.bd=1e9;AQ.best=null;AQ.bi=-1;
+function acquire(u,range,w){if(u.camo&&!u.d.snp&&!(u.ord&&u.ord.t==='atk'))return null;AQ.u=u;AQ.range=range;AQ.d=w||u.d;AQ.bd=1e9;AQ.best=null;AQ.bi=-1;
  if(GRD.arr!==ents){for(let i=0,n=ents.length;i<n;i++)acqTest(ents[i],i)}
  else{const cs=GRD.cs,nx=GRD.nx,R=range*GRD.hg+GRD.br*.8+48,x0=Math.max(0,(u.x-R)/cs|0),x1=Math.min(nx-1,(u.x+R)/cs|0),y0=Math.max(0,(u.y-R)/cs|0),y1=Math.min(nx-1,(u.y+R)/cs|0);
   for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const C=GRD.cells[cy*nx+cx];for(let k=0;k<C.length;k++)acqTest(ents[C[k]],C[k])}
@@ -64,7 +64,7 @@ function launch(u,T,w){const d=w||u.d;if(u.d.gar)u.revT=time+12;if(HMAX&&!u.d.ai
  if(d.laser){hurt(T,d.dmg*mult(d.wt,T)*vm(u)*upP(u,T),u);addFx({k:'lz',x:mx,y:my,x2:T.x,y2:T.y,t:0,life:.32,h:mh,h2:altOf(T)+3});fxLight(mx,my,mh+4,60,1.6,.12,0x7fe8ff);fxSpark(T.x,T.y,altOf(T));sfx(wsnd(u,d),u.x,u.y);return}
  if(!d.pj){hurt(T,d.dmg*mult(d.wt,T)*vm(u)*upP(u,T),u);addFx({k:'tr',x:mx,y:my,x2:T.x+(rnd()-.5)*6,y2:T.y+(rnd()-.5)*6,t:0,life:d.wt==='cannon'?.12:.09,h:mh,h2:altOf(T)+2,wt:d.wt});sfx(wsnd(u,d),u.x,u.y);if(T.b||T.d.arm!=='inf')sfx(d.wt==='cannon'?'HIT-AC':'HIT-BUL',T.x,T.y)}
  else{let tx=T.x,ty=T.y;if(d.pj==='rocket'){tx+=(rnd()-.5)*36;ty+=(rnd()-.5)*36}
-  const P={k:d.pj,x:mx,y:my,id:T.id,tx,ty,spd:PJS[d.pj],dmg:d.dmg*vm(u)*upP(u,T),wt:d.wt,spl:d.splash||0,team:u.team,src:u.id,air:!!T.d.air,a,sm:0,d0:hyp(tx-mx,ty-my)||1,h0:mh,h1:altOf(T)+(T.b?(T.d.ht||20)*.45:T.d.air?0:4)};
+  const P={k:d.pj,x:mx,y:my,id:T.id,tx,ty,spd:d.lob?240:PJS[d.pj],lob:d.lob?1:0,dmg:d.dmg*vm(u)*upP(u,T),wt:d.wt,spl:d.splash||0,team:u.team,src:u.id,air:!!T.d.air,a,sm:0,d0:hyp(tx-mx,ty-my)||1,h0:mh,h1:altOf(T)+(T.b?(T.d.ht||20)*.45:T.d.air?0:4)};
   if(prof){P.prof=prof;P.hz=mh;P.vz=0;P.sf=0;P.vt=prof==='cruise'?.85:prof==='skim'?(u.d.nav?.55:.2):prof==='vlsaa'?.32:prof==='top'?.16:prof==='aa'?.1:0;P.ap=prof==='top'?mh+Math.min(58,P.d0*.3):prof==='cruise'?Math.max(70,HMAX+34):Math.max(14,P.h1+10)}
   projs.push(P);sfx(wsnd(u,d),u.x,u.y);
   if(d.pj==='shell'&&u.m){u.m.userData.rec=1;if(!u.d.nav&&visAt(u.x,u.y)&&nearCam(u.x,u.y))for(let i=0;i<nq(10);i++){const q=i/10*TAU;psS.add(u.x+Math.cos(q)*u.r*.8,(u.gh||0)+2,u.y+Math.sin(q)*u.r*.8,Math.cos(q)*30,4+Math.random()*4,Math.sin(q)*30,.9+Math.random()*.5,6,18,.72,.66,.55,.45)}}
@@ -96,7 +96,7 @@ function updCDr(u,dt){const m=byId.get(u.mom);if(!m||m.dead){u.cdA=undefined;if(
 const lerpA=(a,b,t)=>{let d=((b-a+PI)%TAU+TAU)%TAU-PI;return a+d*Math.min(1,t)};
 function stepMove(u,dt){if(!u.path)return;const p=u.path[u.pi];
  const B=blkOf(u);if(B&&B[tile(p.y)*MW+tile(p.x)]){const f=u.path[u.path.length-1];setPath(u,f.x,f.y);if(!u.path)return}
- const q=u.path[u.pi],dx=q.x-u.x,dy=q.y-u.y,ds=hyp(dx,dy);let sp=u.d.spd*dt;
+ const q=u.path[u.pi],dx=q.x-u.x,dy=q.y-u.y,ds=hyp(dx,dy);let sp=u.d.spd*dt*(u.run?1.35:1);/* infantry run into a fight */
  if(B&&!u.d.nav){const t=terr[tile(u.y)*MW+tile(u.x)];if(t===7||t===5)sp*=u.d.arm==='inf'?1.1:1.3;else if(t===6)sp*=.75;else if(t===10)sp*=.5;else if(u.d.amph&&WET[t])sp*=.8;if(RHM)sp*=hillF(u,dx,dy,ds)}
  if(u.fg&&u.fg.lead&&u.fg.g.active){const g=u.fg.g;sp*=Math.min(1,g.spd/u.d.spd)*g.wait}
  if(ds<=sp){u.x=q.x;u.y=q.y;if(++u.pi>=u.path.length)u.path=null}else{u.x+=dx/ds*sp;u.y+=dy/ds*sp;u.ang=lerpA(u.ang,Math.atan2(dy,dx),dt*(u.d.nav?3.5:9))}u.mv=true;
@@ -114,7 +114,7 @@ function updUnit(u,dt){const d=u.d;u.cd-=dt;u.scan-=dt;u.rp-=dt;u.mv=false;if(u.
  {const B=blkOf(u);if(B&&B[tile(u.y)*MW+tile(u.x)]){const f=nearFree(tile(u.x),tile(u.y),u.x,u.y,B);if(f){u.x=(f[0]+.5)*TS;u.y=(f[1]+.5)*TS;grdMoved(u);u.path=null;const o_=u.ord;if(o_&&(o_.t==='move'||o_.t==='amove')&&!u.fg)setPath(u,o_.x,o_.y)}}}
  if(u.rte)rteStep(u);
  if(u.cargoU&&u.cargoU.length&&!d.lhd)updCargoW(u,dt);
- if(u.type==='scout')camoUpd(u,dt);
+ if(u.type==='scout')camoUpd(u,dt);else if(d.snp)snpCamo(u);
  if(d.med)medHeal(u,dt);
  if(d.truck){updTruck(u,dt);return}
  if(d.brl&&updBrl(u,dt))return;
@@ -140,6 +140,7 @@ function updUnit(u,dt){const d=u.d;u.cd-=dt;u.scan-=dt;u.rp-=dt;u.mv=false;if(u.
  else if(o&&o.t==='amove'){if(!u.path&&u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y)}else if(!u.path){const ds=hyp(o.x-u.x,o.y-u.y);if(ds<=22)u.ord=null;else if(u.rp<=0){setPath(u,o.x,o.y);u.rp=.5;if(!u.path)u.ord=null}}}
  else if(o&&o.t==='fol')folStep(u,o);
  else if(o&&o.t==='move'){if(!u.path){if(u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y)}else if(hyp(o.x-u.x,o.y-u.y)>48&&(o.rt||0)<4&&u.rp<=0){o.rt=(o.rt||0)+1;u.rp=.5;setPath(u,o.x,o.y);if(!u.path)u.ord=null}else if(u.rp<=0||hyp(o.x-u.x,o.y-u.y)<=48)u.ord=null}}
+ if(d.arm==='inf'&&d.range>0){u.dn=!!(T&&inR&&!u.path);u.run=!!(T&&!inR&&!(o&&o.t==='move'))||!!(o&&o.t==='atk')}
  if(T&&inR&&!d.kami){const a=Math.atan2(T.y-u.y,T.x-u.x);u.tang=lerpA(u.tang,a,dt*10);if(!d.tur&&!u.path)u.ang=lerpA(u.ang,a,dt*10);if(u.cd<=0)fire(u,T)}
  else if(d.tur)u.tang=lerpA(u.tang,u.ang,dt*4);
  if(u.bl>0){u.btm-=dt;if(u.btm<=0){const L=byId.get(u.lt);if(L&&!L.dead){launch(u,L);u.bl--;u.btm=u.d.bi||.22}else u.bl=0}}

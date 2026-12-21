@@ -52,16 +52,37 @@ function figB(l,pm,x,z,P_,o){o=o||{};const[hx,hy]=P_.hip,ln=P_.lean,cs=Math.cos(
 /* ghillie suit (camouflage mode): shaggy tufts of burlap in mottled greens and browns over a figure's back, legs, head and rifle */
 function ghillie(l,x0,x1,y0,y1,z0,z1,n,seed){const C=['#4f5a2e','#6b6a3a','#5d4f33','#3f4a28','#7a7448','#55603a'];let h=seed||1;const r=()=>{h=(h*16807)%2147483647;return h/2147483647};
  for(let i=0;i<n;i++){const x=x0+(x1-x0)*r(),y=y0+(y1-y0)*r(),z=z0+(z1-z0)*r();B(l,C[Math.floor(r()*C.length)],x,y,z,.7+r()*1.5,.14+r()*.12,.28+r()*.35,{rx:(r()-.5)*2.4,ry:r()*PI,rz:(r()-.5)*1.6})}}
-/* a solid swept along x through rectangular-ish sections S=[[x, yBottom, yTop, halfWidthBottom, halfWidthTop],...] (front to back): for truck beds, hulls */
 /* hexG: convex 8-corner block (any order of two quads: c[0..3] one face, c[4..7] the opposite face, same winding) */
 function hexG(c){const P=[],m=[0,0,0];for(const q of c)for(let i=0;i<3;i++)m[i]+=q[i]/8;
  const tri=(p,q,r)=>{const e1=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],e2=[r[0]-p[0],r[1]-p[1],r[2]-p[2]],n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],d=[(p[0]+q[0]+r[0])/3-m[0],(p[1]+q[1]+r[1])/3-m[1],(p[2]+q[2]+r[2])/3-m[2]];
   (n[0]*d[0]+n[1]*d[1]+n[2]*d[2]<0)?P.push(...p,...r,...q):P.push(...p,...q,...r)},Q=(a,b,c_,d)=>{tri(c[a],c[b],c[c_]);tri(c[a],c[c_],c[d])};
  Q(0,1,2,3);Q(4,5,6,7);for(let k=0;k<4;k++){const j=(k+1)%4;Q(k,j,4+j,4+k)}
  const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.computeVertexNormals();return g}
+/* a solid swept along x through rectangular-ish sections S=[[x, yBottom, yTop, halfWidthBottom, halfWidthTop],...] (front to back): for truck beds, hulls */
 function secG(S){const P=[],cn=q=>[[q[0],q[1],-q[3]],[q[0],q[1],q[3]],[q[0],q[2],q[4]],[q[0],q[2],-q[4]]],cen=q=>[q[0],(q[1]+q[2])/2,0],
  tri=(p,q,r,c)=>{const e1=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],e2=[r[0]-p[0],r[1]-p[1],r[2]-p[2]],n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],m=[(p[0]+q[0]+r[0])/3-c[0],(p[1]+q[1]+r[1])/3-c[1],(p[2]+q[2]+r[2])/3-c[2]];
   (n[0]*m[0]+n[1]*m[1]+n[2]*m[2]<0)?P.push(...p,...r,...q):P.push(...p,...q,...r)};
  for(let i=0;i<S.length-1;i++){const A=cn(S[i]),B_=cn(S[i+1]),c0=cen(S[i]),c1=cen(S[i+1]),c=[(c0[0]+c1[0])/2,(c0[1]+c1[1])/2,0];for(let k=0;k<4;k++){const j=(k+1)%4;tri(A[k],A[j],B_[j],c);tri(A[k],B_[j],B_[k],c)}}
  for(const[q,dx]of[[S[0],1],[S[S.length-1],-1]]){const C=cn(q),c=[q[0]-dx,(q[1]+q[2])/2,0];tri(C[0],C[1],C[2],c);tri(C[0],C[2],C[3],c)}
  const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(P),3));g.computeVertexNormals();return g}
+
+/* ---------- v9.4 soldier poses and pose kits ----------
+   A pose: hip [x,y], torso lean, legs [[knee x,y, ankle x,y, spread, foot tilt] x2], gun [x,y,pitch(,z)], optional head tilt / head pos / elbows.
+   Squads are drawn as kits, one per pose (st stand, w0..w3 walk, r0..r3 run, dn kneel or prone, gh ghillie); 18-effects.js shows one. */
+const figPt=(x,z,P,vx,vy,vz)=>{const[hx,hy]=P.hip,c=Math.cos(P.lean),s=Math.sin(P.lean);return[x+hx+vx*c+vy*s,hy-vx*s+vy*c,z+(vz||0)]};
+const FP={ST:{hip:[0,4.95],lean:.04,legs:[[.12,2.62,0,.3,.12],[-.12,2.62,-.15,.3,.12]],gun:[.95,6.25,-.6]},
+ KNEEL:{hip:[-.4,3.2],lean:.12,legs:[[1.6,2.6,1.55,.3],[-.1,.75,-2.3,1.24,0,-.75]],gun:[.45,6.55,.02],head:-.12,hd:[.22,3.72]},
+ PRONE:{hip:[-1.6,1.05],lean:1.42,legs:[[-3.95,.75,-6.2,.55,.35,1.2],[-3.95,.75,-6.2,.55,.35,1.2]],gun:[1.6,1.75,.03],head:1.15,hd:[-.6,3.6],elb:[[1.4,.45],[2.6,.45]]}};
+function gaitP(k,run){const ph=k*PI/2,A=run?.62:.4,Lt=2.4,Ls=2.2,hx=run?.25:0,raw=[];let lo=0;
+ for(let i=0;i<2;i++){const f=ph+i*PI,a=A*Math.sin(f),sw=Math.max(0,Math.cos(f)),kb=(run?.25:.1)+(run?.95:.55)*sw,kx=Math.sin(a)*Lt,ky=-Math.cos(a)*Lt,ax=kx+Math.sin(a-kb)*Ls,ay=ky-Math.cos(a-kb)*Ls;raw.push([kx,ky,ax,ay,sw]);lo=Math.min(lo,ay)}
+ const hy=.3-lo+(run?.15*Math.abs(Math.cos(ph*2)):0);
+ return{hip:[hx,hy],lean:run?.32:.08,legs:raw.map(q=>[hx+q[0],hy+q[1],hx+q[2],hy+q[3],0,q[4]*.3]),gun:run?[1.2,hy+1.65,.62,0]:[.9,hy+1.9,-.32]}}
+const GAIT={w:[0,1,2,3].map(k=>gaitP(k,0)),r:[0,1,2,3].map(k=>gaitP(k,1))};
+/* men: [{x,z,o (figB options), st, dn (poses; null = not shown), ex(l,x,z,P,mode) extras}]; returns the kit object */
+function squadKits(pm,men,cfg){cfg=cfg||{};const K={st:[]};const put=(l,m,P,mode)=>{if(!P)return;figB(l,pm,m.x,m.z,P,Object.assign({},m.o,mode!=='st'&&mode!=='dn'&&mode!=='gh'&&m.mo?m.mo:{},cfg.perPose?cfg.perPose(m,P):null));if(m.ex)m.ex(l,m.x,m.z,P,mode)};
+ if(ICN){const m=men[0],m0=Object.assign({},m,{x:0,z:0});put(K.st,m0,m.st===undefined?FP.ST:(m.st||m.dn),'st');return K}
+ men.forEach(m=>put(K.st,m,m.st===undefined?FP.ST:m.st,'st'));
+ if(men.some(m=>m.dn)){K.dn=[];men.forEach(m=>put(K.dn,m,m.dn||(m.st===undefined?FP.ST:m.st),'dn'))}
+ for(let k=0;k<4;k++){K['w'+k]=[];K['r'+k]=[];men.forEach((m,i)=>{put(K['w'+k],m,GAIT.w[(k+i)%4],'w');put(K['r'+k],m,GAIT.r[(k+i*3)%4],'r')})}
+ if(cfg.gh){K.gh=[];men.forEach(m=>put(K.gh,m,m.dn||m.st,'gh'));cfg.gh(K.gh)}
+ return K}
