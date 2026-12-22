@@ -128,7 +128,7 @@ function updUnit(u,dt){const d=u.d;u.cd-=dt;u.scan-=dt;u.rp-=dt;u.mv=false;if(u.
  let o=u.ord,T=null;
  if(o&&o.t==='load'){loadStep(u,dt);return}
  if(d.eng){updEng(u,dt);return}
- const inForm=!!(u.fg&&!u.fg.lead&&u.fg.g.active&&o&&(o.t==='move'||o.t==='amove'));
+ const inForm=!!(u.fg&&!u.fg.lead&&u.fg.g.active&&!(u.fg.g.en&&d.range>0&&o&&o.t==='amove'&&u.fg.g.eT&&canHit(d,u.fg.g.eT))&&o&&(o.t==='move'||o.t==='amove'));
  if(o&&o.t==='atk'){T=byId.get(o.id);if(!T||T.dead||!canHit(d,T)||hidden(T,u.team)){u.ord=o=null;u.path=null;T=null}}
  if(!T){if(u.scan<=0){u.scan=.3+rnd()*.2;const a=o&&o.t==='move'&&u.stance==='focus'?null:acquire(u,o&&o.t==='move'?Math.max(d.range,1):acqR(u));u.tgt=a?a.id:0}
   T=u.tgt?byId.get(u.tgt):null;if(!T||T.dead){T=null;u.tgt=0}}

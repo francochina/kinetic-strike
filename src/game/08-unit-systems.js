@@ -176,30 +176,46 @@ function cmdRoute(us,pts,am){if(NETC&&!NETAPPLY){netCmd({c:'rt',ids:us.filter(u=
   const at=(s,P,a)=>{const rc=s.v?s.row:s.row-(rows-1)/2;return{x:clamp(P.x-Math.cos(a)*rc*sp-Math.sin(a)*s.lat*sp,8,WORLD-8),y:clamp(P.y-Math.sin(a)*rc*sp+Math.cos(a)*s.lat*sp,8,WORLD-8)}};
   if(n<2||k==='air'||k==='nav'||k==='truck'){for(const s of slots){const u=s.u,q=pts.map((P,i)=>at(s,P,i?Math.atan2(P.y-pts[i-1].y,P.x-pts[i-1].x):d0));order(u,{t:tOf(u),x:q[q.length-1].x,y:q[q.length-1].y});if(q.length>1){setPath(u,q[0].x,q[0].y);u.wq=q.slice(1)}}continue}
   let ls=slots[0];for(const s of slots)if(s.row===0&&Math.abs(s.lat)<Math.abs(ls.lat))ls=s;
-  const G_={id:++gid,lead:ls.u,mem:[],sp,line,uline:line,auto:0,hd:d0,trail:[{x:ls.u.x,y:ls.u.y}],active:true,wait:1,spd:Math.min(...g.map(u=>u.d.spd)),fin:at(ls,last,dir)};let idx=1;
+  const G_={id:++gid,lead:ls.u,mem:[],sp,line,uline:line,auto:0,hd:d0,a0:d0,trail:[{x:ls.u.x,y:ls.u.y}],active:true,wait:1,spd:Math.min(...g.map(u=>u.d.spd)),fin:at(ls,last,dir)};let idx=1;
   for(const s of slots){const u=s.u,f=at(s,last,dir);u.ord={t:tOf(u),x:f.x,y:f.y};u.tgt=0;u.hold=false;u.rp=0;u.wq=null;u.path=null;
    if(s===ls){u.fg={g:G_,lead:true};const route=pts.slice(0,-1).concat([f]);setPath(u,route[0].x,route[0].y);u.wq=route.slice(1);G_.fin=f}
    else{u.fg={g:G_,row:s.row,lat:s.lat-ls.lat,idx:idx++};G_.mem.push(u)}}
   FG.push(G_)}}
-function formStep(u,dt){const g=u.fg.g,L=g.lead,B=blkOf(u);if(u.path){stepMove(u,dt);u.mv=true;return}
- const c=Math.cos(g.hd),s=Math.sin(g.hd),f=u.fg.row*g.sp,l=u.fg.lat*g.sp,bad=(x,y)=>x<4||y<4||x>WORLD-4||y>WORLD-4||B[tile(y)*MW+tile(x)];
- let tx=L.x-c*f-s*l,ty=L.y-s*f+c*l;
- if(g.line||bad(tx,ty)||!los(u.x,u.y,tx,ty,B)){const want=u.fg.idx*g.sp*.95;let acc=0,px=L.x,py=L.y,found=null;for(let i=g.trail.length-1;i>=0;i--){const q=g.trail[i];acc+=hyp(q.x-px,q.y-py);px=q.x;py=q.y;if(acc>=want){found=q;break}}
-  const q=found||g.trail[0];if(q){tx=q.x;ty=q.y}
-  if(bad(tx,ty)||!los(u.x,u.y,tx,ty,B)){u.fg.lag=hyp(tx-u.x,ty-u.y);if(u.rp<=0){setPath(u,tx,ty);u.rp=1}if(u.path){stepMove(u,dt);u.mv=true}return}}
- const dx=tx-u.x,dy=ty-u.y,ds=hyp(dx,dy);u.fg.lag=ds;if(ds<3){u.ang=lerpA(u.ang,g.hd,dt*4);return}
+/* v10.1 formation following. A member's place is measured back along the leader's own track (not a rigid grid behind him, which
+   swung the whole column round whenever he turned): row spacing back, column offset sideways from the track's direction there.
+   A member that is ahead of its place waits for the column to come up instead of running back to it. */
+const FP_={x:0,y:0,a:0,ahead:false};
+function formPlace(u,g,L,back,lat){const T=g.trail;let acc=0,px=L.x,py=L.y,md=1e9,ma=0,i=T.length-1,hit=false;
+ {const d=hyp(u.x-px,u.y-py);if(d<md){md=d;ma=0}}
+ for(;i>=0&&back>0;i--){const q=T[i],sg=hyp(q.x-px,q.y-py);if(acc+sg>=back){const k=sg>0?(back-acc)/sg:0;px+=(q.x-px)*k;py+=(q.y-py)*k;hit=true;break}acc+=sg;px=q.x;py=q.y;const d=hyp(u.x-px,u.y-py);if(d<md){md=d;ma=acc}}
+ let a=g.hd;if(back>0){if(hit){const n=T[Math.min(T.length-1,i+3)],m=T[Math.max(0,i-3)];if(n!==m)a=Math.atan2(n.y-m.y,n.x-m.x)}else{/* the track is still shorter than the column: queue up behind its start */a=g.a0;const r=back-acc;px-=Math.cos(a)*r;py-=Math.sin(a)*r;
+   if(T.length){const al=(u.x-T[0].x)*Math.cos(a)+(u.y-T[0].y)*Math.sin(a);if(al<=0&&al>-r&&hyp(u.x-T[0].x,u.y-T[0].y)<r+g.sp*6){md=0;ma=acc-al}}}}
+ /* nearest to the place itself (or beyond it) = behind; nearest to a stretch of track nearer the leader = ahead */if(hyp(u.x-px,u.y-py)<=md+4&&!(md===0))ma=back;
+ FP_.ahead=back>0&&ma<back-3&&md<g.sp*5;FP_.a=a;FP_.x=px-Math.sin(a)*lat;FP_.y=py+Math.cos(a)*lat}
+function formStep(u,dt){const g=u.fg.g,L=g.lead,B=blkOf(u),F=u.fg,bad=(x,y)=>x<4||y<4||x>WORLD-4||y>WORLD-4||B[tile(y)*MW+tile(x)];
+ const back=g.uline?F.idx*g.sp*.95:g.line?F.idx*g.sp*.55:F.row*g.sp,lat=g.uline?0:g.line?(F.idx&1?.42:-.42)*g.sp:F.lat*g.sp;/* gaps: staggered pairs; true single file only when the player chose it */formPlace(u,g,L,back,F.nl>time?0:lat);
+ if(FP_.ahead){F.lag=0;u.path=null;return}
+ let tx=FP_.x,ty=FP_.y;const a=FP_.a;
+ if(!(F.nl>time)&&lat&&(bad(tx,ty)||!los(u.x,u.y,tx,ty,B))){F.nl=time+1.5;/* no room beside the track: walk on it for a while */formPlace(u,g,L,back,0);tx=FP_.x;ty=FP_.y}
+ const dx=tx-u.x,dy=ty-u.y,ds=hyp(dx,dy);F.lag=ds;
+ if(!L.mv&&ds<g.sp*1.3){u.path=null;return}/* column halted: close enough, stand still rather than shove for the exact spot */
+ if(u.path&&u.rp>0){stepMove(u,dt);u.mv=true;return}
+ if(bad(tx,ty)||!los(u.x,u.y,tx,ty,B)){setPath(u,tx,ty);u.rp=1;if(u.path){stepMove(u,dt);u.mv=true}return}
+ u.path=null;if(ds<3)return;
  let sp=Math.min(u.d.spd*1.25,(L.mv?g.spd*g.wait:0)+ds*2.2)*dt;const t=terr[tile(u.y)*MW+tile(u.x)];if(t===7||t===5)sp*=u.d.arm==='inf'?1.1:1.3;else if(t===6)sp*=.75;else if(u.d.amph&&WET[t])sp*=.8;if(RHM)sp*=hillF(u,dx,dy,ds);
- sp=Math.min(sp,ds);const nx=u.x+dx/ds*sp,ny=u.y+dy/ds*sp;if(bad(nx,ny)){if(u.rp<=0){setPath(u,tx,ty);u.rp=1}return}
- u.x=nx;u.y=ny;u.mv=true;u.ang=lerpA(u.ang,ds>8?Math.atan2(dy,dx):g.hd,dt*8);const tt=terr[tile(u.y)*MW+tile(u.x)];u.gh=u.d.amph&&WET[tt]&&(tt!==5||u.gh<8)?-2.5:groundH(u.x,u.y)}
+ sp=Math.min(sp,ds);const nx=u.x+dx/ds*sp,ny=u.y+dy/ds*sp;if(bad(nx,ny)){setPath(u,tx,ty);u.rp=1;return}
+ u.x=nx;u.y=ny;u.mv=true;u.ang=lerpA(u.ang,ds>8?Math.atan2(dy,dx):a,dt*8);const tt=terr[tile(u.y)*MW+tile(u.x)];u.gh=u.d.amph&&WET[tt]&&(tt!==5||u.gh<8)?-2.5:groundH(u.x,u.y)}
 function updGroups(){for(let i=FG.length-1;i>=0;i--){const g=FG[i],L=g.lead;g.mem=g.mem.filter(m=>!m.dead&&m.fg&&m.fg.g===g);
   const lok=L&&!L.dead&&L.fg&&L.fg.g===g&&L.ord&&(L.ord.t==='move'||L.ord.t==='amove'),arrived=lok&&!L.path&&!(L.wq&&L.wq.length)&&hyp(L.x-g.fin.x,L.y-g.fin.y)<34;
   if(!lok||arrived||!g.mem.length){for(const m of g.mem){m.fg=null;if(m.ord&&(m.ord.t==='move'||m.ord.t==='amove')){m.path=null;setPath(m,m.ord.x,m.ord.y)}}if(L&&L.fg&&L.fg.g===g)L.fg=null;g.active=false;FG.splice(i,1);continue}
+  /* contact: while the leader is shooting, armed members leave the column and fight on their own; it forms up again 1.5 s after */
+  if(L.ord.t==='amove'&&L.tgt&&!L.path&&!L.mv){g.eng=time+1.5;g.eT=byId.get(L.tgt)||g.eT}const en=g.eng>time;if(g.en&&!en)for(const m of g.mem)m.path=null;g.en=en;
   const lt=g.trail[g.trail.length-1];if(hyp(L.x-lt.x,L.y-lt.y)>=8){g.hd=lerpA(g.hd,Math.atan2(L.y-lt.y,L.x-lt.x),.35);g.trail.push({x:L.x,y:L.y});if(g.trail.length>400)g.trail.shift()}
   // bridges and narrow passes: the group files through one behind another, then spreads back into columns
   g.ck=(g.ck||0)-1;if(g.ck<=0){g.ck=4;const B=blkOf(L);let nar=B&&narrowAt(L.x,L.y,g.hd,B);if(B&&!nar&&L.path){for(let k=L.pi,n=0;k<L.path.length&&n<4&&!nar;k++,n++){const q=L.path[k],a=Math.atan2(q.y-L.y,q.x-L.x);if(hyp(q.x-L.x,q.y-L.y)<TS*5)nar=narrowAt(q.x,q.y,a,B)}}
    if(B&&!nar)for(const m of g.mem){if(narrowAt(m.x,m.y,g.hd,B)){nar=true;break}}if(nar)g.auto=time+1.6}
   g.line=g.uline||g.auto>time;
-  let lag=0;for(const m of g.mem)lag=Math.max(lag,m.fg.lag||0);g.wait=lag>g.sp*2.6?.45:lag>g.sp*1.4?.8:1}}
+  let lag=0;for(const m of g.mem)lag=Math.max(lag,m.fg.lag||0);g.wait=lag>g.sp*6?.5:lag>g.sp*3?.85:1}}
 // free width across the direction of travel, in tiles: 3 or less counts as a choke point (bridges, gaps, ramps)
 function narrowAt(x,y,a,B){const tx=tile(x),ty=tile(y);if(tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;const px=-Math.sin(a),py=Math.cos(a);let w=1;
  for(const sd of[-1,1])for(let k=1;k<=3;k++){const xx=tile(x+px*sd*k*TS),yy=tile(y+py*sd*k*TS);if(xx<0||yy<0||xx>=MW||yy>=MH||B[yy*MW+xx])break;w++}return w<=3}

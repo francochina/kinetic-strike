@@ -55,7 +55,7 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   bytes, 40 = flat, 0.75 units/step; hills scale hgB/upP via lvlOf, hillF slows vehicles uphill, canPlace needs <=10
   units relief under a footprint, >16 units across a tile = rock) + editor v1.6 (hill brushes, contours, steep marks,
   3D pane = index.html?embed=1 fed by postMessage, Grid = elevation wireframe, also on the map view bar).
-  Next: v10.1 scenery placement, line/rect/ellipse tools, symmetry choice, random map generator with sliders.
+  Next: v10.2 scenery placement, line/rect/ellipse tools, symmetry choice, random map generator with sliders.
   Keep trees/rocks geometric (Isaac likes the look; watch phone performance). Hexagons rejected: stay on squares.
   Resource mechanics changes: separate later task. Hills don't block line of sight (possible later idea).
 - v9.4 (22 Dec 2026, main + artifact, NOT on Netlify yet): F-47 (2 per Airfield, stands, take-off/attack runs/return/rearm,
@@ -89,6 +89,11 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   arrival order (first vehicle alone or up to 6 soldiers), any new order or STOP ends the runs; zones drawn on map + minimap.
   Lifter pods are leg groups hinged at the wingtips (tilt 0..90 deg with speed, ~1.5 s), rotors spin (order ZYX).
   Fixed: base-life door animations reused across matches by entity id (crash on a second match in one session).
+- v10.1 (23 Dec): units circling on group attacks fixed (formation following, 08-unit-systems.js formPlace/formStep): places are
+  measured back along the leader's own track (no rigid grid swinging round), members ahead of their place wait instead of
+  running back, gaps are filed in staggered pairs (true single file only via the player's toggle), and while the leader is
+  shooting (g.en) armed members that can hit his target fight on their own, re-forming 1.5 s after. Checks:
+  tests/nav_loops.py (loop-seconds: 740 before, ~50 after) and tests/nav_arrive.py (arrival / joins the fight). Golden re-recorded.
 - Live on Netlify: v9.3 (deployed 2026-12-21 through the Netlify connector).
 - Sound effects: batch 1 (welding, winch, clunk/rattle, mid part, rumble) awaiting his verdict; batches 2–3 on hold.
 - Ideas discussed, not started: model editor (plan: convert models to parts lists first, ~2–3 days), player flags
