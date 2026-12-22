@@ -55,7 +55,7 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   bytes, 40 = flat, 0.75 units/step; hills scale hgB/upP via lvlOf, hillF slows vehicles uphill, canPlace needs <=10
   units relief under a footprint, >16 units across a tile = rock) + editor v1.6 (hill brushes, contours, steep marks,
   3D pane = index.html?embed=1 fed by postMessage, Grid = elevation wireframe, also on the map view bar).
-  Next: v9.6 scenery placement, line/rect/ellipse tools, symmetry choice, random map generator with sliders.
+  Next: v9.7 scenery placement, line/rect/ellipse tools, symmetry choice, random map generator with sliders.
   Keep trees/rocks geometric (Isaac likes the look; watch phone performance). Hexagons rejected: stay on squares.
   Resource mechanics changes: separate later task. Hills don't block line of sight (possible later idea).
 - v9.4 (22 Dec 2026, main + artifact, NOT on Netlify yet): F-47 (2 per Airfield, stands, take-off/attack runs/return/rearm,
@@ -68,6 +68,8 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
 - v9.5 (22 Dec): fixes for v9.4 — Cyborg legs crashed the render loop (map went dark ~1 min in); soldiers walk with
   smoothly swinging leg groups again (kits st/dn/wk/rn/gh + legs, 18-effects.js); death falls/crashes stay in entRoot
   (userData.fall) so the BatchedMesh draws them. VERSION must be vX.Y (assemble.mjs rejects vX.Y.Z).
+- v9.6 (22 Dec): build menus are fixed lists (20-ui.js CATS) — added f47, tlt (Aircraft) and mor, snp (Infantry); new units
+  must go in CATS too. UCAV no longer orbits when idle (only loiter does), so it hovers upright.
 - Live on Netlify: v9.3 (deployed 2026-12-21 through the Netlify connector).
 - Sound effects: batch 1 (welding, winch, clunk/rattle, mid part, rumble) awaiting his verdict; batches 2–3 on hold.
 - Ideas discussed, not started: model editor (plan: convert models to parts lists first, ~2–3 days), player flags

@@ -149,7 +149,7 @@ function updUnit(u,dt){const d=u.d;u.cd-=dt;u.scan-=dt;u.rp-=dt;u.mv=false;if(u.
  else if(d.tur)u.tang=lerpA(u.tang,u.ang,dt*4);
  if(u.bl>0){u.btm-=dt;if(u.btm<=0){const L=byId.get(u.lt);if(L&&!L.dead){launch(u,L);u.bl--;u.btm=u.d.bi||.22}else u.bl=0}}
  if(d.w2){u.cd2-=dt;if(u.cd2<=0){const T2=acquire(u,d.w2.range,d.w2);if(T2){launch(u,T2,d.w2);u.cd2=d.w2.rof*(.9+rnd()*.2)}else u.cd2=.35}}
- if(inForm&&!(T&&inR&&o&&o.t==='amove'))formStep(u,dt);else if(d.air&&(u.type==='ucav'||u.type==='loiter')&&!T&&!o&&!u.path)orbit(u,dt);else{u.orb=null;stepMove(u,dt)}}
+ if(inForm&&!(T&&inR&&o&&o.t==='amove'))formStep(u,dt);else if(d.air&&u.type==='loiter'&&!T&&!o&&!u.path)orbit(u,dt);else{u.orb=null;stepMove(u,dt)}}
    function orbit(u,dt){const Rr=46,w=.27;if(!u.orb){let a=u.ang+PI/2,cx=u.x+Math.cos(a)*Rr,cy=u.y+Math.sin(a)*Rr;if(cx<Rr+40||cy<Rr+40||cx>WORLD-Rr-40||cy>WORLD-Rr-40){a=u.ang-PI/2;cx=u.x+Math.cos(a)*Rr;cy=u.y+Math.sin(a)*Rr;u.orb={x:cx,y:cy,a:a+PI,s:-1}}else u.orb={x:cx,y:cy,a:a+PI,s:1}}
     const O=u.orb;O.a+=O.s*w*dt;u.x=clamp(O.x+Math.cos(O.a)*Rr,4,WORLD-4);u.y=clamp(O.y+Math.sin(O.a)*Rr,4,WORLD-4);u.ang=O.a+O.s*PI/2;u.mv=true}
 

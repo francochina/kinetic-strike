@@ -39,7 +39,7 @@ const BR_ICO=SV('<path d="M2 17h20"/><path d="M3 17v-3.5c4-4.5 14-4.5 18 0V17"/>
  undo:SV('<path d="M9 6.5 4.5 11 9 15.5"/><path d="M5 11h9.5a5 5 0 0 1 0 10H12"/>')};
 $('moneyI').innerHTML=IC.coin;$('pwrI').innerHTML=IC.bolt;$('pause').innerHTML=IC.pause;$('fsb').innerHTML=IC.fs;alertB.innerHTML=IC.warn+'<span>JUMP</span>';
 const MAKER={};for(const k in D)if(D[k].makes)for(const u of D[k].makes)MAKER[u]=k;
-const CATS=[{k:'inf',n:'Infantry',items:['rifle','atgm','stinger','fpv','sf','med','cyb','eng']},{k:'veh',n:'Vehicles',items:['truck','scout','apc','ifv','mbt','rdog','shorad','mlrs','d9','mbr']},{k:'air',n:'Aircraft',items:['sdr','loiter','ucav','heli']},{k:'nav',n:'Naval',items:['pb','aav','lhd','ffg','ddg','dcs','ss','cg']},{k:'base',n:'Base',items:[...BASE]},{k:'def',n:'Defense',items:[...DEFS]}];
+const CATS=[{k:'inf',n:'Infantry',items:['rifle','atgm','stinger','fpv','mor','snp','sf','med','cyb','eng']},{k:'veh',n:'Vehicles',items:['truck','scout','apc','ifv','mbt','rdog','shorad','mlrs','d9','mbr']},{k:'air',n:'Aircraft',items:['sdr','loiter','ucav','f47','heli','tlt']},{k:'nav',n:'Naval',items:['pb','aav','lhd','ffg','ddg','dcs','ss','cg']},{k:'base',n:'Base',items:[...BASE]},{k:'def',n:'Defense',items:[...DEFS]}];
 const CATOF={};for(const c of CATS)for(const k of c.items)CATOF[k]=c.k;
 const producers=k=>ents.filter(e=>!e.dead&&e.team===0&&e.b&&e.done&&e.type===MAKER[k]);
 const lockWhy=k=>{const d=D[k],tm=teams[0];if(!HAS_SEA&&(k==='ny'||d.nav))return 'No open water on this map';if(!d.b&&!tm.has[MAKER[k]])return 'Requires '+D[MAKER[k]].n;if(d.req&&!tm.has[d.req])return 'Requires '+D[d.req].n;if(k==='f47'&&!f47Room(0))return 'Each Airfield holds '+F47N+' Stealth Fighters';return ''};
