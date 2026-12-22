@@ -204,3 +204,23 @@ function updGroups(){for(let i=FG.length-1;i>=0;i--){const g=FG[i],L=g.lead;g.me
 function narrowAt(x,y,a,B){const tx=tile(x),ty=tile(y);if(tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;const px=-Math.sin(a),py=Math.cos(a);let w=1;
  for(const sd of[-1,1])for(let k=1;k<=3;k++){const xx=tile(x+px*sd*k*TS),yy=tile(y+py*sd*k*TS);if(xx<0||yy<0||xx>=MW||yy>=MH||B[yy*MW+xx])break;w++}return w<=3}
 
+
+/* ---------- v10.0 Heavy Lifter shuttle runs: Pickup Zone (PZ) -> Landing Zone (LZ) ----------
+   Units of the lifter's side standing in the PZ circle are queued in the order they arrived. The lifter flies to the PZ,
+   takes the next load (the first vehicle alone, or up to 6 soldiers in a row), flies it to the LZ, sets it down, and goes
+   back, until no one is left in the PZ; it then waits there for more. A new order for the lifter ends the runs. */
+const SHR=110;
+function setShuttle(u,k,x,y){if(NETC&&!NETAPPLY){netCmd({c:'shut',id:u.id,k,x:Math.round(x),y:Math.round(y)});if(k==='x')u.sh=null;else{const S=u.sh||(u.sh={});if(k==='a'){S.ax=x;S.ay=y}else{S.bx=x;S.by=y}}return}/* client keeps a copy to draw */
+ if(k==='x'){u.sh=null;return}const S=u.sh||(u.sh={st:'go',t:0});if(k==='a'){S.ax=x;S.ay=y}else{S.bx=x;S.by=y}S.st='go';S.t=0;u.ord=null;u.path=null}
+function pzQueue(u){const S=u.sh,q=[];for(const e of ents){if(e.dead||e.team!==u.team||e.b||e.pile||e.d.air||e.d.nav||!liftOK(e)){continue}
+  if(hyp(e.x-S.ax,e.y-S.ay)<=SHR){if(e.pzT===undefined)e.pzT=time;q.push(e)}else e.pzT=undefined}
+ return q.sort((a,b)=>a.pzT-b.pzT||a.id-b.id)}
+function shuttleStep(u,dt){const S=u.sh;if(S.ax===undefined||S.bx===undefined)return;S.t+=dt;const fly=(x,y)=>{if(!u.path||hyp((u.path[u.path.length-1]||{}).x-x,(u.path[u.path.length-1]||{}).y-y)>30){order(u,{t:'move',x,y,sh:1})}};
+ if(S.st==='go'){if(u.cargoU.length){S.st='lz';return}if(hyp(u.x-S.ax,u.y-S.ay)>40){fly(S.ax,S.ay);return}u.path=null;u.ord=null;S.st='ld';S.t=0;S.pick=null}
+ if(S.st==='ld'){S.sc=(S.sc||0)-dt;if(S.sc>0)return;S.sc=.5;
+  const pend=ents.filter(e=>!e.dead&&e.ord&&e.ord.t==='load'&&e.ord.id===u.id);
+  if(!pend.length){const q=pzQueue(u);if(!u.cargoU.length&&q.length){const L=[];if(isVeh(q[0]))L.push(q[0]);else for(const e of q){if(isVeh(e)||L.length>=u.d.cap)break;L.push(e)}for(const e of L)order(e,{t:'load',id:u.id});S.t=0;return}
+   if(u.cargoU.length){S.st='lz';return}return}/* nobody waiting: hover at the PZ */
+  if(S.t>25&&u.cargoU.length){for(const e of pend)e.ord=null;S.st='lz'}return}
+ if(S.st==='lz'){if(!u.cargoU.length){S.st='go';return}if(hyp(u.x-S.bx,u.y-S.by)>40){fly(S.bx,S.by);return}u.path=null;u.ord=null;unload(u);S.st='dr';S.t=0;return}
+ if(S.st==='dr'){if(!u.cargoU.length||S.t>6){for(const e of ents)if(!e.dead&&e.team===u.team&&!e.b&&hyp(e.x-S.bx,e.y-S.by)<SHR*1.6)e.pzT=undefined;S.st='go'}}}

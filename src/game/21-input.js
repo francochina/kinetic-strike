@@ -27,6 +27,7 @@ function tap(sx,sy,ts){if(over||!running)return;const g=s2wT(sx,sy);if(!g)return
  if(exMode){exTap(wx,wy);return}
     if(brMode){brTap(wx,wy);return}
     if(padMode){padTap(wx,wy);return}
+    if(lzMode){lzTap(wx,wy);return}
  if(demMode){demMode=false;uiDirty=true;const B=brgAt(wx,wy);if(!B||B.dead){toast('Tap an intact bridge');return}const us=selU().filter(u=>canHit(u.d,B.ft)&&u.d.range>0);for(const u of us)order(u,{t:'atk',id:B.ft.id});toast(us.length?us.length+' unit'+(us.length>1?'s':'')+' targeting the bridge':'None of these units can hit a bridge');sfx('ui');buzz(15);return}
  {const B=brgAt(wx,wy),en=selU().filter(u=>u.d.eng);if(B&&B.ft&&(B.broken||B.hp<B.ft.max)&&en.length){for(const u of en)order(u,{t:'fixb',b:bridges.indexOf(B)});toast(en.length+' engineer'+(en.length>1?'s':'')+' heading to repair the bridge');sfx('ok');return}}
  if(wpMode){if(wx>=0&&wy>=0&&wx<=WORLD&&wy<=WORLD){const L=wps[wps.length-1];if(L&&L.k==='fol'){toast('FOLLOW ends the route · press GO');return}
@@ -153,7 +154,7 @@ mm.addEventListener('pointerdown',e=>{mmDown=true;try{mm.setPointerCapture(e.poi
 mm.addEventListener('pointermove',e=>{if(!mmDown)return;if(mmH){mmH.lx=e.clientX;mmH.ly=e.clientY;if(mmH.big){mmBigAt(e);return}if(!mmH.moved&&hyp(e.clientX-mmH.x,e.clientY-mmH.y)>6){mmH.moved=true;clearTimeout(mmH.t)}if(mmH.moved)mmGo(e);return}mmGo(e)});
 function mmUp(e,cancel){mmDown=false;if(!mmH)return;clearTimeout(mmH.t);const H_=mmH;mmH=null;mmBig.style.display='none';
  if(H_.big){if(!cancel&&H_.wx!==undefined){const us=selU();if(us.length){cmdMove(us,clamp(H_.wx,8,WORLD-8),clamp(H_.wy,8,WORLD-8),amMode);addFx({k:'ring',x:H_.wx,y:H_.wy,t:0,life:.5,c:amMode?'#ff9a3a':'#7dffa8'});toast(us.length+' unit'+(us.length>1?'s':'')+' moving');sfx('ui');buzz(15);if(amMode){amMode=false;uiDirty=true}}}return}
- if(!H_.moved&&!cancel){if(wpMode&&selU().length)mmWaypoint(e);else mmGo(e)}}
+ if(!H_.moved&&!cancel){if(lzMode){const r=mm.getBoundingClientRect();lzTap(clamp((e.clientX-r.left)/r.width*WORLD,20,WORLD-20),clamp((e.clientY-r.top)/r.height*WORLD,20,WORLD-20))}else if(wpMode&&selU().length)mmWaypoint(e);else mmGo(e)}}
 mm.addEventListener('pointerup',e=>mmUp(e));mm.addEventListener('pointercancel',e=>mmUp(e,true));
 function resize(){dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;hudC.width=Math.round(W*dpr);hudC.height=Math.round(H*dpr);CAMR.aspect=W/H;CAMR.updateProjectionMatrix();setGfx(gfx);layoutHud();if(running){clampCam();uiDirty=true}else camUpdate()}
 addEventListener('resize',resize);resize();

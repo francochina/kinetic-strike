@@ -55,7 +55,7 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   bytes, 40 = flat, 0.75 units/step; hills scale hgB/upP via lvlOf, hillF slows vehicles uphill, canPlace needs <=10
   units relief under a footprint, >16 units across a tile = rock) + editor v1.6 (hill brushes, contours, steep marks,
   3D pane = index.html?embed=1 fed by postMessage, Grid = elevation wireframe, also on the map view bar).
-  Next: v10.0 scenery placement, line/rect/ellipse tools, symmetry choice, random map generator with sliders.
+  Next: v10.1 scenery placement, line/rect/ellipse tools, symmetry choice, random map generator with sliders.
   Keep trees/rocks geometric (Isaac likes the look; watch phone performance). Hexagons rejected: stay on squares.
   Resource mechanics changes: separate later task. Hills don't block line of sight (possible later idea).
 - v9.4 (22 Dec 2026, main + artifact, NOT on Netlify yet): F-47 (2 per Airfield, stands, take-off/attack runs/return/rearm,
@@ -82,6 +82,13 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   F-47 rockets = one 8-rocket salvo per sortie from range 300 (F47AM.ag=1), rockets keep launching while it turns home.
   Crash recorder: window error -> localStorage ks_lastErr, shown once on the main menu (#lastErr). Note: updating the
   artifact reloads Isaac's open page to the menu (looks like a crash).
+- v10.0 (23 Dec): debug menu (27b-debug.js): 7 taps on any version tag (.vtag or #ver) -> money, instant build (DBG.fast
+  x30 for team 0), reveal, god mode, pause AI, speed, spawn any unit (mine/enemy), heal/kill, veteran, win/lose, FPS/stats,
+  FULL BUILD-OUT (one of each building + power, N of each unit). Off online. Heavy Lifter shuttle runs (08-unit-systems.js
+  setShuttle/shuttleStep, SHR 110): PICKUP ZONE / LANDING ZONE buttons, tap map or minimap (lzMode), units in the PZ go in
+  arrival order (first vehicle alone or up to 6 soldiers), any new order or STOP ends the runs; zones drawn on map + minimap.
+  Lifter pods are leg groups hinged at the wingtips (tilt 0..90 deg with speed, ~1.5 s), rotors spin (order ZYX).
+  Fixed: base-life door animations reused across matches by entity id (crash on a second match in one session).
 - Live on Netlify: v9.3 (deployed 2026-12-21 through the Netlify connector).
 - Sound effects: batch 1 (welding, winch, clunk/rattle, mid part, rumble) awaiting his verdict; batches 2–3 on hold.
 - Ideas discussed, not started: model editor (plan: convert models to parts lists first, ~2–3 days), player flags

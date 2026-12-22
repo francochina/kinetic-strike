@@ -169,11 +169,17 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
     for(let i=0;i<L.length;i++)L[i].rotation.z=Math.sin(ph+(i&1?PI:0)+(i>>1)*1.9)*A;g.position.y+=Math.abs(Math.cos(ph))*(run?.7:.35)*A*2}}
   else if(ud.legs&&e.d.arm==='inf'){/* cyborg: legs swing on their own groups */const mv=!!(e.mv||e.path),k=dt>0?Math.min(1,dt*9):0;ud.la=(ud.la||0)+((mv?.62:0)-(ud.la||0))*k;if(mv)ud.lph=(ud.lph||0)+dt*(7+e.d.spd*.09);const ph=ud.lph||0,L=ud.legs;
    for(let i=0;i<L.length;i++)L[i].rotation.z=Math.sin(ph+(i&1?PI:0)+(i>>1)*1.9)*ud.la;g.position.y+=Math.abs(Math.cos(ph))*ud.la*.9;g.rotation.z-=.08*ud.la;g.rotation.x+=Math.sin(ph)*.035*ud.la}
+  else if(ud.legs&&e.d.lift){/* heavy lifter: the pods swing forward on their wingtip hinges as speed builds (about 1.5 s
+     from straight up to straight forward, and back when it slows to hover); the rotors spin all the time, slow enough on
+     screen to read as a smooth blur rather than a flicker */const L=ud.legs,px=g.position.x,pz=g.position.z,dd=ud.lpx===undefined?0:Math.hypot(px-ud.lpx,pz-ud.lpz);ud.lpx=px;ud.lpz=pz;
+   const sp=dt>0&&dd<80?dd/dt:0;ud.sp=(ud.sp||0)+(sp-(ud.sp||0))*Math.min(1,dt*3);const want=clamp((ud.sp-18)/(e.d.spd*.55),0,1);
+   ud.tlt=(ud.tlt||0)+clamp(want-(ud.tlt||0),-dt*.7,dt*.7);const th=-(ud.tlt*ud.tlt*(3-2*ud.tlt))*PI/2;ud.rsp=(ud.rsp||0)+dt*(9+ud.tlt*3);
+   for(let i=0;i<L.length;i++){const q=L[i];if(i<2)q.rotation.z=th;else{q.rotation.order='ZYX';q.rotation.z=th;q.rotation.y=ud.rsp*(i===2?1:-1)}}}
   else if(ud.legs){const mv=!!e.mv,k=dt>0?Math.min(1,dt*8):0;ud.la=(ud.la||0)+((mv?.55:0)-(ud.la||0))*k;if(mv)ud.lph=(ud.lph||0)+dt*e.d.spd*.16;const ph=ud.lph||0;
    for(let i=0;i<4;i++)ud.legs[i].rotation.z=Math.sin(ph+(i===0||i===3?0:PI))*ud.la;g.position.y+=Math.abs(Math.sin(ph))*ud.la*1.1}
   if(ud.rot){if(e.type==='heli')ud.rot.rotation.y=tt*26;else if(e.type==='rdog'){const f=e.bl>0||(e.cd>0&&e.cd>e.d.rof-.7);ud.sv=(ud.sv||0)+((f?48:0)-(ud.sv||0))*Math.min(1,dt*6);ud.rot.rotation.x+=ud.sv*dt}else if(e.type==='lhd'){ud.rv=(ud.rv||0)+((e.ramp||0)-(ud.rv||0))*Math.min(1,dt*5);{/* open: the ramp's lip rests on the beach, sloping down or up to meet it */const k=SHIPK.lhd,c=Math.cos(e.ang),sn=Math.sin(e.ang),L=5.6*k,sx=e.x-c*33.1*k,sy=e.y-sn*33.1*k,gt=Math.max(.5,GH(clamp(sx-c*L*.9,0,WORLD),clamp(sy-sn*L*.9,0,WORLD))+.6),hp=g.position.y+2.1*k,ph=Math.asin(clamp((hp-gt)/L,-.85,.6));ud.rot.rotation.z=ud.rv*(PI/2+ph)}}else ud.rot.rotation.x=tt*40}
   if(ud.kit&&ud.kit.wk){}
-  else if(ud.kit&&ud.kit.podH){/* heavy lifter: hover pods / cruise pods, ramp, slung vehicle on cables */const K=ud.kit,v=e.cargoU&&e.cargoU.find(isVeh);ud.ct=clamp((ud.ct||0)+(e.mv?dt:-dt*2),0,1);K.podC.visible=ud.ct>=.99;K.podH.visible=!K.podC.visible;K.rampO.visible=!!e.ramp;K.rampC.visible=!e.ramp;K.sling.visible=!!v;
+  else if(ud.kit&&ud.kit.rampO){/* heavy lifter: ramp, slung vehicle on cables (pods and rotors: see the legs branch) */const K=ud.kit,v=e.cargoU&&e.cargoU.find(isVeh);K.rampO.visible=!!e.ramp;K.rampC.visible=!e.ramp;K.sling.visible=!!v;
    if(v&&(!ud.slg||ud.slgT!==v.type)){if(ud.slg)g.remove(ud.slg);ud.slg=makeModel({type:v.type,team:v.team,b:false,d:v.d});ud.slg.scale.setScalar(1.2/1.15);ud.slg.position.set(-3,-27.3,0);g.add(ud.slg);ud.slgT=v.type}else if(!v&&ud.slg){g.remove(ud.slg);ud.slg=null;ud.slgT=null}}
   else if(ud.kit&&ud.kit.gear){ud.kit.pods.visible=e.lo==='ag';ud.kit.gear.visible=e.js==='park'||(e.cdA!==undefined&&e.js!=='fly')}
   else if(ud.kit&&ud.kit.camR){const cm=e.camo;for(const c of g.children)c.visible=c===ud.kit.camR?cm==='rock':c===ud.kit.camT?cm==='tree':!cm}

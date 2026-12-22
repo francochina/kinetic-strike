@@ -54,7 +54,7 @@ function lifeInit(e){const L=LIFE[e.type],V={grp:new T3.Group(),L,open:0,t:0,red
   const m=new T3.Mesh(q,new T3.MeshStandardMaterial({color:col,side:T3.DoubleSide,roughness:.8}));m.position.set(fx-fw/2,fy,fz);m.castShadow=true;V.grp.add(m);V.flags.push({m,o:q.attributes.position.array.slice(),fw})}
  LIVES.set(e.id,V);return V}
 // called from sync for every finished, visible building
-function lifeUpd(e,tt,dt,fn){const L=LIFE[e.type];if(!L)return;const V=LIVES.get(e.id)||lifeInit(e);V.sf=fn;V.grp.visible=true;V.grp.position.set(e.x,e.bh||0,e.y);V.grp.rotation.y=e.rot||0;
+function lifeUpd(e,tt,dt,fn){const L=LIFE[e.type];if(!L)return;let V=LIVES.get(e.id);if(V&&V.L!==L){V.grp.parent&&V.grp.parent.remove(V.grp);LIVES.delete(e.id);V=null}/* ids restart each match: never reuse another building's door */V=V||lifeInit(e);V.sf=fn;V.grp.visible=true;V.grp.position.set(e.x,e.bh||0,e.y);V.grp.rotation.y=e.rot||0;
  const q=e.queue&&e.queue.length?D[e.queue[0]]:null,soon=q&&e.prog>=q.bt-.9&&!teams[e.team].low,out=e.xt!==undefined&&time-e.xt<1.7;
  V.open=clamp(V.open+(soon||out?1:-1)*dt*2.6,0,1);const k=V.open*V.open*(3-2*V.open);
  if(V.panel)V.panel.scale.y=Math.max(.04,1-k*.94);

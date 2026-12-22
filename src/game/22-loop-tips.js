@@ -10,7 +10,7 @@ function update(dt){if(VIEW_)return;if(NETC){netUpdate(dt);return}time+=dt;grdBu
  tickT-=dt;if(tickT<=0){tickT=.25;calcTeams();calcDet();calcVis();updSpot();if(!uiDirty)refreshBar();drawMini();
   if(placing)placing.ok=canPlace(0,placing.type,placing.tx,placing.ty,0);
   if(!over){if(NETS)nsCheckEnd();else checkEnd()}}
- updRadar(dt);for(const t of teams)if(t.ai&&(t.blds||t.units)){const A_=t.ai;A_.t-=dt;if(A_.t<=0){A_.t=A_.diff>2?.5:A_.diff>1?.7:1;aiThink(A_)}}}
+ updRadar(dt);if(!DBG.noAI)for(const t of teams)if(t.ai&&(t.blds||t.units)){const A_=t.ai;A_.t-=dt;if(A_.t<=0){A_.t=A_.diff>2?.5:A_.diff>1?.7:1;aiThink(A_)}}}
 function edgeScroll(dt){if(!placing||!G||G.mode!=='ghost'||!G.moved)return;const m=Math.min(56,W*.08);let vx=0,vy=0;if(G.x<m)vx=-1;else if(G.x>W-m)vx=1;if(G.y<m+34)vy=-1;else if(G.y>H-m)vy=1;if(!vx&&!vy)return;
  const k=Math.min(W,H)*1.15*dt*SET.cs/100;grab(W/2,H/2,W/2-vx*k,H/2-vy*k);ghostTo(G.x,G.y-(G.go||0))}
 let last=0;

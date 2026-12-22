@@ -33,7 +33,8 @@ function nsApply(T,c){const tm=teams[T];if(!tm||tm.out)return;const own=id=>{con
   case'sell':{const b=own(c.id);if(!b||!b.b)break;tm.money+=Math.round(b.d.cost*.5*b.hp/b.max);for(const k of b.queue)tm.money+=D[k].cost;b.sold=1;kill(b);break}
   case'rep':{const b=own(c.id);if(b&&b.b)b.repairing=!!c.on;break}
   case'ral':{const b=own(c.id);if(b&&b.b){b.rally={x:clamp(c.x,8,WORLD-8),y:clamp(c.y,8,WORLD-8)};b.rallyT=time+3.5}break}
-  case'set':{for(const u of us(c.ids)){if(c.k==='stop'||c.k==='guard'){u.rqB=0;u.rte=null;u.rqT=undefined;u.ord=null;u.path=null;u.wq=null;u.tgt=0;u.hold=c.k==='guard';u.fg=null}else if(c.k==='stance')u.stance=c.v==='focus'?'focus':'alert';else if(c.k==='fl')u.fline=!!c.v;else if(c.k==='lo'&&u.d.jet)setLoad(u,c.v==='ag'?'ag':'aa')}break}
+  case'shut':{const u=own(c.id);if(u&&u.d.lift)setShuttle(u,c.k==='a'||c.k==='b'?c.k:'x',clamp(+c.x||0,8,WORLD-8),clamp(+c.y||0,8,WORLD-8));break}
+  case'set':{for(const u of us(c.ids)){if(c.k==='stop'||c.k==='guard'){u.sh=null;u.rqB=0;u.rte=null;u.rqT=undefined;u.ord=null;u.path=null;u.wq=null;u.tgt=0;u.hold=c.k==='guard';u.fg=null}else if(c.k==='stance')u.stance=c.v==='focus'?'focus':'alert';else if(c.k==='fl')u.fline=!!c.v;else if(c.k==='lo'&&u.d.jet)setLoad(u,c.v==='ag'?'ag':'aa')}break}
   case'ul':{const A=own(c.id);if(A&&A.cargoU)unload(A);break}
   case'pw':{const P_=POW[c.k];if(!P_||tm.pcd[c.k]>0)break;if(P_.req&&!tm.has[P_.req])break;usePower(T,c.k,c.x,c.y);nsEv(['pw',T,c.k,c.x,c.y]);break}
   case'rl':{const b=own(c.id);if(b)fireRL(b,c.x,c.y);break}

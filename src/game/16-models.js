@@ -355,7 +355,7 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
   break}
  case'tlt':{/* heavy lifter, rev B per Isaac's mark-up: smooth wide oval fuselage with rounded nose and upswept tail, H-tail
    (tailplane with end fins), wingtip nacelles reaching down to landing feet in hover (tlt); cruise (tltc): pods forward, blades folded back */
-  const J='#4e5459',J2='#3d4247',J3='#565c62',podH=[],podC=[],rampO=[],rampC=[],sling=[];
+  const J='#4e5459',J2='#3d4247',J3='#565c62',rampO=[],rampC=[],sling=[];
   const HS=[[20.5,.3,.2,.2],[18.5,.2,2,1.5],[15.5,.3,3.6,2.5],[11,.4,4.9,3.1],[4,.5,5.5,3.4],[-5,.6,5.6,3.4],[-12,1.1,4.6,2.9],[-17.5,1.9,2.9,2.1],[-21.5,2.4,1.4,1.3]];TB(b,J,HS,16);
   /* cockpit windows painted black on the hull skin: two windscreen panes and a side window each side */  /* one wrap-around window each side of the centre frame, angled corners */for(const[ks,F,R]of[[[1,2,3,3.92],[15,15.9,16.4,16.4],[12.4,12.9,13.6,13.6]],[[4.08,5,6,7],[16.4,16.4,15.9,15],[13.6,13.6,12.9,12.4]]])b.push(mkP(wrapG(HS,16,ks,F,R),'#0e1215',0,0,0,1,1,1));
   /* cockpit: wide two-pane windscreen with a centre frame */B(b,p.m,-2,4.02,0,10,.1,1.6);
@@ -364,11 +364,16 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
   const tp=[[-17.2,-1.5],[-18.6,-10],[-22,-10],[-22,-1.5]];LF2(b,J3,tp,2.2,tp,2.8);
   for(const s of[-1,1]){/* end fins: swept parallelogram, flat top and bottom */const z=s*10.15,R=(f,r,w)=>[[f,z-w],[f,z+w],[r,z+w],[r,z-w]];LF(b,J,R(-18.6,-22,.22),2.8,R(-20.6,-23.6,.22),7.7);LF(b,p.m,R(-20.1,-23.2,.25),6.5,R(-20.65,-23.65,.25),7.75)}
   CY(b,J2,-21.9,2.4,0,1.2,1.4,{ax:'x',seg:12});CY(b,'#0d0f11',-22.65,2.4,0,1,.12,{ax:'x',seg:12});B(b,'#ffb75a',-22.6,2.4,0,.1,1.1,1.1,{glow:1});
-  for(const s of[-1,1]){const z=s*13.6;
-   {const b=podH;/* pod: straight upper half, lower half tapering to a jet exhaust with its cone sticking out; two small landing legs */CY(b,J,-2,4.4,z,1.9,5.6,{seg:12});CY(b,J,-2,-.8,z,1.15,4.8,{seg:12,top:1.65});CY(b,'#0d0f11',-2,-3.25,z,1.05,.14,{seg:12});CY(b,'#ffb75a',-2,-3.3,z,.95,.06,{seg:12});CY(b,J2,-2,-3.95,z,.04,1.5,{seg:10,top:18});
-    /* rotor at the pod top, pointed spinner above it */CY(b,J2,-2,7.55,z,1.7,.7,{seg:12});CY(b,J3,-2,9.6,z,1.75,3.6,{seg:12,top:.04});
-    CY(b,'#8d959b',-2,8,z,10.4,.1,{seg:28,blur:1});for(let k=0;k<3;k++){const a=k*TAU/3+(s>0?0:.6);B(b,KC.tr,-2+Math.cos(a)*5.2,8,z+Math.sin(a)*5.2,10.2,.22,1.25,{ry:-a})}}
-   {const b=podC;/* cruise: same pod lying forward, exhaust cone pointing back */CY(b,J,1,1.65,z,1.9,5.6,{ax:'x',seg:12});CY(b,J,-4.2,1.65,z,1.9,4.8,{ax:'x',seg:12,top:.605});CY(b,'#0d0f11',-6.65,1.65,z,1.05,.14,{ax:'x',seg:12});CY(b,'#ffb75a',-6.7,1.65,z,.95,.06,{ax:'x',seg:12});CY(b,J2,-7.35,1.65,z,.7,1.5,{ax:'x',seg:10,top:.06});CY(b,J2,4.15,1.65,z,1.7,.7,{ax:'x',seg:12});CY(b,J3,6.3,1.65,z,.07,3.6,{ax:'x',seg:12,top:25});for(let k=0;k<3;k++){const a=k*TAU/3+.5,dy=Math.cos(a)*2.2,dz=Math.sin(a)*2.2;B(b,'#2c3136',-.8,1.65+dy,z+dz,9.4,.18,.65,{rx:a})}}}
+  /* tilting pods (v10.0): each pod hangs on a hinge at the wingtip (x -2, y 1.65); 18-effects.js swings it from straight up
+     (hover) to straight forward (cruise) as speed builds, while its rotor keeps spinning on top */
+  legs=[];lp=[];
+  for(const s of[-1,1]){const z=s*13.6,P_=[],R_=[],H0=1.65;
+   {const b=P_;CY(b,J,0,4.4-H0,0,1.9,5.6,{seg:12});CY(b,J,0,-.8-H0,0,1.15,4.8,{seg:12,top:1.65});CY(b,'#0d0f11',0,-3.25-H0,0,1.05,.14,{seg:12});CY(b,'#ffb75a',0,-3.3-H0,0,.95,.06,{seg:12});CY(b,J2,0,-3.95-H0,0,.04,1.5,{seg:10,top:18});
+    CY(b,J2,0,7.55-H0,0,1.7,.7,{seg:12});CY(b,J3,0,9.6-H0,0,1.75,3.6,{seg:12,top:.04});CY(b,J2,0,0,s*-1.6,1.25,1.6,{ax:'z',seg:10})}
+   {const b=R_;CY(b,'#8d959b',0,8-H0,0,10.4,.08,{seg:28,blur:1});for(let k=0;k<3;k++){const a=k*TAU/3+(s>0?0:.6);B(b,KC.tr,Math.cos(a)*5.2,8-H0,Math.sin(a)*5.2,10.2,.2,1.15,{ry:-a})}}
+   legs.push(P_,R_);lp.push([-2,H0,z],[-2,H0,z])}
+  {const L=legs,Q=lp;legs=[L[0],L[2],L[1],L[3]];lp=[Q[0],Q[2],Q[1],Q[3]]}/* order: pod L, pod R, rotor L, rotor R */
+
   /* rear loading ramp under the upswept tail: closed = panel outline (tlt/tltc/tlts); open = lowered to the ground (tltr) */
   {const SR=[secAt(HS,-14),secAt(HS,-17),secAt(HS,-20)];{const b=rampO;b.push(mkP(patchG(SR,16,10.6,13.4),'#0e1215',0,0,0,1,1,1));const h=SR[0],hy=h[1]-h[3];
    B(b,J2,-17.05,hy-1.85,0,7.1,.35,4.4,{rz:.51});for(const k of[-2.4,-.8,.8,2.4])B(b,'#2b3035',-17.05+k*.87,hy-1.85+k*.49+.2,0,.25,.12,4.2,{rz:.51});
@@ -378,9 +383,9 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
   B(b,J2,-2,-3.05,0,3,.7,2.2);CY(b,STL,-2,-3.6,0,.5,.6,{seg:6});
   
   CY(b,STL,12,-3.4,0,.3,1.6,{seg:5});CY(b,RUB,12,-4.3,0,.9,.7,{ax:'z',seg:10});/* rear wheels out near the hull edge on short sponson struts */for(const z of[-4.7,4.7]){B(b,J2,-6,-2.2,z*.86,2.4,1.2,1.4);CY(b,STL,-6,-3.3,z,.3,1.6,{seg:5});CY(b,RUB,-6,-4.3,z,.9,.7,{ax:'z',seg:10})}
-  /* whole lifter 50% bigger (Isaac, 22 Dec) */for(const L of[b,podH,podC,rampO,rampC])for(const q of L){q.x*=1.5;q.y*=1.5;q.z*=1.5;q.sx*=1.5;q.sy*=1.5;q.sz*=1.5}
+  /* whole lifter 50% bigger (Isaac, 22 Dec) */for(const L of[b,rampO,rampC,...legs])for(const q of L){q.x*=1.5;q.y*=1.5;q.z*=1.5;q.sx*=1.5;q.sy*=1.5;q.sz*=1.5}for(const q of lp){q[0]*=1.5;q[1]*=1.5;q[2]*=1.5}
   {const b=sling;/* cables (added after scaling: they run to the hull corners of a normal-size vehicle) */const L=21;for(const[dx,dz]of[[-11,-5.2],[-11,5.2],[11,-5.2],[11,5.2]])bdRod(b,'#1a1c1e',[-3,-6.3,0],[-3+dx,-6.3-L,dz],.18);B(b,'#e0a020',-3,-6.3,0,.8,.4,.8)}
-  kit={podH,podC,rampO,rampC,sling};
+  kit={rampO,rampC,sling};
   break}
 
 

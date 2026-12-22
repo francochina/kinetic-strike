@@ -71,7 +71,8 @@ function brAside(u,P){const dx=P.dir[0],dy=P.dir[1];let x=tile(u.x),y=tile(u.y),
  const ok=(a,b)=>{if(a<0||b<0||a>=MW||b>=MH)return false;const j=b*MW+a;return PASS_V[terr[j]]&&!blk[j]&&!MBT.has(j)&&!mbWet(j)&&!ents.some(e=>!e.dead&&e!==u&&!e.b&&!e.d.air&&tile(e.x)===a&&tile(e.y)===b)};
  const px=-dy,py=dx;for(const[a,b]of[[x+px,y+py],[x-px,y-py],[x+px-dx,y+py-dy],[x-px-dx,y-py-dy],[x+2*px,y+2*py],[x-2*px,y-2*py],[x-dx,y-dy],[x-2*dx,y-2*dy]])if(ok(a,b))return{x:(a+.5)*TS,y:(b+.5)*TS};return null}
 
-let brMode=null,padMode=null;const pads=[],PAD_T=1.1;
+let brMode=null,padMode=null,lzMode=null;const ZONE_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><path d="M12 8v8M8 12h8"/></svg>';
+function lzTap(x,y){const m=lzMode;if(!m)return;lzMode=null;const u=m.u;if(u.dead)return;setShuttle(u,m.k,x,y);addFx({k:'ring',x,y,t:0,life:.6,c:m.k==='a'?'#7dffa8':'#ffb35a'});const S=u.sh||{};toast(S.ax!==undefined&&S.bx!==undefined?'Shuttle runs: Pickup Zone to Landing Zone until the PZ is empty':m.k==='a'?'Pickup Zone set - now place the Landing Zone':'Landing Zone set - now place the Pickup Zone');sfx('ok');uiDirty=true}const pads=[],PAD_T=1.1;
 const padTex=(()=>{const c=document.createElement('canvas');c.width=c.height=192;const x=c.getContext('2d');x.fillStyle='#8f8676';x.fillRect(0,0,192,192);
  for(let i=0;i<2600;i++){const v=110+Math.random()*60|0;x.fillStyle=`rgba(${v},${v-6},${v-16},.55)`;x.fillRect(Math.random()*192,Math.random()*192,1+Math.random()*2.4,1+Math.random()*2.4)}
  x.strokeStyle='rgba(60,56,48,.45)';x.lineWidth=1;for(let k=1;k<3;k++){x.beginPath();x.moveTo(k*64,6);x.lineTo(k*64,186);x.moveTo(6,k*64);x.lineTo(186,k*64);x.stroke()}
@@ -210,7 +211,7 @@ function spawn(b,k){const d=D[k];let x=b.x,y=b.y;
   else if(o&&o.t==='move'&&hyp(o.x-ex,o.y-ey)>TS*1.5){const rx=o.x,ry=o.y;u.path=null;setPath(u,ex,ey);if(u.path)u.wq=[{x:rx,y:ry}];else setPath(u,rx,ry)}}
  if(b.team===0){sfx('ok');if(stats)stats.bu++}if(NETS&&NETS.st&&NETS.st[b.team])NETS.st[b.team].bu++;return u}
 function updBldg(b,dt){const d=b.d,tm=teams[b.team];if(b.hit>0)b.hit-=dt;if(d.gar){garUpd(b,dt);return}
- if(!b.done){b.build+=dt;b.hp=Math.min(b.max,b.hp+b.max*.9/d.bt*dt);if(b.build>=d.bt){b.done=true;if(d.free)spawn(b,d.free);if(b.team===0){toast(d.n+' online');sfx('ok');uiDirty=true}calcTeams()}return}
+ if(!b.done){b.build+=dt*(DBG.fast&&b.team===0?30:1);b.hp=Math.min(b.max,b.hp+b.max*.9/d.bt*dt);if(b.build>=d.bt){b.done=true;if(d.free)spawn(b,d.free);if(b.team===0){toast(d.n+' online');sfx('ok');uiDirty=true}calcTeams()}return}
  if(b.repairing){if(b.hp>=b.max){b.repairing=false;if(b.team===0){uiDirty=true;say(18)}}else{const add=Math.min(b.max*.035*dt,b.max-b.hp),cost=d.cost*.35*add/b.max;if(tm.money>=cost){tm.money-=cost;b.hp+=add;b.rpT=(b.rpT||0)-dt;if(b.rpT<=0){b.rpT=.3;addFx({k:'heal',x:b.x+(rnd()-.5)*b.r,y:b.y+(rnd()-.5)*b.r,t:0,life:.7})}}else{b.repairing=false;if(b.team===0){toast('Repair stopped — out of funds');uiDirty=true}}}}
  if(b.sabT>time){b.sbF=(b.sbF||0)-dt;if(b.sbF<=0){b.sbF=.22;sparkAt(b)}return}
  if(d.heal&&b.done&&b.rq)updRepairQ(b,dt);
@@ -220,4 +221,4 @@ function updBldg(b,dt){const d=b.d,tm=teams[b.team];if(b.hit>0)b.hit-=dt;if(d.ga
    projs.push({k:'brk',x:sx,y:sy,id:0,tx,ty,spd:PJS.brk,dmg:d.dmg,wt:'rocket',spl:d.splash,team:b.team,src:b.id,air:false,a:Math.atan2(ty-sy,tx-sx),sm:0,d0:hyp(tx-sx,ty-sy)||1,h0:th,h1:2});addFx({k:'fl',x:sx,y:sy,h:th});sfx('MLRS',b.x,b.y);if(q.n<=0)b.salvoQ=null}}}
  if(d.range){b.cd-=dt;b.scan-=dt;if(tm.low)return;if(b.scan<=0){b.scan=.3;const a=acquire(b,d.range);b.tgt=a?a.id:0}
   const T=b.tgt?byId.get(b.tgt):null;if(T&&!T.dead){b.tang=lerpA(b.tang,Math.atan2(T.y-b.y,T.x-b.x),dt*10);if(b.cd<=0&&edge(b,T)<=d.range*hgB(b,T)){b.cd=d.rof;launch(b,T)}}}
- if(b.queue.length){const ud=D[b.queue[0]];b.prog+=dt*(tm.low?.5:1);if(b.prog>=ud.bt){if(tm.units<CAP){b.prog=0;const k_=b.queue.shift();spawn(b,k_);tm.units++;if(b.team===0)say(D[k_].air?9:D[k_].nav?10:8)}else b.prog=ud.bt}}}
+ if(b.queue.length){const ud=D[b.queue[0]];b.prog+=dt*(tm.low?.5:1)*(DBG.fast&&b.team===0?30:1);if(b.prog>=ud.bt){if(tm.units<CAP){b.prog=0;const k_=b.queue.shift();spawn(b,k_);tm.units++;if(b.team===0)say(D[k_].air?9:D[k_].nav?10:8)}else b.prog=ud.bt}}}
