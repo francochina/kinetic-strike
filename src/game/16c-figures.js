@@ -71,6 +71,7 @@ function secG(S){const P=[],cn=q=>[[q[0],q[1],-q[3]],[q[0],q[1],q[3]],[q[0],q[2]
    Squads are drawn as kits, one per pose (st stand, w0..w3 walk, r0..r3 run, dn kneel or prone, gh ghillie); 18-effects.js shows one. */
 const figPt=(x,z,P,vx,vy,vz)=>{const[hx,hy]=P.hip,c=Math.cos(P.lean),s=Math.sin(P.lean);return[x+hx+vx*c+vy*s,hy-vx*s+vy*c,z+(vz||0)]};
 const FP={ST:{hip:[0,4.95],lean:.04,legs:[[.12,2.62,0,.3,.12],[-.12,2.62,-.15,.3,.12]],gun:[.95,6.25,-.6]},
+ DEAD:{hip:[-1.6,.95],lean:1.5,legs:[[-3.95,.7,-6.2,.5,.3,1.2],[-3.5,.65,-5.7,.55,.75,1.25]],gun:[1.6,1.6,.03],head:.55,hd:[-.6,3.5],elb:[[1.3,.45],[2.3,.45]]},
  KNEEL:{hip:[-.4,3.2],lean:.12,legs:[[1.6,2.6,1.55,.3],[-.1,.75,-2.3,1.24,0,-.75]],gun:[.45,6.55,.02],head:-.12,hd:[.22,3.72]},
  PRONE:{hip:[-1.6,1.05],lean:1.42,legs:[[-3.95,.75,-6.2,.55,.35,1.2],[-3.95,.75,-6.2,.55,.35,1.2]],gun:[1.6,1.75,.03],head:1.15,hd:[-.6,3.6],elb:[[1.4,.45],[2.6,.45]]}};
 /* moving soldiers: an upper body pose (walk / run) plus two legs that swing from the hip (18-effects.js) */
@@ -83,5 +84,7 @@ function squadKits(pm,men,cfg){cfg=cfg||{};const K={st:[]};const put=(l,m,P,mode
  men.forEach(m=>put(K.st,m,m.st===undefined?FP.ST:m.st,'st'));
  if(men.some(m=>m.dn)){K.dn=[];men.forEach(m=>put(K.dn,m,m.dn||(m.st===undefined?FP.ST:m.st),'dn'))}
  K.wk=[];K.rn=[];K.legs=[];K.lp=[];men.forEach(m=>{put(K.wk,m,FPW,'w');put(K.rn,m,FPR,'r');for(const sd of[-1,1]){const L=[];legG(L,(m.o&&m.o.P)||'#3b4134');K.legs.push(L);K.lp.push([m.x+FPW.hip[0],FPW.hip[1],m.z+sd*.6])}});
+ if(men.some(m=>m.dn===FP.PRONE||m.st===FP.PRONE)){/* killed while prone: flat on the ground, arms flung out, rifle dropped */K.dd=[];men.forEach((m,i)=>{const sd=i&1?-1:1;
+  figB(K.dd,pm,m.x,m.z,FP.DEAD,Object.assign({},m.o,{nogun:1,hands:[[m.x+1.2,.45,m.z-sd*2.4],[m.x+2.2,.45,m.z+sd*1.7]]}));B(K.dd,'#202326',m.x+3.2,.35,m.z-sd*2.6,4.2,.45,.5,{ry:sd*.5})})}
  if(cfg.gh){K.gh=[];men.forEach(m=>put(K.gh,m,m.dn||m.st,'gh'));cfg.gh(K.gh)}
  return K}

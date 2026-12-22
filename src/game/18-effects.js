@@ -77,7 +77,7 @@ function fxUpd(dt){if(!dt)return;
   if(c.sp<=0&&visAt(c.x,c.y)){c.sp=.035;psF.add(c.x,c.h,c.y,R1()*8,4,R1()*8,.25,c.r*.8,c.r*1.4,1,.55+Math.random()*.3,.15,.9);psS.add(c.x,c.h,c.y,R1()*6,6,R1()*6,1.4+Math.random()*.6,c.r*.6,c.r*2.2,.12,.11,.1,.55)}
   if(c.g){c.g.position.set(c.x,c.h,c.y);c.g.rotation.order='YXZ';c.g.rotation.y=-(c.a+c.sd*c.t*2.6);c.g.rotation.x=c.sd*c.t*4.2;c.g.rotation.z=-Math.min(.9,c.t*.7)}
   if(c.h<=2){crashes.splice(i,1);if(c.g)entRoot.remove(c.g);fxBoom(c.x,c.y,c.r*1.5,false,2);sfx(onWater(c.x,c.y)?'SPLASH':'EXP-M',c.x,c.y)}}
- for(let i=falls.length-1;i>=0;i--){const f=falls[i];f.t+=dt;const g=f.g;if(!f.down){const k=Math.min(1,f.t/.55);g.rotation.order='YZX';g.rotation.z=k*k*1.45;g.position.y=f.y0+.6*Math.sin(k*PI)}
+ for(let i=falls.length-1;i>=0;i--){const f=falls[i];f.t+=dt;const g=f.g;{const k=Math.min(1,f.t/(f.down?.45:.55));if(f.down){/* prone: a jolt, then the fallen pose (arms out, rifle dropped) */const K=g.userData.kit;if(K&&K.dd&&!K.dd.visible&&f.t>.08){for(const q in K)K[q].visible=false;K.dd.visible=true}g.position.y=f.y0+1.2*Math.sin(k*PI)}else{g.rotation.order='YZX';g.rotation.z=k*k*1.45;g.position.y=f.y0+.6*Math.sin(k*PI)}}
   if(f.t>7)g.position.y=f.y0-(f.t-7)*2.2;if(f.t>9){entRoot.remove(g);falls.splice(i,1)}}
  wrecksUpd(dt);
  for(const R of RUB){if(R.t>R.l)continue;R.t+=dt;if(R.t>R.l){R.g.visible=false;continue}if(R.t>R.l-4)R.g.position.y=(R.by||0)-(R.t-(R.l-4))*5;
@@ -121,7 +121,7 @@ function fxDamage(e,dt){const f=e.hp/e.max;if(f>.5||!dt)return;if(!nearCam(e.x,e
 function fxDeath(e){if(e.pile)return;recEv(['d',Object.assign({},e)]);
  if(e.b){const w=e.d.w*TS*.4,big=e.d.w*e.d.h>=6,ht=e.d.ht||22,bh=e.bh||0;boom(e.x,e.y,e.r*.75,false,6+bh);addChunks(e.x,e.y,ht,w,big?30:20,big?135:110,big?4:3.2);later(.45,()=>addChunks(e.x,e.y,ht*.6,w*1.3,big?22:14,80,2.6));for(let k=1;k<=(big?3:2);k++)later(.18*k+Math.random()*.1,()=>fxBoom(e.x+R1()*w*2,e.y+R1()*w*2,e.r*(.6+.2*k),k===(big?3:2),4+bh));later(.5,()=>{addRubble(e);sfx('COLLAPSE',e.x,e.y)});return}
  if(e.d.air&&!e.d.kami&&!(e.life!==undefined&&e.type!=='cdr')){fxBoom(e.x,e.y,e.r*.8,false,altOf(e));sfx('EXP-AIR',e.x,e.y);addCrash(e);return}
- if(e.d.arm==='inf'){const g=visAt(e.x,e.y)?keepModel(e):null;if(g){const K=g.userData.kit,down=K&&K.dn&&K.dn.visible;falls.push({g,t:0,y0:g.position.y,down})}if(visAt(e.x,e.y))for(let i=0;i<nq(5);i++)psS.add(e.x+R1()*6,3,e.y+R1()*6,R1()*14,6+Math.random()*6,R1()*14,.7,3,9,.55,.5,.42,.4);return}
+ if(e.d.arm==='inf'){const g=visAt(e.x,e.y)?keepModel(e):null;if(g){const K=g.userData.kit,down=!!K&&(e.type==='snp'&&!(K.wk.visible||K.rn.visible)||e.type==='rifle'&&K.dn&&K.dn.visible);falls.push({g,t:0,y0:g.position.y,down,sd:Math.random()<.5?-1:1})}if(visAt(e.x,e.y))for(let i=0;i<nq(5);i++)psS.add(e.x+R1()*6,3,e.y+R1()*6,R1()*14,6+Math.random()*6,R1()*14,.7,3,9,.55,.5,.42,.4);return}
  boom(e.x,e.y,e.r*1.6,e.d.nav&&e.r>18,e.d.nav?altOf(e):3+surfH(e));if(visAt(e.x,e.y)){wrecksAdd(e);if(!e.d.nav)addChunks(e.x,e.y,8+surfH(e),e.r*.6,e.d.arm==='heavy'?9:6,95,1.8,1)}}
 
 /* projectiles, ghost, strikes */
@@ -158,10 +158,15 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
    g.rotation.order='YZX';g.rotation.z=ud.pt;g.rotation.x=ud.rl}
   if(e.d.nav)g.rotation.x=Math.sin(tt*1.1+e.id)*.025;if(ud.tur)ud.tur.rotation.y=-(e.tang-e.ang);
   if(ud.tur&&ud.tp0){const r=ud.rec>0?(ud.rec=Math.max(0,ud.rec-dt*3.2)):0,q=r*r*3.4,a=ud.tur.rotation.y;ud.tur.position.set(ud.tp0[0]-Math.cos(a)*q,ud.tp0[1],ud.tp0[2]+Math.sin(a)*q);if(r>0&&!e.d.nav)g.rotation.z+=r*r*.05}
-  if(ud.kit&&ud.kit.wk){/* v9.4 soldiers: walking / running upper body with swinging legs; ghillie when camouflaged; kneel or prone while
-     engaging (e.dn); else standing */const K=ud.kit,mv=!!(e.mv||e.path),run=mv&&!!e.run,want=mv?(run?K.rn:K.wk):e.camo&&K.gh?K.gh:e.dn&&K.dn?K.dn:K.st;
+  if(ud.kit&&ud.kit.wk){/* soldiers: the legs follow the ground actually covered (one step per stride length), walk or run
+     chosen from the measured speed, short hold times so the pose doesn't flicker; ghillie when camouflaged, kneel or prone
+     while engaging (e.dn), else standing */const K=ud.kit,px=g.position.x,pz=g.position.z,dd=ud.lpx===undefined?0:Math.hypot(px-ud.lpx,pz-ud.lpz);ud.lpx=px;ud.lpz=pz;
+   const sp=dt>0&&dd<40?dd/dt:0;ud.sp=(ud.sp||0)+(sp-(ud.sp||0))*Math.min(1,dt*8);if(sp>2)ud.mvC=.25;else ud.mvC=Math.max(0,(ud.mvC||0)-dt);
+   const mv=ud.mvC>0,r0=ud.sp>e.d.spd*1.12;if(r0!==ud.rn0){ud.rnC=(ud.rnC||0)+dt;if(ud.rnC>.3){ud.rn0=r0;ud.rnC=0}}else ud.rnC=0;const run=mv&&!!ud.rn0;
+   const want=mv?(run?K.rn:K.wk):e.camo&&K.gh?K.gh:e.dn&&K.dn?K.dn:K.st;
    if(ud.pk!==want){if(ud.pk)ud.pk.visible=false;else for(const k in K)K[k].visible=false;want.visible=true;ud.pk=want;if(ud.legs)for(const L of ud.legs)L.visible=mv}
-   if(mv&&ud.legs){ud.lph=(ud.lph||0)+dt*(run?10.5:7)*Math.min(1.4,e.d.spd/42);const ph=ud.lph,A=run?.78:.5,L=ud.legs;for(let i=0;i<L.length;i++)L[i].rotation.z=Math.sin(ph+(i&1?PI:0)+(i>>1)*1.9)*A;g.position.y+=Math.abs(Math.cos(ph))*(run?.7:.35)}}
+   if(mv&&ud.legs){const A=(run?.78:.5)*clamp(ud.sp/(e.d.spd*(run?1.35:1)),.45,1),st_=Math.max(1.2,2*5.5*Math.sin(A));ud.lph=(ud.lph||0)+dd*PI/st_;const ph=ud.lph,L=ud.legs;
+    for(let i=0;i<L.length;i++)L[i].rotation.z=Math.sin(ph+(i&1?PI:0)+(i>>1)*1.9)*A;g.position.y+=Math.abs(Math.cos(ph))*(run?.7:.35)*A*2}}
   else if(ud.legs&&e.d.arm==='inf'){/* cyborg: legs swing on their own groups */const mv=!!(e.mv||e.path),k=dt>0?Math.min(1,dt*9):0;ud.la=(ud.la||0)+((mv?.62:0)-(ud.la||0))*k;if(mv)ud.lph=(ud.lph||0)+dt*(7+e.d.spd*.09);const ph=ud.lph||0,L=ud.legs;
    for(let i=0;i<L.length;i++)L[i].rotation.z=Math.sin(ph+(i&1?PI:0)+(i>>1)*1.9)*ud.la;g.position.y+=Math.abs(Math.cos(ph))*ud.la*.9;g.rotation.z-=.08*ud.la;g.rotation.x+=Math.sin(ph)*.035*ud.la}
   else if(ud.legs){const mv=!!e.mv,k=dt>0?Math.min(1,dt*8):0;ud.la=(ud.la||0)+((mv?.55:0)-(ud.la||0))*k;if(mv)ud.lph=(ud.lph||0)+dt*e.d.spd*.16;const ph=ud.lph||0;
