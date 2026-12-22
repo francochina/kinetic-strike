@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon192.png">
 <meta name="copyright" content="© 2026 Kinetic Strike. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Kinetic Strike v9.8</title>
+<title>Kinetic Strike v9.9</title>
 <meta name="description" content="Real-time strategy in your browser: build a base, command tanks, drones, helicopters and warships, and destroy the enemy HQ. Free on phone or PC.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kinetic Strike">
 <meta property="og:title" content="Kinetic Strike · real-time strategy in your browser">
@@ -310,7 +310,7 @@ body.embed #mvBar,body.embed #toast,body.embed #mm,body.embed #mmw,body.embed #t
 </head>
 <body>
 <canvas id="g"></canvas><div id="grade"></div><canvas id="hud"></canvas>
-<div id="top"><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><span class="sp"></span><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="setB" class="gl ib" aria-label="Settings"></button><button id="sndT" class="gl ib"></button><button id="spd" class="gl ib wide"></button><span id="ver">v9.8</span><button id="netQ" class="gl">LEAVE</button><button id="pause" class="gl ib"></button></div>
+<div id="top"><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><span class="sp"></span><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="setB" class="gl ib" aria-label="Settings"></button><button id="sndT" class="gl ib"></button><button id="spd" class="gl ib wide"></button><span id="ver">v9.9</span><button id="netQ" class="gl">LEAVE</button><button id="pause" class="gl ib"></button></div>
 <div id="chips"></div><button id="alert" class="gl"></button>
 <div id="cats"></div><div id="tray"></div><div id="pows"></div>
 <canvas id="mm" width="384" height="384"></canvas>
@@ -331,17 +331,18 @@ body.embed #mvBar,body.embed #toast,body.embed #mm,body.embed #mmw,body.embed #t
 </svg><small>MODERN COMBINED-ARMS RTS</small><span class="wm"><span>KINETIC</span> <b>STRIKE</b></span></h1>
   <p>Build a base, secure supply, and break the enemy with drones, armour and precision fires.</p>
   <div class="row"><button class="big pri" id="start">PLAY</button><button class="big" id="howB">TUTORIAL</button><button class="big" id="mpB">MULTIPLAYER</button><button class="big" id="xrOpenB">WATCH REPLAY</button><button class="big" id="edB">MAP EDITOR</button><input type="file" id="xrFile" accept=".ksreplay,application/octet-stream,application/gzip" hidden><button class="big" id="fs">FULLSCREEN</button></div>
-  <div class="vtag">v9.8 · © 2026 Kinetic Strike · All rights reserved</div>
+  <div class="vtag">v9.9 · © 2026 Kinetic Strike · All rights reserved</div>
+  <div class="vtag" id="lastErr" style="display:none;color:#ffb35a"></div>
 </div></div>
 <div class="ov hide" id="mpS"><div class="sbox mpBox">
-  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v9.8</span></div>
+  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v9.9</span></div>
   <div id="mpEntry"><label>Your name<input id="mpName" maxlength="16" placeholder="Player"></label><label>Server<input id="mpUrl" spellcheck="false" placeholder="e.g. nuc.tail1234.ts.net"></label>
    <div class="row"><button class="big pri" id="mpCreate">CREATE ROOM</button><input id="mpJoinCode" maxlength="5" placeholder="CODE" autocapitalize="characters"><button class="big" id="mpJoin">JOIN</button></div></div>
   <div id="mpLobby" class="hide"><div class="mpHead">ROOM <b id="mpCode"></b><span>Share this code with your friends</span></div><label>Map<select id="mpMap"></select></label><div id="mpSlots"></div>
    <div class="row"><button class="big pri" id="mpStart">START BATTLE</button><span id="mpWait" class="hide"></span><button class="big" id="mpLeave">LEAVE ROOM</button></div></div>
   <p id="mpMsg"></p></div></div>
 <div class="ov hide" id="setup"><div class="sbox">
-  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v9.8</span></div>
+  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v9.9</span></div>
   <div class="sgrid">
    <div class="spv"><canvas id="sPrev" width="384" height="384"></canvas><div id="sMapN"></div><div id="sMapD"></div></div>
    <div class="slist" id="sMaps"></div>
@@ -389,7 +390,7 @@ body.embed #mvBar,body.embed #toast,body.embed #mm,body.embed #mmw,body.embed #t
   <h1 id="ptitle">PAUSED</h1><p id="ptext"></p>
   <div class="row"><button class="big pri" id="resume">RESUME</button><button class="big" id="restart">NEW BATTLE</button></div>
   <div class="row"><button class="big" id="snd">SOUND: ON</button><button class="big" id="set2">SETTINGS</button><button class="big" id="fs2">FULLSCREEN</button></div>
-  <div class="vtag">KINETIC STRIKE v9.8</div>
+  <div class="vtag">KINETIC STRIKE v9.9</div>
 </div></div>
 
 <div class="ov hide" id="iosG" role="dialog" aria-label="Play full screen on iPhone"><div class="box iosg"><h2>PLAY FULL SCREEN ON IPHONE</h2>
@@ -400,7 +401,7 @@ body.embed #mvBar,body.embed #toast,body.embed #mm,body.embed #mmw,body.embed #t
 <div class="row"><button class="big pri" id="iosOk">GOT IT</button></div></div></div>
 <script>
 (()=>{'use strict';
-const VERSION='v9.8';
+const VERSION='v9.9';
 const SZ=(()=>{try{const v=+new URLSearchParams(location.search).get('sz');return v===176||v===224?v:128}catch(e){return 128}})(),TEXW=SZ>128?3072:2048;
 const TS=32,MW=SZ,MH=SZ,WORLD=TS*MW,NT=MW*MH,CAP=150,TSC=TEXW/WORLD;
 const $=id=>document.getElementById(id);
@@ -458,7 +459,7 @@ const D={
  dcs:{n:'Drone Carrier',cost:1600,bt:17,hp:1050,spd:64,range:420,dmg:0,rof:1,wt:'missile',ag:1,aa:0,arm:'ship',sight:13,r:42,nav:1,carrier:2,w2:{range:230,dmg:26,rof:.6,wt:'aa',ag:0,aa:1,pj:'aa'}},
  cdr:{n:'Strike Drone',cost:150,bt:0,hp:80,spd:175,range:215,dmg:72,rof:1.1,wt:'missile',ag:1,aa:0,arm:'air',sight:7,r:8,air:1,pj:'missile',cdr:1,nosel:1},
  ss:{n:'Attack Submarine',cost:1200,bt:14,hp:560,spd:70,range:230,dmg:170,rof:3.6,wt:'torp',ag:1,aa:0,navOnly:1,arm:'ship',sight:8,r:26,nav:1,sub:1,pj:'torp'},
- f47:{n:'Stealth Fighter',cost:1800,bt:18,hp:380,spd:190,range:230,dmg:90,rof:1.2,wt:'aa',ag:0,aa:1,arm:'air',sight:11,r:15,air:1,pj:'aa',req:'tc',jet:1,agw:{range:220,dmg:62,rof:1.6,wt:'rocket',pj:'rocket',ag:1,aa:0,splash:22,burst:4,bi:.12}},
+ f47:{n:'Stealth Fighter',cost:1800,bt:18,hp:380,spd:190,range:230,dmg:90,rof:1.2,wt:'aa',ag:0,aa:1,arm:'air',sight:11,r:15,air:1,pj:'aa',req:'tc',jet:1,agw:{range:300,dmg:62,rof:1.6,wt:'rocket',pj:'rocket',ag:1,aa:0,splash:22,burst:8,bi:.08}},
  snp:{n:'Sniper Team',cost:600,bt:8,hp:70,spd:42,range:340,dmg:90,rof:3,wt:'bullet',ag:1,aa:0,arm:'inf',sight:11,r:8,req:'sfc',snp:1},
  mor:{n:'Mortar Team',cost:500,bt:7,hp:80,spd:38,range:360,minR:90,dmg:45,rof:3.5,wt:'rocket',ag:1,aa:0,arm:'inf',sight:7,r:9,pj:'shell',splash:30,lob:1,req:'wf'},
  tlt:{n:'Heavy Lifter',cost:900,bt:12,hp:700,spd:105,range:0,dmg:0,rof:1,arm:'air',sight:8,r:20,air:1,cap:6,lift:1},
@@ -1178,14 +1179,16 @@ function updUnit(u,dt){const d=u.d;u.cd-=dt;u.scan-=dt;u.rp-=dt;u.mv=false;if(u.
 
 /* ---------- v9.4 winged aircraft: attack passes, never hovering over a target ----------
    jetPass: dive at the target, fire while in range and pointing at it, overfly, keep going a moment, turn back for another pass */
-function jetPass(u,T,dt){const d=u.d;if(u.hd===undefined)u.hd=u.ang;u.path=null;
- if(u.ov>0){u.ov-=dt;cdrFly(u,u.x+Math.cos(u.hd)*60,u.y+Math.sin(u.hd)*60,dt,d.spd,.35)}else{cdrFly(u,T.x,T.y,dt,d.spd,1.7);if(hyp(T.x-u.x,T.y-u.y)<55)u.ov=1.3}
- u.tang=u.ang;const want=Math.atan2(T.y-u.y,T.x-u.x),da=Math.abs(Math.atan2(Math.sin(want-u.hd),Math.cos(want-u.hd)));
- if(u.cd<=0&&da<.5&&edge(u,T)<=d.range&&(!d.jet||u.am>0)){fire(u,T);if(d.jet)u.am--}}
+function jetPass(u,T,dt){const d=u.d;if(u.hd===undefined)u.hd=u.ang;u.path=null;const dx=T.x-u.x,dy=T.y-u.y,ds=hyp(dx,dy);
+ /* v9.9: fire from range, then break away at once (never overfly); come back round for the next shot */
+ if(u.brk>0){u.brk-=dt;const aw=Math.atan2(-dy,-dx)+(u.bsd||1)*.6;cdrFly(u,u.x+Math.cos(aw)*80,u.y+Math.sin(aw)*80,dt,d.spd,2.6)}
+ else{cdrFly(u,T.x,T.y,dt,d.spd,1.9);if(ds<d.range*.45){u.brk=1.1;u.bsd=Math.sin(u.hd-Math.atan2(dy,dx))>0?1:-1}}
+ u.tang=u.ang;const want=Math.atan2(dy,dx),da=Math.abs(Math.atan2(Math.sin(want-u.hd),Math.cos(want-u.hd)));
+ if(!(u.brk>0)&&u.cd<=0&&da<.4&&edge(u,T)<=d.range&&(!d.jet||u.am>0)){fire(u,T);if(d.jet)u.am--;u.brk=1.6;u.bsd=Math.sin(u.hd-want)>0?1:-1}}
 function jetBurst(u,dt){if(u.bl>0){u.btm-=dt;if(u.btm<=0){const L=byId.get(u.lt);if(L&&!L.dead){launch(u,L);u.bl--;u.btm=u.d.bi||.22}else u.bl=0}}}
 /* ---------- F-47 stealth fighter: 2 per airfield, parked on the airfield's stands. Takes off for an order, makes attack passes,
    then flies home, lands and rearms (8 s). Loadout: air-to-air missiles (4) or air-to-ground rocket salvos (2 x 4 rockets) ---------- */
-const F47N=2,F47AM={aa:4,ag:2},F47RE=8;
+const F47N=2,F47AM={aa:4,ag:1},F47RE=8;
 function padSpot(b,i){const r=b.rot||0,c=Math.cos(r),sn=Math.sin(r),lx=i?21.5:-21.5,lz=14;return{x:b.x+lx*c+lz*sn,y:b.y-lx*sn+lz*c,h:(b.bh||0)+6.1,a:-r}}
 function setLoad(u,v){if(u.js==='park'){if(u.lo!==v){f47Lo(u,v);u.am=0;u.rt=0}}else u.loN=v===u.lo?null:v}
 function f47Lo(u,lo){u.lo=lo;u.d=lo==='ag'?Object.assign({},D.f47,D.f47.agw):D.f47}
@@ -1203,7 +1206,7 @@ function updJet(u,dt){const d=u.d;if(u.hd===undefined)u.hd=u.ang;if(u.am===undef
   if(o&&(o.t==='atk'||o.t==='move'||o.t==='amove')){if(u.am>0){u.js='toff';u.toff=0;u.idl=0}}else if(o)u.ord=null;
   return}
  if(u.js==='toff'){u.toff+=dt;const k=clamp(u.toff/2.4,0,1),H0=S?S.h:CDR_CRUISE();u.cdA=H0+(CDR_CRUISE()-H0)*k*k;cdrFly(u,u.x+Math.cos(u.hd)*60,u.y+Math.sin(u.hd)*60,dt,30+(d.spd-30)*k,.5*k);u.tang=u.ang;if(k>=1){u.js='fly';u.cdA=undefined}return}
- if(u.js==='rtb'){if(!S){u.js='fly';u.cdA=undefined;return}const c=Math.cos(S.a),sn=Math.sin(S.a);u.ord=null;u.tgt=0;
+ if(u.js==='rtb'){jetBurst(u,dt);/* rockets still leaving the pods while it turns for home */if(!S){u.js='fly';u.cdA=undefined;return}const c=Math.cos(S.a),sn=Math.sin(S.a);u.ord=null;u.tgt=0;
   if(u.ph!=='fin'){const ax=clamp(S.x-c*260,40,WORLD-40),ay=clamp(S.y-sn*260,40,WORLD-40);cdrFly(u,ax,ay,dt,d.spd,1.5);u.tang=u.ang;if(hyp(ax-u.x,ay-u.y)<60)u.ph='fin';return}
   const ds=hyp(S.x-u.x,S.y-u.y),sp=Math.max(26,Math.min(d.spd,ds*1.1));cdrFly(u,S.x,S.y,dt,sp,ds<30?4:1.8);u.tang=u.ang;u.cdA=S.h+(CDR_CRUISE()-S.h)*clamp((ds-6)/230,0,1);
   if(ds<4){u.js='park';u.ph=null;u.rt=0;u.mv=false;if(u.loN){f47Lo(u,u.loN);u.loN=null;u.am=0}}
@@ -1211,7 +1214,7 @@ function updJet(u,dt){const d=u.d;if(u.hd===undefined)u.hd=u.ang;if(u.am===undef
  /* in the air on a mission */
  let T=null;if(o&&o.t==='atk'){T=byId.get(o.id);if(!T||T.dead||!canHit(d,T)||hidden(T,u.team)){u.ord=o=null;T=null}}
  if(!T&&u.am>0&&!(o&&o.t==='move')){if(u.scan<=0){u.scan=.3+rnd()*.2;const a=acquire(u,d.range+160);u.tgt=a?a.id:0}T=u.tgt?byId.get(u.tgt):null;if(T&&T.dead){T=null;u.tgt=0}}
- if(T){u.idl=0;jetPass(u,T,dt);jetBurst(u,dt);if(u.am<=0&&!(u.bl>0)&&S){u.js='rtb';u.ph=null}return}
+ if(T){u.idl=0;jetPass(u,T,dt);jetBurst(u,dt);if(u.am<=0&&S){u.js='rtb';u.ph=null}return}
  if(o&&(o.t==='move'||o.t==='amove')){cdrFly(u,o.x,o.y,dt,d.spd,1.6);u.tang=u.ang;if(hyp(o.x-u.x,o.y-u.y)<70)u.ord=null;return}
  if(S&&((u.idl=(u.idl||0)+dt)>1.5||u.am<=0)){u.js='rtb';u.ph=null;return}
  orbit(u,dt)}
@@ -2173,7 +2176,7 @@ const UGUIDE=[['INFANTRY',[['rifle','Cheap all-rounders. Run into a fight, go pr
  ['mbr','Slow armoured bridge layer. Tap BRIDGE, then tap a river or channel up to 10 tiles wide: it drives to the bank and unfolds a bridge any land unit can cross. RETRACT picks it back up.','crossing rivers, opening surprise routes','cannot fight; enemies can use your bridge too'],
  ['d9','Unarmed but extremely tough dozer. CLEAR PATH removes up to 10 trees, rocks or cliff tiles (cutting your own ramp up a plateau) or fills a trench back in. TRENCH digs up to 12 tiles of trench: no vehicle can cross it (yours or theirs), infantry climb through slowly.','opening new routes, new ramps','cannot fight back']]],
  ['AIRCRAFT',[['sdr','Fast supply drone from the Logistics Hub (needs a Research Lab). Flies straight over rivers and cliffs, lowers a cable to hook supply crates (100 per trip) and drops them at the Logistics Hub.','income on maps with long or blocked routes','anti-aircraft fire; carries less than a hauler'],['loiter','One-shot kamikaze drone with a big blast. Circles slowly overhead while it waits for a target.','tanks, clusters, defences','anti-air; it is spent on impact'],
- ['ucav','Missile-armed X-BAT strike drone. Makes attack runs, then stands on its tail and hovers when idle.','vehicles and ships','Laser SHORAD, SAM sites, AA teams'],['f47','Stealth fighter, 2 per Airfield, parked on its stands. Takes off for an order, makes attack runs, then lands to rearm. MISSILES (scrambles at enemy aircraft near the airfield) or ROCKETS (2 salvos, strong against buildings).','aircraft, or buildings and vehicles with rockets','SAM sites and AA fire; must return to rearm'],['tlt','Heavy lifter: 6 infantry through its rear ramp, or one vehicle on its cables (not the dozer, bridge layer or hauler). Slower with a vehicle, much slower with a tank. Select it and press UNLOAD over land.','moving troops and armour across rivers and cliffs','unarmed; anti-aircraft fire'],
+ ['ucav','Missile-armed X-BAT strike drone. Makes attack runs, then stands on its tail and hovers when idle.','vehicles and ships','Laser SHORAD, SAM sites, AA teams'],['f47','Stealth fighter, 2 per Airfield, parked on its stands. Takes off for an order, makes attack runs, then lands to rearm. MISSILES (scrambles at enemy aircraft near the airfield) or ROCKETS (one 8-rocket salvo from long range, strong against buildings).','aircraft, or buildings and vehicles with rockets','SAM sites and AA fire; must return to rearm'],['tlt','Heavy lifter: 6 infantry through its rear ramp, or one vehicle on its cables (not the dozer, bridge layer or hauler). Slower with a vehicle, much slower with a tank. Select it and press UNLOAD over land.','moving troops and armour across rivers and cliffs','unarmed; anti-aircraft fire'],
  ['heli','Gunship that hits air, ground and submarines.','vehicles, submarines','anti-air fire']]],
  ['NAVAL',[['pb','Fast, cheap gunboat.','infantry on the coast, small craft, aircraft','frigates and missiles'],
  ['aav','Drives on land and sea and carries 3 infantry. Board on land, swim across, UNLOAD on the far shore.','surprise landings, river crossings','tanks'],
@@ -4427,7 +4430,7 @@ function rebuildBar(){uiDirty=false;tabs.innerHTML='';tray.innerHTML='';cards=[]
   cbtn(IC.flag,'WAYPOINT',()=>{wpMode=true;wps=[];trayOpen=null;uiDirty=true;sfx('ui');toast('Tap the map to add waypoints, then GO')});
   cbtn(st==='focus'?IC.focus:IC.alert,st==='focus'?'FOCUS':st==='alert'?'ALERT':'MIXED',()=>{const v=st==='alert'?'focus':'alert';for(const u of us)u.stance=v;if(NETC)netCmd({c:'set',ids:us.map(u=>u.id),k:'stance',v});toast(v==='alert'?'Alert: units shoot at enemies while they move':'Focus: hold fire except at the target you order');sfx('ui');uiDirty=true},st==='focus'?'foc':'alr');
   if(us.some(u=>u.d.truck)){const idle=us.some(u=>u.d.truck&&!(u.ord&&u.ord.t==='harv'));cbtn(IC.coin,'HARVEST',()=>{let n=0;const all=!us.some(u=>u.d.truck&&!(u.ord&&u.ord.t==='harv'));for(const u of us){if(!u.d.truck||(!all&&u.ord&&u.ord.t==='harv'))continue;const p=nearestOf(u,e=>e.pile&&!e.dead&&e.amt>0);if(p){order(u,{t:'harv',pile:p.id});n++}}if(n){toast(all?(n>1?n+' haulers sent to the nearest supplies':'Hauler sent to the nearest supplies'):n>1?n+' haulers back to work':'Hauler back to work');sfx('ok')}else toast('No supplies left to collect');uiDirty=true},idle?'on':'')}
-  {const js=us.filter(u=>u.d.jet);if(js.length){const ag=js.filter(u=>(u.loN||u.lo)==='ag').length,v=ag*2>=js.length?'aa':'ag';cbtn(SV(ag*2>=js.length?'<path d="M4 14h12l4-2-4-2H4z"/><path d="M7 10V7M7 14v3"/>':'<path d="M3 8h13M3 12h13M3 16h13"/><path d="M16 6l4 2-4 2M16 10l4 2-4 2M16 14l4 2-4 2"/>'),ag*2>=js.length?'ROCKETS':'MISSILES',()=>{for(const u of js)setLoad(u,v);if(NETC)netCmd({c:'set',ids:js.map(u=>u.id),k:'lo',v});toast(v==='ag'?'Air-to-ground rockets: 2 salvos per sortie, good against vehicles and buildings (fitted on the stand)':'Air-to-air missiles: 4 per sortie, scramble at enemy aircraft near the airfield (fitted on the stand)');sfx('ui');uiDirty=true},'on')}}
+  {const js=us.filter(u=>u.d.jet);if(js.length){const ag=js.filter(u=>(u.loN||u.lo)==='ag').length,v=ag*2>=js.length?'aa':'ag';cbtn(SV(ag*2>=js.length?'<path d="M4 14h12l4-2-4-2H4z"/><path d="M7 10V7M7 14v3"/>':'<path d="M3 8h13M3 12h13M3 16h13"/><path d="M16 6l4 2-4 2M16 10l4 2-4 2M16 14l4 2-4 2"/>'),ag*2>=js.length?'ROCKETS':'MISSILES',()=>{for(const u of js)setLoad(u,v);if(NETC)netCmd({c:'set',ids:js.map(u=>u.id),k:'lo',v});toast(v==='ag'?'Air-to-ground rockets: one 8-rocket salvo per sortie from long range, good against vehicles and buildings (fitted on the stand)':'Air-to-air missiles: 4 per sortie, scramble at enemy aircraft near the airfield (fitted on the stand)');sfx('ui');uiDirty=true},'on')}}
   cbtn(IC.stop,'STOP',()=>{if(NETC)netCmd({c:'set',ids:us.map(u=>u.id),k:'stop'});for(const u of us){u.rqB=0;u.rte=null;u.rqT=undefined;u.ord=null;u.path=null;u.wq=null;u.tgt=0;u.hold=false;u.fg=null}sfx('ui');uiDirty=true});
   cbtn(IC.guard,'GUARD',()=>{if(NETC)netCmd({c:'set',ids:us.map(u=>u.id),k:'guard'});for(const u of us){u.rqB=0;u.rte=null;u.rqT=undefined;u.ord=null;u.path=null;u.wq=null;u.hold=true;u.fg=null}toast('Guarding · left out of select-all');sfx('ui')});
   if(us.some(u=>u.d.dozer)){cbtn(DOZ_ICO(),'CLEAR PATH',exStart,'on');cbtn(SV('<path d="M4 9h16v10H4z"/><path d="M9.3 9v10M14.7 9v10M4 12.4h16M4 15.7h16"/><path d="M12 2.5v4.5M9.5 4.5 12 2.5l2.5 2"/>'),'BUILD PAD',padStart,'on');cbtn(SV('<path d="M2 9h20"/><path d="M4 9l2 7h12l2-7"/><path d="M8 12.5h8"/>'),'TRENCH',()=>exStart(true),'on')}
@@ -4738,6 +4741,10 @@ function coachTick(dt){if(SET.hint==='0'||NETC||XR||RP||over||!teams||!teams[0]|
   else if(COACH.t>=COACH.nag&&COACH.next<=0){coachShow('Step '+(COACH.i+1)+' · '+S.h,S.x,S.c,true);COACH.nag+=60;COACH.next=18}}
  else if(!COACH.fin&&COACH.next<=0){COACH.fin=1;coachShow('You are ready, commander','That is the core of every battle. Tips keep watching for unspent money, low power and idle factories. You can turn them off in Settings.','',false);COACH.next=14}
  if(COACH.next<=0&&time>40){for(const g of CGEN){const last=COACH.gen[g.k];if(last!==undefined&&time-last<g.cd)continue;if(g.ok(tm)){COACH.gen[g.k]=time;coachShow('Tip',g.x(tm),g.k==='pow'?'base':'',false);COACH.next=25;break}}}}
+
+/* v9.9 crash recorder: an error during play is saved; the main menu shows it once next time so it can be reported */
+addEventListener('error',e=>{try{localStorage.setItem('ks_lastErr',JSON.stringify({m:String(e.message||e).slice(0,160),at:(e.filename||'').split('/').pop().slice(-20)+':'+(e.lineno||0)+':'+(e.colno||0),v:VERSION,t:Date.now()}))}catch(_){}});
+{try{const r=JSON.parse(localStorage.getItem('ks_lastErr')||'null');if(r&&Date.now()-r.t<3*864e5){const el=document.getElementById('lastErr');if(el){el.textContent='Last error ('+r.v+'): '+r.m+' @ '+r.at+'  - send this to Claude';el.style.display=''}}localStorage.removeItem('ks_lastErr')}catch(_){}}
 /* ---------- menus ---------- */
 /* ---------- end-of-battle highlight, stats and sharing ---------- */
 const REC={fr:[],ev:[],lt:0,W:24};let RP=null;

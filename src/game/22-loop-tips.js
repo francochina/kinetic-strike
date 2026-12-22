@@ -61,3 +61,7 @@ function coachTick(dt){if(SET.hint==='0'||NETC||XR||RP||over||!teams||!teams[0]|
   else if(COACH.t>=COACH.nag&&COACH.next<=0){coachShow('Step '+(COACH.i+1)+' · '+S.h,S.x,S.c,true);COACH.nag+=60;COACH.next=18}}
  else if(!COACH.fin&&COACH.next<=0){COACH.fin=1;coachShow('You are ready, commander','That is the core of every battle. Tips keep watching for unspent money, low power and idle factories. You can turn them off in Settings.','',false);COACH.next=14}
  if(COACH.next<=0&&time>40){for(const g of CGEN){const last=COACH.gen[g.k];if(last!==undefined&&time-last<g.cd)continue;if(g.ok(tm)){COACH.gen[g.k]=time;coachShow('Tip',g.x(tm),g.k==='pow'?'base':'',false);COACH.next=25;break}}}}
+
+/* v9.9 crash recorder: an error during play is saved; the main menu shows it once next time so it can be reported */
+addEventListener('error',e=>{try{localStorage.setItem('ks_lastErr',JSON.stringify({m:String(e.message||e).slice(0,160),at:(e.filename||'').split('/').pop().slice(-20)+':'+(e.lineno||0)+':'+(e.colno||0),v:VERSION,t:Date.now()}))}catch(_){}});
+{try{const r=JSON.parse(localStorage.getItem('ks_lastErr')||'null');if(r&&Date.now()-r.t<3*864e5){const el=document.getElementById('lastErr');if(el){el.textContent='Last error ('+r.v+'): '+r.m+' @ '+r.at+'  - send this to Claude';el.style.display=''}}localStorage.removeItem('ks_lastErr')}catch(_){}}
