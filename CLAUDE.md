@@ -55,7 +55,7 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   bytes, 40 = flat, 0.75 units/step; hills scale hgB/upP via lvlOf, hillF slows vehicles uphill, canPlace needs <=10
   units relief under a footprint, >16 units across a tile = rock) + editor v1.6 (hill brushes, contours, steep marks,
   3D pane = index.html?embed=1 fed by postMessage, Grid = elevation wireframe, also on the map view bar).
-  Next: v9.8 scenery placement, line/rect/ellipse tools, symmetry choice, random map generator with sliders.
+  Next: v9.9 scenery placement, line/rect/ellipse tools, symmetry choice, random map generator with sliders.
   Keep trees/rocks geometric (Isaac likes the look; watch phone performance). Hexagons rejected: stay on squares.
   Resource mechanics changes: separate later task. Hills don't block line of sight (possible later idea).
 - v9.4 (22 Dec 2026, main + artifact, NOT on Netlify yet): F-47 (2 per Airfield, stands, take-off/attack runs/return/rearm,
@@ -74,6 +74,10 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   for infantry and the patrol boat (visBox), soldiers get a light outline (haloIcon), mortar icon without its crate;
   soldier legs step by distance covered (stride from swing angle), walk/run picked from measured speed with hold times;
   prone deaths switch to a fallen kit K.dd (arms out, rifle dropped).
+- v9.8 (22 Dec): FOG BUG since v9.3 — hill sight bonus made sightOf fractional and stampVis then wrote fractional
+  typed-array indices (no-ops): units on slopes revealed nothing (also broke HV uphill targeting). stampVis rounds r now.
+  Also fogAlign() (19-hud-overlay.js) shifts the floating fog textures (draped +25, unexplored sheet at 54) along the
+  view so they sit over their own ground. Golden re-recorded.
 - Live on Netlify: v9.3 (deployed 2026-12-21 through the Netlify connector).
 - Sound effects: batch 1 (welding, winch, clunk/rattle, mid part, rumble) awaiting his verdict; batches 2–3 on hold.
 - Ideas discussed, not started: model editor (plan: convert models to parts lists first, ~2–3 days), player flags

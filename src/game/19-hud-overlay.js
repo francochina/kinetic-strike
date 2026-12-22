@@ -83,7 +83,12 @@ function hud(){hx.setTransform(dpr,0,0,dpr,0,0);hx.clearRect(0,0,W,H);const pp=p
 
 function setGfx(v){gfx=v;for(const q of XL){q.l.visible=!!gfx;q.t=q.lf}{const g=$('grade');if(g)g.style.display=gfx?'':'none';cv.classList.toggle('grd',!!gfx)}pr=Math.min(window.devicePixelRatio||1,gfx?QPR:1.3);REN.setPixelRatio(pr);REN.setSize(W,H,false);REN.shadowMap.enabled=!!gfx;sun.castShadow=!!gfx;for(const m_ of[MAT,MAT_RS,MAT_BAT])m_.needsUpdate=true;groundMat.needsUpdate=true;if(groundMat.userData.sh)groundMat.userData.sh.uniforms.gdQ.value=gfx?1:0;if(world)world.traverse(o=>{if(o.material)o.material.needsUpdate=true});const s=H*pr/(2*TANF);psF.mat.uniforms.sc.value=psS.mat.uniforms.sc.value=s;}
 let hudDt=.016;
-function render(dt){hudDt=Math.min(.1,Math.max(.001,(performance.now()-(render.lt||performance.now()))/1000));render.lt=performance.now();{const n_=performance.now();if(n_-terrChk>8000){terrChk=n_;repaintTerrain()}}cam.sh=Math.max(0,cam.sh-dt*2.2);camUpdate();const tt=performance.now()/1000,e=cam.d*1.05,sc=sun.shadow.camera;
+/* the fog layers float above the ground (draped +25; the unexplored sheet flat at 54) so tall things stay hidden. Seen at an
+   angle they would be drawn off to one side of the ground they cover: shift their textures along the view so each fog cell
+   sits over its own ground (exact at the screen centre) */
+function fogAlign(){if(fogAlign.off){fogTex.offset.set(0,0);fogTex2.offset.set(0,0);return}const P=CAMR.position,g=GH(clamp(cam.x,0,WORLD-1),clamp(cam.y,0,WORLD-1)),dy=P.y-g;if(dy<5)return;const sx=(P.x-cam.x)/dy,sz=(P.z-cam.y)/dy,h2=Math.max(0,54-g);
+ fogTex.offset.set(-25*sx/WORLD,-25*sz/WORLD);fogTex2.offset.set(-h2*sx/WORLD,-h2*sz/WORLD)}
+function render(dt){hudDt=Math.min(.1,Math.max(.001,(performance.now()-(render.lt||performance.now()))/1000));render.lt=performance.now();{const n_=performance.now();if(n_-terrChk>8000){terrChk=n_;repaintTerrain()}}cam.sh=Math.max(0,cam.sh-dt*2.2);camUpdate();fogAlign();const tt=performance.now()/1000,e=cam.d*1.05,sc=sun.shadow.camera;
  if(sc.right!==e){sc.left=-e;sc.right=e;sc.top=e;sc.bottom=-e;sc.near=100;sc.far=3000;sc.updateProjectionMatrix()}
  sun.position.set(cam.x+SUN.x*1400,SUN.y*1400,cam.y-cam.d*.12+SUN.z*1400);sun.target.position.set(cam.x,0,cam.y-cam.d*.12);sun.target.updateMatrixWorld();
  const sd=paused&&!RP?0:dt;sync(tt,sd);subShadeTick(sync.n);brgFx(sd);batSync();voTick();sfxLoops();updSelGlow(tt);fxUpd(sd);psF.upd(sd);psS.upd(sd);updFog(dt);waterMat.uniforms.t.value=tt;decoAnim(dt,tt);REN.render(SC,CAMR);if(SNAP.want){SNAP.want=0;snapNow()}hud();
