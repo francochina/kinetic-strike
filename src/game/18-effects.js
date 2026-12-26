@@ -13,6 +13,9 @@ function PS(max,add){const g=new T3.BufferGeometry(),pos=new Float32Array(max*3)
     pos[i*3]=q.x;pos[i*3+1]=q.y;pos[i*3+2]=q.z;col[i*4]=q.r;col[i*4+1]=q.g;col[i*4+2]=q.b;col[i*4+3]=q.a*(1-k)*(k<.1?k*10:1);siz[i]=q.s0+(q.s1-q.s0)*k;i++}
    g.setDrawRange(0,this.n);g.attributes.position.needsUpdate=g.attributes.aCol.needsUpdate=g.attributes.aSize.needsUpdate=true}}}
 const psF=PS(1600,true),psS=PS(1800,false);
+/* wakes: about 6 ships' worth of foam is shared by everything afloat on screen (n = how many made foam last frame), so a fleet
+   doesn't use up the smoke budget or fill the screen with see-through sprites */
+const FOAM={c:0,n:0};
 const decals=[];let decI=0;{const m0=new T3.MeshBasicMaterial({map:sprite,color:0x0c0906,transparent:true,opacity:.62,depthWrite:false});for(let i=0;i<44;i++){const d=new T3.Mesh(quad(-.5,-.5,.5,.5,0),m0.clone());d.userData.t=0;d.visible=false;d.renderOrder=1;SC.add(d);decals.push(d)}}
 const visAt=(x,y)=>x>=0&&y>=0&&x<WORLD&&y<WORLD&&vis[tile(y)*MW+tile(x)];
 const R1=()=>Math.random()-.5;
@@ -132,7 +135,7 @@ function projH(p){if(p.k==='torp')return -1.6;const ds=hyp(p.tx-p.x,p.ty-p.y),k=
 const ghost=new T3.Mesh(new T3.BoxGeometry(1,1,1),new T3.MeshBasicMaterial({color:0x5fd38a,transparent:true,opacity:.6,depthWrite:false}));ghost.renderOrder=3;ghost.visible=false;SC.add(ghost);
 
 
-function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
+function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;if(dt>0){FOAM.n=FOAM.c;FOAM.c=0}
  for(let i=0,n=ents.length;i<n;i++){const e=ents[i];if(e.dead)continue;let g=e.m;if(!g){g=e.m=e.pile?makePile():makeModel(e);entRoot.add(g);live.set(e.id,g)}else if(g.parent!==entRoot){entRoot.add(g);live.set(e.id,g)}g.userData.sf=fn;
   const v=!!(seen(e)||(e.camo&&vis[tile(e.y)*MW+tile(e.x)]));g.visible=v;if(!v)continue;
   if(e.pile){const f=.45+.55*e.amt/e.max0;g.scale.set(f,f,f);g.position.set(e.x,e.bh||0,e.y);continue}
@@ -193,7 +196,7 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
      e.dust=(e.dust||0)-dt;if(e.dust<=0){e.dust=push?.035:.09;
       psS.add(bx+R1()*12,4,by+R1()*12,R1()*14+c*(push?14:0),8+Math.random()*12,R1()*14+sn*(push?14:0),1.2+Math.random()*.9,10,push?40:26,col[0],col[1],col[2],push?.62:.4);
       if(push&&Math.random()<.6)psS.add(bx+R1()*8,6,by+R1()*8,R1()*30+c*20,22+Math.random()*16,R1()*30+sn*20,.7,2.4,2,col[0]*.6,col[1]*.6,col[2]*.6,.95,70)}}}}
-  if(e.path&&dt>0&&(e.d.nav||e.d.amph&&e.gh<0)){e.dust=(e.dust||0)-dt;if(e.dust<=0){e.dust=e.d.sub?.09:.04;const c=Math.cos(e.ang),sn=Math.sin(e.ang),k=e.r*(e.d.amph?1.2:.95),W_=e.d.amph?20:Math.max(24,e.r*.7);psS.add(e.x-c*k+R1()*6,1.2,e.y-sn*k+R1()*6,R1()*6,1,R1()*6,2,7,e.d.sub?16:W_*1.25,.94,.97,.99,.72);
+  if(e.path&&dt>0&&(e.d.nav||e.d.amph&&e.gh<0)){if(!nearCam(e.x,e.y,1.6))continue;FOAM.c++;e.dust=(e.dust||0)-dt;if(e.dust<=0){e.dust=(e.d.sub?.09:.04)*Math.max(1,FOAM.n/6);const c=Math.cos(e.ang),sn=Math.sin(e.ang),k=e.r*(e.d.amph?1.2:.95),W_=e.d.amph?20:Math.max(24,e.r*.7);psS.add(e.x-c*k+R1()*6,1.2,e.y-sn*k+R1()*6,R1()*6,1,R1()*6,2,7,e.d.sub?16:W_*1.25,.94,.97,.99,.72);
    if(!e.d.sub){psS.add(e.x+c*k*.8,1.2,e.y+sn*k*.8,-sn*12,1,c*12,.9,5,15,.96,.98,1,.6);psS.add(e.x+c*k*.8,1.2,e.y+sn*k*.8,sn*12,1,-c*12,.9,5,15,.96,.98,1,.6);if(!e.d.amph)for(const sd of[-1,1])psS.add(e.x-c*k*.6-sn*sd*e.r*.28,1.2,e.y-sn*k*.6+c*sd*e.r*.28,-sn*sd*10-c*4,1,c*sd*10-sn*4,1.5,5,W_*.8,.95,.98,1,.5)}}}
   else if((e.path||e.mv)&&!e.d.air&&e.d.arm!=='inf'&&dt>0){e.dust=(e.dust||0)-dt;if(e.dust<=0){e.dust=.13+Math.random()*.1;psS.add(e.x-Math.cos(e.ang)*e.r+R1()*6,1.5+(e.gh||0),e.y-Math.sin(e.ang)*e.r+R1()*6,R1()*5,5+Math.random()*4,R1()*5,.7+Math.random()*.4,4,13,.72,.65,.5,.2)}}}
  for(const[id,g]of live)if(!byId.has(id)||g.userData.sf!==fn){entRoot.remove(g);live.delete(id)}

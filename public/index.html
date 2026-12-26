@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon192.png">
 <meta name="copyright" content="© 2026 Kinetic Strike. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Kinetic Strike v10.1</title>
+<title>Kinetic Strike v10.2</title>
 <meta name="description" content="Real-time strategy in your browser: build a base, command tanks, drones, helicopters and warships, and destroy the enemy HQ. Free on phone or PC.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kinetic Strike">
 <meta property="og:title" content="Kinetic Strike · real-time strategy in your browser">
@@ -310,7 +310,7 @@ body.embed #mvBar,body.embed #toast,body.embed #mm,body.embed #mmw,body.embed #t
 </head>
 <body>
 <canvas id="g"></canvas><div id="grade"></div><canvas id="hud"></canvas>
-<div id="top"><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><span class="sp"></span><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="setB" class="gl ib" aria-label="Settings"></button><button id="sndT" class="gl ib"></button><button id="spd" class="gl ib wide"></button><span id="ver">v10.1</span><button id="netQ" class="gl">LEAVE</button><button id="pause" class="gl ib"></button></div>
+<div id="top"><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><span class="sp"></span><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="setB" class="gl ib" aria-label="Settings"></button><button id="sndT" class="gl ib"></button><button id="spd" class="gl ib wide"></button><span id="ver">v10.2</span><button id="netQ" class="gl">LEAVE</button><button id="pause" class="gl ib"></button></div>
 <div id="chips"></div><button id="alert" class="gl"></button>
 <div id="cats"></div><div id="tray"></div><div id="pows"></div>
 <canvas id="mm" width="384" height="384"></canvas>
@@ -331,18 +331,18 @@ body.embed #mvBar,body.embed #toast,body.embed #mm,body.embed #mmw,body.embed #t
 </svg><small>MODERN COMBINED-ARMS RTS</small><span class="wm"><span>KINETIC</span> <b>STRIKE</b></span></h1>
   <p>Build a base, secure supply, and break the enemy with drones, armour and precision fires.</p>
   <div class="row"><button class="big pri" id="start">PLAY</button><button class="big" id="howB">TUTORIAL</button><button class="big" id="mpB">MULTIPLAYER</button><button class="big" id="xrOpenB">WATCH REPLAY</button><button class="big" id="edB">MAP EDITOR</button><input type="file" id="xrFile" accept=".ksreplay,application/octet-stream,application/gzip" hidden><button class="big" id="fs">FULLSCREEN</button></div>
-  <div class="vtag">v10.1 · © 2026 Kinetic Strike · All rights reserved</div>
+  <div class="vtag">v10.2 · © 2026 Kinetic Strike · All rights reserved</div>
   <div class="vtag" id="lastErr" style="display:none;color:#ffb35a"></div>
 </div></div>
 <div class="ov hide" id="mpS"><div class="sbox mpBox">
-  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v10.1</span></div>
+  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v10.2</span></div>
   <div id="mpEntry"><label>Your name<input id="mpName" maxlength="16" placeholder="Player"></label><label>Server<input id="mpUrl" spellcheck="false" placeholder="e.g. nuc.tail1234.ts.net"></label>
    <div class="row"><button class="big pri" id="mpCreate">CREATE ROOM</button><input id="mpJoinCode" maxlength="5" placeholder="CODE" autocapitalize="characters"><button class="big" id="mpJoin">JOIN</button></div></div>
   <div id="mpLobby" class="hide"><div class="mpHead">ROOM <b id="mpCode"></b><span>Share this code with your friends</span></div><label>Map<select id="mpMap"></select></label><div id="mpSlots"></div>
    <div class="row"><button class="big pri" id="mpStart">START BATTLE</button><span id="mpWait" class="hide"></span><button class="big" id="mpLeave">LEAVE ROOM</button></div></div>
   <p id="mpMsg"></p></div></div>
 <div class="ov hide" id="setup"><div class="sbox">
-  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v10.1</span></div>
+  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v10.2</span></div>
   <div class="sgrid">
    <div class="spv"><canvas id="sPrev" width="384" height="384"></canvas><div id="sMapN"></div><div id="sMapD"></div></div>
    <div class="slist" id="sMaps"></div>
@@ -390,7 +390,7 @@ body.embed #mvBar,body.embed #toast,body.embed #mm,body.embed #mmw,body.embed #t
   <h1 id="ptitle">PAUSED</h1><p id="ptext"></p>
   <div class="row"><button class="big pri" id="resume">RESUME</button><button class="big" id="restart">NEW BATTLE</button></div>
   <div class="row"><button class="big" id="snd">SOUND: ON</button><button class="big" id="set2">SETTINGS</button><button class="big" id="fs2">FULLSCREEN</button></div>
-  <div class="vtag">KINETIC STRIKE v10.1</div>
+  <div class="vtag">KINETIC STRIKE v10.2</div>
 </div></div>
 
 <div class="ov hide" id="iosG" role="dialog" aria-label="Play full screen on iPhone"><div class="box iosg"><h2>PLAY FULL SCREEN ON IPHONE</h2>
@@ -401,7 +401,7 @@ body.embed #mvBar,body.embed #toast,body.embed #mm,body.embed #mmw,body.embed #t
 <div class="row"><button class="big pri" id="iosOk">GOT IT</button></div></div></div>
 <script>
 (()=>{'use strict';
-const VERSION='v10.1';
+const VERSION='v10.2';
 const SZ=(()=>{try{const v=+new URLSearchParams(location.search).get('sz');return v===176||v===224?v:128}catch(e){return 128}})(),TEXW=SZ>128?3072:2048;
 const TS=32,MW=SZ,MH=SZ,WORLD=TS*MW,NT=MW*MH,CAP=150,TSC=TEXW/WORLD;
 const $=id=>document.getElementById(id);
@@ -1007,7 +1007,7 @@ function astar(sx,sy,tx,ty,B){B=B||blk;gen++;const heap=[],s=sy*MW+sx,t=ty*MW+tx
    if(i>3&&(B[cy*MW+nx]||B[ny*MW+cx]))continue;const ng=gS[c]+d[2];
    if(stamp[n]!==gen||ng<gS[n]){stamp[n]=gen;gS[n]=ng;const h=hf(nx,ny);fS[n]=ng+h;came[n]=c;push(n);if(h<bh){bh=h;best=n}}}}
  const out=[];let c=best;while(c!==s&&c>=0){out.push(c);c=came[c]}out.reverse();return{p:out,ok:best===t}}
-function nearFree(tx,ty,fx_,fy_,B){B=B||blk;for(let r=1;r<40;r++){let b=null,bd=1e9;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=tx+dx,y=ty+dy;if(x<0||y<0||x>=MW||y>=MH||B[y*MW+x])continue;const d=hyp((x+.5)*TS-fx_,(y+.5)*TS-fy_);if(d<bd){bd=d;b=[x,y]}}if(b)return b}return null}
+function nearFree(tx,ty,fx_,fy_,B){B=B||blk;for(let r=1;r<40;r++){let b=null,bd=1e9;for(let dy=-r;dy<=r;dy++)for(let dx=-r,sx_=dy===r||dy===-r?1:2*r;dx<=r;dx+=sx_){const x=tx+dx,y=ty+dy;if(x<0||y<0||x>=MW||y>=MH||B[y*MW+x])continue;const d=hyp((x+.5)*TS-fx_,(y+.5)*TS-fy_);if(d<bd){bd=d;b=[x,y]}}if(b)return b}return null}
 function los(ax,ay,bx,by,B){const dx=bx-ax,dy=by-ay,d=hyp(dx,dy);if(d<1)return true;const n=Math.ceil(d/10),px=-dy/d*8,py=dx/d*8;
  for(let i=1;i<=n;i++){const x=ax+dx*i/n,y=ay+dy*i/n;if(B[tile(y)*MW+tile(x)]||B[tile(y+py)*MW+tile(x+px)]||B[tile(y-py)*MW+tile(x-px)])return false}return true}
 function setPath(u,wx,wy){wx=clamp(wx,8,WORLD-8);wy=clamp(wy,8,WORLD-8);u.pi=0;
@@ -1015,7 +1015,8 @@ function setPath(u,wx,wy){wx=clamp(wx,8,WORLD-8);wy=clamp(wy,8,WORLD-8);u.pi=0;
  let tx=tile(wx),ty=tile(wy),exact=true;
  const B=blkOf(u);
  if(B[ty*MW+tx]){const f=nearFree(tx,ty,u.x,u.y,B);if(!f){u.path=null;return}tx=f[0];ty=f[1];exact=false}
- {const L=getLab(B),c0=L[tile(u.y)*MW+tile(u.x)];if(c0>=0&&L[ty*MW+tx]!==c0){let f=null;for(let r=1;r<70&&!f;r++){let bd=1e9;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=tx+dx,y=ty+dy;if(x<0||y<0||x>=MW||y>=MH||L[y*MW+x]!==c0)continue;const d=dx*dx+dy*dy;if(d<bd){bd=d;f=[x,y]}}}if(f){tx=f[0];ty=f[1];exact=false}}}
+ {const L=getLab(B),c0=L[tile(u.y)*MW+tile(u.x)];if(c0>=0&&L[ty*MW+tx]!==c0){let f=null;for(let r=1;r<70&&!f;r++){let bd=1e9;for(let dy=-r;dy<=r;dy++)for(let dx=-r,sx_=dy===r||dy===-r?1:2*r;dx<=r;dx+=sx_){const x=tx+dx,y=ty+dy;if(x<0||y<0||x>=MW||y>=MH||L[y*MW+x]!==c0)continue;const d=dx*dx+dy*dy;if(d<bd){bd=d;f=[x,y]}}}if(f){tx=f[0];ty=f[1];exact=false}}}
+ if(exact&&los(u.x,u.y,wx,wy,B)){u.path=[{x:wx,y:wy}];return}/* open ground or water: straight there */
  const r=astar(tile(u.x),tile(u.y),tx,ty,B),pts=r.p.map(i=>({x:(i%MW+.5)*TS,y:((i/MW|0)+.5)*TS}));
  if(exact&&r.ok){if(pts.length)pts[pts.length-1]={x:wx,y:wy};else pts.push({x:wx,y:wy})}
  const out=[];let cx=u.x,cy=u.y,i=0;
@@ -1130,6 +1131,8 @@ function order(u,o){if(u&&u.sh&&o&&!o.sh&&!(NETC&&!NETAPPLY))u.sh=null;/* a new 
 function folStep(u,o){const F=byId.get(o.id);if(!F||F.dead||F.team!==u.team){u.ord=null;u.path=null;return}const ds=hyp(F.x-u.x,F.y-u.y),keep=F.r+u.r+28+(u.rte?Math.hypot(u.rte.off.x,u.rte.off.y)*.6:0);if(ds>keep+26&&u.rp<=0){const a=Math.atan2(u.y-F.y,u.x-F.x);setPath(u,F.x+Math.cos(a)*keep,F.y+Math.sin(a)*keep);u.rp=.5}else if(ds<keep)u.path=null}
 const acqR=u=>Math.max(u.d.range,u.d.kami?240:150)+(u.ord&&u.ord.t==='amove'?70:35);
 
+/* route plotting shared out: at most 5 per simulation step */
+const chaseN={t:-1,n:0};function plotOK(){if(chaseN.t!==time){chaseN.t=time;chaseN.n=0}return chaseN.n++<5}
 function updUnit(u,dt){const d=u.d;u.cd-=dt;u.scan-=dt;u.rp-=dt;u.mv=false;if(u.hit>0)u.hit-=dt;
  if(u.life!==undefined&&(u.life-=dt)<=0){kill(u);return}
  if(u.xw>time)return;// still driving out of the building it was built in
@@ -1162,11 +1165,12 @@ function updUnit(u,dt){const d=u.d;u.cd-=dt;u.scan-=dt;u.rp-=dt;u.mv=false;if(u.
     if(hyp(T.x-u.x,T.y-u.y)<12+(T.b?T.r*.5:0)){splash(u.x,u.y,d.splash,d.dmg,d.wt,u.team,u,false);boom(u.x,u.y,26);u.dead=true;byId.delete(u.id);const i=sel.indexOf(u);if(i>=0){sel.splice(i,1);uiDirty=true}return}}}
   else if(o&&o.t==='move'){}
   else if(inR)u.path=null;
-  else if(!inForm&&u.rp<=0&&!(d.minR&&ds<d.minR)&&d.range>0&&!(u.hold&&!o)){setPath(u,T.x,T.y);u.rp=.6}
+  else if(!inForm&&u.rp<=0&&!(d.minR&&ds<d.minR)&&d.range>0&&!(u.hold&&!o)){/* ships keep a route that still leads to the target and re-plot only when it has moved; at most a few units plot per step */
+   if(d.nav&&u.path&&u.path===u.cp&&u.cT===T.id&&hyp(T.x-u.cX,T.y-u.cY)<40)u.rp=.6;else if(plotOK()){setPath(u,T.x,T.y);u.cp=u.path;u.cT=T.id;u.cX=T.x;u.cY=T.y;u.rp=u.path||!d.nav?.6:1.6}}
  }else if(inForm){}
- else if(o&&o.t==='amove'){if(!u.path&&u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y)}else if(!u.path){const ds=hyp(o.x-u.x,o.y-u.y);if(ds<=22)u.ord=null;else if(u.rp<=0){setPath(u,o.x,o.y);u.rp=.5;if(!u.path)u.ord=null}}}
+ else if(o&&o.t==='amove'){if(!u.path&&u.wq&&u.wq.length&&d.nav&&!plotOK()){}else if(!u.path&&u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y);if(d.nav&&!u.wq.length&&u.path){const f=u.path[u.path.length-1];o.x=f.x;o.y=f.y}/* goal = the nearest water it can reach */}else if(!u.path){const ds=hyp(o.x-u.x,o.y-u.y);if(ds<=22)u.ord=null;else if(u.rp<=0){setPath(u,o.x,o.y);u.rp=.5;if(!u.path)u.ord=null}}}
  else if(o&&o.t==='fol')folStep(u,o);
- else if(o&&o.t==='move'){if(!u.path){if(u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y)}else if(hyp(o.x-u.x,o.y-u.y)>48&&(o.rt||0)<4&&u.rp<=0){o.rt=(o.rt||0)+1;u.rp=.5;setPath(u,o.x,o.y);if(!u.path)u.ord=null}else if(u.rp<=0||hyp(o.x-u.x,o.y-u.y)<=48)u.ord=null}}
+ else if(o&&o.t==='move'){if(!u.path){if(u.wq&&u.wq.length&&d.nav&&!plotOK()){}else if(u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y);if(d.nav&&!u.wq.length&&u.path){const f=u.path[u.path.length-1];o.x=f.x;o.y=f.y}/* goal = the nearest water it can reach */}else if(hyp(o.x-u.x,o.y-u.y)>48&&(o.rt||0)<4&&u.rp<=0){o.rt=(o.rt||0)+1;u.rp=.5;setPath(u,o.x,o.y);if(!u.path)u.ord=null}else if(u.rp<=0||hyp(o.x-u.x,o.y-u.y)<=48)u.ord=null}}
  if(d.arm==='inf'&&d.range>0){u.dn=!!(T&&inR&&!u.path);u.run=!!(T&&!inR&&!(o&&o.t==='move'))||!!(o&&o.t==='atk')}
  if(d.pass&&T&&!(o&&o.t==='move')){jetPass(u,T,dt);jetBurst(u,dt);return}
  if(T&&inR&&!d.kami){const a=Math.atan2(T.y-u.y,T.x-u.x);u.tang=lerpA(u.tang,a,dt*10);if(!d.tur&&!u.path)u.ang=lerpA(u.ang,a,dt*10);if(u.cd<=0)fire(u,T)}
@@ -1384,7 +1388,7 @@ function planClear(us,wx,wy){if(!us.length)return;const tx=clamp(tile(wx),0,MW-1
  if(n){toast('Clearing '+n+' tile'+(n>1?'s':'')+' · about '+Math.round(n*CLR_T)+'s of work');sfx('ok')}else if(us.length)toast('Nothing to clear on that route · moving');uiDirty=true}
 function updDozer(u,dt){const o=u.ord;
  if(!o){u.dz=0;return}
- if(o.t==='move'||o.t==='amove'){u.dz=0;if(!u.path){if(u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y)}else u.ord=null}stepMove(u,dt);return}
+ if(o.t==='move'||o.t==='amove'){u.dz=0;if(u.fg&&!u.fg.lead&&u.fg.g.active){formStep(u,dt);return}if(!u.path){if(u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y)}else u.ord=null}stepMove(u,dt);return}
  if(o.t!=='clear'){u.ord=null;return}
  while(o.q.length&&!(o.pad?!o.pd.has(o.q[0]):o.dig?digOK(o.q[0]):clearable(terr[o.q[0]])))o.q.shift();
  if(!o.q.length){u.ord=null;u.dz=0;u.path=null;if(o.pad)padDone(u.team,o.pad.tx,o.pad.ty);if(u.team===0){toast(o.pad?'Forward pad ready · you can build on and around it':o.dig?'Trench dug':'Path cleared');sfx('ok')}return}
@@ -1618,7 +1622,7 @@ function cmdRoute(us,pts,am){if(NETC&&!NETAPPLY){netCmd({c:'rt',ids:us.filter(u=
   for(let i=0;i<n;i+=cols){const row=srt.slice(i,i+cols).sort((a,b)=>((a.x-cx)*-fy+(a.y-cy)*fx)-((b.x-cx)*-fy+(b.y-cy)*fx)),m=row.length;row.forEach((u,j)=>slots.push({u,row:i/cols,lat:j-(m-1)/2}))}
   if(k==='air'&&n>1){slots.length=0;srt.forEach((u,j)=>{const v=Math.floor(j/5),jj=j%5,r=Math.ceil(jj/2),sd=jj%2?1:-1;slots.push({u,row:v*2.4+r*.85,lat:jj?sd*r*.8:0,v:1})})}
   const at=(s,P,a)=>{const rc=s.v?s.row:s.row-(rows-1)/2;return{x:clamp(P.x-Math.cos(a)*rc*sp-Math.sin(a)*s.lat*sp,8,WORLD-8),y:clamp(P.y-Math.sin(a)*rc*sp+Math.cos(a)*s.lat*sp,8,WORLD-8)}};
-  if(n<2||k==='air'||k==='nav'||k==='truck'){for(const s of slots){const u=s.u,q=pts.map((P,i)=>at(s,P,i?Math.atan2(P.y-pts[i-1].y,P.x-pts[i-1].x):d0));order(u,{t:tOf(u),x:q[q.length-1].x,y:q[q.length-1].y});if(q.length>1){setPath(u,q[0].x,q[0].y);u.wq=q.slice(1)}}continue}
+  if(n<2||k==='air'||k==='nav'||k==='truck'){for(const s of slots){const u=s.u,q=pts.map((P,i)=>at(s,P,i?Math.atan2(P.y-pts[i-1].y,P.x-pts[i-1].x):d0));const od={t:tOf(u),x:q[q.length-1].x,y:q[q.length-1].y};if(k==='nav'&&n>5){/* a fleet: routes are plotted a few ships per step, not all in one go */if(FR&&u.team===0)frOrd(u,od);order(u,{t:'hold0'});u.ord=od;u.wq=q;continue}order(u,od);if(q.length>1){setPath(u,q[0].x,q[0].y);u.wq=q.slice(1)}}continue}
   let ls=slots[0];for(const s of slots)if(s.row===0&&Math.abs(s.lat)<Math.abs(ls.lat))ls=s;
   const G_={id:++gid,lead:ls.u,mem:[],sp,line,uline:line,auto:0,hd:d0,a0:d0,trail:[{x:ls.u.x,y:ls.u.y}],active:true,wait:1,spd:Math.min(...g.map(u=>u.d.spd)),fin:at(ls,last,dir)};let idx=1;
   for(const s of slots){const u=s.u,f=at(s,last,dir);u.ord={t:tOf(u),x:f.x,y:f.y};u.tgt=0;u.hold=false;u.rp=0;u.wq=null;u.path=null;
@@ -1628,16 +1632,25 @@ function cmdRoute(us,pts,am){if(NETC&&!NETAPPLY){netCmd({c:'rt',ids:us.filter(u=
 /* v10.1 formation following. A member's place is measured back along the leader's own track (not a rigid grid behind him, which
    swung the whole column round whenever he turned): row spacing back, column offset sideways from the track's direction there.
    A member that is ahead of its place waits for the column to come up instead of running back to it. */
-const FP_={x:0,y:0,a:0,ahead:false};
+const FP_={x:0,y:0,a:0,ahead:false,ex:0,ma:0},TP_={x:0,y:0,a:0};
+/* the point `arc` back along the leader's track (straight on behind its start if the track is shorter) */
+function trackAt(g,L,arc){const T=g.trail;let px=L.x,py=L.y,acc=0;for(let i=T.length-1;i>=0;i--){const q=T[i],sg=hyp(q.x-px,q.y-py);if(acc+sg>=arc&&sg>0){const k=(arc-acc)/sg,n=T[Math.min(T.length-1,i+3)],m=T[Math.max(0,i-3)];TP_.x=px+(q.x-px)*k;TP_.y=py+(q.y-py)*k;TP_.a=n!==m?Math.atan2(n.y-m.y,n.x-m.x):g.hd;return}acc+=sg;px=q.x;py=q.y}
+ TP_.a=g.a0;TP_.x=px-Math.cos(g.a0)*(arc-acc);TP_.y=py-Math.sin(g.a0)*(arc-acc)}
 function formPlace(u,g,L,back,lat){const T=g.trail;let acc=0,px=L.x,py=L.y,md=1e9,ma=0,i=T.length-1,hit=false;
  {const d=hyp(u.x-px,u.y-py);if(d<md){md=d;ma=0}}
  for(;i>=0&&back>0;i--){const q=T[i],sg=hyp(q.x-px,q.y-py);if(acc+sg>=back){const k=sg>0?(back-acc)/sg:0;px+=(q.x-px)*k;py+=(q.y-py)*k;hit=true;break}acc+=sg;px=q.x;py=q.y;const d=hyp(u.x-px,u.y-py);if(d<md){md=d;ma=acc}}
  let a=g.hd;if(back>0){if(hit){const n=T[Math.min(T.length-1,i+3)],m=T[Math.max(0,i-3)];if(n!==m)a=Math.atan2(n.y-m.y,n.x-m.x)}else{/* the track is still shorter than the column: queue up behind its start */a=g.a0;const r=back-acc;px-=Math.cos(a)*r;py-=Math.sin(a)*r;
    if(T.length){const al=(u.x-T[0].x)*Math.cos(a)+(u.y-T[0].y)*Math.sin(a);if(al<=0&&al>-r&&hyp(u.x-T[0].x,u.y-T[0].y)<r+g.sp*6){md=0;ma=acc-al}}}}
  /* nearest to the place itself (or beyond it) = behind; nearest to a stretch of track nearer the leader = ahead */if(hyp(u.x-px,u.y-py)<=md+4&&!(md===0))ma=back;
- FP_.ahead=back>0&&ma<back-3&&md<g.sp*5;FP_.a=a;FP_.x=px-Math.sin(a)*lat;FP_.y=py+Math.cos(a)*lat}
+ FP_.ahead=back>0&&ma<back-3&&md<g.sp*5;FP_.ma=ma;FP_.ex=back-ma;FP_.a=a;FP_.x=px-Math.sin(a)*lat;FP_.y=py+Math.cos(a)*lat}
 function formStep(u,dt){const g=u.fg.g,L=g.lead,B=blkOf(u),F=u.fg,bad=(x,y)=>x<4||y<4||x>WORLD-4||y>WORLD-4||B[tile(y)*MW+tile(x)];
  const back=g.uline?F.idx*g.sp*.95:g.line?F.idx*g.sp*.55:F.row*g.sp,lat=g.uline?0:g.line?(F.idx&1?.42:-.42)*g.sp:F.lat*g.sp;/* gaps: staggered pairs; true single file only when the player chose it */formPlace(u,g,L,back,F.nl>time?0:lat);
+ if(FP_.ahead&&FP_.ex>g.sp*.5){/* ahead of its place: don't stand and wait, set off with the others at about half pace in its own lane, and slide into the column as it stretches */
+  F.lag=0;if(!L.mv||FP_.ma<g.sp*.7){u.path=null;return}if(u.path&&u.rp>0){stepMove(u,dt);u.mv=true;return}u.path=null;
+  const ma=FP_.ma,ex=FP_.ex;trackAt(g,L,ma);const c=clamp(-(u.x-TP_.x)*Math.sin(TP_.a)+(u.y-TP_.y)*Math.cos(TP_.a),-g.sp*5,g.sp*5)*clamp(ex/(g.sp*4),0,1);
+  trackAt(g,L,Math.max(0,ma-45));let ax=TP_.x-Math.sin(TP_.a)*c,ay=TP_.y+Math.cos(TP_.a)*c;
+  if(bad(ax,ay)||!los(u.x,u.y,ax,ay,B)){ax=TP_.x;ay=TP_.y;if(bad(ax,ay)||!los(u.x,u.y,ax,ay,B)){if(u.rp<=0){setPath(u,ax,ay);u.rp=1;if(u.path)stepMove(u,dt)}return}}
+  formGo(u,g,ax,ay,Math.min(u.d.spd,g.spd*g.wait*.55)*dt,TP_.a,dt,bad);return}
  if(FP_.ahead){F.lag=0;u.path=null;return}
  let tx=FP_.x,ty=FP_.y;const a=FP_.a;
  if(!(F.nl>time)&&lat&&(bad(tx,ty)||!los(u.x,u.y,tx,ty,B))){F.nl=time+1.5;/* no room beside the track: walk on it for a while */formPlace(u,g,L,back,0);tx=FP_.x;ty=FP_.y}
@@ -1646,9 +1659,10 @@ function formStep(u,dt){const g=u.fg.g,L=g.lead,B=blkOf(u),F=u.fg,bad=(x,y)=>x<4
  if(u.path&&u.rp>0){stepMove(u,dt);u.mv=true;return}
  if(bad(tx,ty)||!los(u.x,u.y,tx,ty,B)){setPath(u,tx,ty);u.rp=1;if(u.path){stepMove(u,dt);u.mv=true}return}
  u.path=null;if(ds<3)return;
- let sp=Math.min(u.d.spd*1.25,(L.mv?g.spd*g.wait:0)+ds*2.2)*dt;const t=terr[tile(u.y)*MW+tile(u.x)];if(t===7||t===5)sp*=u.d.arm==='inf'?1.1:1.3;else if(t===6)sp*=.75;else if(u.d.amph&&WET[t])sp*=.8;if(RHM)sp*=hillF(u,dx,dy,ds);
- sp=Math.min(sp,ds);const nx=u.x+dx/ds*sp,ny=u.y+dy/ds*sp;if(bad(nx,ny)){setPath(u,tx,ty);u.rp=1;return}
- u.x=nx;u.y=ny;u.mv=true;u.ang=lerpA(u.ang,ds>8?Math.atan2(dy,dx):a,dt*8);const tt=terr[tile(u.y)*MW+tile(u.x)];u.gh=u.d.amph&&WET[tt]&&(tt!==5||u.gh<8)?-2.5:groundH(u.x,u.y)}
+ if(!formGo(u,g,tx,ty,Math.min(u.d.spd*1.25,(L.mv?g.spd*g.wait:0)+ds*2.2)*dt,a,dt,bad)){setPath(u,tx,ty);u.rp=1}}
+function formGo(u,g,tx,ty,sp,a,dt,bad){const dx=tx-u.x,dy=ty-u.y,ds=hyp(dx,dy);if(ds<.01)return true;const t=terr[tile(u.y)*MW+tile(u.x)];if(t===7||t===5)sp*=u.d.arm==='inf'?1.1:1.3;else if(t===6)sp*=.75;else if(u.d.amph&&WET[t])sp*=.8;if(RHM)sp*=hillF(u,dx,dy,ds);
+ sp=Math.min(sp,ds);const nx=u.x+dx/ds*sp,ny=u.y+dy/ds*sp;if(bad(nx,ny))return false;
+ u.x=nx;u.y=ny;u.mv=true;u.ang=lerpA(u.ang,ds>8?Math.atan2(dy,dx):a,dt*8);const tt=terr[tile(u.y)*MW+tile(u.x)];u.gh=u.d.amph&&WET[tt]&&(tt!==5||u.gh<8)?-2.5:groundH(u.x,u.y);return true}
 function updGroups(){for(let i=FG.length-1;i>=0;i--){const g=FG[i],L=g.lead;g.mem=g.mem.filter(m=>!m.dead&&m.fg&&m.fg.g===g);
   const lok=L&&!L.dead&&L.fg&&L.fg.g===g&&L.ord&&(L.ord.t==='move'||L.ord.t==='amove'),arrived=lok&&!L.path&&!(L.wq&&L.wq.length)&&hyp(L.x-g.fin.x,L.y-g.fin.y)<34;
   if(!lok||arrived||!g.mem.length){for(const m of g.mem){m.fg=null;if(m.ord&&(m.ord.t==='move'||m.ord.t==='amove')){m.path=null;setPath(m,m.ord.x,m.ord.y)}}if(L&&L.fg&&L.fg.g===g)L.fg=null;g.active=false;FG.splice(i,1);continue}
@@ -3670,6 +3684,9 @@ function PS(max,add){const g=new T3.BufferGeometry(),pos=new Float32Array(max*3)
     pos[i*3]=q.x;pos[i*3+1]=q.y;pos[i*3+2]=q.z;col[i*4]=q.r;col[i*4+1]=q.g;col[i*4+2]=q.b;col[i*4+3]=q.a*(1-k)*(k<.1?k*10:1);siz[i]=q.s0+(q.s1-q.s0)*k;i++}
    g.setDrawRange(0,this.n);g.attributes.position.needsUpdate=g.attributes.aCol.needsUpdate=g.attributes.aSize.needsUpdate=true}}}
 const psF=PS(1600,true),psS=PS(1800,false);
+/* wakes: about 6 ships' worth of foam is shared by everything afloat on screen (n = how many made foam last frame), so a fleet
+   doesn't use up the smoke budget or fill the screen with see-through sprites */
+const FOAM={c:0,n:0};
 const decals=[];let decI=0;{const m0=new T3.MeshBasicMaterial({map:sprite,color:0x0c0906,transparent:true,opacity:.62,depthWrite:false});for(let i=0;i<44;i++){const d=new T3.Mesh(quad(-.5,-.5,.5,.5,0),m0.clone());d.userData.t=0;d.visible=false;d.renderOrder=1;SC.add(d);decals.push(d)}}
 const visAt=(x,y)=>x>=0&&y>=0&&x<WORLD&&y<WORLD&&vis[tile(y)*MW+tile(x)];
 const R1=()=>Math.random()-.5;
@@ -3789,7 +3806,7 @@ function projH(p){if(p.k==='torp')return -1.6;const ds=hyp(p.tx-p.x,p.ty-p.y),k=
 const ghost=new T3.Mesh(new T3.BoxGeometry(1,1,1),new T3.MeshBasicMaterial({color:0x5fd38a,transparent:true,opacity:.6,depthWrite:false}));ghost.renderOrder=3;ghost.visible=false;SC.add(ghost);
 
 
-function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
+function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;if(dt>0){FOAM.n=FOAM.c;FOAM.c=0}
  for(let i=0,n=ents.length;i<n;i++){const e=ents[i];if(e.dead)continue;let g=e.m;if(!g){g=e.m=e.pile?makePile():makeModel(e);entRoot.add(g);live.set(e.id,g)}else if(g.parent!==entRoot){entRoot.add(g);live.set(e.id,g)}g.userData.sf=fn;
   const v=!!(seen(e)||(e.camo&&vis[tile(e.y)*MW+tile(e.x)]));g.visible=v;if(!v)continue;
   if(e.pile){const f=.45+.55*e.amt/e.max0;g.scale.set(f,f,f);g.position.set(e.x,e.bh||0,e.y);continue}
@@ -3850,7 +3867,7 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;
      e.dust=(e.dust||0)-dt;if(e.dust<=0){e.dust=push?.035:.09;
       psS.add(bx+R1()*12,4,by+R1()*12,R1()*14+c*(push?14:0),8+Math.random()*12,R1()*14+sn*(push?14:0),1.2+Math.random()*.9,10,push?40:26,col[0],col[1],col[2],push?.62:.4);
       if(push&&Math.random()<.6)psS.add(bx+R1()*8,6,by+R1()*8,R1()*30+c*20,22+Math.random()*16,R1()*30+sn*20,.7,2.4,2,col[0]*.6,col[1]*.6,col[2]*.6,.95,70)}}}}
-  if(e.path&&dt>0&&(e.d.nav||e.d.amph&&e.gh<0)){e.dust=(e.dust||0)-dt;if(e.dust<=0){e.dust=e.d.sub?.09:.04;const c=Math.cos(e.ang),sn=Math.sin(e.ang),k=e.r*(e.d.amph?1.2:.95),W_=e.d.amph?20:Math.max(24,e.r*.7);psS.add(e.x-c*k+R1()*6,1.2,e.y-sn*k+R1()*6,R1()*6,1,R1()*6,2,7,e.d.sub?16:W_*1.25,.94,.97,.99,.72);
+  if(e.path&&dt>0&&(e.d.nav||e.d.amph&&e.gh<0)){if(!nearCam(e.x,e.y,1.6))continue;FOAM.c++;e.dust=(e.dust||0)-dt;if(e.dust<=0){e.dust=(e.d.sub?.09:.04)*Math.max(1,FOAM.n/6);const c=Math.cos(e.ang),sn=Math.sin(e.ang),k=e.r*(e.d.amph?1.2:.95),W_=e.d.amph?20:Math.max(24,e.r*.7);psS.add(e.x-c*k+R1()*6,1.2,e.y-sn*k+R1()*6,R1()*6,1,R1()*6,2,7,e.d.sub?16:W_*1.25,.94,.97,.99,.72);
    if(!e.d.sub){psS.add(e.x+c*k*.8,1.2,e.y+sn*k*.8,-sn*12,1,c*12,.9,5,15,.96,.98,1,.6);psS.add(e.x+c*k*.8,1.2,e.y+sn*k*.8,sn*12,1,-c*12,.9,5,15,.96,.98,1,.6);if(!e.d.amph)for(const sd of[-1,1])psS.add(e.x-c*k*.6-sn*sd*e.r*.28,1.2,e.y-sn*k*.6+c*sd*e.r*.28,-sn*sd*10-c*4,1,c*sd*10-sn*4,1.5,5,W_*.8,.95,.98,1,.5)}}}
   else if((e.path||e.mv)&&!e.d.air&&e.d.arm!=='inf'&&dt>0){e.dust=(e.dust||0)-dt;if(e.dust<=0){e.dust=.13+Math.random()*.1;psS.add(e.x-Math.cos(e.ang)*e.r+R1()*6,1.5+(e.gh||0),e.y-Math.sin(e.ang)*e.r+R1()*6,R1()*5,5+Math.random()*4,R1()*5,.7+Math.random()*.4,4,13,.72,.65,.5,.2)}}}
  for(const[id,g]of live)if(!byId.has(id)||g.userData.sf!==fn){entRoot.remove(g);live.delete(id)}

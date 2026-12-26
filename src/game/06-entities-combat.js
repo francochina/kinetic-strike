@@ -106,6 +106,8 @@ function order(u,o){if(u&&u.sh&&o&&!o.sh&&!(NETC&&!NETAPPLY))u.sh=null;/* a new 
 function folStep(u,o){const F=byId.get(o.id);if(!F||F.dead||F.team!==u.team){u.ord=null;u.path=null;return}const ds=hyp(F.x-u.x,F.y-u.y),keep=F.r+u.r+28+(u.rte?Math.hypot(u.rte.off.x,u.rte.off.y)*.6:0);if(ds>keep+26&&u.rp<=0){const a=Math.atan2(u.y-F.y,u.x-F.x);setPath(u,F.x+Math.cos(a)*keep,F.y+Math.sin(a)*keep);u.rp=.5}else if(ds<keep)u.path=null}
 const acqR=u=>Math.max(u.d.range,u.d.kami?240:150)+(u.ord&&u.ord.t==='amove'?70:35);
 
+/* route plotting shared out: at most 5 per simulation step */
+const chaseN={t:-1,n:0};function plotOK(){if(chaseN.t!==time){chaseN.t=time;chaseN.n=0}return chaseN.n++<5}
 function updUnit(u,dt){const d=u.d;u.cd-=dt;u.scan-=dt;u.rp-=dt;u.mv=false;if(u.hit>0)u.hit-=dt;
  if(u.life!==undefined&&(u.life-=dt)<=0){kill(u);return}
  if(u.xw>time)return;// still driving out of the building it was built in
@@ -138,11 +140,12 @@ function updUnit(u,dt){const d=u.d;u.cd-=dt;u.scan-=dt;u.rp-=dt;u.mv=false;if(u.
     if(hyp(T.x-u.x,T.y-u.y)<12+(T.b?T.r*.5:0)){splash(u.x,u.y,d.splash,d.dmg,d.wt,u.team,u,false);boom(u.x,u.y,26);u.dead=true;byId.delete(u.id);const i=sel.indexOf(u);if(i>=0){sel.splice(i,1);uiDirty=true}return}}}
   else if(o&&o.t==='move'){}
   else if(inR)u.path=null;
-  else if(!inForm&&u.rp<=0&&!(d.minR&&ds<d.minR)&&d.range>0&&!(u.hold&&!o)){setPath(u,T.x,T.y);u.rp=.6}
+  else if(!inForm&&u.rp<=0&&!(d.minR&&ds<d.minR)&&d.range>0&&!(u.hold&&!o)){/* ships keep a route that still leads to the target and re-plot only when it has moved; at most a few units plot per step */
+   if(d.nav&&u.path&&u.path===u.cp&&u.cT===T.id&&hyp(T.x-u.cX,T.y-u.cY)<40)u.rp=.6;else if(plotOK()){setPath(u,T.x,T.y);u.cp=u.path;u.cT=T.id;u.cX=T.x;u.cY=T.y;u.rp=u.path||!d.nav?.6:1.6}}
  }else if(inForm){}
- else if(o&&o.t==='amove'){if(!u.path&&u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y)}else if(!u.path){const ds=hyp(o.x-u.x,o.y-u.y);if(ds<=22)u.ord=null;else if(u.rp<=0){setPath(u,o.x,o.y);u.rp=.5;if(!u.path)u.ord=null}}}
+ else if(o&&o.t==='amove'){if(!u.path&&u.wq&&u.wq.length&&d.nav&&!plotOK()){}else if(!u.path&&u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y);if(d.nav&&!u.wq.length&&u.path){const f=u.path[u.path.length-1];o.x=f.x;o.y=f.y}/* goal = the nearest water it can reach */}else if(!u.path){const ds=hyp(o.x-u.x,o.y-u.y);if(ds<=22)u.ord=null;else if(u.rp<=0){setPath(u,o.x,o.y);u.rp=.5;if(!u.path)u.ord=null}}}
  else if(o&&o.t==='fol')folStep(u,o);
- else if(o&&o.t==='move'){if(!u.path){if(u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y)}else if(hyp(o.x-u.x,o.y-u.y)>48&&(o.rt||0)<4&&u.rp<=0){o.rt=(o.rt||0)+1;u.rp=.5;setPath(u,o.x,o.y);if(!u.path)u.ord=null}else if(u.rp<=0||hyp(o.x-u.x,o.y-u.y)<=48)u.ord=null}}
+ else if(o&&o.t==='move'){if(!u.path){if(u.wq&&u.wq.length&&d.nav&&!plotOK()){}else if(u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y);if(d.nav&&!u.wq.length&&u.path){const f=u.path[u.path.length-1];o.x=f.x;o.y=f.y}/* goal = the nearest water it can reach */}else if(hyp(o.x-u.x,o.y-u.y)>48&&(o.rt||0)<4&&u.rp<=0){o.rt=(o.rt||0)+1;u.rp=.5;setPath(u,o.x,o.y);if(!u.path)u.ord=null}else if(u.rp<=0||hyp(o.x-u.x,o.y-u.y)<=48)u.ord=null}}
  if(d.arm==='inf'&&d.range>0){u.dn=!!(T&&inR&&!u.path);u.run=!!(T&&!inR&&!(o&&o.t==='move'))||!!(o&&o.t==='atk')}
  if(d.pass&&T&&!(o&&o.t==='move')){jetPass(u,T,dt);jetBurst(u,dt);return}
  if(T&&inR&&!d.kami){const a=Math.atan2(T.y-u.y,T.x-u.x);u.tang=lerpA(u.tang,a,dt*10);if(!d.tur&&!u.path)u.ang=lerpA(u.ang,a,dt*10);if(u.cd<=0)fire(u,T)}

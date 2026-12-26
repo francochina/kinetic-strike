@@ -164,7 +164,7 @@ function planClear(us,wx,wy){if(!us.length)return;const tx=clamp(tile(wx),0,MW-1
  if(n){toast('Clearing '+n+' tile'+(n>1?'s':'')+' · about '+Math.round(n*CLR_T)+'s of work');sfx('ok')}else if(us.length)toast('Nothing to clear on that route · moving');uiDirty=true}
 function updDozer(u,dt){const o=u.ord;
  if(!o){u.dz=0;return}
- if(o.t==='move'||o.t==='amove'){u.dz=0;if(!u.path){if(u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y)}else u.ord=null}stepMove(u,dt);return}
+ if(o.t==='move'||o.t==='amove'){u.dz=0;if(u.fg&&!u.fg.lead&&u.fg.g.active){formStep(u,dt);return}if(!u.path){if(u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y)}else u.ord=null}stepMove(u,dt);return}
  if(o.t!=='clear'){u.ord=null;return}
  while(o.q.length&&!(o.pad?!o.pd.has(o.q[0]):o.dig?digOK(o.q[0]):clearable(terr[o.q[0]])))o.q.shift();
  if(!o.q.length){u.ord=null;u.dz=0;u.path=null;if(o.pad)padDone(u.team,o.pad.tx,o.pad.ty);if(u.team===0){toast(o.pad?'Forward pad ready · you can build on and around it':o.dig?'Trench dug':'Path cleared');sfx('ok')}return}

@@ -55,7 +55,7 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   bytes, 40 = flat, 0.75 units/step; hills scale hgB/upP via lvlOf, hillF slows vehicles uphill, canPlace needs <=10
   units relief under a footprint, >16 units across a tile = rock) + editor v1.6 (hill brushes, contours, steep marks,
   3D pane = index.html?embed=1 fed by postMessage, Grid = elevation wireframe, also on the map view bar).
-  Next: v10.2 scenery placement, line/rect/ellipse tools, symmetry choice, random map generator with sliders.
+  Next: v10.3 scenery placement, line/rect/ellipse tools, symmetry choice, random map generator with sliders.
   Keep trees/rocks geometric (Isaac likes the look; watch phone performance). Hexagons rejected: stay on squares.
   Resource mechanics changes: separate later task. Hills don't block line of sight (possible later idea).
 - v9.4 (22 Dec 2026, main + artifact, NOT on Netlify yet): F-47 (2 per Airfield, stands, take-off/attack runs/return/rearm,
@@ -93,7 +93,15 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   measured back along the leader's own track (no rigid grid swinging round), members ahead of their place wait instead of
   running back, gaps are filed in staggered pairs (true single file only via the player's toggle), and while the leader is
   shooting (g.en) armed members that can hit his target fight on their own, re-forming 1.5 s after. Checks:
-  tests/nav_loops.py (loop-seconds: 740 before, ~50 after) and tests/nav_arrive.py (arrival / joins the fight). Golden re-recorded.
+  tests/nav_loops.py (loop-seconds: 740 before, ~40 now) and tests/nav_arrive.py (arrival / joins the fight; Metro needs ~3 min, a detour).
+- v10.2 (27 Dec): column-mode freeze fixed (v10.1 made units ahead of their place stand and wait, restarting with every order):
+  they now set off at once at ~half pace in their own lane and slide into the column (formStep/trackAt/formGo). D9 follows group
+  orders (updDozer -> formStep). Fleets: ships keep an attack route until the target moves 40+, at most 5 route plots per step
+  (plotOK), fleet move routes plotted lazily (u.wq), straight line when los is clear (setPath), ring searches walk only the ring.
+  Foam: ~6 ships' worth shared by all ships on screen (FOAM, 18-effects.js).
+  Checks: tests/nav_base.py (build-out army from inside the base: frozen unit-seconds 2001 -> 12), nav_column.py, perf_fleet.py,
+  perf_fleet_draw.py, perf_fleet_real.py. NOTE: the golden battles do NOT cover formations or fleets (v10.0-v10.2 all MATCH);
+  run the nav_* tests after any movement change.
 - Live on Netlify: v9.3 (deployed 2026-12-21 through the Netlify connector).
 - Sound effects: batch 1 (welding, winch, clunk/rattle, mid part, rumble) awaiting his verdict; batches 2–3 on hold.
 - Ideas discussed, not started: model editor (plan: convert models to parts lists first, ~2–3 days), player flags
