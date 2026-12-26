@@ -71,7 +71,7 @@ const DUSTY=[1,1,0,1,0,0,0,0,0,0];
 function fxUpd(dt){if(!dt)return;
  for(const q of XL){if(q.t>=q.lf){if(q.l.intensity)q.l.intensity=0;continue}q.t+=dt;const k=Math.min(1,q.t/q.lf);q.l.intensity=q.pk*(1-k)*(1-k)*(.8+Math.random()*.4)}
  for(const d of decals){if(!d.visible)continue;const t=d.userData.t+=dt;if(t>DEC_L){d.visible=false;continue}if(t>DEC_L-30)d.material.opacity=.66*(DEC_L-t)/30}
- if(TH)for(let i=0,n=ents.length;i<n;i++){const e=ents[i];if(e.dead||!e.mv||e.b||e.pile||!e.d||e.d.air||e.d.nav||e.d.arm==='inf'||e.d.nosel)continue;e.dsT=(e.dsT||0)-dt;if(e.dsT>0)continue;e.dsT=(.075+Math.random()*.05)/FXQ();
+ if(TH)for(let i=0,n=ents.length;i<n;i++){const e=ents[i];if(e.dead||!e.mv||e.b||e.pile||!e.d||e.d.air||e.d.nav||e.d.arm==='inf'||e.d.nosel||TRKV[e.type])continue;e.dsT=(e.dsT||0)-dt;if(e.dsT>0)continue;e.dsT=(.075+Math.random()*.05)/FXQ();
   if(!visAt(e.x,e.y)||!nearCam(e.x,e.y,1.5)||!DUSTY[terr[tile(e.y)*MW+tile(e.x)]])continue;const c=Math.cos(e.ang||0),sn=Math.sin(e.ang||0),bx=e.x-c*e.r*.9,by=e.y-sn*e.r*.9,g0=TH.g[0];
   psS.add(bx+R1()*e.r*.6,(e.gh||0)+2,by+R1()*e.r*.6,-c*6+R1()*6+WIND.x*.3,4+Math.random()*5,-sn*6+R1()*6+WIND.y*.3,1+Math.random()*.6,e.r*.45,e.r*(1.6+Math.random()*.6),g0[0]/255*.9+.08,g0[1]/255*.9+.07,g0[2]/255*.9+.05,.32)}{const t=performance.now()/1000,a=WA0+Math.sin(t*.031)*.5+Math.sin(t*.0137)*.3,m=9+Math.sin(t*.05)*3;WIND.x=Math.cos(a)*m;WIND.y=Math.sin(a)*m}updChunks(dt);
  for(const s of shocks){if(!s.m.visible)continue;s.t+=dt;const k=s.t/s.l;if(k>=1){s.m.visible=false;continue}const sc=s.r*(.25+.95*Math.sqrt(k));s.m.scale.set(sc,1,sc);s.m.material.opacity=.42*(1-k)*(1-k)}
@@ -136,7 +136,7 @@ const ghost=new T3.Mesh(new T3.BoxGeometry(1,1,1),new T3.MeshBasicMaterial({colo
 
 
 function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;if(dt>0){FOAM.n=FOAM.c;FOAM.c=0}
- for(let i=0,n=ents.length;i<n;i++){const e=ents[i];if(e.dead)continue;let g=e.m;if(!g){g=e.m=e.pile?makePile():makeModel(e);entRoot.add(g);live.set(e.id,g)}else if(g.parent!==entRoot){entRoot.add(g);live.set(e.id,g)}g.userData.sf=fn;
+ for(let i=0,n=ents.length;i<n;i++){const e=ents[i];if(e.dead)continue;let g=e.m;if(!g){g=e.m=e.pile?makePile():e.type==='ifv'?txModel(e):makeModel(e);entRoot.add(g);live.set(e.id,g)}else if(g.parent!==entRoot){entRoot.add(g);live.set(e.id,g)}g.userData.sf=fn;
   const v=!!(seen(e)||(e.camo&&vis[tile(e.y)*MW+tile(e.x)]));g.visible=v;if(!v)continue;
   if(e.pile){const f=.45+.55*e.amt/e.max0;g.scale.set(f,f,f);g.position.set(e.x,e.bh||0,e.y);continue}
   const ud=g.userData;
@@ -198,7 +198,7 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;if(dt>0){FOAM.n=FOAM.c;FOAM.c
       if(push&&Math.random()<.6)psS.add(bx+R1()*8,6,by+R1()*8,R1()*30+c*20,22+Math.random()*16,R1()*30+sn*20,.7,2.4,2,col[0]*.6,col[1]*.6,col[2]*.6,.95,70)}}}}
   if(e.path&&dt>0&&(e.d.nav||e.d.amph&&e.gh<0)){if(!nearCam(e.x,e.y,1.6))continue;FOAM.c++;e.dust=(e.dust||0)-dt;if(e.dust<=0){e.dust=(e.d.sub?.09:.04)*Math.max(1,FOAM.n/6);const c=Math.cos(e.ang),sn=Math.sin(e.ang),k=e.r*(e.d.amph?1.2:.95),W_=e.d.amph?20:Math.max(24,e.r*.7);psS.add(e.x-c*k+R1()*6,1.2,e.y-sn*k+R1()*6,R1()*6,1,R1()*6,2,7,e.d.sub?16:W_*1.25,.94,.97,.99,.72);
    if(!e.d.sub){psS.add(e.x+c*k*.8,1.2,e.y+sn*k*.8,-sn*12,1,c*12,.9,5,15,.96,.98,1,.6);psS.add(e.x+c*k*.8,1.2,e.y+sn*k*.8,sn*12,1,-c*12,.9,5,15,.96,.98,1,.6);if(!e.d.amph)for(const sd of[-1,1])psS.add(e.x-c*k*.6-sn*sd*e.r*.28,1.2,e.y-sn*k*.6+c*sd*e.r*.28,-sn*sd*10-c*4,1,c*sd*10-sn*4,1.5,5,W_*.8,.95,.98,1,.5)}}}
-  else if((e.path||e.mv)&&!e.d.air&&e.d.arm!=='inf'&&dt>0){e.dust=(e.dust||0)-dt;if(e.dust<=0){e.dust=.13+Math.random()*.1;psS.add(e.x-Math.cos(e.ang)*e.r+R1()*6,1.5+(e.gh||0),e.y-Math.sin(e.ang)*e.r+R1()*6,R1()*5,5+Math.random()*4,R1()*5,.7+Math.random()*.4,4,13,.72,.65,.5,.2)}}}
+  else if((e.path||e.mv)&&!e.d.air&&e.d.arm!=='inf'&&dt>0&&!TRKV[e.type]){e.dust=(e.dust||0)-dt;if(e.dust<=0){e.dust=.13+Math.random()*.1;psS.add(e.x-Math.cos(e.ang)*e.r+R1()*6,1.5+(e.gh||0),e.y-Math.sin(e.ang)*e.r+R1()*6,R1()*5,5+Math.random()*4,R1()*5,.7+Math.random()*.4,4,13,.72,.65,.5,.2)}}}
  for(const[id,g]of live)if(!byId.has(id)||g.userData.sf!==fn){entRoot.remove(g);live.delete(id)}
  {const C=entRoot.children;for(let i=C.length-1;i>=0;i--)if(C[i].userData.sf!==fn&&!C[i].userData.fall){const g=C[i];entRoot.remove(g);for(const[id,h]of live)if(h===g)live.delete(id)}}
  sitesTick(tt,dt,fn);lifeTick(fn);

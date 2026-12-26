@@ -31,8 +31,8 @@ function crumple(g,v){const key=g.uuid+v;if(crumC.has(key))return crumC.get(key)
   if(y>ym){const k=(y-ym)/(sz.y*.55);ny-=k*sz.y*(.08+hs(Math.round(x/4),0,Math.round(z/4),4)*.18);nx+=k*(hs(rx,0,0,5)-.5)*amp*3}
   P.setXYZ(i,nx,ny,nz)}
  c.computeVertexNormals();crumC.set(key,c);return c}
-function wkVehicle(e){const G=modelGeo(e.type,colOf(e)),k=unitK(e),g=new T3.Group(),h=surfH(e),a=-e.ang,cv=Math.random()<.5?0:1;wkMesh(crumple(G.body.lit,cv),MATW,g);
- let tur=null;if(G.tur&&G.tur.lit){tur=new T3.Group();tur.position.set(G.tp[0],G.tp[1],G.tp[2]);wkMesh(crumple(G.tur.lit,cv),MATW,tur);tur.rotation.y=-((e.tang===undefined?e.ang:e.tang)-e.ang);g.add(tur)}
+function wkVehicle(e){const G=modelGeo(e.type,colOf(e)),k=unitK(e),g=new T3.Group(),h=surfH(e),a=-e.ang,cv=Math.random()<.5?0:1;const B_=e.type==='ifv'?TXU.wk:null;wkMesh(B_?B_.body[cv]:crumple(G.body.lit,cv),B_?B_.mat:MATW,g);
+ let tur=null;if(G.tur&&G.tur.lit){tur=new T3.Group();tur.position.set(G.tp[0],G.tp[1],G.tp[2]);wkMesh(B_?B_.tur[cv]:crumple(G.tur.lit,cv),B_?B_.mat:MATW,tur);tur.rotation.y=-((e.tang===undefined?e.ang:e.tang)-e.ang);g.add(tur)}
  /* how it ends up: rolled onto its side, upside down, or upright but slumped and askew (light vehicles roll over more) */
  const light=e.d.arm!=='heavy',r=Math.random(),pose=r<(light?.34:.18)?'side':r<(light?.5:.26)?'roof':'up';
  g.rotation.order='YXZ';g.scale.set(k,k*(pose==='up'?.86:1),k);g.position.set(e.x,h,e.y);g.rotation.set(0,a+R1()*.35,0);SC.add(g);

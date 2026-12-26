@@ -1,0 +1,56 @@
+/* ---------- units with a painted picture (v10.3) ----------
+   Made in Blender as a very light shape plus one small picture, instead of plain-coloured primitives. All units of the type
+   are drawn together (three InstancedMeshes: hull + wheels, turret, tracks). Visual only: each unit still has its usual
+   group (e.m) that 18-effects.js poses; txSync copies it and adds rolling tracks, turning wheels, hull dip and gun recoil. */
+const TXU={list:new Set(),n:0,cap:0,mats:[],G:null,M:null,wk:null};
+{const tl=new T3.TextureLoader(),T=(u,srgb)=>{const t=tl.load(u);if(srgb)t.colorSpace=T3.SRGBColorSpace;t.anisotropy=Math.min(4,REN.capabilities.getMaxAnisotropy());return t};
+ const col=T(LTK.col,1),msk=T(LTK.mask,0);
+ /* the repeating track link */const c=document.createElement('canvas');c.width=64;c.height=32;const x=c.getContext('2d');x.fillStyle='#57524b';x.fillRect(0,0,64,32);x.fillStyle='#7c7266';x.fillRect(4,10,24,19);x.fillRect(36,10,24,19);x.fillStyle='#918678';x.fillRect(4,27,24,2);x.fillRect(36,27,24,2);x.fillStyle='#26221e';x.fillRect(0,3,64,5);
+ const tr=new T3.CanvasTexture(c);tr.colorSpace=T3.SRGBColorSpace;tr.wrapS=tr.wrapT=T3.RepeatWrapping;tr.anisotropy=4;
+ const geo=(o,extra)=>{const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(o.p),3));g.setAttribute('uv',new T3.BufferAttribute(new Float32Array(o.u),2));g.computeVertexNormals();if(extra)g.setAttribute('aw',new T3.BufferAttribute(new Float32Array(extra),3));return g};
+ const tw=[];for(const f of LTK.tur.g)tw.push(f,0,0);
+ const kw=[];for(let i=0;i<LTK.trk.p.length;i+=3)kw.push(LTK.trk.p[i+2]>0?1:-1,0,0);
+ TXU.G=[geo(LTK.body,LTK.body.w),geo(LTK.tur,tw),geo(LTK.trk,kw)];
+ const mk=(o,vs,fs)=>{const m=new T3.MeshStandardMaterial(Object.assign({flatShading:true,roughness:.82,metalness:.04},o));m.onBeforeCompile=s=>{s.uniforms.uMsk={value:msk};
+   s.vertexShader=s.vertexShader.replace('void main','attribute vec3 aw;attribute vec4 iT;attribute vec4 iM;varying vec4 vTm;varying float vGn;\nvoid main').replace('#include <begin_vertex>','#include <begin_vertex>\n vTm=iT;vGn=0.;'+vs).replace('#include <uv_vertex>','#include <uv_vertex>\n'+(o.trk||''));
+   s.fragmentShader=s.fragmentShader.replace('void main','uniform sampler2D uMsk;varying vec4 vTm;varying float vGn;\nvoid main').replace('#include <map_fragment>','#include <map_fragment>\n'+fs)};m.customProgramCacheKey=()=>vs+fs;return m};
+ /* paint: other sides' tanks lean towards their team colour so they can be told apart from far away (vTm.a; blue keeps the plain green) */
+ const team='diffuseColor.rgb*=vGn>.5?.30:.78;if(vGn<.5){float lm=dot(diffuseColor.rgb,vec3(.3,.55,.15));vec3 tn=vTm.rgb/max(max(vTm.r,vTm.g),max(vTm.b,.01));diffuseColor.rgb=mix(diffuseColor.rgb,lm*2.1*mix(vec3(1.),tn,.62),vTm.a);}float tk=texture2D(uMsk,vMapUv).r;diffuseColor.rgb=mix(diffuseColor.rgb*1.12,vTm.rgb*(.25+1.1*diffuseColor.r),tk);';
+ const bodyM=mk({map:col},`if(abs(aw.x)>.5){float ph=-(aw.x<0.?iM.x:iM.y);float c=cos(ph),s=sin(ph);vec2 q=transformed.xy-aw.yz;transformed.xy=aw.yz+vec2(c*q.x-s*q.y,s*q.x+c*q.y);}
+  else{float c=cos(iM.z),s=sin(iM.z);vec2 q=transformed.xy-vec2(0.,3.);transformed.xy=vec2(0.,3.)+vec2(c*q.x-s*q.y,s*q.x+c*q.y);}`,team);
+ const turM=mk({map:col},'if(aw.x>.5){vGn=1.;float dz=distance((modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz,cameraPosition);transformed.yz=vec2(1.9853,0.)+(transformed.yz-vec2(1.9853,0.))*(1.+.7*smoothstep(260.,800.,dz));transformed.x-=iM.w;}',team);
+ const trkM=new T3.MeshStandardMaterial({map:tr,flatShading:true,roughness:.7,metalness:.15});trkM.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('void main','attribute vec3 aw;attribute vec4 iM;\nvoid main').replace('#include <uv_vertex>','#include <uv_vertex>\n vMapUv.y+=aw.x<0.?iM.x:iM.y;')};trkM.customProgramCacheKey=()=>'ltrk';
+ TXU.mats=[bodyM,turM,trkM];
+ /* burnt-out version: the same picture under soot and rust, smooth dents (the shape is too thin for crumple()) and closed track sides */
+ const S=LTK.s,burn=(P,U,v)=>{const n=P.length/3,p=new Float32Array(n*3),c=new Float32Array(n*3),q=(x,y,z,k)=>Math.sin(x*.31+k*2.1+v)*Math.cos(z*.37+k*1.3)+Math.sin(y*.5+x*.13+k+v*2)*.6;
+   for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];p[i*3]=x+q(x,y,z,1)*.45;p[i*3+1]=y+q(x,y,z,2)*.4-(y>7?.7:0);p[i*3+2]=z+q(x,y,z,3)*.45;
+    const s=.5+.5*Math.sin(x*.55+v*3)*Math.cos(z*.6+y*.8+v),k=.16+.34*s*s;c[i*3]=k*(1.1+.5*s);c[i*3+1]=k*(1+.12*s);c[i*3+2]=k*.92}
+   const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(p,3));g.setAttribute('uv',new T3.BufferAttribute(new Float32Array(U),2));g.setAttribute('color',new T3.BufferAttribute(c,3));g.computeVertexNormals();return g};
+ const BP=LTK.body.p.slice(),BU=LTK.body.u.slice(),zo=1.51*S,zi=1.03*S;for(let i=0;i<LTK.body.p.length;i+=9){const a=LTK.body.p;if([2,5,8].every(k=>Math.abs(Math.abs(a[i+k])-zo)<.06)&&!LTK.body.w[i])for(const k of[0,2,1]){BP.push(a[i+k*3],a[i+k*3+1],Math.sign(a[i+k*3+2])*zi);BU.push(LTK.body.u[i/3*2+k*2],LTK.body.u[i/3*2+k*2+1])}}
+ for(let i=0;i<LTK.trk.p.length;i+=3){BP.push(LTK.trk.p[i],LTK.trk.p[i+1],LTK.trk.p[i+2]);BU.push(...LTK.dark)}
+ TXU.wk={mat:new T3.MeshStandardMaterial({map:col,vertexColors:true,flatShading:true,roughness:.95,metalness:.05,side:T3.DoubleSide}),body:[0,1].map(v=>burn(BP,BU,v*1.7)),tur:[0,1].map(v=>burn(LTK.tur.p,LTK.tur.u,v*1.7+.6))};
+ TXU.wk.mat.onBeforeCompile=s=>{s.uniforms.uMsk={value:msk};s.fragmentShader=s.fragmentShader.replace('void main','uniform sampler2D uMsk;\nvoid main').replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb*=1.-.72*texture2D(uMsk,vMapUv).r;')}}
+function txGrow(n){if(TXU.M)for(const m of TXU.M){SC.remove(m);m.dispose()}const cap=TXU.cap=Math.max(64,n*2);
+ const iT=new T3.InstancedBufferAttribute(new Float32Array(cap*4),4),A=[0,1].map(()=>new T3.InstancedBufferAttribute(new Float32Array(cap*4),4));for(const a of[iT,...A])a.setUsage(T3.DynamicDrawUsage);
+ TXU.iT=iT;TXU.A=A;/* A[0]: wheel turn left, right, body pitch, gun recoil; A[1]: track roll left, right */
+ TXU.M=TXU.G.map((g0,i)=>{const g=g0.clone();g.setAttribute('iT',iT);g.setAttribute('iM',A[i===2?1:0]);const m=new T3.InstancedMesh(g,TXU.mats[i],cap);m.instanceMatrix.setUsage(T3.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;m.count=0;SC.add(m);return m})}
+/* the same shape in plain colours, for icons and wrecks */
+function txGeo(tm){const p=PAL[tm]||PAL[0],mkG=o=>{const n=o.p.length/3,c=new Float32Array(n*3);for(let i=0;i<n;i++){const f=o.c[(i/3)|0];if(f[3])_c.set(p.m).convertSRGBToLinear();else _c.setRGB(f[0]/255,f[1]/255,f[2]/255).convertSRGBToLinear();c[i*3]=_c.r*1.15;c[i*3+1]=_c.g*1.15;c[i*3+2]=_c.b*1.15}
+  const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(o.p),3));g.setAttribute('color',new T3.BufferAttribute(c,3));g.computeVertexNormals();return g};
+ const trk={p:LTK.trk.p,c:LTK.trk.p.map(()=>[84,78,70,0])},body={p:LTK.body.p.concat(trk.p),c:LTK.body.c.concat(trk.c)};
+ const G={body:{lit:mkG(body),glow:null,blur:null},tur:{lit:mkG(LTK.tur),glow:null,blur:null},tp:LTK.tp,rot:null,kit:null};G.muz=muzOf(G,'ifv');return G}
+function txModel(e){const tm=e.team>=0&&teams&&teams[e.team]?teams[e.team].col:0,G=modelGeo('ifv',tm),o=new T3.Group(),t=new T3.Group();t.position.set(...LTK.tp);o.add(t);o.userData.tur=t;o.userData.tp0=LTK.tp.slice();o.userData.muz=G.muz;o.userData.tx={e,tm,l:0,r:0,sv:0,pit:0,x:null};o.scale.setScalar(1.2);TXU.list.add(o);return o}
+const _tm=new T3.Matrix4(),_tr=new T3.Matrix4();
+function txSync(dt){const L=[];for(const o of TXU.list){if(o.parent!==entRoot){TXU.list.delete(o);continue}if(o.visible&&entRoot.visible)L.push(o)}
+ if(L.length>TXU.cap||!TXU.M)txGrow(L.length);const[B_,U_,K_]=TXU.M,iT=TXU.iT.array,a=TXU.A[0].array,k=TXU.A[1].array,R=.42*LTK.s*1.2,LK=.155*LTK.s*1.2,W2=1.28*LTK.s*1.2;let n=0;
+ for(const o of L){const q=o.userData.tx,e=q.e,me=o.matrixWorld.elements,x=me[12],z=me[14],an=Math.atan2(me[2],me[0]);/* where it really is on screen */
+  if(q.x===null){q.x=x;q.z=z;q.an=an}const dx=x-q.x,dz=z-q.z,ds=Math.hypot(dx,dz)<60?dx*Math.cos(an)+dz*Math.sin(an):0;let da=an-q.an;da=Math.atan2(Math.sin(da),Math.cos(da));q.x=x;q.z=z;q.an=an;
+  q.l=(q.l+ds+da*W2)%(LK*R*400);q.r=(q.r+ds-da*W2)%(LK*R*400);
+  if(dt>0){const v=ds/dt,h=Math.min(1,dt*3.5);q.sv+=(v-q.sv)*h;const want=clamp((v-q.sv)/(e.d.spd||60),-1,1)*.075+(Math.abs(v)>4?Math.sin(time*13+e.id)*.004:0);q.pit+=(want-q.pit)*Math.min(1,dt*9)}
+  const ud=o.userData;if(e.cd>(q.cd||0)+.12&&e.tgt)ud.rec=.75;/* just fired */q.cd=e.cd;const rec=ud.rec>0?ud.rec*ud.rec:0,c=_c.set(PAL[q.tm].m).convertSRGBToLinear();
+  iT[n*4]=c.r;iT[n*4+1]=c.g;iT[n*4+2]=c.b;iT[n*4+3]=q.tm?.62:0;a[n*4]=q.l/R;a[n*4+1]=q.r/R;a[n*4+2]=q.pit;a[n*4+3]=rec*4.2;k[n*4]=(q.l/LK)%64;k[n*4+1]=(q.r/LK)%64;
+  B_.setMatrixAt(n,o.matrixWorld);K_.setMatrixAt(n,o.matrixWorld);
+  /* turret: follows the hull's dip, turns on its own; only the barrel slides back */
+  _tm.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(LTK.tp[0],LTK.tp[1]-3,LTK.tp[2])).multiply(_tr.makeRotationY(ud.tur.rotation.y));_tm.premultiply(o.matrixWorld);U_.setMatrixAt(n,_tm);n++}
+ for(const m of TXU.M){m.count=n;m.visible=n>0;m.instanceMatrix.needsUpdate=true}for(const q of[TXU.iT,...TXU.A])q.needsUpdate=true;TXU.n=n}
+

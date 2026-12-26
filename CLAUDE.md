@@ -55,7 +55,7 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   bytes, 40 = flat, 0.75 units/step; hills scale hgB/upP via lvlOf, hillF slows vehicles uphill, canPlace needs <=10
   units relief under a footprint, >16 units across a tile = rock) + editor v1.6 (hill brushes, contours, steep marks,
   3D pane = index.html?embed=1 fed by postMessage, Grid = elevation wireframe, also on the map view bar).
-  Next: v10.3 scenery placement, line/rect/ellipse tools, symmetry choice, random map generator with sliders.
+  Next: scenery placement, line/rect/ellipse tools, symmetry choice, random map generator with sliders.
   Keep trees/rocks geometric (Isaac likes the look; watch phone performance). Hexagons rejected: stay on squares.
   Resource mechanics changes: separate later task. Hills don't block line of sight (possible later idea).
 - v9.4 (22 Dec 2026, main + artifact, NOT on Netlify yet): F-47 (2 per Airfield, stands, take-off/attack runs/return/rearm,
@@ -102,6 +102,13 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   Checks: tests/nav_base.py (build-out army from inside the base: frozen unit-seconds 2001 -> 12), nav_column.py, perf_fleet.py,
   perf_fleet_draw.py, perf_fleet_real.py. NOTE: the golden battles do NOT cover formations or fleets (v10.0-v10.2 all MATCH);
   run the nav_* tests after any movement change.
+- v10.3 (27 Dec): first painted unit, made in Blender: light tank (type `ifv`, 496 triangles instead of 2,492, one 39 KB picture;
+  models/light-tank/README.md has the recipe). 16d data, 16e-painted-units.js: TXU = 3 InstancedMeshes outside the BatchedMesh; e.m is
+  still the usual group (posed by 18-effects.js, `userData.tx`), txSync copies it and adds track roll per side, wheel spin, hull
+  dip, barrel recoil; txGeo = plain-coloured version for icons; TXU.wk = burnt wreck. Isaac's choices: phones need very light
+  models, a little darker paint, thick near-black barrel readable from far away. Other teams' tanks are tinted (vTm.a), blue is not.
+  16f-track-marks.js: ground marks + dust from the back of the tracks for TRKV types (ifv mbt aav d9 mbr); add new tracked units there.
+  Before converting many units, pack several into one shared picture. Isaac's trial page: artifact 6031a408-816d-41f3-9a67-275e0fca9372.
 - Live on Netlify: v9.3 (deployed 2026-12-21 through the Netlify connector).
 - Sound effects: batch 1 (welding, winch, clunk/rattle, mid part, rumble) awaiting his verdict; batches 2–3 on hold.
 - Ideas discussed, not started: model editor (plan: convert models to parts lists first, ~2–3 days), player flags
