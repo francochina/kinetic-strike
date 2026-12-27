@@ -74,7 +74,9 @@ const P_UP={cruise:1,vlsaa:1};
 function pjProf(u,d){if(!d.pj)return null;if(d.pj==='aa')return u.d.nav?'vlsaa':'aa';if(d.pj==='missile')return u.d.air?'air':u.d.arm==='inf'?'top':(u.d.nav||u.type==='cb')?'skim':'air';if(d.pj==='rocket'&&u.d.nav)return'cruise';if(d.pj==='rocket'&&u.d.air)return'air';return null}
 const _mv=new T3.Vector3();
 function muzzleW(u,deck){const g=u.m;if(!g||!g.parent)return null;const ud=g.userData,M=ud.muz;if(!M)return null;
- if(u.mk&&ud.tx&&APM.parts[u.mk]&&APM.parts[u.mk].mz.length){/* soldiers inside the APC fire from their own add-on */const A=APM.parts[u.mk],q=A.mz[(u.mi=(u.mi||0)+1)%A.mz.length];try{g.updateWorldMatrix(true,false)}catch(e){return null}_mv.set(q[0],q[1],q[2]);if(A.w){const r=u.mk==='fpv'||!ud.tur?0:ud.tur.rotation.y,c=Math.cos(r),n=Math.sin(r);_mv.set(q[0]*c+q[2]*n-2.2*APM.s,q[1]+2.34*APM.s,-q[0]*n+q[2]*c)}_mv.applyMatrix4(g.matrixWorld);return{x:_mv.x,y:_mv.z,h:_mv.y}}const P=deck&&M.dk?M.dk:M.p;if(!P)return null;
+ if(u.mk&&ud.tx&&APM.parts[u.mk]&&APM.mz[u.mk]){/* soldiers inside the APC fire from their own add-on */const Z=APM.mz[u.mk],n=u.mi=(u.mi||0)+1,r=u.mk==='fpv'?0:u.ang-u.tang,c=Math.cos(r),sn=Math.sin(r),q=Z[n%Z.length];let ox,oy,oz;
+  if(u.mk==='rifle'){/* the guns on the side facing the target, front and back in turn */const G=APM.guns[(Math.sin(r)<0?0:2)+(n&1)];ox=G[0];oy=G[1];oz=G[2]}else{ox=APM.door[0];oy=APM.door[1];oz=0}
+  try{g.updateWorldMatrix(true,false)}catch(e){return null}_mv.set(q[0]*c+q[2]*sn+ox,q[1]+oy,-q[0]*sn+q[2]*c+oz).applyMatrix4(g.matrixWorld);return{x:_mv.x,y:_mv.z,h:_mv.y}}const P=deck&&M.dk?M.dk:M.p;if(!P)return null;
  const o=!deck&&M.t&&ud.tur?ud.tur:g;try{o.updateWorldMatrix(true,false)}catch(e){return null}_mv.set(P[0],P[1],P[2]).applyMatrix4(o.matrixWorld);return{x:_mv.x,y:_mv.z,h:_mv.y}}
 function fire(u,T){u.lfT=time;if(u.d.carrier){launchDrones(u,T);u.cd=1;return}u.cd=u.d.rof*(.92+rnd()*.16)/(1+.1*(u.rank||0));u.lt=T.id;if(u.d.burst){u.bl=u.d.burst-1;u.btm=u.d.bi||.22}launch(u,T);if(u.d.cdr&&--u.ammo<=0)u.ret=true}
 function despawn(u){u.dead=true;byId.delete(u.id);const i=sel.indexOf(u);if(i>=0){sel.splice(i,1);uiDirty=true}}

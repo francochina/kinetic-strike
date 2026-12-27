@@ -42,26 +42,48 @@ const APX={M:{},mat:null};{const t=new T3.TextureLoader().load(APM.col);t.colorS
 function apmGrow(k){const o=APX.M[k],P=APM.parts[k],cap=o?o.cap*2:16,g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(P.p),3));g.setAttribute('uv',new T3.BufferAttribute(new Float32Array(P.u),2));g.computeVertexNormals();
  const iT=new T3.InstancedBufferAttribute(new Float32Array(cap*4),4);iT.setUsage(T3.DynamicDrawUsage);g.setAttribute('iT',iT);const m=new T3.InstancedMesh(g,APX.mat,cap);m.instanceMatrix.setUsage(T3.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;
  if(o){m.instanceMatrix.array.set(o.m.instanceMatrix.array);iT.array.set(o.iT.array);SC.remove(o.m);o.m.geometry.dispose();o.m.dispose()}SC.add(m);return APX.M[k]={m,iT,cap,n:o?o.n:0}}
-/* Isaac's rules (28 Dec): the plain APC has no turret. A weapon needs APN of the same kind inside and rises through the two-sided roof door
-   (riflemen: side guns, no door); two medics bring the crosses, two engineers the welding arm. */
-const _ah=new T3.Matrix4(),_aw=new T3.Matrix4(),_ax=new T3.Matrix4(),_ay=new T3.Matrix4(),_av=new T3.Vector3(),APD=[-2.2*APM.s,2.34*APM.s],APA=[.15*APM.s,2.34*APM.s],AL1=1.5*APM.s,AL2=1.6*APM.s,ASH=.46*APM.s;
+/* Isaac's rules (28 Dec): the plain APC has no turret. A weapon needs APN of the same kind inside. It rises through the two-sided roof door,
+   which then closes under it (the mortar's stays open); riflemen get four side guns that each cover half a circle. Two medics bring the
+   crosses, two engineers the welding arm. */
+const _ah=new T3.Matrix4(),_aw=new T3.Matrix4(),_ax=new T3.Matrix4(),_ay=new T3.Matrix4(),_av=new T3.Vector3(),APA=[.15*APM.s,2.34*APM.s],AL=[1.45*APM.s,1.35*APM.s,1.05*APM.s],ASH=.46*APM.s,APL=.62*APM.s;
 function apmAdd(k,m,c,a){let Q=APX.M[k];if(!Q||Q.n>=Q.cap)Q=apmGrow(k);Q.m.setMatrixAt(Q.n,m);const t=Q.iT.array,n=Q.n*4;t[n]=c.r;t[n+1]=c.g;t[n+2]=c.b;t[n+3]=a;Q.n++}
+const apEase=x=>x*x*(3-2*x),apTo=(v,t,d)=>v<t?Math.min(t,v+d):Math.max(t,v-d),apWrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+/* door and weapon, step by step: 0 shut, 1 door opens, 2 weapon rises (extra high, so the door clears it), 3 door closes, 4 ready (settles
+   down), 5 lifts and door opens again, 6 weapon goes in, 7 door closes */
+function apmDoor(q,want,dt){if(q.ds===undefined){q.ds=0;q.ho=q.hr=q.hl=0}const mor=q.hk==='mor',D1=dt/.65;
+ switch(q.ds){case 0:if(want){q.hk=want;q.ds=1}break;
+  case 1:q.ho=apTo(q.ho,1,D1);if(q.ho===1)q.ds=want===q.hk?2:7;break;
+  case 2:q.hr=apTo(q.hr,1,dt/.8);q.hl=apTo(q.hl,mor?0:1,dt/.8);if(q.hr===1)q.ds=mor?4:3;break;
+  case 3:q.ho=apTo(q.ho,0,D1);if(!q.ho)q.ds=4;break;
+  case 4:q.hl=apTo(q.hl,0,dt/.45);if(want!==q.hk)q.ds=5;break;
+  case 5:if(!mor)q.hl=apTo(q.hl,1,dt/.3);if(mor||q.hl===1)q.ho=apTo(q.ho,1,D1);if(q.ho===1)q.ds=6;break;
+  case 6:q.hr=apTo(q.hr,0,dt/.7);q.hl=apTo(q.hl,0,dt/.7);if(!q.hr)q.ds=want?1:7;if(!q.hr&&want)q.hk=want;break;
+  case 7:q.ho=apTo(q.ho,0,D1);if(!q.ho)q.ds=0}}
 function apmPut(e,o,q,c,a,dt){const N=apcCount(e),H=_ah.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(0,-3,0)).premultiply(o.matrixWorld);let want=null;
- for(const k in N)if(N[k]>=APN&&APM.parts[k]){if(APM.parts[k].w)want=k;else if(k==='rifle')apmAdd(k,H,c,a)}
+ for(const k in N)if(N[k]>=APN&&APM.parts[k]&&APM.parts[k].w)want=k;
+ if(q.wi!==e.mi){q.wi=e.mi;q.wr=1;q.wf=time}q.wr=Math.max(0,(q.wr||0)-dt*4);const busy=q.wf!==undefined&&time-q.wf<3,rel=apWrap(e.tang-e.ang);/* where the target is: + = to the right (z) */
+ if(N.rifle>=APN){apmAdd('rifle',H,c,a);if(!q.rg)q.rg=[0,0,0,0];for(let i=0;i<4;i++){const G=APM.guns[i],sd=G[2]>0?1:-1,can=busy&&rel*sd>-.05,w=can?-sd*clamp(rel*sd,0,PI):-sd*.12;q.rg[i]=apTo(q.rg[i],w,dt*5);
+   _aw.copy(H).multiply(_tr.makeTranslation(G[0],G[1],G[2])).multiply(_tr.makeRotationY(q.rg[i]));if(can&&q.wr)_aw.multiply(_tr.makeTranslation(-q.wr*q.wr*.7,0,0));apmAdd('rgun',_aw,c,a)}}
  if(N.med>=2)apmAdd('med',H,c,a);
- /* the door: opens, the weapon comes up; the other way round when the crew leaves or changes */
- q.ho=q.ho||0;q.hr=q.hr||0;if(want&&want===q.hk){q.ho=Math.min(1,q.ho+dt/.7);if(q.ho>.55)q.hr=Math.min(1,q.hr+dt/.8)}else{q.hr=Math.max(0,q.hr-dt/.7);if(!q.hr){if(want)q.hk=want;else q.ho=Math.max(0,q.ho-dt/.7)}}
- if(q.ho>0){apmAdd('pit',H,c,a);const f=q.ho*q.ho*(3-2*q.ho)*-2.6;for(const s of[-1,1]){_aw.copy(H).multiply(_tr.makeTranslation(APD[0],APD[1],s*.75*APM.s));if(s>0)_aw.multiply(_tr.makeRotationY(PI));apmAdd('door',_aw.multiply(_tr.makeRotationX(f)),c,a)}}
- if(q.hr>0){if(q.wi!==e.mi){q.wi=e.mi;q.wr=1}q.wr=Math.max(0,(q.wr||0)-dt*4);const u=1-q.hr*(2-q.hr);_aw.copy(H).multiply(_tr.makeTranslation(APD[0],APD[1]-u*1.55*APM.s,0)).multiply(_tr.makeRotationY(q.hk==='fpv'?0:o.userData.tur.rotation.y));if(q.wr&&q.hk!=='fpv')_aw.multiply(_tr.makeTranslation(-q.wr*q.wr*1.3,0,0));apmAdd(q.hk,_aw,c,a)}
- /* welding arm: reaches for the nearest damaged vehicle inside the repair circle, sparks when it touches */
+ apmDoor(q,want,dt);const X0=APM.door[0],Y0=APM.door[1];
+ if(q.ho>0){apmAdd('pit',H,c,a);const f=apEase(q.ho)*-2.6;for(const s of[-1,1]){_aw.copy(H).multiply(_tr.makeTranslation(X0,Y0,s*.75*APM.s));if(s>0)_aw.multiply(_tr.makeRotationY(PI));apmAdd('door',_aw.multiply(_tr.makeRotationX(f)),c,a)}}
+ if(q.hr>0){const k=q.hk,yw=k==='fpv'?0:q.ds===4?-rel:0;q.hy=q.hy===undefined?0:q.hy+apWrap(yw-q.hy)*Math.min(1,dt*9);
+  _aw.copy(H).multiply(_tr.makeTranslation(X0,Y0-(1-apEase(q.hr))*1.75*APM.s+apEase(q.hl)*APL,0)).multiply(_tr.makeRotationY(q.hy));if(q.wr&&k!=='fpv')_aw.multiply(_tr.makeTranslation(-q.wr*q.wr*(k==='sf'?.35:1.3),0,0));apmAdd(k,_aw,c,a);
+  if(k==='sf'){/* the six barrels spin up to fire and run down afterwards */q.sp=apTo(q.sp||0,busy&&time-q.wf<.8?26:0,dt*(busy?60:14));q.sa=((q.sa||0)+q.sp*dt)%TAU;apmAdd('sfb',_aw.multiply(_tr.makeTranslation(.26*APM.s,.62*APM.s,0)).multiply(_tr.makeRotationX(q.sa)),c,a)}}else q.hy=undefined;
+ /* welding arm, three links on a turning base: reaches for the nearest damaged vehicle or building in the repair circle, on any side */
  const en=N.eng>=2;q.ar=clamp((q.ar||0)+(en?dt:-dt)/.9,0,1);if(q.ar>0){let T=null;if(en&&dt>0){q.wt=(q.wt||0)-dt;if(q.wt<=0){q.wt=.35;q.wid=apcWeldT(e,N.eng)}}if(en&&q.wid)T=byId.get(q.wid);if(T&&(T.dead||T.hp>=T.max||!T.m))T=null;
-  let yw=0,a1=1.05,a2=-1.75,st=1,near=false;
-  if(T){const dx=e.x-T.x,dy=e.y-T.y,d=Math.hypot(dx,dy)||1,w=.60*T.r,t=time*2.3+e.id;_av.set(T.x+dx/d*w+Math.sin(t)*1.6,altOf(T)+T.r*.42+Math.sin(t*1.7),T.y+dy/d*w+Math.cos(t*.8)*1.6).applyMatrix4(_ax.copy(H).invert());
-   const x=_av.x-APA[0],z=_av.z,r=Math.hypot(x,z),h=_av.y-APA[1]-ASH;yw=Math.atan2(-z,x);const D0=Math.hypot(r,h);st=clamp(D0*1.01/(AL1+AL2),1,1.75);const l1=AL1*st,l2=AL2*st,D1=clamp(D0,Math.abs(l1-l2)+.5,l1+l2-.01),cE=clamp((D1*D1-l1*l1-l2*l2)/(2*l1*l2),-1,1);a2=-Math.acos(cE);a1=Math.atan2(h,r)+Math.atan2(l2*Math.sin(-a2),l1+l2*cE);near=D0<=l1+l2+1}
-  const f=q.ar*q.ar*(3-2*q.ar),g=Math.min(1,dt*5);if(q.ay===undefined){q.ay=yw;q.a1=a1;q.a2=a2;q.as=1}q.ay+=Math.atan2(Math.sin(yw-q.ay),Math.cos(yw-q.ay))*g;q.a1+=(a1-q.a1)*g;q.a2+=(a2-q.a2)*g;q.as+=(st-q.as)*g;
-  const b1=.12+(q.a1-.12)*f,b2=-2.9+(q.a2+2.9)*f;_aw.copy(H).multiply(_tr.makeTranslation(APA[0],APA[1]-(1-Math.min(1,q.ar*3))*.45*APM.s,0)).multiply(_tr.makeRotationY(q.ay*f));apmAdd('armb',_aw,c,a);
-  _ay.copy(_aw).multiply(_tr.makeTranslation(0,ASH,0)).multiply(_tr.makeRotationZ(b1));apmAdd('armu',_ax.copy(_ay).multiply(_tr.makeScale(q.as,1,1)),c,a);_ay.multiply(_tr.makeTranslation(AL1*q.as,0,0)).multiply(_tr.makeRotationZ(b2));apmAdd('armf',_ax.copy(_ay).multiply(_tr.makeScale(q.as,1,1)),c,a);
-  if(T&&near&&dt>0&&Math.abs(a1-q.a1)<.2&&Math.abs(a2-q.a2)<.25&&Math.abs(Math.sin(yw-q.ay))<.15){q.sk=(q.sk||0)-dt;if(q.sk<=0){q.sk=.04+Math.random()*.09;if(Math.random()<.12)q.sk+=.35;_av.set(AL2*q.as,0,0).applyMatrix4(_ay);weldFx(_av.x,_av.z,_av.y)}}}
+  let yw=0,a1=1.25,a2=-1.0,a3=-1.2,st=1,near=false;
+  if(T){const P=weldPt(e,T),t=time*2.3+e.id,h0=T.b?(T.bh||0)+7:altOf(T)+T.r*.42,dx=(P.x-e.x)/(P.d||1),dy=(P.y-e.y)/(P.d||1),sw=Math.sin(t)*(T.b?2.6:1.6);_av.set(P.x-dy*sw,h0+Math.sin(t*1.7),P.y+dx*sw).applyMatrix4(_ax.copy(H).invert());
+   const x=_av.x-APA[0],z=_av.z,r=Math.hypot(x,z),h=_av.y-APA[1]-ASH;yw=Math.atan2(-z,x);const D0=Math.hypot(r,h),L=AL[0]+AL[1]+AL[2];st=clamp(D0*1.04/L,1,1.4);const l1=AL[0]*st,l2=AL[1]*st,l3=AL[2]*st;near=D0<=L*1.4+1;
+   /* the torch comes in from above, flatter the further away it is; the other two links follow from that */
+   const dn=-Math.min(1.05,1.5*(1-clamp(D0/(L*st),0,1))+.12)+Math.min(0,Math.atan2(h,r))*.6,wx=r-l3*Math.cos(dn),wy=h-l3*Math.sin(dn),D1=clamp(Math.hypot(wx,wy),Math.abs(l1-l2)+.4,l1+l2-.01),cE=clamp((D1*D1-l1*l1-l2*l2)/(2*l1*l2),-1,1);
+   a2=-Math.acos(cE);a1=Math.atan2(wy,wx)+Math.atan2(l2*Math.sin(-a2),l1+l2*cE);a3=dn-a1-a2}
+  const f=apEase(q.ar),g=Math.min(1,dt*5);if(q.ay===undefined){q.ay=yw;q.a1=a1;q.a2=a2;q.a3=a3;q.as=1}q.ay+=apWrap(yw-q.ay)*Math.min(1,dt*3.5);q.a1+=(a1-q.a1)*g;q.a2+=(a2-q.a2)*g;q.a3+=(a3-q.a3)*g;q.as+=(st-q.as)*g;
+  const mx=(u,v)=>u+(v-u)*f;_aw.copy(H).multiply(_tr.makeTranslation(APA[0],APA[1]-(1-Math.min(1,q.ar*3))*.45*APM.s,0)).multiply(_tr.makeRotationY(q.ay*f));apmAdd('armb',_aw,c,a);
+  _ay.copy(_aw).multiply(_tr.makeTranslation(0,ASH,0)).multiply(_tr.makeRotationZ(mx(.10,q.a1)));apmAdd('armu',_ax.copy(_ay).multiply(_tr.makeScale(q.as,1,1)),c,a);
+  _ay.multiply(_tr.makeTranslation(AL[0]*q.as,0,0)).multiply(_tr.makeRotationZ(mx(2.95,q.a2)));apmAdd('armm',_ax.copy(_ay).multiply(_tr.makeScale(q.as,1,1)),c,a);
+  _ay.multiply(_tr.makeTranslation(AL[1]*q.as,0,0)).multiply(_tr.makeRotationZ(mx(-2.9,q.a3)));apmAdd('armf',_ax.copy(_ay).multiply(_tr.makeScale(q.as,1,1)),c,a);
+  if(T&&near&&dt>0&&Math.abs(a1-q.a1)<.2&&Math.abs(a2-q.a2)<.25&&Math.abs(a3-q.a3)<.3&&Math.abs(Math.sin(yw-q.ay))<.15&&Math.cos(yw-q.ay)>0){q.sk=(q.sk||0)-dt;if(q.sk<=0){q.sk=.04+Math.random()*.09;if(Math.random()<.12)q.sk+=.35;_av.set(AL[2]*q.as,0,0).applyMatrix4(_ay);weldFx(_av.x,_av.z,_av.y)}}}
  else{q.ay=undefined;q.wid=0}}
 /* a burst of welding sparks and a blue-white flash */
 function weldFx(x,y,h){if(!visAt(x,y))return;psF.add(x,h,y,0,0,0,.09,7+Math.random()*4,2,.75,.9,1,1);for(let i=0;i<nq(6);i++)psF.add(x,h,y,R1()*34,10+Math.random()*34,R1()*34,.25+Math.random()*.3,1.9,.8,1,.8+Math.random()*.2,.45,1,170);if(Math.random()<.3)psS.add(x,h+1,y,R1()*3,7+Math.random()*4,R1()*3,.9,2,8,.75,.77,.8,.28);fxLight(x,y,h+3,46,1.5,.1,0x9fd0ff)}
@@ -88,6 +110,6 @@ function txSync1(TX,dt){const LTK=TX.d,L=[];for(const o of TX.list){if(o.parent!
   iT[n*4]=c.r;iT[n*4+1]=c.g;iT[n*4+2]=c.b;iT[n*4+3]=q.tm?.62:0;a[n*4]=q.l/R;a[n*4+1]=q.r/R;a[n*4+2]=q.pit;a[n*4+3]=rec*LTK.slide;k[n*4]=(q.l/LK)%64;k[n*4+1]=(q.r/LK)%64;
   B_.setMatrixAt(n,o.matrixWorld);K_.setMatrixAt(n,o.matrixWorld);
   /* turret: follows the hull's dip, turns on its own; only the barrel slides back */
-  _tm.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(LTK.tp[0],LTK.tp[1]-3,LTK.tp[2])).multiply(_tr.makeRotationY(ud.tur.rotation.y));_tm.premultiply(o.matrixWorld);U_.setMatrixAt(n,_tm);if(LTK===APV&&(e.cargoU&&e.cargoU.length||q.ho>0||q.ar>0)){apmPut(e,o,q,c,q.tm?1:0,dt);c.set(PAL[q.tm].m)}n++}
+  _tm.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(LTK.tp[0],LTK.tp[1]-3,LTK.tp[2])).multiply(_tr.makeRotationY(ud.tur.rotation.y));_tm.premultiply(o.matrixWorld);U_.setMatrixAt(n,_tm);if(LTK===APV&&(e.cargoU&&e.cargoU.length||q.ds||q.ar>0)){apmPut(e,o,q,c,q.tm?1:0,dt);c.set(PAL[q.tm].m)}n++}
  for(const m of TX.M){m.count=n;m.visible=n>0&&m.geometry.attributes.position.count>0;m.instanceMatrix.needsUpdate=true}for(const q of[TX.iT,...TX.A])q.needsUpdate=true;TX.n=n}
 
