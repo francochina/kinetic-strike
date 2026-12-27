@@ -245,10 +245,10 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
   kit={pack:[]};for(let i=0;i<5;i++){const y=15.4+i*2.25;B(kit.pack,i%2?'#727563':'#7c7f6c',-2.5,y,0,33,2,18);B(kit.pack,'#3b3e37',-2.5,y,8.6,33,2.2,.8);B(kit.pack,'#3b3e37',-2.5,y,-8.6,33,2.2,.8)}B(kit.pack,'#e8c95a',-18.8,19.6,0,.6,10,18);B(kit.pack,'#e8c95a',13.8,19.6,0,.6,10,18);B(b,p.m,11,18.4,0,5,.2,9);for(const z of[-1,1])B(b,p.m,-4,11,z*7.9,12,1,.15);break;
  
  case'apc':/* the vehicle itself is painted (16d-apc-data.js); here only the gear that shows which soldiers are inside */
-  kit={rifle:[],stinger:[],atgm:[],eng:[]};for(const s_ of[-1,1])for(const x of[-13,4.6]){B(kit.rifle,'#2b2f33',x,9.9,s_*6.7,2.6,2.6,1.2);CY(kit.rifle,'#2b2f33',x+4.2,9.9,s_*7.1,.5,7,{ax:'x',seg:6});B(kit.rifle,'#d9dde0',x,11.4,s_*6.7,2.8,.4,1.4)}
-  B(kit.stinger,KC.mt,-8,12.3,-3.1,2,1.6,2);B(kit.stinger,'#6e7a5c',-8,14.5,-3.1,8,3.4,5);B(kit.stinger,'#4a5340',-8,16.3,-3.1,8.2,.4,5.2);for(const[y,z]of[[13.6,-4.4],[13.6,-1.8],[15.4,-4.4],[15.4,-1.8]]){CY(kit.stinger,'#eef1f3',-3.8,y,z,.75,.6,{ax:'x',seg:8});B(kit.stinger,KC.red,-3.4,y,z,.25,.7,.7,{glow:1})}
-  for(const z of[2.4,4.4])CY(kit.atgm,'#55604b',-4,13,z,.9,8,{ax:'x',seg:8});B(kit.atgm,KC.mt,-4,12.1,3.4,3,.8,4);
-  CY(kit.eng,KC.mt,-10,12.5,3,1.6,1.4,{seg:10});B(kit.eng,'#e8b53a',-7,15.3,3,7,1.5,1.5,{rz:.75});B(kit.eng,'#e8b53a',-1.6,17.5,3,7,1.3,1.3,{rz:-.35});B(kit.eng,KC.mt,1.8,16.3,3,1.6,1.6,1.6);B(kit.eng,KC.mt,2.8,14.5,2.2,.5,2.4,.5);B(kit.eng,KC.mt,2.8,14.5,3.8,.5,2.4,.5);break;
+  kit={rifle:[],stinger:[],atgm:[],eng:[]};for(const s_ of[-1,1])for(const x of[-9,10.2]){B(kit.rifle,'#2b2f33',x,8.7,s_*6.8,2.4,2.2,1);CY(kit.rifle,'#2b2f33',x+3.8,8.7,s_*7.1,.45,6,{ax:'x',seg:6});B(kit.rifle,'#d9dde0',x,10,s_*6.8,2.6,.4,1.2)}
+  B(kit.stinger,KC.mt,-14,10.6,-2.9,2,1.4,2);B(kit.stinger,'#6e7a5c',-14,12.6,-2.9,6,3,4.6);B(kit.stinger,'#4a5340',-14,14.2,-2.9,6.2,.4,4.8);for(const[y,z]of[[11.8,-4.1],[11.8,-1.7],[13.4,-4.1],[13.4,-1.7]])CY(kit.stinger,'#eef1f3',-10.8,y,z,.7,.6,{ax:'x',seg:8});
+  for(const z of[2.2,4.2])CY(kit.atgm,'#55604b',-14,11.7,z,.9,7,{ax:'x',seg:8});B(kit.atgm,KC.mt,-14,10.7,3.2,3,.9,4);
+  /* repair arm, folded along the side of the turret */CY(kit.eng,KC.mt,-15.5,10.9,5,1.3,1.6,{seg:10});B(kit.eng,'#e8b53a',-12.8,13.2,5,6.4,1.3,1.3,{rz:.62});B(kit.eng,'#e8b53a',-7.4,14.4,5,6.4,1.1,1.1,{rz:-.25});B(kit.eng,KC.mt,-4.2,13.3,5,1.4,1.4,1.4);B(kit.eng,KC.mt,-3.4,12,5,.5,1.8,1.4);break;
  case'pb':{const H=mixC(NAVG,p.h,.18),dh=4;SHIP(b,30,8,dh,H,p);
   const S=SUPER(b,H,-8,3,3,dh,3.6,{f:2,s:.7});AESA(b,S,.55,1.4);B(b,KC.gl,2,dh+2.6,0,.2,.9,4.4,{rz:Math.atan2(2,3.6)});MAST(b,-3.5,dh+3.6,4.2,1.3,p);
   B(b,NAVK,-13.6,1.2,0,1.2,2,5.2);for(const s of[-1,1])B(b,'#d9dee1',-10,dh+.7,s*2.6,3.4,1.1,1.4);
