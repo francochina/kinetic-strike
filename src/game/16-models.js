@@ -244,14 +244,11 @@ function PARTS(t,tm){const p=PAL[tm],b=[],u=[],d=D[t];let tp=[0,0,0],rot=null,rp
   for(const s of[-1,1]){B(b,KC.mt,16.6,12,s*5.5,3,8,2.4);CY(b,KC.mt,16.6,15.6,s*5.5,1.5,3,{ax:'z',seg:8});B(b,KC.mt,8,14.6,s*6.8,14,1.4,1.4,{rz:.16})}B(b,'#e8c95a',17.8,8,0,.5,2,14,{glow:0});B(b,KC.red,-15,14.6,0,1,1,1,{glow:1});
   kit={pack:[]};for(let i=0;i<5;i++){const y=15.4+i*2.25;B(kit.pack,i%2?'#727563':'#7c7f6c',-2.5,y,0,33,2,18);B(kit.pack,'#3b3e37',-2.5,y,8.6,33,2.2,.8);B(kit.pack,'#3b3e37',-2.5,y,-8.6,33,2.2,.8)}B(kit.pack,'#e8c95a',-18.8,19.6,0,.6,10,18);B(kit.pack,'#e8c95a',13.8,19.6,0,.6,10,18);B(b,p.m,11,18.4,0,5,.2,9);for(const z of[-1,1])B(b,p.m,-4,11,z*7.9,12,1,.15);break;
  
- case'apc':whl(b,[11.2,4.2,-3.6,-10.6],6.6,3.6);B(b,HW,0,5.6,0,30,3.2,9.6);B(b,HV,0,8.8,0,31,4.8,12.8);for(const z of[-1,1]){B(b,HV,0,11.6,z*5.7,30,2.6,1.6,{rx:z*.38});B(b,HW,.5,9.6,z*6.7,29,.7,.5);for(const x of[11.2,4.2,-3.6,-10.6])B(b,HW,x,8.2,z*7,6.6,.5,2.2)}
-  B(b,HV,15.2,8.4,0,4.6,4.4,12.8,{rz:-.62});B(b,HW,16.8,6.2,0,2.4,2.4,10,{rz:.6});B(b,HV,-.4,12.6,0,29,.6,9.6);B(b,p.m,-8,13,0,7,.2,6);for(const z of[-1,1]){B(b,p.m,-2,9.4,z*6.46,8,1,.15);B(b,'#e9edef',17.4,8.8,z*5,.3,.6,1,{glow:1});B(b,KC.gl,10,11.4,z*5.3,3,1.2,.3,{rx:z*.38})}
-  B(b,DK,-15.6,8.8,0,.5,5,7);CY(b,DK,-12,15,4.4,.16,6,{seg:4});B(b,STL,6,13.2,-3.6,3,1,3);
-  tp=[2,13,0];CY(u,STL,0,.6,0,2.6,1.2,{seg:10});B(u,'#3c4247',0,2.2,0,4.6,2.2,3.6);CY(u,DK,4.6,2.4,0,.38,7,{ax:'x',seg:6});B(u,'#2a2d31',-.6,3.8,1.6,1.6,1.1,1.4);B(u,KC.teal,.25,3.8,1.6,.15,.5,.8,{glow:1});
-  kit={rifle:[],stinger:[],atgm:[],eng:[]};for(const s_ of[-1,1])for(const x of[-7,3]){B(kit.rifle,'#2b2f33',x,11.2,s_*7.4,2.6,2.6,1.2);CY(kit.rifle,'#2b2f33',x+5.2,11.2,s_*7.8,.55,9,{ax:'x',seg:6});B(kit.rifle,'#d9dde0',x,12.8,s_*7.4,2.8,.4,1.4)}
-  B(kit.stinger,KC.mt,-8,13.6,-3.4,2,1.6,2);B(kit.stinger,'#6e7a5c',-8,15.8,-3.4,8,3.4,6);B(kit.stinger,'#4a5340',-8,17.6,-3.4,8.2,.4,6.2);for(const[y,z]of[[14.9,-4.9],[14.9,-1.9],[16.7,-4.9],[16.7,-1.9]]){CY(kit.stinger,'#eef1f3',-3.8,y,z,.75,.6,{ax:'x',seg:8});B(kit.stinger,KC.red,-3.4,y,z,.25,.7,.7,{glow:1})}
-  for(const z of[3.4,5.6])CY(kit.atgm,'#55604b',-1,14.3,z,.9,8,{ax:'x',seg:8});B(kit.atgm,KC.mt,-1,13.4,4.5,3,.8,4);
-  CY(kit.eng,KC.mt,-10,13.8,4,1.6,1.4,{seg:10});B(kit.eng,'#e8b53a',-7,16.6,4,7,1.5,1.5,{rz:.75});B(kit.eng,'#e8b53a',-1.6,18.8,4,7,1.3,1.3,{rz:-.35});B(kit.eng,KC.mt,1.8,17.6,4,1.6,1.6,1.6);B(kit.eng,KC.mt,2.8,15.8,3.2,.5,2.4,.5);B(kit.eng,KC.mt,2.8,15.8,4.8,.5,2.4,.5);break;
+ case'apc':/* the vehicle itself is painted (16d-apc-data.js); here only the gear that shows which soldiers are inside */
+  kit={rifle:[],stinger:[],atgm:[],eng:[]};for(const s_ of[-1,1])for(const x of[-13,4.6]){B(kit.rifle,'#2b2f33',x,9.9,s_*6.7,2.6,2.6,1.2);CY(kit.rifle,'#2b2f33',x+4.2,9.9,s_*7.1,.5,7,{ax:'x',seg:6});B(kit.rifle,'#d9dde0',x,11.4,s_*6.7,2.8,.4,1.4)}
+  B(kit.stinger,KC.mt,-8,12.3,-3.1,2,1.6,2);B(kit.stinger,'#6e7a5c',-8,14.5,-3.1,8,3.4,5);B(kit.stinger,'#4a5340',-8,16.3,-3.1,8.2,.4,5.2);for(const[y,z]of[[13.6,-4.4],[13.6,-1.8],[15.4,-4.4],[15.4,-1.8]]){CY(kit.stinger,'#eef1f3',-3.8,y,z,.75,.6,{ax:'x',seg:8});B(kit.stinger,KC.red,-3.4,y,z,.25,.7,.7,{glow:1})}
+  for(const z of[2.4,4.4])CY(kit.atgm,'#55604b',-4,13,z,.9,8,{ax:'x',seg:8});B(kit.atgm,KC.mt,-4,12.1,3.4,3,.8,4);
+  CY(kit.eng,KC.mt,-10,12.5,3,1.6,1.4,{seg:10});B(kit.eng,'#e8b53a',-7,15.3,3,7,1.5,1.5,{rz:.75});B(kit.eng,'#e8b53a',-1.6,17.5,3,7,1.3,1.3,{rz:-.35});B(kit.eng,KC.mt,1.8,16.3,3,1.6,1.6,1.6);B(kit.eng,KC.mt,2.8,14.5,2.2,.5,2.4,.5);B(kit.eng,KC.mt,2.8,14.5,3.8,.5,2.4,.5);break;
  case'pb':{const H=mixC(NAVG,p.h,.18),dh=4;SHIP(b,30,8,dh,H,p);
   const S=SUPER(b,H,-8,3,3,dh,3.6,{f:2,s:.7});AESA(b,S,.55,1.4);B(b,KC.gl,2,dh+2.6,0,.2,.9,4.4,{rz:Math.atan2(2,3.6)});MAST(b,-3.5,dh+3.6,4.2,1.3,p);
   B(b,NAVK,-13.6,1.2,0,1.2,2,5.2);for(const s of[-1,1])B(b,'#d9dee1',-10,dh+.7,s*2.6,3.4,1.1,1.4);

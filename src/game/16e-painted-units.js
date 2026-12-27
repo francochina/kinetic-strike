@@ -16,7 +16,7 @@ function txType(LTK){const TX={d:LTK,list:new Set(),n:0,cap:0,mats:[],G:null,M:n
    s.fragmentShader=s.fragmentShader.replace('void main','uniform sampler2D uMsk;varying vec4 vTm;varying float vGn;\nvoid main').replace('#include <map_fragment>','#include <map_fragment>\n'+fs)};m.customProgramCacheKey=()=>vs+fs;return m};
  /* paint: other sides' tanks lean towards their team colour so they can be told apart from far away (vTm.a; blue keeps the plain green) */
  const f1=v=>v.toFixed(3),team='diffuseColor.rgb*=vGn>.5?'+f1(LTK.gpaint)+':'+f1(LTK.paint)+';if(vGn<.5){float lm=dot(diffuseColor.rgb,vec3(.3,.55,.15));vec3 tn=vTm.rgb/max(max(vTm.r,vTm.g),max(vTm.b,.01));diffuseColor.rgb=mix(diffuseColor.rgb,lm*2.1*mix(vec3(1.),tn,.62),vTm.a);}float tk=texture2D(uMsk,vMapUv).r;diffuseColor.rgb=mix(diffuseColor.rgb*1.12,vTm.rgb*(.25+1.1*diffuseColor.r),tk);';
- const bodyM=mk({map:col},`if(abs(aw.x)>.5){float ph=-(aw.x<0.?iM.x:iM.y);float c=cos(ph),s=sin(ph);vec2 q=transformed.xy-aw.yz;transformed.xy=aw.yz+vec2(c*q.x-s*q.y,s*q.x+c*q.y);}
+ const bodyM=mk({map:col},`if(abs(aw.x)>.5){vTm.a=0.;/* tyres and road wheels keep their own colour */float ph=-(aw.x<0.?iM.x:iM.y);float c=cos(ph),s=sin(ph);vec2 q=transformed.xy-aw.yz;transformed.xy=aw.yz+vec2(c*q.x-s*q.y,s*q.x+c*q.y);}
   else{float c=cos(iM.z),s=sin(iM.z);vec2 q=transformed.xy-vec2(0.,3.);transformed.xy=vec2(0.,3.)+vec2(c*q.x-s*q.y,s*q.x+c*q.y);}`,team);
  const turM=mk({map:col},'if(aw.x>.5){vGn=1.;float dz=distance((modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz,cameraPosition);transformed.yz=vec2(GY,0.)+(transformed.yz-vec2(GY,0.))*(1.+.7*smoothstep(260.,800.,dz));transformed.x-=iM.w;}'.replaceAll('GY',f1(LTK.gy)),team);
  const trkM=new T3.MeshStandardMaterial({map:tr,flatShading:true,roughness:.7,metalness:.15});trkM.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('void main','attribute vec3 aw;attribute vec4 iM;\nvoid main').replace('#include <uv_vertex>','#include <uv_vertex>\n vMapUv.y+=aw.x<0.?iM.x:iM.y;')};trkM.customProgramCacheKey=()=>'ltrk';
@@ -31,7 +31,7 @@ function txType(LTK){const TX={d:LTK,list:new Set(),n:0,cap:0,mats:[],G:null,M:n
  TX.wk={mat:new T3.MeshStandardMaterial({map:col,vertexColors:true,flatShading:true,roughness:.95,metalness:.05,side:T3.DoubleSide}),body:[0,1].map(v=>burn(BP,BU,v*1.7)),tur:[0,1].map(v=>burn(LTK.tur.p,LTK.tur.u,v*1.7+.6))};
  TX.wk.mat.onBeforeCompile=s=>{s.uniforms.uMsk={value:msk};s.fragmentShader=s.fragmentShader.replace('void main','uniform sampler2D uMsk;\nvoid main').replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb*=1.-.72*texture2D(uMsk,vMapUv).r;')}
  return TX}
-TXU.ifv=txType(LTK);TXU.mbt=txType(MKV);
+TXU.ifv=txType(LTK);TXU.mbt=txType(MKV);TXU.apc=txType(APV);
 const txMats=()=>Object.values(TXU).flatMap(q=>[...q.mats,q.wk.mat]);
 function txGrow(TX,n){if(TX.M)for(const m of TX.M){SC.remove(m);m.dispose()}const cap=TX.cap=Math.max(64,n*2);
  const iT=new T3.InstancedBufferAttribute(new Float32Array(cap*4),4),A=[0,1].map(()=>new T3.InstancedBufferAttribute(new Float32Array(cap*4),4));for(const a of[iT,...A])a.setUsage(T3.DynamicDrawUsage);
@@ -41,9 +41,9 @@ function txGrow(TX,n){if(TX.M)for(const m of TX.M){SC.remove(m);m.dispose()}cons
 function txGeo(type,tm){const LTK=TXU[type].d,p=PAL[tm]||PAL[0],mkG=o=>{const n=o.p.length/3,c=new Float32Array(n*3);for(let i=0;i<n;i++){const f=o.c[(i/3)|0];if(f[3])_c.set(p.m).convertSRGBToLinear();else _c.setRGB(f[0]/255,f[1]/255,f[2]/255).convertSRGBToLinear();c[i*3]=_c.r*1.15;c[i*3+1]=_c.g*1.15;c[i*3+2]=_c.b*1.15}
   const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(o.p),3));g.setAttribute('color',new T3.BufferAttribute(c,3));g.computeVertexNormals();return g};
  const trk={p:LTK.trk.p,c:LTK.trk.p.map(()=>[84,78,70,0])},body={p:LTK.body.p.concat(trk.p),c:LTK.body.c.concat(trk.c)};
- const G={body:{lit:mkG(body),glow:null,blur:null},tur:{lit:mkG(LTK.tur),glow:null,blur:null},tp:LTK.tp,rot:null,kit:null};G.muz=muzOf(G,type);return G}
+ const G={body:{lit:mkG(body),glow:null,blur:null},tur:{lit:mkG(LTK.tur),glow:null,blur:null},tp:LTK.tp,rot:null,kit:null};G.muz=muzOf(G,type);/* gear that shows who is inside (APC) is still built from primitives */const K=PARTS(type,tm).kit;if(K){G.kit={};for(const k in K)G.kit[k]=build(K[k])}return G}
 /* e.m for a painted unit: empty groups that 18-effects.js poses as usual */
-function txModel(e){const tm=e.team>=0&&teams&&teams[e.team]?teams[e.team].col:0,LTK=TXU[e.type].d,G=modelGeo(e.type,tm),o=new T3.Group(),t=new T3.Group();t.position.set(...LTK.tp);o.add(t);o.userData.tur=t;o.userData.tp0=LTK.tp.slice();o.userData.muz=G.muz;o.userData.tx={e,tm,l:0,r:0,sv:0,pit:0,x:null};o.scale.setScalar(1.2);TXU[e.type].list.add(o);return o}
+function txModel(e){const tm=e.team>=0&&teams&&teams[e.team]?teams[e.team].col:0,LTK=TXU[e.type].d,G=modelGeo(e.type,tm),o=new T3.Group(),t=new T3.Group();t.position.set(...LTK.tp);o.add(t);o.userData.tur=t;o.userData.tp0=LTK.tp.slice();o.userData.muz=G.muz;o.userData.tx={e,tm,l:0,r:0,sv:0,pit:0,x:null};if(G.kit){o.userData.kit={};for(const k in G.kit){const q=new T3.Group();addMeshes(q,G.kit[k],true,false);q.visible=false;o.add(q);o.userData.kit[k]=q}}o.scale.setScalar(1.2);TXU[e.type].list.add(o);return o}
 const _tm=new T3.Matrix4(),_tr=new T3.Matrix4();
 function txSync(dt){for(const k in TXU)txSync1(TXU[k],dt)}
 function txSync1(TX,dt){const LTK=TX.d,L=[];for(const o of TX.list){if(o.parent!==entRoot){TX.list.delete(o);continue}if(o.visible&&entRoot.visible)L.push(o)}
@@ -57,5 +57,5 @@ function txSync1(TX,dt){const LTK=TX.d,L=[];for(const o of TX.list){if(o.parent!
   B_.setMatrixAt(n,o.matrixWorld);K_.setMatrixAt(n,o.matrixWorld);
   /* turret: follows the hull's dip, turns on its own; only the barrel slides back */
   _tm.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(LTK.tp[0],LTK.tp[1]-3,LTK.tp[2])).multiply(_tr.makeRotationY(ud.tur.rotation.y));_tm.premultiply(o.matrixWorld);U_.setMatrixAt(n,_tm);n++}
- for(const m of TX.M){m.count=n;m.visible=n>0;m.instanceMatrix.needsUpdate=true}for(const q of[TX.iT,...TX.A])q.needsUpdate=true;TX.n=n}
+ for(const m of TX.M){m.count=n;m.visible=n>0&&m.geometry.attributes.position.count>0;m.instanceMatrix.needsUpdate=true}for(const q of[TX.iT,...TX.A])q.needsUpdate=true;TX.n=n}
 

@@ -5,7 +5,7 @@
 
 unit.json: {const, out, note, s: game units per metre, tp: turret pivot [x,y,z] in metres, wheels: [[x,y]...], wr: wheel radius,
  lk: track link length, hw: half the distance between the tracks, zi/zo: inner and outer side of the track, outline: [[x,y]...] of
- the track, gun: [min x, axis y] of the barrel in turret metres, paint/gpaint: brightness of paint and barrel, slide: recoil, size: optional enlargement (the Merkava is 1.25; also set r in 01-unit-types.js and TRKV),
+ the track (a wheeled vehicle has wheel3d instead and no track), gun: [min x, axis y] of the barrel in turret metres, paint/gpaint: brightness of paint and barrel, slide: recoil, size: optional enlargement (the Merkava is 1.25; also set r in 01-unit-types.js and TRKV),
  tint: optional [r,g,b] correction of the picture}
 Beside it: geometry.json {hull:{p,u}, turret:{p,u}} (metres, x forward, y up, z side; triangles), col.png and mask.png (512 px)."""
 import sys, json, io, base64, math, pathlib
@@ -37,7 +37,14 @@ for f in range(0, len(P)//9):
             continue
     for q, z in zip(v, w): bp += q; bu += z; bw += [0, 0, 0]
 nb = len(bp)//9
-for s in (1, -1):       # wheels: 8-sided discs that reuse the wheels painted on the track's side
+if 'wheel3d' in c:      # wheeled vehicle: one modelled wheel (geometry.json 'wheel', standing at wheel3d) copied to every place on both sides
+    wx, wy = c['wheel3d']; Q, V = g['wheel']['p'], g['wheel']['u']; side = 1 if Q[2] > 0 else -1
+    for s in (1, -1):
+        for x, y in c['wheels']:
+            for i in range(0, len(Q), 9):
+                for k in ((0, 1, 2) if s == side else (0, 2, 1)):
+                    q = Q[i+k*3:i+k*3+3]; bp += [q[0]-wx+x, q[1]-wy+y, q[2]*side*s]; bu += V[(i//9)*6+k*2:(i//9)*6+k*2+2]; bw += [s, round(x*S, 2), round(y*S, 2)]
+for s in (() if 'wheel3d' in c else (1, -1)):       # wheels: 8-sided discs that reuse the wheels painted on the track's side
     A = np.linalg.lstsq(np.array([[q[0], q[1], 1] for q, _ in caps[s]]), np.array([w for _, w in caps[s]]), rcond=None)[0]; r = c['wr']*.92
     for x, y in c['wheels']:
         ring = [(r*math.cos(k*math.pi/4+.39), r*math.sin(k*math.pi/4+.39)) for k in range(8)]
