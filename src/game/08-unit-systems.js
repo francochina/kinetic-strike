@@ -9,7 +9,8 @@ function runOver(v,f,d,rr){if(!v.path||v.d.arm==='inf'||!foe(v.team,f.team)||f.d
 /* pushes overlapping units apart. Pairs are visited in the same order as a full i<j scan, but only pairs that can
    touch: candidates come from a grid of start positions with a margin wider than any push in one call. */
 const SEP={us:[],cells:null,nx:0,cand:[]};
-function sepPair(a,b){const rr=(a.r+b.r)*.85,dx=b.x-a.x;if(dx>rr||dx<-rr)return;const dy=b.y-a.y;if(dy>rr||dy<-rr)return;if(a.L!==b.L)return;
+/* wide tanks (ri): soldiers may walk as close as the smaller figure, or they get shoved off their way */
+function sepPair(a,b){const rr=((a.d.ri&&b.d.arm==='inf'?a.d.ri:a.r)+(b.d.ri&&a.d.arm==='inf'?b.d.ri:b.r))*.85,dx=b.x-a.x;if(dx>rr||dx<-rr)return;const dy=b.y-a.y;if(dy>rr||dy<-rr)return;if(a.L!==b.L)return;
  let d=hyp(dx,dy);if(d>=rr)return;let nx,ny;if(d<.05){const an=rnd()*TAU;nx=Math.cos(an);ny=Math.sin(an);d=0}else{nx=dx/d;ny=dy/d}
  const ia=a.d.arm==='inf',ib=b.d.arm==='inf';
  if(ia!==ib&&!a.d.air&&!b.d.air&&!a.d.nav&&!b.d.nav){const v=ia?b:a,f=ia?a:b,sg=ia?-1:1,ro=runOver(v,f,d,rr);if(ro)return;

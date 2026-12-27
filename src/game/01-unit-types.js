@@ -20,7 +20,7 @@ const D={
  truck:{n:'Supply Hauler',cost:500,bt:7,hp:600,spd:64,range:0,dmg:0,rof:1,arm:'light',sight:5,r:12,truck:1},
  scout:{n:'Recon UGV',cost:450,bt:6,hp:250,spd:100,range:150,dmg:14,rof:.3,wt:'bullet',ag:1,aa:1,arm:'light',sight:10,r:11,tur:1},
  ifv:{n:'IFV',cost:700,bt:9,hp:430,spd:72,range:165,dmg:21,rof:.45,wt:'cannon',ag:1,aa:1,arm:'light',sight:7,r:13,tur:1},
- mbt:{n:'Main Battle Tank',cost:1100,bt:13,hp:820,spd:56,range:185,dmg:88,rof:2,wt:'shell',ag:1,aa:0,arm:'heavy',sight:7,r:15,tur:1,pj:'shell',aps:1},
+ mbt:{n:'Main Battle Tank',cost:1100,bt:13,hp:820,spd:56,range:185,dmg:88,rof:2,wt:'shell',ag:1,aa:0,arm:'heavy',sight:7,r:19,ri:15,tur:1,pj:'shell',aps:1},
  shorad:{n:'Laser SHORAD',cost:850,bt:10,hp:360,spd:72,range:370,dmg:46,rof:.8,wt:'aa',ag:0,aa:1,arm:'light',sight:12,r:13,tur:1,laser:1},
  mlrs:{n:'Rocket Artillery',cost:1400,bt:15,hp:300,spd:52,range:430,minR:110,dmg:78,rof:7,wt:'rocket',ag:1,aa:0,arm:'light',sight:7,r:14,tur:1,pj:'rocket',splash:46,burst:4,req:'tc'},
  loiter:{n:'Loitering Munition',cost:300,bt:5,hp:55,spd:150,range:0,dmg:240,rof:1,wt:'kami',ag:1,aa:0,arm:'air',sight:7,r:8,air:1,kami:1,splash:34},

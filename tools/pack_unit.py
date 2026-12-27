@@ -5,12 +5,13 @@
 
 unit.json: {const, out, note, s: game units per metre, tp: turret pivot [x,y,z] in metres, wheels: [[x,y]...], wr: wheel radius,
  lk: track link length, hw: half the distance between the tracks, zi/zo: inner and outer side of the track, outline: [[x,y]...] of
- the track, gun: [min x, axis y] of the barrel in turret metres, paint/gpaint: brightness of paint and barrel, slide: recoil, tint: optional [r,g,b] correction of the picture}
+ the track, gun: [min x, axis y] of the barrel in turret metres, paint/gpaint: brightness of paint and barrel, slide: recoil, size: optional enlargement (the Merkava is 1.25; also set r in 01-unit-types.js and TRKV),
+ tint: optional [r,g,b] correction of the picture}
 Beside it: geometry.json {hull:{p,u}, turret:{p,u}} (metres, x forward, y up, z side; triangles), col.png and mask.png (512 px)."""
 import sys, json, io, base64, math, pathlib
 import numpy as np
 from PIL import Image, ImageFilter
-cfg = pathlib.Path(sys.argv[1]); d = cfg.parent; c = json.loads(cfg.read_text()); g = json.loads((d/'geometry.json').read_text()); S = c['s']; R = lambda L: [round(v*S, 2) for v in L]
+cfg = pathlib.Path(sys.argv[1]); d = cfg.parent; c = json.loads(cfg.read_text()); g = json.loads((d/'geometry.json').read_text()); Z = c.get('size', 1); S = c['s']*Z; R = lambda L: [round(v*S, 2) for v in L]
 col = Image.open(d/'col.png').convert('RGB'); col = Image.fromarray(np.clip(np.asarray(col)*np.array(c.get('tint', [1, 1, 1])), 0, 255).astype('uint8')); mask = Image.open(d/'mask.png').convert('L'); C = np.asarray(col)/255; M = np.asarray(mask)/255; N = col.width
 def webp(im, q): b = io.BytesIO(); im.save(b, 'WEBP', quality=q, method=6); return 'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
 def facecol(uv, k):
@@ -49,7 +50,7 @@ tc = facecol(g['turret']['u'], c['paint'])
 for i in range(len(tc)):
     if gf[i*3]: tc[i][:3] = [30, 31, 32]
 B = np.asarray(col.convert('L').filter(ImageFilter.BoxBlur(4))).astype(int); B = np.where((B > 38) & (B < 90), B, 999); y, x = np.unravel_index(B.argmin(), B.shape)
-o = dict(dark=[round(x/N, 4), round(1-y/N, 4)], tp=R(c['tp']), s=S, wr=c['wr'], lk=c['lk'], hw=c['hw'], zi=c['zi'], zo=c['zo'], gy=round(gy*S, 3), paint=c['paint'], gpaint=c['gpaint'], slide=c['slide'],
+o = dict(dark=[round(x/N, 4), round(1-y/N, 4)], tp=R(c['tp']), s=round(S, 4), wr=c['wr'], lk=c['lk'], hw=c['hw'], zi=c['zi'], zo=c['zo'], gy=round(gy*S, 3), paint=c['paint'], gpaint=c['gpaint'], slide=round(c['slide']*Z, 2),
   body=dict(p=R(bp), u=bu, w=bw, c=facecol(bu, c['paint'])), tur=dict(p=R(T), u=g['turret']['u'], c=tc, g=gf), trk=dict(p=R(tp), u=[round(v, 3) for v in tu]), col=webp(col, 84), mask=webp(mask.resize((256, 256), Image.LANCZOS), 70))
 root = pathlib.Path(__file__).resolve().parent.parent
 (root/c['out']).write_text('/* ---------- '+c['note']+' ----------\n   Written by tools/pack_unit.py from '+str(cfg.parent.name)+"/unit.json in models/; don't edit by hand. p = corners (x forward, y up, z side), u = place in the\n   picture, w = wheel (side, centre), g = gun barrel, c = plain colour per triangle (icons), last 1 = team colour. */\nconst "+c['const']+'='+json.dumps(o, separators=(',', ':'))+';\n')
