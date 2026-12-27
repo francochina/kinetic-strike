@@ -114,7 +114,13 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
 - Ideas discussed, not started: model editor (plan: convert models to parts lists first, ~2–3 days), player flags
   (mock-up done, parked), procedural surface detail, more distinct ship silhouettes.
 - Known: online clients don't see factory exit animations.
-- Vehicle spacing (branch `merkava`, 28 Dec, for v10.4): columns keep about 1/3 of a vehicle's length free (Isaac). VSZ in 08-unit-systems.js
+- v10.4 (28 Dec): Merkava (`mbt`) is the second painted unit: 648 triangles instead of 4,112, 25% larger at Isaac's request (r 19, `ri:15` =
+  soldiers may walk as close as before). 16e-painted-units.js handles any number of types: TXU[type]=txType(DATA). Data files are written
+  by tools/pack_unit.py from models/NAME/ (unit.json, geometry.json, col.png, mask.png). nav_loops.py is noisy: compare several runs.
+- v10.4 vehicle spacing: columns keep about 1/3 of a vehicle's length free (Isaac). VSZ in 08-unit-systems.js
   = drawn length/width per ground vehicle: ADD NEW VEHICLES THERE. Rows/files use it (g.sp back, g.sl sideways, F.bk/F.fb), headway()
   keeps off the vehicle in front (only yields to lower idx, so no deadlock), sepPair pushes by real shape, each vehicle gets its own
   parking place, long files gather in threes, arrivals roll to a stop. Check: tests/nav_gap.py (12 Merkavas touching 97% -> 19%).
+- Known: the golden battle desert-hard has TWO possible outcomes (also in v10.3; hashes 6ff45b4c / 5987eccc in v10.4), timing dependent, splits
+  within the first second. If it DIFFERS, run it again before suspecting a change. Ruled out: outside rnd() calls, terrain, page load order.
+  Cause not found; could make a replay drift. Worth a proper look before online play goes live.
