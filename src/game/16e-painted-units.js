@@ -33,7 +33,7 @@ function txType(LTK){const TX={d:LTK,list:new Set(),n:0,cap:0,mats:[],G:null,M:n
  return TX}
 TXU.ifv=txType(LTK);TXU.mbt=txType(MKV);TXU.apc=txType(APV);
 const txMats=()=>[...Object.values(TXU).flatMap(q=>[...q.mats,q.wk.mat]),APX.mat];
-/* ---------- APC add-ons: every kind of soldier inside puts its own equipment on the vehicle (16d-apc-mods.js). One InstancedMesh per
+/* ---------- APC add-ons (shapes in 16d-apc-mods.js). One InstancedMesh per
    kind, all with one shared picture; only the kinds in use are drawn ---------- */
 const APX={M:{},mat:null};{const t=new T3.TextureLoader().load(APM.col);t.colorSpace=T3.SRGBColorSpace;t.anisotropy=Math.min(4,REN.capabilities.getMaxAnisotropy());
  const m=APX.mat=new T3.MeshStandardMaterial({map:t,flatShading:true,roughness:.78,metalness:.06,side:T3.DoubleSide});
@@ -42,11 +42,29 @@ const APX={M:{},mat:null};{const t=new T3.TextureLoader().load(APM.col);t.colorS
 function apmGrow(k){const o=APX.M[k],P=APM.parts[k],cap=o?o.cap*2:16,g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(P.p),3));g.setAttribute('uv',new T3.BufferAttribute(new Float32Array(P.u),2));g.computeVertexNormals();
  const iT=new T3.InstancedBufferAttribute(new Float32Array(cap*4),4);iT.setUsage(T3.DynamicDrawUsage);g.setAttribute('iT',iT);const m=new T3.InstancedMesh(g,APX.mat,cap);m.instanceMatrix.setUsage(T3.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;
  if(o){m.instanceMatrix.array.set(o.m.instanceMatrix.array);iT.array.set(o.iT.array);SC.remove(o.m);o.m.geometry.dispose();o.m.dispose()}SC.add(m);return APX.M[k]={m,iT,cap,n:o?o.n:0}}
-const _am=new T3.Matrix4();
-/* hull: its place with the dip added; tur: the turret's place */
-function apmPut(e,o,pit,tur,c,a){let hull=null;const C=e.cargoU;for(let i=0;i<C.length;i++){const k=C[i].type,P=APM.parts[k];if(!P)continue;let dup=0;for(let j=0;j<i;j++)if(C[j].type===k)dup=1;if(dup)continue;
-  let Q=APX.M[k];if(!Q||Q.n>=Q.cap)Q=apmGrow(k);if(!P.t&&!hull){hull=_am.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(pit)).multiply(_tr.makeTranslation(0,-3,0)).premultiply(o.matrixWorld)}
-  Q.m.setMatrixAt(Q.n,P.t?tur:hull);const t=Q.iT.array,n=Q.n*4;t[n]=c.r;t[n+1]=c.g;t[n+2]=c.b;t[n+3]=a;Q.n++}}
+/* Isaac's rules (28 Dec): the plain APC has no turret. A weapon needs APN of the same kind inside and rises through the two-sided roof door
+   (riflemen: side guns, no door); two medics bring the crosses, two engineers the welding arm. */
+const _ah=new T3.Matrix4(),_aw=new T3.Matrix4(),_ax=new T3.Matrix4(),_ay=new T3.Matrix4(),_av=new T3.Vector3(),APD=[-2.2*APM.s,2.34*APM.s],APA=[.15*APM.s,2.34*APM.s],AL1=1.5*APM.s,AL2=1.6*APM.s,ASH=.46*APM.s;
+function apmAdd(k,m,c,a){let Q=APX.M[k];if(!Q||Q.n>=Q.cap)Q=apmGrow(k);Q.m.setMatrixAt(Q.n,m);const t=Q.iT.array,n=Q.n*4;t[n]=c.r;t[n+1]=c.g;t[n+2]=c.b;t[n+3]=a;Q.n++}
+function apmPut(e,o,q,c,a,dt){const N=apcCount(e),H=_ah.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(0,-3,0)).premultiply(o.matrixWorld);let want=null;
+ for(const k in N)if(N[k]>=APN&&APM.parts[k]){if(APM.parts[k].w)want=k;else if(k==='rifle')apmAdd(k,H,c,a)}
+ if(N.med>=2)apmAdd('med',H,c,a);
+ /* the door: opens, the weapon comes up; the other way round when the crew leaves or changes */
+ q.ho=q.ho||0;q.hr=q.hr||0;if(want&&want===q.hk){q.ho=Math.min(1,q.ho+dt/.7);if(q.ho>.55)q.hr=Math.min(1,q.hr+dt/.8)}else{q.hr=Math.max(0,q.hr-dt/.7);if(!q.hr){if(want)q.hk=want;else q.ho=Math.max(0,q.ho-dt/.7)}}
+ if(q.ho>0){apmAdd('pit',H,c,a);const f=q.ho*q.ho*(3-2*q.ho)*-2.6;for(const s of[-1,1]){_aw.copy(H).multiply(_tr.makeTranslation(APD[0],APD[1],s*.75*APM.s));if(s>0)_aw.multiply(_tr.makeRotationY(PI));apmAdd('door',_aw.multiply(_tr.makeRotationX(f)),c,a)}}
+ if(q.hr>0){if(q.wi!==e.mi){q.wi=e.mi;q.wr=1}q.wr=Math.max(0,(q.wr||0)-dt*4);const u=1-q.hr*(2-q.hr);_aw.copy(H).multiply(_tr.makeTranslation(APD[0],APD[1]-u*1.55*APM.s,0)).multiply(_tr.makeRotationY(q.hk==='fpv'?0:o.userData.tur.rotation.y));if(q.wr&&q.hk!=='fpv')_aw.multiply(_tr.makeTranslation(-q.wr*q.wr*1.3,0,0));apmAdd(q.hk,_aw,c,a)}
+ /* welding arm: reaches for the nearest damaged vehicle inside the repair circle, sparks when it touches */
+ const en=N.eng>=2;q.ar=clamp((q.ar||0)+(en?dt:-dt)/.9,0,1);if(q.ar>0){let T=null;if(en&&dt>0){q.wt=(q.wt||0)-dt;if(q.wt<=0){q.wt=.35;q.wid=apcWeldT(e,N.eng)}}if(en&&q.wid)T=byId.get(q.wid);if(T&&(T.dead||T.hp>=T.max||!T.m))T=null;
+  let yw=0,a1=1.05,a2=-1.75,st=1,near=false;
+  if(T){const dx=e.x-T.x,dy=e.y-T.y,d=Math.hypot(dx,dy)||1,w=.60*T.r,t=time*2.3+e.id;_av.set(T.x+dx/d*w+Math.sin(t)*1.6,altOf(T)+T.r*.42+Math.sin(t*1.7),T.y+dy/d*w+Math.cos(t*.8)*1.6).applyMatrix4(_ax.copy(H).invert());
+   const x=_av.x-APA[0],z=_av.z,r=Math.hypot(x,z),h=_av.y-APA[1]-ASH;yw=Math.atan2(-z,x);const D0=Math.hypot(r,h);st=clamp(D0*1.01/(AL1+AL2),1,1.75);const l1=AL1*st,l2=AL2*st,D1=clamp(D0,Math.abs(l1-l2)+.5,l1+l2-.01),cE=clamp((D1*D1-l1*l1-l2*l2)/(2*l1*l2),-1,1);a2=-Math.acos(cE);a1=Math.atan2(h,r)+Math.atan2(l2*Math.sin(-a2),l1+l2*cE);near=D0<=l1+l2+1}
+  const f=q.ar*q.ar*(3-2*q.ar),g=Math.min(1,dt*5);if(q.ay===undefined){q.ay=yw;q.a1=a1;q.a2=a2;q.as=1}q.ay+=Math.atan2(Math.sin(yw-q.ay),Math.cos(yw-q.ay))*g;q.a1+=(a1-q.a1)*g;q.a2+=(a2-q.a2)*g;q.as+=(st-q.as)*g;
+  const b1=.12+(q.a1-.12)*f,b2=-2.9+(q.a2+2.9)*f;_aw.copy(H).multiply(_tr.makeTranslation(APA[0],APA[1]-(1-Math.min(1,q.ar*3))*.45*APM.s,0)).multiply(_tr.makeRotationY(q.ay*f));apmAdd('armb',_aw,c,a);
+  _ay.copy(_aw).multiply(_tr.makeTranslation(0,ASH,0)).multiply(_tr.makeRotationZ(b1));apmAdd('armu',_ax.copy(_ay).multiply(_tr.makeScale(q.as,1,1)),c,a);_ay.multiply(_tr.makeTranslation(AL1*q.as,0,0)).multiply(_tr.makeRotationZ(b2));apmAdd('armf',_ax.copy(_ay).multiply(_tr.makeScale(q.as,1,1)),c,a);
+  if(T&&near&&dt>0&&Math.abs(a1-q.a1)<.2&&Math.abs(a2-q.a2)<.25&&Math.abs(Math.sin(yw-q.ay))<.15){q.sk=(q.sk||0)-dt;if(q.sk<=0){q.sk=.04+Math.random()*.09;if(Math.random()<.12)q.sk+=.35;_av.set(AL2*q.as,0,0).applyMatrix4(_ay);weldFx(_av.x,_av.z,_av.y)}}}
+ else{q.ay=undefined;q.wid=0}}
+/* a burst of welding sparks and a blue-white flash */
+function weldFx(x,y,h){if(!visAt(x,y))return;psF.add(x,h,y,0,0,0,.09,7+Math.random()*4,2,.75,.9,1,1);for(let i=0;i<nq(6);i++)psF.add(x,h,y,R1()*34,10+Math.random()*34,R1()*34,.25+Math.random()*.3,1.9,.8,1,.8+Math.random()*.2,.45,1,170);if(Math.random()<.3)psS.add(x,h+1,y,R1()*3,7+Math.random()*4,R1()*3,.9,2,8,.75,.77,.8,.28);fxLight(x,y,h+3,46,1.5,.1,0x9fd0ff)}
 function txGrow(TX,n){if(TX.M)for(const m of TX.M){SC.remove(m);m.dispose()}const cap=TX.cap=Math.max(64,n*2);
  const iT=new T3.InstancedBufferAttribute(new Float32Array(cap*4),4),A=[0,1].map(()=>new T3.InstancedBufferAttribute(new Float32Array(cap*4),4));for(const a of[iT,...A])a.setUsage(T3.DynamicDrawUsage);
  TX.iT=iT;TX.A=A;/* A[0]: wheel turn left, right, body pitch, gun recoil; A[1]: track roll left, right */
@@ -70,6 +88,6 @@ function txSync1(TX,dt){const LTK=TX.d,L=[];for(const o of TX.list){if(o.parent!
   iT[n*4]=c.r;iT[n*4+1]=c.g;iT[n*4+2]=c.b;iT[n*4+3]=q.tm?.62:0;a[n*4]=q.l/R;a[n*4+1]=q.r/R;a[n*4+2]=q.pit;a[n*4+3]=rec*LTK.slide;k[n*4]=(q.l/LK)%64;k[n*4+1]=(q.r/LK)%64;
   B_.setMatrixAt(n,o.matrixWorld);K_.setMatrixAt(n,o.matrixWorld);
   /* turret: follows the hull's dip, turns on its own; only the barrel slides back */
-  _tm.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(LTK.tp[0],LTK.tp[1]-3,LTK.tp[2])).multiply(_tr.makeRotationY(ud.tur.rotation.y));_tm.premultiply(o.matrixWorld);U_.setMatrixAt(n,_tm);if(LTK===APV&&e.cargoU&&e.cargoU.length)apmPut(e,o,q.pit,_tm,c,q.tm?1:0);n++}
+  _tm.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(LTK.tp[0],LTK.tp[1]-3,LTK.tp[2])).multiply(_tr.makeRotationY(ud.tur.rotation.y));_tm.premultiply(o.matrixWorld);U_.setMatrixAt(n,_tm);if(LTK===APV&&(e.cargoU&&e.cargoU.length||q.ho>0||q.ar>0)){apmPut(e,o,q,c,q.tm?1:0,dt);c.set(PAL[q.tm].m)}n++}
  for(const m of TX.M){m.count=n;m.visible=n>0&&m.geometry.attributes.position.count>0;m.instanceMatrix.needsUpdate=true}for(const q of[TX.iT,...TX.A])q.needsUpdate=true;TX.n=n}
 

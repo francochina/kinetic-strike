@@ -8,7 +8,9 @@ function aiVicious(AI,army){const T=AI.T;
  // infantry ride in APCs; APCs drop them off close to the target or when hit hard
  for(const A of army){if(A.type!=='apc'||!A.cargoU)continue;
   if(A.cargoU.length&&A.ord&&A.ord.t==='amove'&&(hyp(A.ord.x-A.x,A.ord.y-A.y)<360||A.hp<A.max*.5||A.tgt))unload(A);
-  else if(!A.ord&&A.cargoU.length<A.d.cap){let free=A.d.cap-A.cargoU.length;for(const u of army){if(free<=0)break;if(u.d.arm!=='inf'||u.ord||u.d.cyb||u.aiRole||hyp(u.x-A.x,u.y-A.y)>320)continue;order(u,{t:'load',id:A.id});free--}}}
+  else if(!A.ord&&A.cargoU.length<A.d.cap){let free=A.d.cap-A.cargoU.length;/* four of one kind bring out their weapon, so fill up with the kind there is most of */
+   const C=army.filter(u=>u.d.arm==='inf'&&!u.ord&&!u.d.cyb&&!u.aiRole&&hyp(u.x-A.x,u.y-A.y)<=320),N=apcCount(A);for(const u of C)N[u.type]=(N[u.type]||0)+1;let k=null;for(const t in N)if(D[t].range>0&&(!k||N[t]>N[k]))k=t;
+   for(const own of[true,false])for(const u of C){if(free<=0)break;if((u.type===k)!==own)continue;order(u,{t:'load',id:A.id});free--}}}
  // aircraft hunt as a pack: artillery, trucks, power and production, away from known air defence
  if(time>AI.airT){const air=army.filter(u=>u.d.air&&!u.d.kami&&!u.ord&&!u.rtb&&!u.d.cdr);if(air.length>=3){const aa=aiKnownEnts(AI,q=>isAA(q));const AAo=e=>{let n=0;for(const q of aa){const R=(q.d.w2&&q.d.w2.aa?q.d.w2.range:q.d.range)||200;if(hyp(q.x-e.x,q.y-e.y)<R+70)n+=q.b?2:1}return n};
    let best=null,bs=-1e9;for(const e of aiKnownEnts(AI,e=>!conc(e)&&!e.d.sub&&!e.d.air)){const v=e.type==='mlrs'||e.type==='cg'?9:e.d.truck?7:e.type==='pp'?7:e.type==='rl'||e.type==='af'||e.type==='sc'?6:e.type==='mbt'?5:e.b?3:2;const sc=v*10-AAo(e)*14;if(sc>bs){bs=sc;best=e}}
