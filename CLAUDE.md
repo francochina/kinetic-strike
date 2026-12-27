@@ -114,3 +114,7 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
 - Ideas discussed, not started: model editor (plan: convert models to parts lists first, ~2–3 days), player flags
   (mock-up done, parked), procedural surface detail, more distinct ship silhouettes.
 - Known: online clients don't see factory exit animations.
+- Vehicle spacing (branch `merkava`, 28 Dec, for v10.4): columns keep about 1/3 of a vehicle's length free (Isaac). VSZ in 08-unit-systems.js
+  = drawn length/width per ground vehicle: ADD NEW VEHICLES THERE. Rows/files use it (g.sp back, g.sl sideways, F.bk/F.fb), headway()
+  keeps off the vehicle in front (only yields to lower idx, so no deadlock), sepPair pushes by real shape, each vehicle gets its own
+  parking place, long files gather in threes, arrivals roll to a stop. Check: tests/nav_gap.py (12 Merkavas touching 97% -> 19%).

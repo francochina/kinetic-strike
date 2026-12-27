@@ -9,8 +9,11 @@ function runOver(v,f,d,rr){if(!v.path||v.d.arm==='inf'||!foe(v.team,f.team)||f.d
 /* pushes overlapping units apart. Pairs are visited in the same order as a full i<j scan, but only pairs that can
    touch: candidates come from a grid of start positions with a margin wider than any push in one call. */
 const SEP={us:[],cells:null,nx:0,cand:[]};
+/* how far a vehicle's outline (a rounded box) reaches in the direction nx,ny */
+const half=(u,Z,nx,ny)=>{const c=Math.cos(u.ang),n=Math.sin(u.ang),l=Math.abs(nx*c+ny*n)*Z[0]/2,w=Math.abs(ny*c-nx*n)*Z[1]/2;return Math.max(Math.sqrt(l*l+w*w),(l+w)*.93)};
 /* wide tanks (ri): soldiers may walk as close as the smaller figure, or they get shoved off their way */
-function sepPair(a,b){const rr=((a.d.ri&&b.d.arm==='inf'?a.d.ri:a.r)+(b.d.ri&&a.d.arm==='inf'?b.d.ri:b.r))*.85,dx=b.x-a.x;if(dx>rr||dx<-rr)return;const dy=b.y-a.y;if(dy>rr||dy<-rr)return;if(a.L!==b.L)return;
+function sepPair(a,b){let rr=((a.d.ri&&b.d.arm==='inf'?a.d.ri:a.r)+(b.d.ri&&a.d.arm==='inf'?b.d.ri:b.r))*.85;const dx=b.x-a.x,dy=b.y-a.y,A=VSZ[a.type],B=VSZ[b.type],ov=A&&B&&a.L===b.L,rm=ov?Math.max(rr,(A[0]+B[0])/2+2):rr;if(dx>rm||dx<-rm||dy>rm||dy<-rm)return;if(a.L!==b.L)return;
+ if(ov){/* two vehicles: longer than wide, so nose to tail they need more room than side by side */const h=hyp(dx,dy);if(h>=rm)return;if(h>.05)rr=Math.max(rr,half(a,A,dx/h,dy/h)+half(b,B,dx/h,dy/h)+2)}
  let d=hyp(dx,dy);if(d>=rr)return;let nx,ny;if(d<.05){const an=rnd()*TAU;nx=Math.cos(an);ny=Math.sin(an);d=0}else{nx=dx/d;ny=dy/d}
  const ia=a.d.arm==='inf',ib=b.d.arm==='inf';
  if(ia!==ib&&!a.d.air&&!b.d.air&&!a.d.nav&&!b.d.nav){const v=ia?b:a,f=ia?a:b,sg=ia?-1:1,ro=runOver(v,f,d,rr);if(ro)return;
@@ -164,23 +167,33 @@ function sendRepair(us){if(NETC&&!NETAPPLY){netCmd({c:'srep',ids:us.map(u=>u.id)
  if(n){toast(n+(n>1?' units':' unit')+' heading for repairs');sfx('ui')}else toast('Needs a Repair Depot (ships: Shipyard, aircraft: Drone Airfield)')}
 // ---- formations: rows of three, single file through bottlenecks ----
 let FG=[],gid=0;
+/* drawn length and width of the ground vehicles: a column keeps about a third of a vehicle's length free between them
+   (Isaac, 27 Dec), front to back and side to side. Add new vehicles here, or they get the old round spacing. */
+const VSZ={d9:[56,30],truck:[48,22],scout:[26,18],ifv:[38,20],mbt:[50,26],shorad:[39,20],mlrs:[39,21],rdog:[27,12],mbr:[41,28],apc:[41,21],aav:[34,17]};
+const vLen=u=>(VSZ[u.type]||[u.r*2])[0],vWid=u=>(VSZ[u.type]||[0,u.r*1.7])[1];
 function cmdMove(us,wx,wy,am){cmdRoute(us,[{x:wx,y:wy}],am)}
 function cmdRoute(us,pts,am){if(NETC&&!NETAPPLY){netCmd({c:'rt',ids:us.filter(u=>u.team===0).map(u=>u.id),pts:pts.map(p=>({x:Math.round(p.x),y:Math.round(p.y)})),am:!!am});return}pts=pts.map(p=>({x:clamp(p.x,8,WORLD-8),y:clamp(p.y,8,WORLD-8)}));
  const tOf=u=>am&&!u.d.truck&&!u.d.eng&&!u.d.dozer?'amove':'move',groups={};
  for(const u of us){u.fg=null;const k=u.d.air?'air':u.d.nav?'nav':u.d.truck?'truck':u.d.amph?'amph':u.d.arm==='inf'?'inf':'veh';(groups[k]=groups[k]||[]).push(u)}
  for(const k in groups){const g=groups[k],n=g.length,last=pts[pts.length-1];let cx=0,cy=0;for(const u of g){cx+=u.x;cy+=u.y}cx/=n;cy/=n;
   const prev=pts.length>1?pts[pts.length-2]:{x:cx,y:cy},dir=Math.atan2(last.y-prev.y,last.x-prev.x),d0=Math.atan2(pts[0].y-cy,pts[0].x-cx),fx=Math.cos(d0),fy=Math.sin(d0);
-  const line=k!=='air'&&k!=='nav'&&g.filter(u=>u.fline).length*2>=n,sp=Math.max(k==='inf'?26:34,...g.map(u=>u.r*2.3))*(line?.9:1),cols=line?1:(k==='air'||k==='nav'||k==='truck')?Math.ceil(Math.sqrt(n)):3,rows=Math.ceil(n/cols);
+  const line=k!=='air'&&k!=='nav'&&g.filter(u=>u.fline).length*2>=n,sp0=Math.max(k==='inf'?26:34,...g.map(u=>u.r*2.3))*(line?.9:1),cols=line?1:(k==='air'||k==='nav'||k==='truck')?Math.ceil(Math.sqrt(n)):3,rows=Math.ceil(n/cols);
   const srt=g.slice().sort((a,b)=>((b.x-cx)*fx+(b.y-cy)*fy)-((a.x-cx)*fx+(a.y-cy)*fy)),slots=[];
+  const vg=k==='veh'||k==='amph'||k==='truck',gap=vg?Math.max(...g.map(vLen))*.44:0,sl=vg?Math.max(...g.map(vWid))+gap:sp0,rb=[0];
   for(let i=0;i<n;i+=cols){const row=srt.slice(i,i+cols).sort((a,b)=>((a.x-cx)*-fy+(a.y-cy)*fx)-((b.x-cx)*-fy+(b.y-cy)*fx)),m=row.length;row.forEach((u,j)=>slots.push({u,row:i/cols,lat:j-(m-1)/2}))}
   if(k==='air'&&n>1){slots.length=0;srt.forEach((u,j)=>{const v=Math.floor(j/5),jj=j%5,r=Math.ceil(jj/2),sd=jj%2?1:-1;slots.push({u,row:v*2.4+r*.85,lat:jj?sd*r*.8:0,v:1})})}
-  const at=(s,P,a)=>{const rc=s.v?s.row:s.row-(rows-1)/2;return{x:clamp(P.x-Math.cos(a)*rc*sp-Math.sin(a)*s.lat*sp,8,WORLD-8),y:clamp(P.y-Math.sin(a)*rc*sp+Math.cos(a)*s.lat*sp,8,WORLD-8)}};
+  /* how far each row sits behind the first: half of both vehicles plus the gap */
+  for(let i=1;i<rows;i++)rb.push(rb[i-1]+(vg?(Math.max(...slots.filter(s=>s.row===i-1).map(s=>vLen(s.u)))+Math.max(...slots.filter(s=>s.row===i).map(s=>vLen(s.u))))/2+gap:sp0));
+  const sp=vg&&rows>1?rb[rows-1]/(rows-1):sp0;
+  const at=(s,P,a)=>{const rc=s.v?s.row*sp:rb[s.row]-rb[rows-1]/2;return{x:clamp(P.x-Math.cos(a)*rc-Math.sin(a)*s.lat*sl,8,WORLD-8),y:clamp(P.y-Math.sin(a)*rc+Math.cos(a)*s.lat*sl,8,WORLD-8)}};
   if(n<2||k==='air'||k==='nav'||k==='truck'){for(const s of slots){const u=s.u,q=pts.map((P,i)=>at(s,P,i?Math.atan2(P.y-pts[i-1].y,P.x-pts[i-1].x):d0));const od={t:tOf(u),x:q[q.length-1].x,y:q[q.length-1].y};if(k==='nav'&&n>5){/* a fleet: routes are plotted a few ships per step, not all in one go */if(FR&&u.team===0)frOrd(u,od);order(u,{t:'hold0'});u.ord=od;u.wq=q;continue}order(u,od);if(q.length>1){setPath(u,q[0].x,q[0].y);u.wq=q.slice(1)}}continue}
   let ls=slots[0];for(const s of slots)if(s.row===0&&Math.abs(s.lat)<Math.abs(ls.lat))ls=s;
-  const G_={id:++gid,lead:ls.u,mem:[],sp,line,uline:line,auto:0,hd:d0,a0:d0,trail:[{x:ls.u.x,y:ls.u.y}],active:true,wait:1,spd:Math.min(...g.map(u=>u.d.spd)),fin:at(ls,last,dir)};let idx=1;
-  for(const s of slots){const u=s.u,f=at(s,last,dir);u.ord={t:tOf(u),x:f.x,y:f.y};u.tgt=0;u.hold=false;u.rp=0;u.wq=null;u.path=null;
+  if(vg){/* parking places: each vehicle gets its own, clear of obstacles and of the others */const T=[],ok=(x,y,u)=>!blkOf(u)[tile(y)*MW+tile(x)]&&T.every(t=>{const dx=x-t.x,dy=y-t.y,f=Math.abs(dx*Math.cos(dir)+dy*Math.sin(dir)),l=Math.abs(dy*Math.cos(dir)-dx*Math.sin(dir));return f>(vLen(u)+vLen(t.u))/2+4||l>(vWid(u)+vWid(t.u))/2+4});
+   const wide=line&&n>6;/* a long file gathers in rows of three on arrival, or its tail would stop far short */for(const s of slots){let p=at(s,last,dir);if(wide){const c=[0,-1,1][s.row%3]*sl,b=(Math.floor(s.row/3)-(Math.ceil(n/3)-1)/2)*sp;p={x:clamp(last.x-Math.cos(dir)*b-Math.sin(dir)*c,20,WORLD-20),y:clamp(last.y-Math.sin(dir)*b+Math.cos(dir)*c,20,WORLD-20)}}let x=p.x,y=p.y;if(!ok(x,y,s.u)){let hit=false;for(let q=1;q<=10&&!hit;q++)for(let i=0;i<q*6&&!hit;i++){const a=dir+PI+i/(q*6)*TAU,X=clamp(p.x+Math.cos(a)*q*22,20,WORLD-20),Y=clamp(p.y+Math.sin(a)*q*22,20,WORLD-20);if(ok(X,Y,s.u)){x=X;y=Y;hit=true}}}s.p={x,y};T.push({x,y,u:s.u})}}
+  const G_={id:++gid,lead:ls.u,mem:[],sp,sl,line,uline:line,auto:0,hd:d0,a0:d0,trail:[{x:ls.u.x,y:ls.u.y}],active:true,wait:1,spd:Math.min(...g.map(u=>u.d.spd)),fin:ls.p||at(ls,last,dir)};let idx=1,pu=ls.u,fb=0;
+  for(const s of slots){const u=s.u,f=s.p||at(s,last,dir);u.ord={t:tOf(u),x:f.x,y:f.y};u.tgt=0;u.hold=false;u.rp=0;u.wq=null;u.path=null;
    if(s===ls){u.fg={g:G_,lead:true};const route=pts.slice(0,-1).concat([f]);setPath(u,route[0].x,route[0].y);u.wq=route.slice(1);G_.fin=f}
-   else{u.fg={g:G_,row:s.row,lat:s.lat-ls.lat,idx:idx++};G_.mem.push(u)}}
+   else{fb+=vg?(vLen(pu)+vLen(u))/2+gap:sp*.95;pu=u;u.fg={g:G_,row:s.row,bk:rb[s.row],fb,lat:s.lat-ls.lat,idx:idx++};G_.mem.push(u)}}
   FG.push(G_)}}
 /* v10.1 formation following. A member's place is measured back along the leader's own track (not a rigid grid behind him, which
    swung the whole column round whenever he turned): row spacing back, column offset sideways from the track's direction there.
@@ -192,15 +205,15 @@ function trackAt(g,L,arc){const T=g.trail;let px=L.x,py=L.y,acc=0;for(let i=T.le
 function formPlace(u,g,L,back,lat){const T=g.trail;let acc=0,px=L.x,py=L.y,md=1e9,ma=0,i=T.length-1,hit=false;
  {const d=hyp(u.x-px,u.y-py);if(d<md){md=d;ma=0}}
  for(;i>=0&&back>0;i--){const q=T[i],sg=hyp(q.x-px,q.y-py);if(acc+sg>=back){const k=sg>0?(back-acc)/sg:0;px+=(q.x-px)*k;py+=(q.y-py)*k;hit=true;break}acc+=sg;px=q.x;py=q.y;const d=hyp(u.x-px,u.y-py);if(d<md){md=d;ma=acc}}
- let a=g.hd;if(back>0){if(hit){const n=T[Math.min(T.length-1,i+3)],m=T[Math.max(0,i-3)];if(n!==m)a=Math.atan2(n.y-m.y,n.x-m.x)}else{/* the track is still shorter than the column: queue up behind its start */a=g.a0;const r=back-acc;px-=Math.cos(a)*r;py-=Math.sin(a)*r;
+ let a=g.hd;if(back>0){if(hit){const w=VSZ[u.type]?7:3,n=T[Math.min(T.length-1,i+w)],m=T[Math.max(0,i-w)];if(n!==m)a=Math.atan2(n.y-m.y,n.x-m.x)}else{/* the track is still shorter than the column: queue up behind its start */a=g.a0;const r=back-acc;px-=Math.cos(a)*r;py-=Math.sin(a)*r;
    if(T.length){const al=(u.x-T[0].x)*Math.cos(a)+(u.y-T[0].y)*Math.sin(a);if(al<=0&&al>-r&&hyp(u.x-T[0].x,u.y-T[0].y)<r+g.sp*6){md=0;ma=acc-al}}}}
  /* nearest to the place itself (or beyond it) = behind; nearest to a stretch of track nearer the leader = ahead */if(hyp(u.x-px,u.y-py)<=md+4&&!(md===0))ma=back;
  FP_.ahead=back>0&&ma<back-3&&md<g.sp*5;FP_.ma=ma;FP_.ex=back-ma;FP_.a=a;FP_.x=px-Math.sin(a)*lat;FP_.y=py+Math.cos(a)*lat}
 function formStep(u,dt){const g=u.fg.g,L=g.lead,B=blkOf(u),F=u.fg,bad=(x,y)=>x<4||y<4||x>WORLD-4||y>WORLD-4||B[tile(y)*MW+tile(x)];
- const back=g.uline?F.idx*g.sp*.95:g.line?F.idx*g.sp*.55:F.row*g.sp,lat=g.uline?0:g.line?(F.idx&1?.42:-.42)*g.sp:F.lat*g.sp;/* gaps: staggered pairs; true single file only when the player chose it */formPlace(u,g,L,back,F.nl>time?0:lat);
+ const back=g.uline?F.fb:g.line?F.fb*.58:F.bk,lat=g.uline?0:g.line?(F.idx&1?1:-1)*(VSZ[u.type]?.48:.42)*g.sl:F.lat*g.sl;/* gaps: staggered pairs; true single file only when the player chose it */formPlace(u,g,L,back,F.nl>time?0:lat);
  if(FP_.ahead&&FP_.ex>g.sp*.5){/* ahead of its place: don't stand and wait, set off with the others at about half pace in its own lane, and slide into the column as it stretches */
   F.lag=0;if(!L.mv||FP_.ma<g.sp*.7){u.path=null;return}if(u.path&&u.rp>0){stepMove(u,dt);u.mv=true;return}u.path=null;
-  const ma=FP_.ma,ex=FP_.ex;trackAt(g,L,ma);const c=clamp(-(u.x-TP_.x)*Math.sin(TP_.a)+(u.y-TP_.y)*Math.cos(TP_.a),-g.sp*5,g.sp*5)*clamp(ex/(g.sp*4),0,1);
+  const ma=FP_.ma,ex=FP_.ex;trackAt(g,L,ma);const c=clamp(-(u.x-TP_.x)*Math.sin(TP_.a)+(u.y-TP_.y)*Math.cos(TP_.a),-g.sp*5,g.sp*5)*clamp(ex/(g.sp*(VSZ[u.type]?1:4)),0,1);
   trackAt(g,L,Math.max(0,ma-45));let ax=TP_.x-Math.sin(TP_.a)*c,ay=TP_.y+Math.cos(TP_.a)*c;
   if(bad(ax,ay)||!los(u.x,u.y,ax,ay,B)){ax=TP_.x;ay=TP_.y;if(bad(ax,ay)||!los(u.x,u.y,ax,ay,B)){if(u.rp<=0){setPath(u,ax,ay);u.rp=1;if(u.path)stepMove(u,dt)}return}}
   formGo(u,g,ax,ay,Math.min(u.d.spd,g.spd*g.wait*.55)*dt,TP_.a,dt,bad);return}
@@ -213,12 +226,17 @@ function formStep(u,dt){const g=u.fg.g,L=g.lead,B=blkOf(u),F=u.fg,bad=(x,y)=>x<4
  if(bad(tx,ty)||!los(u.x,u.y,tx,ty,B)){setPath(u,tx,ty);u.rp=1;if(u.path){stepMove(u,dt);u.mv=true}return}
  u.path=null;if(ds<3)return;
  if(!formGo(u,g,tx,ty,Math.min(u.d.spd*1.25,(L.mv?g.spd*g.wait:0)+ds*2.2)*dt,a,dt,bad)){setPath(u,tx,ty);u.rp=1}}
+/* keep off the tail of the vehicle in front: slow down as the free space ahead shrinks below a third of a length. Only for
+   vehicles placed further forward in the column, so two can never wait for each other. */
+function headway(u,g,nx,ny){const Z=VSZ[u.type],F=u.fg,w=Z[0]*.4;let k=1;const see=v=>{const V=VSZ[v.type];if(!V)return;const dx=v.x-u.x,dy=v.y-u.y,f=dx*nx+dy*ny;if(f<=0||f>90)return;if(Math.abs(dy*nx-dx*ny)>(Z[1]+V[1])/2)return;
+  const fr=f-half(u,Z,nx,ny)-half(v,V,nx,ny);k=Math.min(k,clamp(fr/w,.12,1))};
+ if(!g.lead.dead)see(g.lead);for(const m of g.mem)if(m!==u&&m.fg.idx<F.idx)see(m);return k}
 function formGo(u,g,tx,ty,sp,a,dt,bad){const dx=tx-u.x,dy=ty-u.y,ds=hyp(dx,dy);if(ds<.01)return true;const t=terr[tile(u.y)*MW+tile(u.x)];if(t===7||t===5)sp*=u.d.arm==='inf'?1.1:1.3;else if(t===6)sp*=.75;else if(u.d.amph&&WET[t])sp*=.8;if(RHM)sp*=hillF(u,dx,dy,ds);
- sp=Math.min(sp,ds);const nx=u.x+dx/ds*sp,ny=u.y+dy/ds*sp;if(bad(nx,ny))return false;
+ sp=Math.min(sp,ds);if(VSZ[u.type])sp*=headway(u,g,dx/ds,dy/ds);const nx=u.x+dx/ds*sp,ny=u.y+dy/ds*sp;if(bad(nx,ny))return false;
  u.x=nx;u.y=ny;u.mv=true;u.ang=lerpA(u.ang,ds>8?Math.atan2(dy,dx):a,dt*8);const tt=terr[tile(u.y)*MW+tile(u.x)];u.gh=u.d.amph&&WET[tt]&&(tt!==5||u.gh<8)?-2.5:groundH(u.x,u.y);return true}
 function updGroups(){for(let i=FG.length-1;i>=0;i--){const g=FG[i],L=g.lead;g.mem=g.mem.filter(m=>!m.dead&&m.fg&&m.fg.g===g);
   const lok=L&&!L.dead&&L.fg&&L.fg.g===g&&L.ord&&(L.ord.t==='move'||L.ord.t==='amove'),arrived=lok&&!L.path&&!(L.wq&&L.wq.length)&&hyp(L.x-g.fin.x,L.y-g.fin.y)<34;
-  if(!lok||arrived||!g.mem.length){for(const m of g.mem){m.fg=null;if(m.ord&&(m.ord.t==='move'||m.ord.t==='amove')){m.path=null;setPath(m,m.ord.x,m.ord.y)}}if(L&&L.fg&&L.fg.g===g)L.fg=null;g.active=false;FG.splice(i,1);continue}
+  if(!lok||arrived||!g.mem.length){for(const m of g.mem){m.fg=null;if(m.ord&&(m.ord.t==='move'||m.ord.t==='amove')){m.path=null;const dx=m.ord.x-m.x,dy=m.ord.y-m.y,al=dx*Math.cos(m.ang)+dy*Math.sin(m.ang);/* a vehicle already about there rolls straight on to a stop instead of twisting to the exact spot */if(arrived&&VSZ[m.type]&&hyp(dx,dy)<48){const go=clamp(al,0,40),X=clamp(m.x+Math.cos(m.ang)*go,8,WORLD-8),Y=clamp(m.y+Math.sin(m.ang)*go,8,WORLD-8);if(go<6||blkOf(m)[tile(Y)*MW+tile(X)])m.ord=null;else{m.ord.x=X;m.ord.y=Y;setPath(m,X,Y)}}else setPath(m,m.ord.x,m.ord.y)}}if(L&&L.fg&&L.fg.g===g)L.fg=null;g.active=false;FG.splice(i,1);continue}
   /* contact: while the leader is shooting, armed members leave the column and fight on their own; it forms up again 1.5 s after */
   if(L.ord.t==='amove'&&L.tgt&&!L.path&&!L.mv){g.eng=time+1.5;g.eT=byId.get(L.tgt)||g.eT}const en=g.eng>time;if(g.en&&!en)for(const m of g.mem)m.path=null;g.en=en;
   const lt=g.trail[g.trail.length-1];if(hyp(L.x-lt.x,L.y-lt.y)>=8){g.hd=lerpA(g.hd,Math.atan2(L.y-lt.y,L.x-lt.x),.35);g.trail.push({x:L.x,y:L.y});if(g.trail.length>400)g.trail.shift()}
