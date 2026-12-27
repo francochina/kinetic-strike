@@ -121,6 +121,11 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   = drawn length/width per ground vehicle: ADD NEW VEHICLES THERE. Rows/files use it (g.sp back, g.sl sideways, F.bk/F.fb), headway()
   keeps off the vehicle in front (only yields to lower idx, so no deadlock), sepPair pushes by real shape, each vehicle gets its own
   parking place, long files gather in threes, arrivals roll to a stop. Check: tests/nav_gap.py (12 Merkavas touching 97% -> 19%).
-- Known: the golden battle desert-hard has TWO possible outcomes (also in v10.3; hashes 6ff45b4c / 5987eccc in v10.4), timing dependent, splits
+- v10.5 (28 Dec): APC (`apc`) in the style of the IDF Eitan, third painted unit, 466 triangles, first with wheels (wheel3d in unit.json). Isaac's rules:
+  no turret, small hatch gun; 4 of the same soldier inside (APN) bring out their weapon, fewer only ride; 2 medics = crosses, 2 engineers =
+  welding arm; circles grow with each. Weapons rise through a roof door that closes under them (mortar stays open). Engineers inside also repair
+  buildings (half pace). All details, parts and how to add a soldier type: models/apc/README.md. New infantry needs an entry there.
+  Isaac tested it on his phone and PC: works well.
+- Known: the golden battle desert-hard has TWO possible outcomes (also in v10.3; hashes 6ff45b4c / 5987eccc in v10.4, others since), timing dependent, splits
   within the first second. If it DIFFERS, run it again before suspecting a change. Ruled out: outside rnd() calls, terrain, page load order.
   Cause not found; could make a replay drift. Worth a proper look before online play goes live.
