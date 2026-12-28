@@ -58,7 +58,7 @@ for i in range(0, len(T), 9): f = 1 if min(T[i], T[i+3], T[i+6]) > gx and all(ma
 tc = facecol(g['turret']['u'], c['paint'])
 for i in range(len(tc)):
     if gf[i*3]: tc[i][:3] = [30, 31, 32]
-if 'steel' in c: gf = [1 if i//3 < c['steel'] else 0 for i in range(len(T)//3)]      # 'steel': so many first triangles of the 'turret' are polished steel (the D9's blade)
+if 'steel' in c: n, k, f = c['steel']; gf = [1 if i//3 < n and i//3 % k < f else 0 for i in range(len(T)//3)]      # 'steel' [n, k, f]: of the first n triangles of the 'turret', f out of every k are polished steel (the front of the D9's blade)
 B = np.asarray(col.convert('L').filter(ImageFilter.BoxBlur(4))).astype(int); B = np.where((B > 38) & (B < 90), B, 999); y, x = np.unravel_index(B.argmin(), B.shape)
 o = dict(dark=[round(x/N, 4), round(1-y/N, 4)], tp=R(c['tp']), s=round(S, 4), wr=c['wr'], lk=c['lk'], hw=c['hw'], zi=c['zi'], zo=c['zo'], gy=round(gy*S, 3), paint=c['paint'], gpaint=c['gpaint'], slide=round(c['slide']*Z, 2),
   body=dict(p=R(bp), u=bu, w=bw, c=facecol(bu, c['paint'])), tur=dict(p=R(T), u=g['turret']['u'], c=tc, g=gf), trk=dict(p=R(tp), u=[round(v, 3) for v in tu]), col=webp(col, 84), mask=webp(mask.resize((256, 256), Image.LANCZOS), 70))
