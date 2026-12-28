@@ -13,12 +13,13 @@ const SEP={us:[],cells:null,nx:0,cand:[]};
 const half=(u,Z,nx,ny)=>{const c=Math.cos(u.ang),n=Math.sin(u.ang),l=Math.abs(nx*c+ny*n)*Z[0]/2,w=Math.abs(ny*c-nx*n)*Z[1]/2;return Math.max(Math.sqrt(l*l+w*w),(l+w)*.93)};
 /* wide tanks (ri): soldiers may walk as close as the smaller figure, or they get shoved off their way */
 function sepPair(a,b){let rr=((a.d.ri&&b.d.arm==='inf'?a.d.ri:a.r)+(b.d.ri&&a.d.arm==='inf'?b.d.ri:b.r))*.85;const dx=b.x-a.x,dy=b.y-a.y,A=VSZ[a.type],B=VSZ[b.type],ov=A&&B&&a.L===b.L,rm=ov?Math.max(rr,(A[0]+B[0])/2+2):rr;if(dx>rm||dx<-rm||dy>rm||dy<-rm)return;if(a.L!==b.L)return;
+ if(ov&&a.type==='truck'&&b.type==='truck'&&(a.slip>time||b.slip>time))return;
  if(ov){/* two vehicles: longer than wide, so nose to tail they need more room than side by side */const h=hyp(dx,dy);if(h>=rm)return;if(h>.05)rr=Math.max(rr,half(a,A,dx/h,dy/h)+half(b,B,dx/h,dy/h)+2)}
  let d=hyp(dx,dy);if(d>=rr)return;let nx,ny;if(d<.05){const an=rnd()*TAU;nx=Math.cos(an);ny=Math.sin(an);d=0}else{nx=dx/d;ny=dy/d}
  const ia=a.d.arm==='inf',ib=b.d.arm==='inf';
  if(ia!==ib&&!a.d.air&&!b.d.air&&!a.d.nav&&!b.d.nav){const v=ia?b:a,f=ia?a:b,sg=ia?-1:1,ro=runOver(v,f,d,rr);if(ro)return;
   const p=(rr-d)*.45;f.x+=nx*p*sg;f.y+=ny*p*sg;return}
- const p=(rr-d)*.2,wa=a.path?.35:1,wb=b.path?.35:1;a.x-=nx*p*wa;a.y-=ny*p*wa;b.x+=nx*p*wb;b.y+=ny*p*wb}
+ const p=(rr-d)*.2,wk=u=>u.path?.35:u.type==='truck'&&(u.st==='load'||u.st==='unload')&&u.hs?.06:1/* a hauler at work stays put */,wa=wk(a),wb=wk(b);a.x-=nx*p*wa;a.y-=ny*p*wa;b.x+=nx*p*wb;b.y+=ny*p*wb}
 function separate(){const us=SEP.us;us.length=0;let mr=0;for(const e of ents)if(!e.dead&&!e.b&&!e.pile){e.ox=e.x;e.oy=e.y;us.push(e);if(e.r>mr)mr=e.r}
  const n=us.length;
  if(n<48){for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)sepPair(us[i],us[j])}
