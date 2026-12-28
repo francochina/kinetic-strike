@@ -20,7 +20,7 @@ function txType(LTK){const TX={d:LTK,list:new Set(),n:0,cap:0,mats:[],G:null,M:n
   else{float c=cos(iM.z),s=sin(iM.z);vec2 q=transformed.xy-vec2(0.,3.);transformed.xy=vec2(0.,3.)+vec2(c*q.x-s*q.y,s*q.x+c*q.y);}`,team);
  const turM=mk({map:col},'if(aw.x>.5){vGn=1.;float dz=distance((modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz,cameraPosition);transformed.yz=vec2(GY,0.)+(transformed.yz-vec2(GY,0.))*(1.+.7*smoothstep(260.,800.,dz));transformed.x-=iM.w;}'.replaceAll('GY',f1(LTK.gy)),team);
  const trkM=new T3.MeshStandardMaterial({map:tr,flatShading:true,roughness:.7,metalness:.15});trkM.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('void main','attribute vec3 aw;attribute vec4 iM;\nvoid main').replace('#include <uv_vertex>','#include <uv_vertex>\n vMapUv.y+=aw.x<0.?iM.x:iM.y;')};trkM.customProgramCacheKey=()=>'ltrk';
- TX.mats=[bodyM,turM,trkM];
+ TX.mats=[bodyM,turM,trkM];TX.col=col;
  /* burnt-out version: the same picture under soot and rust, smooth dents (the shape is too thin for crumple()) and closed track sides */
  const S=LTK.s,burn=(P,U,v)=>{const n=P.length/3,p=new Float32Array(n*3),c=new Float32Array(n*3),q=(x,y,z,k)=>Math.sin(x*.31+k*2.1+v)*Math.cos(z*.37+k*1.3)+Math.sin(y*.5+x*.13+k+v*2)*.6;
    for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];p[i*3]=x+q(x,y,z,1)*.45;p[i*3+1]=y+q(x,y,z,2)*.4-(y>7?.7:0);p[i*3+2]=z+q(x,y,z,3)*.45;
@@ -31,16 +31,17 @@ function txType(LTK){const TX={d:LTK,list:new Set(),n:0,cap:0,mats:[],G:null,M:n
  TX.wk={mat:new T3.MeshStandardMaterial({map:col,vertexColors:true,flatShading:true,roughness:.95,metalness:.05,side:T3.DoubleSide}),body:[0,1].map(v=>burn(BP,BU,v*1.7)),tur:[0,1].map(v=>burn(LTK.tur.p,LTK.tur.u,v*1.7+.6))};
  TX.wk.mat.onBeforeCompile=s=>{s.uniforms.uMsk={value:msk};s.fragmentShader=s.fragmentShader.replace('void main','uniform sampler2D uMsk;\nvoid main').replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb*=1.-.72*texture2D(uMsk,vMapUv).r;')}
  return TX}
-TXU.ifv=txType(LTK);TXU.mbt=txType(MKV);TXU.apc=txType(APV);
-const txMats=()=>[...Object.values(TXU).flatMap(q=>[...q.mats,q.wk.mat]),APX.mat];
+TXU.ifv=txType(LTK);TXU.mbt=txType(MKV);TXU.apc=txType(APV);TXU.truck=txType(HLV);
+const txMats=()=>[...Object.values(TXU).flatMap(q=>[...q.mats,q.wk.mat]),APX.mat,APX.cm];
 /* ---------- APC add-ons (shapes in 16d-apc-mods.js). One InstancedMesh per
    kind, all with one shared picture; only the kinds in use are drawn ---------- */
 const APX={M:{},mat:null};{const t=new T3.TextureLoader().load(APM.col);t.colorSpace=T3.SRGBColorSpace;t.anisotropy=Math.min(4,REN.capabilities.getMaxAnisotropy());
  const m=APX.mat=new T3.MeshStandardMaterial({map:t,flatShading:true,roughness:.78,metalness:.06,side:T3.DoubleSide});
  m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('void main','attribute vec4 iT;varying vec4 vTm;\nvoid main').replace('#include <begin_vertex>','#include <begin_vertex>\n vTm=iT;');
-  s.fragmentShader=s.fragmentShader.replace('void main','varying vec4 vTm;\nvoid main').replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb*=.80;{float lm=dot(diffuseColor.rgb,vec3(.3,.55,.15));vec3 tn=vTm.rgb/max(max(vTm.r,vTm.g),max(vTm.b,.01));diffuseColor.rgb=mix(diffuseColor.rgb,lm*2.1*mix(vec3(1.),tn,.62),vTm.a*.55);}')};m.customProgramCacheKey=()=>'apm'}
-function apmGrow(k){const o=APX.M[k],P=APM.parts[k],cap=o?o.cap*2:16,g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(P.p),3));g.setAttribute('uv',new T3.BufferAttribute(new Float32Array(P.u),2));g.computeVertexNormals();
- const iT=new T3.InstancedBufferAttribute(new Float32Array(cap*4),4);iT.setUsage(T3.DynamicDrawUsage);g.setAttribute('iT',iT);const m=new T3.InstancedMesh(g,APX.mat,cap);m.instanceMatrix.setUsage(T3.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;
+  s.fragmentShader=s.fragmentShader.replace('void main','varying vec4 vTm;\nvoid main').replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb*=.80;{float lm=dot(diffuseColor.rgb,vec3(.3,.55,.15));vec3 tn=vTm.rgb/max(max(vTm.r,vTm.g),max(vTm.b,.01));diffuseColor.rgb=mix(diffuseColor.rgb,lm*2.1*mix(vec3(1.),tn,.62),vTm.a*.55);}')};m.customProgramCacheKey=()=>'apm';
+ /* the hauler's crates are drawn the same way, with the hauler's own picture */APX.cm=new T3.MeshStandardMaterial({map:TXU.truck.col,flatShading:true,roughness:.85,metalness:0,color:0xe8e8e8})}
+function apmGrow(k){const o=APX.M[k],P=k==='crate'?HLV.crate:APM.parts[k],cap=o?o.cap*2:16,g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(P.p),3));g.setAttribute('uv',new T3.BufferAttribute(new Float32Array(P.u),2));g.computeVertexNormals();
+ const iT=new T3.InstancedBufferAttribute(new Float32Array(cap*4),4);iT.setUsage(T3.DynamicDrawUsage);g.setAttribute('iT',iT);const m=new T3.InstancedMesh(g,k==='crate'?APX.cm:APX.mat,cap);m.instanceMatrix.setUsage(T3.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;
  if(o){m.instanceMatrix.array.set(o.m.instanceMatrix.array);iT.array.set(o.iT.array);SC.remove(o.m);o.m.geometry.dispose();o.m.dispose()}SC.add(m);return APX.M[k]={m,iT,cap,n:o?o.n:0}}
 /* Isaac's rules (28 Dec): the plain APC has no turret. A weapon needs APN of the same kind inside. It rises through the two-sided roof door,
    which then closes under it (the mortar's stays open); riflemen get four side guns that each cover half a circle. Two medics bring the
@@ -87,6 +88,9 @@ function apmPut(e,o,q,c,a,dt){const N=apcCount(e),H=_ah.makeTranslation(0,3,0).m
  else{q.ay=undefined;q.wid=0}}
 /* a burst of welding sparks and a blue-white flash */
 function weldFx(x,y,h){if(!visAt(x,y))return;psF.add(x,h,y,0,0,0,.09,7+Math.random()*4,2,.75,.9,1,1);for(let i=0;i<nq(6);i++)psF.add(x,h,y,R1()*34,10+Math.random()*34,R1()*34,.25+Math.random()*.3,1.9,.8,1,.8+Math.random()*.2,.45,1,170);if(Math.random()<.3)psS.add(x,h+1,y,R1()*3,7+Math.random()*4,R1()*3,.9,2,8,.75,.77,.8,.28);fxLight(x,y,h+3,46,1.5,.1,0x9fd0ff)}
+/* the hauler's load: crates fill the bed in order; each new one is let down into its place */
+function cratePut(e,o,q,c,dt){const P=HLV.cp,N=P.length,w=e.cargo>0?Math.min(N,Math.ceil(e.cargo*N/(e.d.carry||150)-1e-6)):0;if(q.cn===undefined)q.cn=w;q.cn=w<q.cn?w:Math.min(w,q.cn+dt*2.6);const n=Math.ceil(q.cn);if(!n)return;
+ const H=_ah.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(0,-3,0)).premultiply(o.matrixWorld);for(let i=0;i<n;i++){const k=clamp(i+1-q.cn,0,1);apmAdd('crate',_aw.copy(H).multiply(_tr.makeTranslation(P[i][0],P[i][1]+k*k*12,P[i][2])),c,0)}}
 function txGrow(TX,n){if(TX.M)for(const m of TX.M){SC.remove(m);m.dispose()}const cap=TX.cap=Math.max(64,n*2);
  const iT=new T3.InstancedBufferAttribute(new Float32Array(cap*4),4),A=[0,1].map(()=>new T3.InstancedBufferAttribute(new Float32Array(cap*4),4));for(const a of[iT,...A])a.setUsage(T3.DynamicDrawUsage);
  TX.iT=iT;TX.A=A;/* A[0]: wheel turn left, right, body pitch, gun recoil; A[1]: track roll left, right */
@@ -95,7 +99,7 @@ function txGrow(TX,n){if(TX.M)for(const m of TX.M){SC.remove(m);m.dispose()}cons
 function txGeo(type,tm){const LTK=TXU[type].d,p=PAL[tm]||PAL[0],mkG=o=>{const n=o.p.length/3,c=new Float32Array(n*3);for(let i=0;i<n;i++){const f=o.c[(i/3)|0];if(f[3])_c.set(p.m).convertSRGBToLinear();else _c.setRGB(f[0]/255,f[1]/255,f[2]/255).convertSRGBToLinear();c[i*3]=_c.r*1.15;c[i*3+1]=_c.g*1.15;c[i*3+2]=_c.b*1.15}
   const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(o.p),3));g.setAttribute('color',new T3.BufferAttribute(c,3));g.computeVertexNormals();return g};
  const trk={p:LTK.trk.p,c:LTK.trk.p.map(()=>[84,78,70,0])},body={p:LTK.body.p.concat(trk.p),c:LTK.body.c.concat(trk.c)};
- const G={body:{lit:mkG(body),glow:null,blur:null},tur:{lit:mkG(LTK.tur),glow:null,blur:null},tp:LTK.tp,rot:null,kit:null};G.muz=muzOf(G,type);return G}
+ const G={body:{lit:mkG(body),glow:null,blur:null},tur:LTK.tur.p.length?{lit:mkG(LTK.tur),glow:null,blur:null}:null,tp:LTK.tp,rot:null,kit:null};G.muz=muzOf(G,type);return G}
 /* e.m for a painted unit: empty groups that 18-effects.js poses as usual */
 function txModel(e){const tm=e.team>=0&&teams&&teams[e.team]?teams[e.team].col:0,LTK=TXU[e.type].d,G=modelGeo(e.type,tm),o=new T3.Group(),t=new T3.Group();t.position.set(...LTK.tp);o.add(t);o.userData.tur=t;o.userData.tp0=LTK.tp.slice();o.userData.muz=G.muz;o.userData.tx={e,tm,l:0,r:0,sv:0,pit:0,x:null};o.scale.setScalar(1.2);TXU[e.type].list.add(o);return o}
 const _tm=new T3.Matrix4(),_tr=new T3.Matrix4();
@@ -107,9 +111,9 @@ function txSync1(TX,dt){const LTK=TX.d,L=[];for(const o of TX.list){if(o.parent!
   q.l=(q.l+ds+da*W2)%(LK*R*400);q.r=(q.r+ds-da*W2)%(LK*R*400);
   if(dt>0){const v=ds/dt,h=Math.min(1,dt*3.5);q.sv+=(v-q.sv)*h;const want=clamp((v-q.sv)/(e.d.spd||60),-1,1)*.075+(Math.abs(v)>4?Math.sin(time*13+e.id)*.004:0);q.pit+=(want-q.pit)*Math.min(1,dt*9)}
   const ud=o.userData;if(e.cd>(q.cd||0)+.12&&e.tgt)ud.rec=Math.max(ud.rec||0,.75);/* just fired */q.cd=e.cd;const rec=ud.rec>0?ud.rec*ud.rec:0,c=_c.set(PAL[q.tm].m).convertSRGBToLinear();
-  iT[n*4]=c.r;iT[n*4+1]=c.g;iT[n*4+2]=c.b;iT[n*4+3]=q.tm?.62:0;a[n*4]=q.l/R;a[n*4+1]=q.r/R;a[n*4+2]=q.pit;a[n*4+3]=rec*LTK.slide;k[n*4]=(q.l/LK)%64;k[n*4+1]=(q.r/LK)%64;
+  iT[n*4]=c.r;iT[n*4+1]=c.g;iT[n*4+2]=c.b;iT[n*4+3]=q.tm?(LTK.tnt===undefined?.62:LTK.tnt):0;a[n*4]=q.l/R;a[n*4+1]=q.r/R;a[n*4+2]=q.pit;a[n*4+3]=rec*LTK.slide;k[n*4]=(q.l/LK)%64;k[n*4+1]=(q.r/LK)%64;
   B_.setMatrixAt(n,o.matrixWorld);K_.setMatrixAt(n,o.matrixWorld);
   /* turret: follows the hull's dip, turns on its own; only the barrel slides back */
-  _tm.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(LTK.tp[0],LTK.tp[1]-3,LTK.tp[2])).multiply(_tr.makeRotationY(ud.tur.rotation.y));_tm.premultiply(o.matrixWorld);U_.setMatrixAt(n,_tm);if(LTK===APV&&(e.cargoU&&e.cargoU.length||q.ds||q.ar>0)){apmPut(e,o,q,c,q.tm?1:0,dt);c.set(PAL[q.tm].m)}n++}
+  _tm.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(LTK.tp[0],LTK.tp[1]-3,LTK.tp[2])).multiply(_tr.makeRotationY(ud.tur.rotation.y));_tm.premultiply(o.matrixWorld);U_.setMatrixAt(n,_tm);if(LTK===APV&&(e.cargoU&&e.cargoU.length||q.ds||q.ar>0)){apmPut(e,o,q,c,q.tm?1:0,dt);c.set(PAL[q.tm].m)}if(LTK===HLV&&(e.cargo>0||q.cn))cratePut(e,o,q,c,dt);n++}
  for(const m of TX.M){m.count=n;m.visible=n>0&&m.geometry.attributes.position.count>0;m.instanceMatrix.needsUpdate=true}for(const q of[TX.iT,...TX.A])q.needsUpdate=true;TX.n=n}
 

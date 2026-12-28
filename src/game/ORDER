@@ -8,6 +8,7 @@
 05-pathfinding.js
 06-entities-combat.js
 07-bridges.js
+07b-haulers.js
 08-unit-systems.js
 09-teams-fog-powers.js
 10-ai.js
@@ -24,6 +25,7 @@
 16d-light-tank-data.js
 16d-merkava-data.js
 16d-apc-data.js
+16d-hauler-data.js
 16d-apc-mods.js
 16e-painted-units.js
 16f-track-marks.js
