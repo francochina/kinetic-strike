@@ -32,12 +32,12 @@ function crumple(g,v){const key=g.uuid+v;if(crumC.has(key))return crumC.get(key)
   P.setXYZ(i,nx,ny,nz)}
  c.computeVertexNormals();crumC.set(key,c);return c}
 function wkVehicle(e){const G=modelGeo(e.type,colOf(e)),k=unitK(e),g=new T3.Group(),h=surfH(e),a=-e.ang,cv=Math.random()<.5?0:1;const B_=TXU[e.type]?TXU[e.type].wk:null;wkMesh(B_?B_.body[cv]:crumple(G.body.lit,cv),B_?B_.mat:MATW,g);
- let tur=null;if(G.tur&&G.tur.lit){tur=new T3.Group();tur.position.set(G.tp[0],G.tp[1],G.tp[2]);wkMesh(B_?B_.tur[cv]:crumple(G.tur.lit,cv),B_?B_.mat:MATW,tur);tur.rotation.y=-((e.tang===undefined?e.ang:e.tang)-e.ang);g.add(tur)}
+ let tur=null;if(G.tur&&G.tur.lit){tur=new T3.Group();tur.position.set(G.tp[0],G.tp[1],G.tp[2]);wkMesh(B_?B_.tur[cv]:crumple(G.tur.lit,cv),B_?B_.mat:MATW,tur);tur.rotation.y=e.d.dozer?0:-((e.tang===undefined?e.ang:e.tang)-e.ang);g.add(tur)}
  /* how it ends up: rolled onto its side, upside down, or upright but slumped and askew (light vehicles roll over more) */
  const light=e.d.arm!=='heavy',r=Math.random(),pose=r<(light?.34:.18)?'side':r<(light?.5:.26)?'roof':'up';
  g.rotation.order='YXZ';g.scale.set(k,k*(pose==='up'?.86:1),k);g.position.set(e.x,h,e.y);g.rotation.set(0,a+R1()*.35,0);SC.add(g);
  const W={g,x:e.x,y:e.y,h,r:e.r,t:0,l:28,smk:0,pose,rx:0,rz:0,lift:0};
- if(pose==='side'){W.rx=(Math.random()<.5?1:-1)*(PI/2-.12);W.lift=e.r*(e.type==='truck'?.75:.32)}else if(pose==='roof'){W.rx=PI*(Math.random()<.5?1:-1);W.lift=e.r*(e.type==='truck'?1.15:.42);W.rz=R1()*.12}else{W.rx=R1()*.22;W.rz=R1()*.2;if(tur&&Math.random()<.35){tur.rotation.y+=R1()*1.2;tur.rotation.z=R1()*.35;tur.position.y-=1.2}}
+ if(pose==='side'){W.rx=(Math.random()<.5?1:-1)*(PI/2-.12);W.lift=e.r*({truck:.75,d9:.62}[e.type]||.32)}else if(pose==='roof'){W.rx=PI*(Math.random()<.5?1:-1);W.lift=e.r*({truck:1.15,d9:1.3}[e.type]||.42);W.rz=R1()*.12}else{W.rx=R1()*.22;W.rz=R1()*.2;if(tur&&!e.d.dozer&&Math.random()<.35){tur.rotation.y+=R1()*1.2;tur.rotation.z=R1()*.35;tur.position.y-=1.2}}
  WK.push(W);
  // turret blown off
  if(tur&&TOSS[e.type]&&Math.random()<1/3){g.updateMatrixWorld(true);const p=new T3.Vector3();tur.getWorldPosition(p);g.remove(tur);const T=new T3.Group();T.add(tur);tur.position.set(0,0,0);T.scale.set(k,k,k);T.rotation.y=a+tur.rotation.y;tur.rotation.y=0;
@@ -50,7 +50,7 @@ function wkVehicle(e){const G=modelGeo(e.type,colOf(e)),k=unitK(e),g=new T3.Grou
    const out=45+Math.random()*35;fling(o,wx,h+wr,wy,-sa*sd*out+R1()*15,55+Math.random()*45,ca*sd*out+R1()*15,[R1()*9,R1()*4],{life:2.8,roll:1})}
   for(let i=0;i<2;i++){const o=new T3.Mesh(UB,MATW);o.castShadow=true;o.scale.set(e.r*.35,e.r*.06,e.r*.25);const q=Math.random()*TAU,s2=35+Math.random()*30;fling(o,e.x,h+e.r*.5,e.y,Math.cos(q)*s2,60+Math.random()*40,Math.sin(q)*s2,[R1()*10,R1()*10],{life:2.6})}}}
 function wkShip(e){const G=modelGeo(e.type,colOf(e)),k=unitK(e),a=-e.ang,y0=e.d.sub?-9.5:0,mode=e.d.sub?'dive':e.kwt==='torp'?'split':'capsize',parts=[];
- const mk=(geo,withTur)=>{const g=new T3.Group(),m=new T3.Group();g.add(m);wkMesh(geo,MATWS,m);if(withTur&&G.tur&&G.tur.lit){const t=new T3.Group();t.position.set(G.tp[0],G.tp[1],G.tp[2]);wkMesh(G.tur.lit,MATWS,t);t.rotation.y=-((e.tang===undefined?e.ang:e.tang)-e.ang);m.add(t)}
+ const mk=(geo,withTur)=>{const g=new T3.Group(),m=new T3.Group();g.add(m);wkMesh(geo,MATWS,m);if(withTur&&G.tur&&G.tur.lit){const t=new T3.Group();t.position.set(G.tp[0],G.tp[1],G.tp[2]);wkMesh(G.tur.lit,MATWS,t);t.rotation.y=e.d.dozer?0:-((e.tang===undefined?e.ang:e.tang)-e.ang);m.add(t)}
   g.scale.set(k,k,k);g.position.set(e.x,y0,e.y);g.rotation.y=a;SC.add(g);return{g,m}};
  if(mode==='split'){for(const s of[1,-1]){const P=mk(halfGeo(G.body.lit,s),G.tp&&G.tp[0]*s>=0);P.s=s;parts.push(P)}}else parts.push(mk(G.body.lit,true));
  WK.push({ship:1,mode,parts,x:e.x,y:e.y,h:y0,r:e.r,t:0,l:mode==='split'?9:8,smk:0,roll:Math.random()<.5?1:-1,a:e.ang})}

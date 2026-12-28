@@ -51,15 +51,19 @@ for s in (() if 'wheel3d' in c else (1, -1)):       # wheels: 8-sided discs that
         for k in range(1, 7):
             tri = [ring[0], ring[k], ring[k+1]]
             for a, b in (tri if s > 0 else tri[::-1]): bp += [x+a, y+b, s*(c['zo']+.025)]; bu += [round(float(e), 4) for e in np.array([x+a*.97, y+b*.97, 1])@A]; bw += [s, round(x*S, 2), round(y*S, 2)]
+if 'ripper' in g:       # a part at the back that turns round the point 'rip' (the D9's ripper): w = (0, that point)
+    bp += g['ripper']['p']; bu += g['ripper']['u']; bw += [0, round(c['rip'][0]*S, 2), round(c['rip'][1]*S, 2)]*(len(g['ripper']['p'])//3)
 T = g['turret']['p']; gx, gy = c['gun']; gf = []
 for i in range(0, len(T), 9): f = 1 if min(T[i], T[i+3], T[i+6]) > gx and all(math.hypot(T[i+k*3+1]-gy, T[i+k*3+2]) < .24 for k in range(3)) else 0; gf += [f]*3
 tc = facecol(g['turret']['u'], c['paint'])
 for i in range(len(tc)):
     if gf[i*3]: tc[i][:3] = [30, 31, 32]
+if 'steel' in c: gf = [1 if i//3 < c['steel'] else 0 for i in range(len(T)//3)]      # 'steel': so many first triangles of the 'turret' are polished steel (the D9's blade)
 B = np.asarray(col.convert('L').filter(ImageFilter.BoxBlur(4))).astype(int); B = np.where((B > 38) & (B < 90), B, 999); y, x = np.unravel_index(B.argmin(), B.shape)
 o = dict(dark=[round(x/N, 4), round(1-y/N, 4)], tp=R(c['tp']), s=round(S, 4), wr=c['wr'], lk=c['lk'], hw=c['hw'], zi=c['zi'], zo=c['zo'], gy=round(gy*S, 3), paint=c['paint'], gpaint=c['gpaint'], slide=round(c['slide']*Z, 2),
   body=dict(p=R(bp), u=bu, w=bw, c=facecol(bu, c['paint'])), tur=dict(p=R(T), u=g['turret']['u'], c=tc, g=gf), trk=dict(p=R(tp), u=[round(v, 3) for v in tu]), col=webp(col, 84), mask=webp(mask.resize((256, 256), Image.LANCZOS), 70))
 if 'crate' in g: o['crate'] = dict(p=R(g['crate']['p']), u=g['crate']['u']); o['cp'] = [[round(x*S, 2), round(c['floor']*S, 2), round(z*S, 2)] for x, z in c['crates']]   # load: one crate, and the places it fills in order
+if 'steel' in c: o['steel'] = 1
 if 'tnt' in c: o['tnt'] = c['tnt']      # how strongly other teams' colour shows in the paint (default .62)
 root = pathlib.Path(__file__).resolve().parent.parent
 (root/c['out']).write_text('/* ---------- '+c['note']+' ----------\n   Written by tools/pack_unit.py from '+str(cfg.parent.name)+"/unit.json in models/; don't edit by hand. p = corners (x forward, y up, z side), u = place in the\n   picture, w = wheel (side, centre), g = gun barrel, c = plain colour per triangle (icons), last 1 = team colour. */\nconst "+c['const']+'='+json.dumps(o, separators=(',', ':'))+';\n')

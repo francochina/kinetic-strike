@@ -3,6 +3,15 @@
    are drawn together (three InstancedMeshes: hull + wheels, turret, tracks). Visual only: each unit still has its usual
    group (e.m) that 18-effects.js poses; txSync copies it and adds rolling tracks, turning wheels, hull dip and gun recoil. */
 const TXU={};
+/* polished steel (the D9's blade): mirrors a simple sky, horizon and ground, worked out per pixel, so no extra pictures or passes. Works with
+   rounded normals, so the flat pieces look like one curved sheet */
+function steelNormals(g){const P=g.attributes.position.array,N=g.attributes.normal,A=g.attributes.aw.array,o=N.array.slice(),K={};for(let i=0;i<P.length/3;i++)if(A[i*3]>.5)(K[P[i*3].toFixed(1)+','+P[i*3+1].toFixed(1)+','+P[i*3+2].toFixed(1)]||=[]).push(i);
+ for(const k in K)for(const i of K[k]){let x=0,y=0,z=0;for(const j of K[k])if(o[i*3]*o[j*3]+o[i*3+1]*o[j*3+1]+o[i*3+2]*o[j*3+2]>.55){x+=o[j*3];y+=o[j*3+1];z+=o[j*3+2]}const l=Math.hypot(x,y,z)||1;N.array[i*3]=x/l;N.array[i*3+1]=y/l;N.array[i*3+2]=z/l}N.needsUpdate=true}
+function steelMat(m){const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.vertexShader=s.vertexShader.replace('void main','varying vec3 vWn,vWp;varying float vBy;\nvoid main');s.fragmentShader=s.fragmentShader.replace('void main','varying vec3 vWn,vWp;varying float vBy;\nvoid main').replace('#include <opaque_fragment>',`#include <opaque_fragment>
+ if(vGn>.5){vec3 v=normalize(vWp-cameraPosition),r=reflect(v,normalize(vWn));float y=r.y+.16*(vWn.y-.1);vec3 sk=mix(vec3(.88,.90,.93),vec3(.34,.46,.62),smoothstep(.02,.8,y)),gr=mix(vec3(.40,.38,.35),vec3(.07,.075,.085),smoothstep(-.12,-.85,y));
+  vec3 en=mix(gr,sk,smoothstep(-.16,.02,y))*(1.-.5*exp(-pow((y+.20)*11.,2.)))+vec3(1.9,1.8,1.6)*pow(max(dot(r,normalize(vec3(SUN))),0.),14.);float tx=dot(texture2D(map,vMapUv).rgb,vec3(.333));
+  float br=.80+.40*fract(sin(floor(vBy*2.2)*12.9)*43.7);/* fine brush lines */
+  gl_FragColor.rgb=mix(gl_FragColor.rgb,en*br*(.15+.95*tx)+gl_FragColor.rgb*.10,.95*smoothstep(.12,.5,tx));}`.replace('SUN',[SUN.x,SUN.y,SUN.z].map(v=>v.toFixed(3)).join(',')))};const k=m.customProgramCacheKey();m.customProgramCacheKey=()=>k+'steel';return m}
 function txType(LTK){const TX={d:LTK,list:new Set(),n:0,cap:0,mats:[],G:null,M:null,wk:null},tl=new T3.TextureLoader(),T=(u,srgb)=>{const t=tl.load(u);if(srgb)t.colorSpace=T3.SRGBColorSpace;t.anisotropy=Math.min(4,REN.capabilities.getMaxAnisotropy());return t};
  const col=T(LTK.col,1),msk=T(LTK.mask,0);
  /* the repeating track link */const c=document.createElement('canvas');c.width=64;c.height=32;const x=c.getContext('2d');x.fillStyle='#57524b';x.fillRect(0,0,64,32);x.fillStyle='#7c7266';x.fillRect(4,10,24,19);x.fillRect(36,10,24,19);x.fillStyle='#918678';x.fillRect(4,27,24,2);x.fillRect(36,27,24,2);x.fillStyle='#26221e';x.fillRect(0,3,64,5);
@@ -14,11 +23,12 @@ function txType(LTK){const TX={d:LTK,list:new Set(),n:0,cap:0,mats:[],G:null,M:n
  const mk=(o,vs,fs)=>{const m=new T3.MeshStandardMaterial(Object.assign({flatShading:true,roughness:.82,metalness:.04},o));m.onBeforeCompile=s=>{s.uniforms.uMsk={value:msk};
    s.vertexShader=s.vertexShader.replace('void main','attribute vec3 aw;attribute vec4 iT;attribute vec4 iM;varying vec4 vTm;varying float vGn;\nvoid main').replace('#include <begin_vertex>','#include <begin_vertex>\n vTm=iT;vGn=0.;'+vs).replace('#include <uv_vertex>','#include <uv_vertex>\n'+(o.trk||''));
    s.fragmentShader=s.fragmentShader.replace('void main','uniform sampler2D uMsk;varying vec4 vTm;varying float vGn;\nvoid main').replace('#include <map_fragment>','#include <map_fragment>\n'+fs)};m.customProgramCacheKey=()=>vs+fs;return m};
+ if(LTK.steel)steelNormals(TX.G[1]);
  /* paint: other sides' tanks lean towards their team colour so they can be told apart from far away (vTm.a; blue keeps the plain green) */
  const f1=v=>v.toFixed(3),team='diffuseColor.rgb*=vGn>.5?'+f1(LTK.gpaint)+':'+f1(LTK.paint)+';if(vGn<.5){float lm=dot(diffuseColor.rgb,vec3(.3,.55,.15));vec3 tn=vTm.rgb/max(max(vTm.r,vTm.g),max(vTm.b,.01));diffuseColor.rgb=mix(diffuseColor.rgb,lm*2.1*mix(vec3(1.),tn,.62),vTm.a);}float tk=texture2D(uMsk,vMapUv).r;diffuseColor.rgb=mix(diffuseColor.rgb*1.12,vTm.rgb*(.25+1.1*diffuseColor.r),tk);';
  const bodyM=mk({map:col},`if(abs(aw.x)>.5){vTm.a=0.;/* tyres and road wheels keep their own colour */float ph=-(aw.x<0.?iM.x:iM.y);float c=cos(ph),s=sin(ph);vec2 q=transformed.xy-aw.yz;transformed.xy=aw.yz+vec2(c*q.x-s*q.y,s*q.x+c*q.y);}
-  else{float c=cos(iM.z),s=sin(iM.z);vec2 q=transformed.xy-vec2(0.,3.);transformed.xy=vec2(0.,3.)+vec2(c*q.x-s*q.y,s*q.x+c*q.y);}`,team);
- const turM=mk({map:col},'if(aw.x>.5){vGn=1.;float dz=distance((modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz,cameraPosition);transformed.yz=vec2(GY,0.)+(transformed.yz-vec2(GY,0.))*(1.+.7*smoothstep(260.,800.,dz));transformed.x-=iM.w;}'.replaceAll('GY',f1(LTK.gy)),team);
+  else{if(aw.y!=0.){/* the D9's ripper swings on its hinge */float c=cos(iM.w),s=sin(iM.w);vec2 q=transformed.xy-aw.yz;transformed.xy=aw.yz+vec2(c*q.x-s*q.y,s*q.x+c*q.y);}float c=cos(iM.z),s=sin(iM.z);vec2 q=transformed.xy-vec2(0.,3.);transformed.xy=vec2(0.,3.)+vec2(c*q.x-s*q.y,s*q.x+c*q.y);}`,team);
+ const turM=LTK.steel?steelMat(mk({map:col},'if(aw.x>.5)vGn=1.;vBy=transformed.y;vWn=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*normal);vWp=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;',team)):mk({map:col},'if(aw.x>.5){vGn=1.;float dz=distance((modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz,cameraPosition);transformed.yz=vec2(GY,0.)+(transformed.yz-vec2(GY,0.))*(1.+.7*smoothstep(260.,800.,dz));transformed.x-=iM.w;}'.replaceAll('GY',f1(LTK.gy)),team);
  const trkM=new T3.MeshStandardMaterial({map:tr,flatShading:true,roughness:.7,metalness:.15});trkM.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('void main','attribute vec3 aw;attribute vec4 iM;\nvoid main').replace('#include <uv_vertex>','#include <uv_vertex>\n vMapUv.y+=aw.x<0.?iM.x:iM.y;')};trkM.customProgramCacheKey=()=>'ltrk';
  TX.mats=[bodyM,turM,trkM];TX.col=col;
  /* burnt-out version: the same picture under soot and rust, smooth dents (the shape is too thin for crumple()) and closed track sides */
@@ -31,7 +41,7 @@ function txType(LTK){const TX={d:LTK,list:new Set(),n:0,cap:0,mats:[],G:null,M:n
  TX.wk={mat:new T3.MeshStandardMaterial({map:col,vertexColors:true,flatShading:true,roughness:.95,metalness:.05,side:T3.DoubleSide}),body:[0,1].map(v=>burn(BP,BU,v*1.7)),tur:[0,1].map(v=>burn(LTK.tur.p,LTK.tur.u,v*1.7+.6))};
  TX.wk.mat.onBeforeCompile=s=>{s.uniforms.uMsk={value:msk};s.fragmentShader=s.fragmentShader.replace('void main','uniform sampler2D uMsk;\nvoid main').replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb*=1.-.72*texture2D(uMsk,vMapUv).r;')}
  return TX}
-TXU.ifv=txType(LTK);TXU.mbt=txType(MKV);TXU.apc=txType(APV);TXU.truck=txType(HLV);
+TXU.ifv=txType(LTK);TXU.mbt=txType(MKV);TXU.apc=txType(APV);TXU.truck=txType(HLV);TXU.d9=txType(D9V);
 const txMats=()=>[...Object.values(TXU).flatMap(q=>[...q.mats,q.wk.mat]),APX.mat,APX.cm];
 /* ---------- APC add-ons (shapes in 16d-apc-mods.js). One InstancedMesh per
    kind, all with one shared picture; only the kinds in use are drawn ---------- */
@@ -91,6 +101,10 @@ function weldFx(x,y,h){if(!visAt(x,y))return;psF.add(x,h,y,0,0,0,.09,7+Math.rand
 /* the hauler's load: crates fill the bed in order; each new one is let down into its place */
 function cratePut(e,o,q,c,dt){const P=HLV.cp,N=P.length,w=e.cargo>0?Math.min(N,Math.ceil(e.cargo*N/(e.d.carry||150)-1e-6)):0;if(q.cn===undefined)q.cn=w;q.cn=w<q.cn?w:Math.min(w,q.cn+dt*2.6);const n=Math.ceil(q.cn);if(!n)return;
  const H=_ah.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(0,-3,0)).premultiply(o.matrixWorld);for(let i=0;i<n;i++){const k=clamp(i+1-q.cn,0,1);apmAdd('crate',_aw.copy(H).multiply(_tr.makeTranslation(P[i][0],P[i][1]+k*k*12,P[i][2])),c,0)}}
+/* blade and ripper of the D9: the blade is carried a little above the ground while driving, comes down to work, shudders as it bites and lifts
+   as the dozer backs off; the ripper drops into the ground for trenches */
+function dozPose(e,q,ud,dt){const w=ud.rk||0,ph=(ud.rph||0)%1,push=ph<.68,mv=Math.abs(q.sv)>3,tr=e.ord&&e.ord.dig,h=Math.min(1,dt*(w>.3?7:3)),sh=push?Math.sin(time*47+e.id)*.012+Math.sin(time*31)*.008:0;
+ const b=w>.3?(push?-.012:.10):mv?.15:0,r=w>.3?(tr?.17:-.26):mv?-.26:0;q.bl=(q.bl||0)+(b-(q.bl||0))*h;q.rp=(q.rp||0)+(r-(q.rp||0))*h;return[q.bl+sh*w,q.rp+(tr?sh*1.4*w:0)]}
 function txGrow(TX,n){if(TX.M)for(const m of TX.M){SC.remove(m);m.dispose()}const cap=TX.cap=Math.max(64,n*2);
  const iT=new T3.InstancedBufferAttribute(new Float32Array(cap*4),4),A=[0,1].map(()=>new T3.InstancedBufferAttribute(new Float32Array(cap*4),4));for(const a of[iT,...A])a.setUsage(T3.DynamicDrawUsage);
  TX.iT=iT;TX.A=A;/* A[0]: wheel turn left, right, body pitch, gun recoil; A[1]: track roll left, right */
@@ -111,9 +125,9 @@ function txSync1(TX,dt){const LTK=TX.d,L=[];for(const o of TX.list){if(o.parent!
   q.l=(q.l+ds+da*W2)%(LK*R*400);q.r=(q.r+ds-da*W2)%(LK*R*400);
   if(dt>0){const v=ds/dt,h=Math.min(1,dt*3.5);q.sv+=(v-q.sv)*h;const want=clamp((v-q.sv)/(e.d.spd||60),-1,1)*.075+(Math.abs(v)>4?Math.sin(time*13+e.id)*.004:0);q.pit+=(want-q.pit)*Math.min(1,dt*9)}
   const ud=o.userData;if(e.cd>(q.cd||0)+.12&&e.tgt)ud.rec=Math.max(ud.rec||0,.75);/* just fired */q.cd=e.cd;const rec=ud.rec>0?ud.rec*ud.rec:0,c=_c.set(PAL[q.tm].m).convertSRGBToLinear();
-  iT[n*4]=c.r;iT[n*4+1]=c.g;iT[n*4+2]=c.b;iT[n*4+3]=q.tm?(LTK.tnt===undefined?.62:LTK.tnt):0;a[n*4]=q.l/R;a[n*4+1]=q.r/R;a[n*4+2]=q.pit;a[n*4+3]=rec*LTK.slide;k[n*4]=(q.l/LK)%64;k[n*4+1]=(q.r/LK)%64;
+  iT[n*4]=c.r;iT[n*4+1]=c.g;iT[n*4+2]=c.b;iT[n*4+3]=q.tm?(LTK.tnt===undefined?.62:LTK.tnt):0;a[n*4]=q.l/R;a[n*4+1]=q.r/R;a[n*4+2]=q.pit;const dzp=LTK===D9V?dozPose(e,q,ud,dt):null;a[n*4+3]=dzp?dzp[1]:rec*LTK.slide;k[n*4]=(q.l/LK)%64;k[n*4+1]=(q.r/LK)%64;
   B_.setMatrixAt(n,o.matrixWorld);K_.setMatrixAt(n,o.matrixWorld);
   /* turret: follows the hull's dip, turns on its own; only the barrel slides back */
-  _tm.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(LTK.tp[0],LTK.tp[1]-3,LTK.tp[2])).multiply(_tr.makeRotationY(ud.tur.rotation.y));_tm.premultiply(o.matrixWorld);U_.setMatrixAt(n,_tm);if(LTK===APV&&(e.cargoU&&e.cargoU.length||q.ds||q.ar>0)){apmPut(e,o,q,c,q.tm?1:0,dt);c.set(PAL[q.tm].m)}if(LTK===HLV&&(e.cargo>0||q.cn))cratePut(e,o,q,c,dt);n++}
+  _tm.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(LTK.tp[0],LTK.tp[1]-3,LTK.tp[2])).multiply(dzp?_tr.makeRotationZ(dzp[0]):_tr.makeRotationY(ud.tur.rotation.y));_tm.premultiply(o.matrixWorld);U_.setMatrixAt(n,_tm);if(LTK===APV&&(e.cargoU&&e.cargoU.length||q.ds||q.ar>0)){apmPut(e,o,q,c,q.tm?1:0,dt);c.set(PAL[q.tm].m)}if(LTK===HLV&&(e.cargo>0||q.cn))cratePut(e,o,q,c,dt);n++}
  for(const m of TX.M){m.count=n;m.visible=n>0&&m.geometry.attributes.position.count>0;m.instanceMatrix.needsUpdate=true}for(const q of[TX.iT,...TX.A])q.needsUpdate=true;TX.n=n}
 
