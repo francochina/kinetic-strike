@@ -37,7 +37,7 @@ function wkVehicle(e){const G=modelGeo(e.type,colOf(e)),k=unitK(e),g=new T3.Grou
  const light=e.d.arm!=='heavy',r=Math.random(),pose=r<(light?.34:.18)?'side':r<(light?.5:.26)?'roof':'up';
  g.rotation.order='YXZ';g.scale.set(k,k*(pose==='up'?.86:1),k);g.position.set(e.x,h,e.y);g.rotation.set(0,a+R1()*.35,0);SC.add(g);
  const W={g,x:e.x,y:e.y,h,r:e.r,t:0,l:28,smk:0,pose,rx:0,rz:0,lift:0};
- if(pose==='side'){W.rx=(Math.random()<.5?1:-1)*(PI/2-.12);W.lift=e.r*.32}else if(pose==='roof'){W.rx=PI*(Math.random()<.5?1:-1);W.lift=e.r*.42;W.rz=R1()*.12}else{W.rx=R1()*.22;W.rz=R1()*.2;if(tur&&Math.random()<.35){tur.rotation.y+=R1()*1.2;tur.rotation.z=R1()*.35;tur.position.y-=1.2}}
+ if(pose==='side'){W.rx=(Math.random()<.5?1:-1)*(PI/2-.12);W.lift=e.r*(e.type==='truck'?.75:.32)}else if(pose==='roof'){W.rx=PI*(Math.random()<.5?1:-1);W.lift=e.r*(e.type==='truck'?1.15:.42);W.rz=R1()*.12}else{W.rx=R1()*.22;W.rz=R1()*.2;if(tur&&Math.random()<.35){tur.rotation.y+=R1()*1.2;tur.rotation.z=R1()*.35;tur.position.y-=1.2}}
  WK.push(W);
  // turret blown off
  if(tur&&TOSS[e.type]&&Math.random()<1/3){g.updateMatrixWorld(true);const p=new T3.Vector3();tur.getWorldPosition(p);g.remove(tur);const T=new T3.Group();T.add(tur);tur.position.set(0,0,0);T.scale.set(k,k,k);T.rotation.y=a+tur.rotation.y;tur.rotation.y=0;
