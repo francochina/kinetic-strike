@@ -136,6 +136,12 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   "N selected / hold = commands" only in the first 3 battles per device (ks_bat, newbie()). Check: tests/hud_v107.py.
   Other suggestions given to Isaac, not chosen yet: icon-only left column, minimap size setting, left-handed layout, PC mouse
   (right-click orders, box select, building follows the mouse).
+- v10.8 (29 Dec): Supply Hauler (`truck`), fourth painted unit, Isaac's own design (revisions B-F), 428 triangles instead of 4,240, 20% smaller at his
+  request; crates (instanced, cratePut in 16e) come down into the bed one by one; models/hauler/README.md. Behaviour in 07b-haulers.js: own
+  places at piles and hub, piles shared out, real steering (haulDrive, also for move orders; do not add sideways pushes, they made trucks circle),
+  30% faster empty, runs over infantry that shoots at it (not Cyborgs), flees from the rest to another pile / base / friends. HARVEST = haulCmd,
+  orders every selected hauler, also in the hold menu. Checks: tests/haulers.py, hauler_crowd.py (40 haulers), hauler_meet.py (head-on).
+  Isaac approved it on 29 Dec. Test page (artifact 6031a408-...) = Tank test v0.14.
 - Known: the golden battle desert-hard has TWO possible outcomes (also in v10.3; hashes 6ff45b4c / 5987eccc in v10.4, others since), timing dependent, splits
   within the first second. If it DIFFERS, run it again before suspecting a change. Ruled out: outside rnd() calls, terrain, page load order.
   Cause not found; could make a replay drift. Worth a proper look before online play goes live.
