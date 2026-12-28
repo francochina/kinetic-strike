@@ -1,0 +1,15 @@
+{
+ "const": "HLV",
+ "out": "src/game/16d-hauler-data.js",
+ "note": "Supply Hauler, six-wheeled dump truck (type truck), Isaac's own design: shape and picture",
+ "s": 4.5455,
+ "tp": [0, 0, 0],
+ "wheels": [[2.42, 0.968], [-1.144, 0.968], [-3.212, 0.968]],
+ "wheel3d": [2.42, 0.968],
+ "wr": 0.968, "lk": 0.155, "hw": 1.474, "zi": 98, "zo": 99,
+ "outline": [[0, 0], [1, 0], [1, 1]],
+ "gun": [9, 9],
+ "paint": 0.70, "tint": [1.0, 0.93, 0.92], "gpaint": 0.42, "slide": 0, "tnt": 0.18,
+ "crates": [[0.22, -0.528], [0.22, 0.528], [-1.012, -0.528], [-1.012, 0.528], [-2.244, -0.528], [-2.244, 0.528]],
+ "floor": 2.222
+}
