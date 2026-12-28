@@ -57,7 +57,7 @@ function tap(sx,sy,ts){if(over||!running)return;const g=s2wT(sx,sy);if(!g)return
  if(sel.length){sel=[];uiDirty=true}else if(trayOpen){trayOpen=null;uiDirty=true}}
 const ptrs=new Map();let G=null,pinch=null;
 function grab(ax,ay,bx,by,k){const a=s2w(ax,ay),b=s2w(bx,by);if(a&&b){k=k||1;cam.x+=(a.x-b.x)*k;cam.y+=(a.y-b.y)*k;clampCam()}}
-cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}if(wheelOpen){closeWheel();return}if(trayOpen){trayOpen=null;uiDirty=true}/* touching the map always closes an open build or type tray */if(e.isPrimary||e.pointerType==='mouse'){if(ptrs.size){ptrs.clear();pinch=null}if(G){clearTimeout(G.lp);G=null}}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp});
+cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}if(wheelOpen){closeWheel();return}if(trayOpen||moreOpen){trayOpen=null;moreOpen=false;uiDirty=true}/* touching the map always closes an open build or type tray */if(e.isPrimary||e.pointerType==='mouse'){if(ptrs.size){ptrs.clear();pinch=null}if(G){clearTimeout(G.lp);G=null}}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp});
  if(ptrs.size===1){const x=e.clientX,y=e.clientY;let mode='pan',unit=null;
   if(placing)mode='ghost';else if(brMode){mode='aim';const w=s2wT(x,y);if(w)brAim(w.x,w.y)}else if(!targeting&&running&&!over){const p=pick(x,y);if(p&&p.team===0&&!p.b){unit=p;mode=sel.includes(p)?'path':'lasso'}}
   const ad=(plusH||e.ctrlKey||e.metaKey)&&running&&!over&&addFree();if(ad&&mode==='path')mode='lasso';G={sx:x,sy:y,x,y,moved:false,mode,unit,pts:[],lp:0,add:!!ad};if(mode==='lasso')G.pts.push({x,y});if(mode==='path')G.pts.push({x:unit.x,y:unit.y});
@@ -122,7 +122,7 @@ addEventListener('keydown',e=>{const t=e.target;if(t&&(t.tagName==='INPUT'||t.ta
   case'w':ctxClick(/^WAYPOINT/);break;
   case'enter':ctxClick(/^GO\b/);break;
   case'f':ctxClick(/^(ALERT|FOCUS|MIXED)/);break;
-  case't':ctxClick(/^TYPES/);break;
+  case't':if(selU().length)typesTog();break;
   case'r':ctxClick(/^REPAIR/);break;
   case'b':ctxClick(/^(BRIDGE|RETRACT)/);break;
   case'delete':ctxClick(/^(SELL|CONFIRM)/);break;
@@ -146,7 +146,7 @@ function mmGo(e){const r=mm.getBoundingClientRect();cam.x=(e.clientX-r.left)/r.w
 function mmWaypoint(e){const r=mm.getBoundingClientRect(),wx=clamp((e.clientX-r.left)/r.width*WORLD,8,WORLD-8),wy=clamp((e.clientY-r.top)/r.height*WORLD,8,WORLD-8),L=wps[wps.length-1];
  if(L&&L.k==='fol'){toast('FOLLOW ends the route · press GO');return}wps.push({k:'pt',x:wx,y:wy});addFx({k:'ring',x:wx,y:wy,t:0,life:.4,c:'#ffd24a'});sfx('ui');buzz(8);uiDirty=true}
 let mmDown=false,mmH=null;const mmBig=document.createElement('canvas');mmBig.id='mmBig';document.body.appendChild(mmBig);const mbx=mmBig.getContext('2d');
-function layoutHud(){const P=$('pows'),p=P.getBoundingClientRect();mm.style.width=mm.style.height='';const m=mm.getBoundingClientRect();if(!p.height||!m.height)return;const s_=Math.round(clamp(m.bottom-(p.bottom+8),96,Math.min(W*.32,240)));mm.style.width=mm.style.height=s_+'px';ctxEl.style.right=(W-m.right+s_+10)+'px';if(trayOpen)posTray()}
+function layoutHud(){const P=$('pows');mm.style.width=mm.style.height='';const m=mm.getBoundingClientRect();if(!m.height)return;/* room for all four powers, also while some are still hidden, so the minimap never changes size */const s_=Math.round(clamp(m.bottom-(parseFloat(getComputedStyle(P).top)+159+8),96,Math.min(W*.32,240)));mm.style.width=mm.style.height=s_+'px';ctxEl.style.right=(W-m.right+s_+10)+'px';if(trayOpen)posTray()}
 function mmBigRect(){const m=mm.getBoundingClientRect(),tb=$('top').getBoundingClientRect().bottom+6,s_=Math.round(Math.max(m.width,Math.min(m.bottom-tb,m.right-8,W*.62)));return{x:Math.round(m.right-s_),y:Math.round(m.bottom-s_),s:s_}}
 function mmBigOpen(){const r=mmBigRect(),d=Math.min(window.devicePixelRatio||1,2);mmBig.width=r.s*d;mmBig.height=r.s*d;Object.assign(mmBig.style,{left:r.x+'px',top:r.y+'px',width:r.s+'px',height:r.s+'px',display:'block'});mmH.big=r;buzz(20);sfx('ui');mmBigAt({clientX:mmH.lx??mmH.x,clientY:mmH.ly??mmH.y});mmBigDraw()}
 function mmBigDraw(){if(!mmH||!mmH.big)return;const r=mmH.big,d=mmBig.width/r.s,S=mmBig.width;mbx.imageSmoothingEnabled=false;mbx.drawImage(mm,0,0,S,S);const us=selU();let cx=0,cy=0;for(const u of us){cx+=u.x;cy+=u.y}cx/=us.length||1;cy/=us.length||1;

@@ -300,3 +300,4 @@ body.embed #mvBar,body.embed #toast,body.embed #mm,body.embed #mmw,body.embed #t
 @media (max-width:760px){#top{flex-wrap:wrap;row-gap:6px}#top #chips{order:9;flex:1 0 100%}#cats,#pows,#alert{top:calc(92px + env(safe-area-inset-top))}}
 @media (max-width:940px) and (min-width:761px){#top{gap:6px}#top #chips{gap:4px}#top #pwr i{display:none}}@media (max-width:860px){#top #clock{display:none}}
 @media (max-width:940px){#top .chip.sq{width:46px}}@media (max-width:520px){#top .chip.sq{width:43px}#top #chips{gap:4px}#top #chips .chip.plus{margin:0 3px;width:48px}}
+#pows .pw[hidden]{display:none}#pows .pw.fresh{animation:pwNew .7s ease-in-out 6 alternate}@keyframes pwNew{to{box-shadow:0 0 0 3px rgba(242,179,61,.75)}}

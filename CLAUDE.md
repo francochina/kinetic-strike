@@ -131,6 +131,11 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   stays in the page, hidden (P key, Back button). +1: tap = nearest of the same type, double tap no longer selects all, HOLD + tap units =
   add / remove (addTap in 21-input.js; Ctrl/Cmd+click on PC; lasso adds too). plusB is one lasting element: never rebuild it, the finger would be
   lost. HUD buttons: no blur, light tint, text shadow (end of style.css). Check: tests/hud_v106.py (real two-finger touch, 5 screen sizes).
+- v10.7 (28 Dec): powers without their building are hidden (strip order scan, strike, swarm, sweep = F1-F4; minimap size is fixed for four);
+  command bar MORE (moreOpen, 20-ui.js) holds COLUMNS and TYPES, TYPES only with 2+ kinds selected, SINGLE FILE stays visible while on;
+  "N selected / hold = commands" only in the first 3 battles per device (ks_bat, newbie()). Check: tests/hud_v107.py.
+  Other suggestions given to Isaac, not chosen yet: icon-only left column, minimap size setting, left-handed layout, PC mouse
+  (right-click orders, box select, building follows the mouse).
 - Known: the golden battle desert-hard has TWO possible outcomes (also in v10.3; hashes 6ff45b4c / 5987eccc in v10.4, others since), timing dependent, splits
   within the first second. If it DIFFERS, run it again before suspecting a change. Ruled out: outside rnd() calls, terrain, page load order.
   Cause not found; could make a replay drift. Worth a proper look before online play goes live.
