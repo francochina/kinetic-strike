@@ -1,6 +1,6 @@
 /* ---------- UI ---------- */
 const tray=$('tray'),tabs=$('tabs'),infoEl=$('info'),wheel=$('wheel'),alertB=$('alert'),catsEl=$('cats'),ctxEl=$('ctx');
-let cards=[],trayOpen=null,trayKey=0,sellArm=0,wheelOpen=false,alertPos=null,chipSig='',speed=1,wpMode=false,wps=[],plusT=0;
+let cards=[],trayOpen=null,trayKey=0,sellArm=0,wheelOpen=false,alertPos=null,chipSig='',speed=1,wpMode=false,wps=[],plusH=null;/* plusH: the +1 button is being held {id,t,used}; units tapped meanwhile join the selection */
 const BASE=['pp','sc','bk','wf','rd','ny','af','tc','sfc','stc'],DEFS=['gt','sam','rdr','cb','rl'],squads=[[],[],[],[],[]];
 const buzz=ms=>{if(SET.hap==='0')return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(_){}};
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
@@ -37,7 +37,7 @@ const BR_ICO=SV('<path d="M2 17h20"/><path d="M3 17v-3.5c4-4.5 14-4.5 18 0V17"/>
  unload:SV('<path d="M3.5 16V5.5h11V16"/><path d="M9 11h11.5M17 7.5l3.5 3.5-3.5 3.5"/><path d="M2.5 19.5h19"/>'),
  types:SV('<rect x="4" y="4" width="6.6" height="6.6" rx="1.2"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.2"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.2"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.2"/>'),
  undo:SV('<path d="M9 6.5 4.5 11 9 15.5"/><path d="M5 11h9.5a5 5 0 0 1 0 10H12"/>')};
-$('moneyI').innerHTML=IC.coin;$('pwrI').innerHTML=IC.bolt;$('pause').innerHTML=IC.pause;$('fsb').innerHTML=IC.fs;alertB.innerHTML=IC.warn+'<span>JUMP</span>';
+$('moneyI').innerHTML=IC.coin;$('pwrI').innerHTML=IC.bolt;$('fsb').innerHTML=IC.fs;alertB.innerHTML=IC.warn+'<span>JUMP</span>';
 const MAKER={};for(const k in D)if(D[k].makes)for(const u of D[k].makes)MAKER[u]=k;
 const CATS=[{k:'inf',n:'Infantry',items:['rifle','atgm','stinger','fpv','mor','snp','sf','med','cyb','eng']},{k:'veh',n:'Vehicles',items:['truck','scout','apc','ifv','mbt','rdog','shorad','mlrs','d9','mbr']},{k:'air',n:'Aircraft',items:['sdr','loiter','ucav','f47','heli','tlt']},{k:'nav',n:'Naval',items:['pb','aav','lhd','ffg','ddg','dcs','ss','cg']},{k:'base',n:'Base',items:[...BASE]},{k:'def',n:'Defense',items:[...DEFS]}];
 const CATOF={};for(const c of CATS)for(const k of c.items)CATOF[k]=c.k;
@@ -76,7 +76,6 @@ function rteIssue(u){const R_=u.rte;let guard=0;while(R_&&guard++<R_.pts.length*
  u.rte=null}
 function rteStep(u){const R_=u.rte;if(!R_)return;if(u.ord&&u.ord.rte){if(u.ord.t==='move'||u.ord.t==='amove'){}return}R_.i++;rteIssue(u)}
 function goWaypoints(){const us=selU();if(!wps.length||!us.length)return;if(wps.some(w=>w.k&&w.k!=='pt'))startRoute(us,wps.slice(),amMode);else cmdRoute(us,wps.slice(),amMode);const l=wps[wps.length-1];addFx({k:'ring',x:l.x,y:l.y,t:0,life:.5,c:'#ffd24a'});wpMode=false;wps=[];amMode=false;uiDirty=true;sfx('ui');buzz(15)}
-function selectAllTypes(){const types=new Set(selU().map(u=>u.type));if(!types.size){toast('Select a unit first');return}sel=ents.filter(e=>!e.dead&&e.team===0&&!e.b&&types.has(e.type)&&e.life===undefined);uiDirty=true;buzz(15);sfx('ui');toast('All '+sel.length+' selected')}
 function rebuildBar(){uiDirty=false;tabs.innerHTML='';tray.innerHTML='';cards=[];tray.scrollLeft=0;const s0=sel[0];
  if(placing||targeting)trayOpen=null;
  else if(s0&&s0.b){if(trayKey!==s0.id){trayKey=s0.id;sellArm=0;if(s0.done&&s0.d.makes)trayOpen=CATOF[s0.d.makes[0]];else if(trayOpen==='types')trayOpen=null}}
@@ -150,13 +149,21 @@ function sqTap(i){const l=sqLive(i);if(!l.length){toast('Hold to save the select
  if(litSq.has(i)&&litSq.size>1){litSq.delete(i);sel=sqUnion(litSq);uiDirty=true;buzz(8);sfx('ui');return}
  if(litSq.has(i)){center(l);return}
  litSq.clear();litSq.add(i);if(sameIds(sel,l))center(l);else{sel=l;placing=targeting=null;amMode=false;uiDirty=true;buzz(10);sfx('ui')}}
-function buildChips(){const c=$('chips');c.innerHTML='';if(litSq.size&&!sameIds(sel.filter(u=>!u.dead),sqUnion(litSq)))litSq.clear();const add=(t,cls)=>{const b=el('button','gl chip '+(cls||''));b.innerHTML=t;c.appendChild(b);return b};
+/* +1: a quick tap adds the nearest unit of the same type; held down it works like Ctrl on a keyboard (see addTap in 21-input.js).
+   The button is kept between rebuilds of the row, otherwise the finger holding it would be lost */
+const plusB=el('button','gl chip plus','+1');
+plusB.addEventListener('pointerdown',e=>{if(e.button>0||plusH)return;plusH={id:e.pointerId,used:false,long:false};try{plusB.setPointerCapture(e.pointerId)}catch(_){}plusB.classList.add('held');
+ plusH.tm=setTimeout(()=>{if(plusH&&!plusH.used){plusH.long=true;buzz(20);toast('Tap units to add them · tap one again to remove it')}},350)});
+function plusEnd(ok){if(!plusH)return;const h=plusH;plusH=null;clearTimeout(h.tm);plusB.classList.remove('held');if(ok&&!h.used&&!h.long)plusOne()}
+addEventListener('pointerup',e=>{if(plusH&&e.pointerId===plusH.id)plusEnd(true)},true);addEventListener('pointercancel',e=>{if(plusH&&e.pointerId===plusH.id)plusEnd(false)},true);
+addEventListener('blur',()=>plusEnd(false));document.addEventListener('visibilitychange',()=>{if(document.hidden)plusEnd(false)});
+function buildChips(){const c=$('chips');for(const n of[...c.children])if(n!==plusB)n.remove();if(litSq.size&&!sameIds(sel.filter(u=>!u.dead),sqUnion(litSq)))litSq.clear();const add=(t,cls)=>{const b=el('button','gl chip '+(cls||''));b.innerHTML=t;c.appendChild(b);return b};
  add(IC.swords,'ico').onclick=()=>{const now=performance.now(),all=ents.filter(armyF);if(!all.length){toast('No combat units');selAllT.n=0;return}const free=all.filter(e=>!(e.hold&&!e.ord)),gN=all.length-free.length;let lv=now-selAllT.t<3000?selAllT.n+1:1;if(lv>3)lv=1;
   const setS=a=>{sel=a;placing=targeting=null;amMode=false;uiDirty=true;buzz(10);sfx('ui')};
   if(lv===1){const a=free.filter(onScr);if(a.length&&a.length<free.length){setS(a);selAllT={n:1,t:now};toast(a.length+' on screen · tap again for the whole map');return}lv=2}
   if(lv===2){if(free.length){setS(free);selAllT={n:2,t:now};toast('All units selected'+(gN?' · '+gN+' on guard left out (tap again to add them)':''));return}if(!gN)return;lv=3}
   for(const e of all)if(e.hold&&!e.ord)e.hold=false;setS(all);selAllT={n:3,t:now};toast(gN?'All units selected · '+gN+' taken off guard':'All units selected')};
- add('+1','plus').onclick=ev=>{const now=ev&&ev.timeStamp?ev.timeStamp:performance.now();if(now-plusT<260&&now>=plusT){plusT=0;selectAllTypes()}/* only a quick double tap selects every unit of the type, so tapping +1 two or three times just adds units */else{plusT=now;plusOne()}};
+ if(!plusB.parentNode)c.appendChild(plusB);c.insertBefore(c.lastChild,plusB);
  squads.forEach((sq,i)=>{const lv=()=>sqLive(i),n=lv().length,b=add('<i class="sqn">'+(i+1)+'</i>','sq'+(n?' has':'')+(litSq.has(i)?' lit':''));if(n){const c={};for(const u of lv())c[u.type]=(c[u.type]||0)+1;const ks=Object.keys(c).sort((a,b2)=>c[b2]-c[a]).slice(0,3),rw=el('span','rows');for(const k of ks){const r_=el('span','rw'),im=document.createElement('img');im.src=sil(k);im.alt=short(D[k].n);r_.appendChild(im);r_.appendChild(el('b','',String(c[k])));rw.appendChild(r_)}b.appendChild(rw)}let tm=0,held=false;
   b.onpointerdown=()=>{held=false;clearTimeout(tm);tm=setTimeout(()=>{held=true;const us=selU();if(!us.length){toast('Select units, then hold to save a squad');return}squads[i]=us.map(u=>u.id);litSq.clear();litSq.add(i);buzz(30);toast('Squad '+(i+1)+' saved');uiDirty=true},450)};
   b.onpointerup=()=>{clearTimeout(tm);if(held)return;sqTap(i)};b.onpointerleave=()=>clearTimeout(tm)});
@@ -174,14 +181,14 @@ function applyQuality(){const q=SET.q;autoG=q==='auto';QPR=q==='med'?1.25:2;setG
 const VOL=(()=>{const d={vo:80,fx:80,mu:60};try{const v=JSON.parse(localStorage.getItem('ks_vol')||'null');if(v)for(const k in d)if(typeof v[k]==='number')d[k]=Math.max(0,Math.min(100,v[k]))}catch(e){}return d})();
 function applyVol(){if(!AC||!AC.fx)return;const c=x=>Math.pow(x/100,1.6)*1.25,t=AC.currentTime;AC.vo.gain.setTargetAtTime(c(VOL.vo),t,.02);AC.fx.gain.setTargetAtTime(c(VOL.fx),t,.02);AC.mus.gain.setTargetAtTime(c(VOL.mu)*(MUS.pv||1),t,.02)}
 let setPaused=false;
-function setOpen(){setOpen.cb0=setOpen.cb0||SET.cb;initAudio();setTimeout(segSync,0);if(running&&!over&&!paused){paused=true;setPaused=true}
+function setOpen(){sQuitArm(false);$('smenu').classList.toggle('bat',running&&!over);$('sNote').textContent=running&&!over&&!NETC?'Battle paused.':'Saved on this device.';setOpen.cb0=setOpen.cb0||SET.cb;initAudio();setTimeout(segSync,0);if(running&&!over&&!paused){paused=true;setPaused=true}
  for(const[id,k]of[['sVo','vo'],['sFx','fx'],['sMu','mu']]){const r=$(id);r.value=VOL[k];setFill(r,k)}$('smenu').classList.remove('hide')}
 function setFill(r,k){r.style.setProperty('--p',r.value+'%');$(r.id+'V').textContent=r.value+'%'}
 function setClose(){setOpen.cb0=null;$('smenu').classList.add('hide');if(setPaused&&$('pmenu').classList.contains('hide'))paused=false;setPaused=false}
-function sndHint(){const b=$('sndT');if(!b)return;const blocked=!mute&&AC&&AC.state!=='running';b.classList.toggle('blk',!!blocked);b.title=blocked?'Sound is blocked: tap here to turn it on':''}
-function setMute(m){mute=m;if(!m)audioKick();setTimeout(sndHint,300);if(m&&VO.cur){try{VO.cur.stop()}catch(e){}VO.cur=null}$('sndT').innerHTML=mute?IC.sndOff:IC.sndOn;$('sndT').classList.toggle('off',mute);$('snd').textContent='SOUND: '+(mute?'OFF':'ON')}
+function sndHint(){const b=$('setB');const blocked=!mute&&AC&&AC.state!=='running';b.classList.toggle('blk',!!blocked);b.title=blocked?'Sound is blocked: tap here to turn it on':'Settings, pause and sound'}
+function setMute(m){mute=m;if(!m)audioKick();setTimeout(sndHint,300);if(m&&VO.cur){try{VO.cur.stop()}catch(e){}VO.cur=null}$('sMute').textContent=$('snd').textContent='SOUND: '+(mute?'OFF':'ON')}
 function setSpeed(v){speed=v;$('spd').innerHTML=IC.ff+'<span>'+v+'x</span>';$('spd').classList.toggle('on',v>1)}
-$('sndT').onclick=()=>{initAudio();if(!mute&&AC&&AC.state!=='running'){audioKick();setTimeout(()=>{sndHint();if(AC.state!=='running')toast('This app is blocking sound. Try the game in your phone browser',1)},400);return}setMute(!mute)};$('spd').onclick=()=>{setSpeed(speed===1?2:1);sfx('ui')};$('fsb').onclick=()=>goFS();setMute(false);
+$('sMute').onclick=()=>{initAudio();if(!mute&&AC&&AC.state!=='running'){audioKick();setTimeout(()=>{sndHint();if(AC.state!=='running')toast('This app is blocking sound. Try the game in your phone browser',1)},400);return}setMute(!mute)};$('spd').onclick=()=>{setSpeed(speed===1?2:1);sfx('ui')};$('fsb').onclick=()=>goFS();setMute(false);
 const WCMDS=[['ATTACK\nMOVE',-90,()=>{amMode=true;uiDirty=true}],['GUARD',0,()=>{for(const u of selU()){u.rqB=0;u.rte=null;u.rqT=undefined;u.ord=null;u.path=null;u.wq=null;u.hold=true;u.fg=null}toast('Guarding · left out of select-all')}],['SCATTER',90,()=>{for(const u of selU()){const a=Math.random()*TAU,r=45+Math.random()*45;order(u,{t:'move',x:u.x+Math.cos(a)*r,y:u.y+Math.sin(a)*r})}}],['STOP',180,()=>{for(const u of selU()){u.rte=null;u.ord=null;u.path=null;u.wq=null;u.tgt=0;u.hold=false}}]];
 let wheelW=null;
 const WFIRE=['ATTACK\nHERE',null,()=>{if(!wheelW)return;const us=selU(),n=forceFire(us,wheelW.x,wheelW.y);addFx({k:'ring',x:wheelW.x,y:wheelW.y,t:0,life:.6,c:'#ff5a4a'});sfx('ui');toast(NETC?'Firing on that spot':n?n+' unit'+(n>1?'s':'')+' firing on that spot':'None of these units can fire there')}];

@@ -114,6 +114,10 @@ $('resume').onclick=()=>{paused=false;$('pmenu').classList.add('hide')};
 $('restart').onclick=()=>{$('pmenu').classList.add('hide');running=false;$('menu').classList.remove('hide')};
 $('snd').onclick=()=>setMute(!mute);
 $('setB').innerHTML=IC.gear;$('setB').onclick=setOpen;$('set2').onclick=setOpen;$('sDone').onclick=setClose;
+$('sRes').onclick=()=>{$('pmenu').classList.add('hide');setClose();paused=false};
+/* leaving the battle asks for a second tap */
+function sQuitArm(on){sQuitArm.on=on;$('sQuit').textContent=on?'TAP AGAIN TO LEAVE':'MAIN MENU'}
+$('sQuit').onclick=()=>{if(!sQuitArm.on){sQuitArm(true);return}sQuitArm(false);setClose();$('restart').onclick()};
 $('smenu').addEventListener('pointerdown',e=>{if(e.target===$('smenu'))setClose()});
 for(const[id,k]of[['sVo','vo'],['sFx','fx'],['sMu','mu']]){const r=$(id);r.addEventListener('input',()=>{VOL[k]=+r.value;setFill(r,k);applyVol();try{localStorage.setItem('ks_vol',JSON.stringify(VOL))}catch(e){}});
  r.addEventListener('change',()=>{if(k==='vo')testVo();else if(k==='fx')sfx('ok');else if(k==='mu'&&!MUS.mode)musTest()})}

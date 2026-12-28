@@ -126,6 +126,11 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   welding arm; circles grow with each. Weapons rise through a roof door that closes under them (mortar stays open). Engineers inside also repair
   buildings (half pace). All details, parts and how to add a soldier type: models/apc/README.md. New infantry needs an entry there.
   Isaac tested it on his phone and PC: works well.
+- v10.6 (28 Dec), Isaac's HUD notes: one top row (#chips now inside #top: swords, +1, squads 1-5, deselect | money, power, clock | settings,
+  fullscreen, speed). Pause, sound, main menu and the version tag (7 taps = debug) moved into the settings window; opening settings pauses. #pause
+  stays in the page, hidden (P key, Back button). +1: tap = nearest of the same type, double tap no longer selects all, HOLD + tap units =
+  add / remove (addTap in 21-input.js; Ctrl/Cmd+click on PC; lasso adds too). plusB is one lasting element: never rebuild it, the finger would be
+  lost. HUD buttons: no blur, light tint, text shadow (end of style.css). Check: tests/hud_v106.py (real two-finger touch, 5 screen sizes).
 - Known: the golden battle desert-hard has TWO possible outcomes (also in v10.3; hashes 6ff45b4c / 5987eccc in v10.4, others since), timing dependent, splits
   within the first second. If it DIFFERS, run it again before suspecting a change. Ruled out: outside rnd() calls, terrain, page load order.
   Cause not found; could make a replay drift. Worth a proper look before online play goes live.

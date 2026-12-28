@@ -3,7 +3,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#05080a;color:var(--txt);font-family:'Chakra Petch',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;touch-action:none}
 *{-webkit-touch-callout:none}img,svg{-webkit-user-drag:none;user-drag:none}button img,#chips img,#tray img,#tabs img,#cats img,#pows img{pointer-events:none}
-#sndT.blk{border-color:#ff5a4a!important;box-shadow:0 0 0 2px rgba(255,90,74,.55);animation:sblk 1s ease-in-out infinite alternate}@keyframes sblk{to{box-shadow:0 0 0 5px rgba(255,90,74,.15)}}
+#setB.blk{border-color:#ff5a4a!important;box-shadow:0 0 0 2px rgba(255,90,74,.55);animation:sblk 1s ease-in-out infinite alternate}@keyframes sblk{to{box-shadow:0 0 0 5px rgba(255,90,74,.15)}}
 #smenu{z-index:12}.sbox{min-width:min(440px,92vw)}
 .srow{display:grid;grid-template-columns:112px 1fr 46px 64px;align-items:center;gap:10px;margin:12px 0;font-weight:700;letter-spacing:.04em}
 .srow label{text-align:left;font-size:14px}.srow b{font-size:13px;text-align:right;color:var(--acc)}
@@ -283,3 +283,20 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
 /* v9.3 map view: grid button, and the editor's live 3D pane hides the bar */
 #mvBar #mvGrid.on{background:#2b2412;border-color:#f2b33d;color:#ffe2a6}
 body.embed #mvBar,body.embed #toast,body.embed #mm,body.embed #mmw,body.embed #tipBox,body.embed #coach{display:none!important}
+/* v10.6: one row on top (squads, money and power, settings), clear tinted buttons; sound, pause and main menu live in the settings */
+#top{height:auto;padding-top:calc(4px + env(safe-area-inset-top));gap:10px;pointer-events:none}#top>button,#top #chips{pointer-events:auto}
+#top #chips{position:static;flex:0 0 auto;align-items:center;gap:5px}#top .sp{flex:1 1 0;min-width:0}
+#top #chips .chip.plus{height:40px;width:54px;margin:0 5px;touch-action:none}
+#chips .chip.plus.held{border-color:#7cf08a;color:#d3fbe0;background:rgba(40,120,62,.5);box-shadow:0 0 0 2px rgba(124,240,138,.75)}
+#cats{top:calc(50px + env(safe-area-inset-top))}#pows{top:calc(50px + env(safe-area-inset-top))}#alert{top:calc(50px + env(safe-area-inset-top))}
+#top .gl,#cats .gl,#pows .gl,#ctx .gl,#tray .gl{-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 1px 2px #000,0 0 4px rgba(0,0,0,.8)}
+#top .gl svg,#cats .gl svg,#ctx .gl svg{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.85))}
+#top .gl,#cats .gl,#ctx .gl{background-color:rgba(20,44,56,.2)}
+#pows .pw.gl{background-color:rgba(120,84,10,.2)}#pows .pw.gl.lock{background-color:rgba(20,44,56,.16);color:#9fb0b8}
+#cats .cat.on,#ctx .tb.on{background-color:rgba(150,104,14,.32)}#ctx .tb.ok{background-color:rgba(34,120,62,.4)}#ctx .tb.bad{background-color:rgba(130,40,30,.36)}
+#top .chip.sq.lit{background-color:rgba(40,120,62,.36)}
+#tray.grid{background:rgba(40,30,8,.42)}#tray .card.gl{background-color:rgba(10,20,26,.46)}#tray .card.lock{filter:grayscale(1) brightness(.72)}.cat.dim>svg,.cat.dim>span{opacity:.62}
+#smenu .sbt{display:none}#smenu.bat .sbt{display:inline-block}body.net #sQuit,body.xr #sQuit{display:none!important}
+@media (max-width:760px){#top{flex-wrap:wrap;row-gap:6px}#top #chips{order:9;flex:1 0 100%}#cats,#pows,#alert{top:calc(92px + env(safe-area-inset-top))}}
+@media (max-width:940px) and (min-width:761px){#top{gap:6px}#top #chips{gap:4px}#top #pwr i{display:none}}@media (max-width:860px){#top #clock{display:none}}
+@media (max-width:940px){#top .chip.sq{width:46px}}@media (max-width:520px){#top .chip.sq{width:43px}#top #chips{gap:4px}#top #chips .chip.plus{margin:0 3px;width:48px}}

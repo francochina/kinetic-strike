@@ -8,7 +8,7 @@ PAGE = ROOT / 'public' / 'index.html'
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 ANCHOR = "cv.addEventListener('webglcontextrestored',()=>{groundTex.needsUpdate=true;repaintTerrain()});\n"
 HOOK = ("window.__mk={makeModel,get T3(){return T3},D,GH,groundH,surfH,altOf,onWater,get terr(){return terr},get LV(){return LV},"
-        "MW,TS,get HMAX(){return HMAX},get MAPS(){return MAPS},get WORLD(){return WORLD},PASS_V};\n")
+        "MW,TS,get HMAX(){return HMAX},get MAPS(){return MAPS},get WORLD(){return WORLD},PASS_V,w2sA,frame};\n")
 
 def open_game(p, viewport=(915, 412), scale=1, query=''):
     html = PAGE.read_text()

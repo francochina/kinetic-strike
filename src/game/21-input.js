@@ -20,6 +20,11 @@ function snapPlace(tx,ty){const d=D[placing.type];let best=null,bd=1e9;for(let d
 function cmdPath(us,pts,am){const thin=[pts[0]];for(let i=1;i<pts.length;i++){const l=thin[thin.length-1];if(hyp(pts[i].x-l.x,pts[i].y-l.y)>=46||i===pts.length-1)thin.push(pts[i])}if(thin.length>1)cmdRoute(us,thin.slice(1),am)}
 function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){if((p[i].y>y)!==(p[j].y>y)&&x<(p[j].x-p[i].x)*(y-p[i].y)/(p[j].y-p[i].y)+p[i].x)c=!c}return c}
 let lastG={t:0,x:0,y:0,us:null};
+/* adding to the selection: +1 held on the screen, or Ctrl (Cmd) with the mouse. A tap adds a unit or takes it out again; the
+   ground, enemies and buildings are ignored, so no order is given by accident */
+const addFree=()=>!placing&&!targeting&&!exMode&&!brMode&&!padMode&&!lzMode&&!demMode&&!wpMode;
+function addTap(sx,sy){if(plusH)plusH.used=true;lastG={t:0,x:0,y:0,us:null};lastTap={t:0,type:null};const e=pick(sx,sy);if(!e||e.team!==0||e.b||e.pile)return;
+ const us=selU();sel=us.includes(e)?us.filter(u=>u!==e):us.concat(e);amMode=false;uiDirty=true;sfx('ui');buzz(10)}
 function tap(sx,sy,ts){if(over||!running)return;const g=s2wT(sx,sy);if(!g)return;let wx=g.x,wy=g.y;
  if(placing){ghostTo(sx,sy);return}
  if(targeting){if(wx<0||wy<0||wx>WORLD||wy>WORLD)return;usePower(0,targeting,wx,wy);targeting=null;uiDirty=true;buzz(25);return}
@@ -55,8 +60,8 @@ function grab(ax,ay,bx,by,k){const a=s2w(ax,ay),b=s2w(bx,by);if(a&&b){k=k||1;cam
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}if(wheelOpen){closeWheel();return}if(trayOpen){trayOpen=null;uiDirty=true}/* touching the map always closes an open build or type tray */if(e.isPrimary||e.pointerType==='mouse'){if(ptrs.size){ptrs.clear();pinch=null}if(G){clearTimeout(G.lp);G=null}}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp});
  if(ptrs.size===1){const x=e.clientX,y=e.clientY;let mode='pan',unit=null;
   if(placing)mode='ghost';else if(brMode){mode='aim';const w=s2wT(x,y);if(w)brAim(w.x,w.y)}else if(!targeting&&running&&!over){const p=pick(x,y);if(p&&p.team===0&&!p.b){unit=p;mode=sel.includes(p)?'path':'lasso'}}
-  G={sx:x,sy:y,x,y,moved:false,mode,unit,pts:[],lp:0};if(mode==='lasso')G.pts.push({x,y});if(mode==='path')G.pts.push({x:unit.x,y:unit.y});
-  if(mode!=='ghost'&&mode!=='aim'&&!targeting)G.lp=setTimeout(()=>{if(G&&!G.moved&&ptrs.size===1&&selU().length){G.held=true;openWheel(G.x,G.y)}},400)}
+  const ad=(plusH||e.ctrlKey||e.metaKey)&&running&&!over&&addFree();if(ad&&mode==='path')mode='lasso';G={sx:x,sy:y,x,y,moved:false,mode,unit,pts:[],lp:0,add:!!ad};if(mode==='lasso')G.pts.push({x,y});if(mode==='path')G.pts.push({x:unit.x,y:unit.y});
+  if(mode!=='ghost'&&mode!=='aim'&&!targeting&&!ad)G.lp=setTimeout(()=>{if(G&&!G.moved&&ptrs.size===1&&selU().length){G.held=true;openWheel(G.x,G.y)}},400)}
  else if(ptrs.size===2){if(G){clearTimeout(G.lp);G.pin=true}const p=[...ptrs.values()];pinch={d:hyp(p[0].x-p[1].x,p[0].y-p[1].y),mx:(p[0].x+p[1].x)/2,my:(p[0].y+p[1].y)/2}}});
 cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;
  if(ptrs.size===1&&G&&!G.pin){const x=e.clientX,y=e.clientY;if(G.held&&hyp(x-G.sx,y-G.sy)>26)G.far=true;if(!G.moved&&hyp(x-G.sx,y-G.sy)>(e.pointerType==='mouse'?5:11)){G.moved=true;clearTimeout(G.lp)}
@@ -69,9 +74,10 @@ cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return
 function pup(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
  if(ptrs.size===0&&G){clearTimeout(G.lp);const g=G;G=null;if(g.pin||e.type==='pointercancel')return;
   if(g.held){wheelHit(g.x,g.y,!g.far);return}
+  if(g.add&&g.moved&&plusH)plusH.used=true;if(!g.moved&&g.add){addTap(g.x,g.y);return}
   if(!g.moved){tap(g.x,g.y,e.timeStamp);return}
   if(g.mode==='lasso'){const got=g.pts.length>2?ents.filter(u=>{if(u.dead||u.team!==0||u.b||u.d.nosel)return false;const s=w2sA(u.x,u.y,altOf(u));return inPoly(s.x,s.y,g.pts)}):[];if(g.unit&&!g.unit.dead&&!got.includes(g.unit))got.push(g.unit);
-   const army=got.filter(u=>!u.d.truck);if(got.length){sel=army.length?army:got;placing=targeting=null;amMode=false;uiDirty=true;buzz(15);sfx('ui')}}
+   const army=got.filter(u=>!u.d.truck);if(got.length){const add_=army.length?army:got;sel=g.add?[...new Set(selU().concat(add_))]:add_;placing=targeting=null;amMode=false;uiDirty=true;buzz(15);sfx('ui')}}
   else if(g.mode==='path'){const us=selU();if(g.pts.length>=2&&us.length){cmdPath(us,g.pts,amMode);const l=g.pts[g.pts.length-1];addFx({k:'ring',x:l.x,y:l.y,t:0,life:.4,c:amMode?'#ff9a3a':'#7dffa8'});sfx('ui');buzz(12);if(amMode){amMode=false;uiDirty=true}}}}}
 cv.addEventListener('pointerup',pup);cv.addEventListener('pointercancel',pup);
 cv.addEventListener('lostpointercapture',e=>{if(ptrs.has(e.pointerId))pup({pointerId:e.pointerId,type:'pointercancel',timeStamp:e.timeStamp})});

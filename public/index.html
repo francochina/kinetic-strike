@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon192.png">
 <meta name="copyright" content="© 2026 Kinetic Strike. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Kinetic Strike v10.5</title>
+<title>Kinetic Strike v10.6</title>
 <meta name="description" content="Real-time strategy in your browser: build a base, command tanks, drones, helicopters and warships, and destroy the enemy HQ. Free on phone or PC.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kinetic Strike">
 <meta property="og:title" content="Kinetic Strike · real-time strategy in your browser">
@@ -25,7 +25,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#05080a;color:var(--txt);font-family:'Chakra Petch',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;touch-action:none}
 *{-webkit-touch-callout:none}img,svg{-webkit-user-drag:none;user-drag:none}button img,#chips img,#tray img,#tabs img,#cats img,#pows img{pointer-events:none}
-#sndT.blk{border-color:#ff5a4a!important;box-shadow:0 0 0 2px rgba(255,90,74,.55);animation:sblk 1s ease-in-out infinite alternate}@keyframes sblk{to{box-shadow:0 0 0 5px rgba(255,90,74,.15)}}
+#setB.blk{border-color:#ff5a4a!important;box-shadow:0 0 0 2px rgba(255,90,74,.55);animation:sblk 1s ease-in-out infinite alternate}@keyframes sblk{to{box-shadow:0 0 0 5px rgba(255,90,74,.15)}}
 #smenu{z-index:12}.sbox{min-width:min(440px,92vw)}
 .srow{display:grid;grid-template-columns:112px 1fr 46px 64px;align-items:center;gap:10px;margin:12px 0;font-weight:700;letter-spacing:.04em}
 .srow label{text-align:left;font-size:14px}.srow b{font-size:13px;text-align:right;color:var(--acc)}
@@ -305,13 +305,30 @@ body.mview #top,body.mview #chips,body.mview #alert,body.mview #cats,body.mview 
 /* v9.3 map view: grid button, and the editor's live 3D pane hides the bar */
 #mvBar #mvGrid.on{background:#2b2412;border-color:#f2b33d;color:#ffe2a6}
 body.embed #mvBar,body.embed #toast,body.embed #mm,body.embed #mmw,body.embed #tipBox,body.embed #coach{display:none!important}
+/* v10.6: one row on top (squads, money and power, settings), clear tinted buttons; sound, pause and main menu live in the settings */
+#top{height:auto;padding-top:calc(4px + env(safe-area-inset-top));gap:10px;pointer-events:none}#top>button,#top #chips{pointer-events:auto}
+#top #chips{position:static;flex:0 0 auto;align-items:center;gap:5px}#top .sp{flex:1 1 0;min-width:0}
+#top #chips .chip.plus{height:40px;width:54px;margin:0 5px;touch-action:none}
+#chips .chip.plus.held{border-color:#7cf08a;color:#d3fbe0;background:rgba(40,120,62,.5);box-shadow:0 0 0 2px rgba(124,240,138,.75)}
+#cats{top:calc(50px + env(safe-area-inset-top))}#pows{top:calc(50px + env(safe-area-inset-top))}#alert{top:calc(50px + env(safe-area-inset-top))}
+#top .gl,#cats .gl,#pows .gl,#ctx .gl,#tray .gl{-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 1px 2px #000,0 0 4px rgba(0,0,0,.8)}
+#top .gl svg,#cats .gl svg,#ctx .gl svg{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.85))}
+#top .gl,#cats .gl,#ctx .gl{background-color:rgba(20,44,56,.2)}
+#pows .pw.gl{background-color:rgba(120,84,10,.2)}#pows .pw.gl.lock{background-color:rgba(20,44,56,.16);color:#9fb0b8}
+#cats .cat.on,#ctx .tb.on{background-color:rgba(150,104,14,.32)}#ctx .tb.ok{background-color:rgba(34,120,62,.4)}#ctx .tb.bad{background-color:rgba(130,40,30,.36)}
+#top .chip.sq.lit{background-color:rgba(40,120,62,.36)}
+#tray.grid{background:rgba(40,30,8,.42)}#tray .card.gl{background-color:rgba(10,20,26,.46)}#tray .card.lock{filter:grayscale(1) brightness(.72)}.cat.dim>svg,.cat.dim>span{opacity:.62}
+#smenu .sbt{display:none}#smenu.bat .sbt{display:inline-block}body.net #sQuit,body.xr #sQuit{display:none!important}
+@media (max-width:760px){#top{flex-wrap:wrap;row-gap:6px}#top #chips{order:9;flex:1 0 100%}#cats,#pows,#alert{top:calc(92px + env(safe-area-inset-top))}}
+@media (max-width:940px) and (min-width:761px){#top{gap:6px}#top #chips{gap:4px}#top #pwr i{display:none}}@media (max-width:860px){#top #clock{display:none}}
+@media (max-width:940px){#top .chip.sq{width:46px}}@media (max-width:520px){#top .chip.sq{width:43px}#top #chips{gap:4px}#top #chips .chip.plus{margin:0 3px;width:48px}}
 </style>
 <script src="three.r187.min.js"></script>
 </head>
 <body>
 <canvas id="g"></canvas><div id="grade"></div><canvas id="hud"></canvas>
-<div id="top"><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><span class="sp"></span><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="setB" class="gl ib" aria-label="Settings"></button><button id="sndT" class="gl ib"></button><button id="spd" class="gl ib wide"></button><span id="ver">v10.5</span><button id="netQ" class="gl">LEAVE</button><button id="pause" class="gl ib"></button></div>
-<div id="chips"></div><button id="alert" class="gl"></button>
+<div id="top"><div id="chips"></div><span class="sp"></span><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><button id="setB" class="gl ib" aria-label="Settings, pause and sound"></button><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="spd" class="gl ib wide"></button><button id="netQ" class="gl">LEAVE</button></div><button id="pause" hidden></button>
+<button id="alert" class="gl"></button>
 <div id="cats"></div><div id="tray"></div><div id="pows"></div>
 <canvas id="mm" width="384" height="384"></canvas>
 <div id="ctx"><div id="tabs"></div><div id="info"></div></div>
@@ -331,18 +348,18 @@ body.embed #mvBar,body.embed #toast,body.embed #mm,body.embed #mmw,body.embed #t
 </svg><small>MODERN COMBINED-ARMS RTS</small><span class="wm"><span>KINETIC</span> <b>STRIKE</b></span></h1>
   <p>Build a base, secure supply, and break the enemy with drones, armour and precision fires.</p>
   <div class="row"><button class="big pri" id="start">PLAY</button><button class="big" id="howB">TUTORIAL</button><button class="big" id="mpB">MULTIPLAYER</button><button class="big" id="xrOpenB">WATCH REPLAY</button><button class="big" id="edB">MAP EDITOR</button><input type="file" id="xrFile" accept=".ksreplay,application/octet-stream,application/gzip" hidden><button class="big" id="fs">FULLSCREEN</button></div>
-  <div class="vtag">v10.5 · © 2026 Kinetic Strike · All rights reserved</div>
+  <div class="vtag">v10.6 · © 2026 Kinetic Strike · All rights reserved</div>
   <div class="vtag" id="lastErr" style="display:none;color:#ffb35a"></div>
 </div></div>
 <div class="ov hide" id="mpS"><div class="sbox mpBox">
-  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v10.5</span></div>
+  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v10.6</span></div>
   <div id="mpEntry"><label>Your name<input id="mpName" maxlength="16" placeholder="Player"></label><label>Server<input id="mpUrl" spellcheck="false" placeholder="e.g. nuc.tail1234.ts.net"></label>
    <div class="row"><button class="big pri" id="mpCreate">CREATE ROOM</button><input id="mpJoinCode" maxlength="5" placeholder="CODE" autocapitalize="characters"><button class="big" id="mpJoin">JOIN</button></div></div>
   <div id="mpLobby" class="hide"><div class="mpHead">ROOM <b id="mpCode"></b><span>Share this code with your friends</span></div><label>Map<select id="mpMap"></select></label><div id="mpSlots"></div>
    <div class="row"><button class="big pri" id="mpStart">START BATTLE</button><span id="mpWait" class="hide"></span><button class="big" id="mpLeave">LEAVE ROOM</button></div></div>
   <p id="mpMsg"></p></div></div>
 <div class="ov hide" id="setup"><div class="sbox">
-  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v10.5</span></div>
+  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v10.6</span></div>
   <div class="sgrid">
    <div class="spv"><canvas id="sPrev" width="384" height="384"></canvas><div id="sMapN"></div><div id="sMapD"></div></div>
    <div class="slist" id="sMaps"></div>
@@ -366,7 +383,8 @@ body.embed #mvBar,body.embed #toast,body.embed #mm,body.embed #mmw,body.embed #t
   <div class="row"><button class="big pri" id="eShare">SHARE</button><button class="big" id="eSave">SAVE VIDEO</button><button class="big" id="eAgain">WATCH AGAIN</button><button class="big" id="eFull">WATCH FULL BATTLE</button><button class="big pri" id="eRep">SHARE REPLAY</button><button class="big" id="eMenu">MAIN MENU</button></div>
 </div></div>
 <div class="ov hide" id="smenu"><div class="box sbox">
-  <h1>SETTINGS</h1><p>Saved on this device.</p>
+  <h1>SETTINGS</h1><p id="sNote">Saved on this device.</p>
+  <div class="row" id="sBat"><button class="big pri sbt" id="sRes">RESUME</button><button class="big" id="sMute">SOUND: ON</button><button class="big sbt" id="sQuit">MAIN MENU</button></div>
   <h3 class="sh">Sound</h3>
   <div class="srow"><label for="sVo">Voice</label><input type="range" id="sVo" min="0" max="100" step="5"><b id="sVoV"></b><button class="tst" id="tVo" aria-label="Test voice">TEST</button></div>
   <div class="srow"><label for="sFx">Effects</label><input type="range" id="sFx" min="0" max="100" step="5"><b id="sFxV"></b><button class="tst" id="tFx" aria-label="Test effects">TEST</button></div>
@@ -385,12 +403,13 @@ body.embed #mvBar,body.embed #toast,body.embed #mm,body.embed #mmw,body.embed #t
   <div class="orow"><label>Colour-blind colours</label><div class="sseg" data-k="cb"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
   <p class="snote" id="cbNote">Team colours change from the next battle.</p>
   <div class="row"><button class="big pri" id="sDone">DONE</button></div>
+  <div class="vtag" id="ver">KINETIC STRIKE v10.6</div>
 </div></div>
 <div class="ov hide" id="pmenu"><div class="box">
   <h1 id="ptitle">PAUSED</h1><p id="ptext"></p>
   <div class="row"><button class="big pri" id="resume">RESUME</button><button class="big" id="restart">NEW BATTLE</button></div>
   <div class="row"><button class="big" id="snd">SOUND: ON</button><button class="big" id="set2">SETTINGS</button><button class="big" id="fs2">FULLSCREEN</button></div>
-  <div class="vtag">KINETIC STRIKE v10.5</div>
+  <div class="vtag">KINETIC STRIKE v10.6</div>
 </div></div>
 
 <div class="ov hide" id="iosG" role="dialog" aria-label="Play full screen on iPhone"><div class="box iosg"><h2>PLAY FULL SCREEN ON IPHONE</h2>
@@ -401,7 +420,7 @@ body.embed #mvBar,body.embed #toast,body.embed #mm,body.embed #mmw,body.embed #t
 <div class="row"><button class="big pri" id="iosOk">GOT IT</button></div></div></div>
 <script>
 (()=>{'use strict';
-const VERSION='v10.5';
+const VERSION='v10.6';
 const SZ=(()=>{try{const v=+new URLSearchParams(location.search).get('sz');return v===176||v===224?v:128}catch(e){return 128}})(),TEXW=SZ>128?3072:2048;
 const TS=32,MW=SZ,MH=SZ,WORLD=TS*MW,NT=MW*MH,CAP=150,TSC=TEXW/WORLD;
 const $=id=>document.getElementById(id);
@@ -2155,7 +2174,7 @@ const TUT=(()=>{
    cbtn(g,6,174,62,24,t>1&&t<4.4?'ok':'flag',t>1&&t<4.4?'GO':'WAYPOINT',t>1&&t<4.4?'ok':t>.9&&t<1?'on':'');cbtn(g,72,174,52,24,t>6.6?'focus':'alert',t>6.6?'FOCUS':'ALERT',t>6.6?'on':'on');cbtn(g,128,174,44,24,'stop','STOP');cbtn(g,176,174,48,24,'guard','GUARD');cbtn(g,228,174,44,24,'types','TYPES');
    const T=[.8,1.8,2.6,3.4,4.3,6.5],P=[[37,187],W[0],W[1],W[2],[37,187],[98,187]];ripAll(g,t,T,P);const[x,y]=kf(t,[[0,300,195],[.6,37,187],[1.1,37,187],[1.7,...W[0]],[2.5,...W[1]],[3.3,...W[2]],[4.2,37,187],[5.4,37,187],[6.3,98,187],[7,98,187],[7.8,300,195]]);hand(g,x,y,press(t,T));
    if(t>1&&t<4.2)tag(g,'TAP POINTS, THEN GO',160,20);if(t>6.6)tag(g,'FOCUS: IGNORE EVERYTHING BUT THE TARGET',160,20,'#ffd27a')}},
- {h:'Squads and quick picks',x:'Top-left chips: <b>swords</b> selects your army on screen (tap again for the whole map, a third time to include units on guard), <b>+1</b> adds the nearest matching unit. <b>Hold 1–5</b> to save a squad, tap to recall it, tap again to jump the camera there. Tap more squads to add them (they light up); tap a lit one to drop it. Each saved squad lists its top 3 unit types with counts.',D:7.6,f(g,t){
+ {h:'Squads and quick picks',x:'Top row: <b>swords</b> selects your army on screen (tap again for the whole map, a third time to include units on guard), <b>+1</b> adds the nearest matching unit; <b>hold +1 and tap units</b> to add exactly the ones you want (tap one again to remove it). <b>Hold 1–5</b> to save a squad, tap to recall it, tap again to jump the camera there. Tap more squads to add them (they light up); tap a lit one to drop it. Each saved squad lists its top 3 unit types with counts.',D:7.6,f(g,t){
    const jump=t>4.6&&t<6.8,end=bg(g,jump?-60:0,0);const sel=(t<2.8||t>3.9);[[120,100],[140,90],[136,112]].forEach(p=>tank(g,p[0]+(jump?-60:0),p[1],BL,0,sel));tank(g,200+(jump?-60:0),130,BL,0,t>6);end();
    chip(g,6,6,24,{ik:'swords'});chip(g,36,6,24,'+1',t>5.8&&t<6.2?'on':'');['1','2','3'].forEach((s,i)=>chip(g,66+i*30,6,24,i===0&&t>1.8?{sq:s,u:'mbt',n:3}:s,i===0&&t>1.8?'ok':''));chip(g,156,6,24,{ik:'x'},'bad');
    if(t>.8&&t<1.8){g.strokeStyle=GN;g.lineWidth=2;g.beginPath();g.arc(79,17,16,-PI/2,-PI/2+TAU*cl((t-.8)/.9));g.stroke()}
@@ -2218,7 +2237,7 @@ const TUT=(()=>{
    ['SAT SWEEP','SAT SCAN','CRUISE','SWARM'].forEach((s_,i)=>pow(g,272,14+i*27,42,24,s_,i===1&&t>.8&&t<2.2,i===1&&t>2.2?1-cl((t-2.2)/4):0));
    const T=[.8,1.9],P=[[293,53],[196,92]];ripAll(g,t,T,P);const[x,y]=kf(t,[[0,300,195],[.6,293,53],[1.2,293,53],[1.8,196,92],[2.6,196,92],[3.4,300,195]]);hand(g,x,y,press(t,T));
    if(t>2.4)tag(g,'AREA REVEALED',196,170,'#8fe3ff')}},
- {h:'Keyboard (PC)',x:'Playing on a computer? <b>Arrow keys</b> pan, the <b>mouse wheel</b> zooms. Selection: <b>Q</b> army, <b>Tab</b> idle unit, <b>1–5</b> squads (<b>Ctrl</b> saves, <b>Shift</b> adds). Commands: <b>A</b> attack-move, <b>S</b> stop, <b>G</b> guard, <b>E</b> scatter, <b>W</b> waypoint then <b>Enter</b>, <b>F</b> alert/focus, <b>T</b> types, <b>R</b> repair, <b>B</b> bridge, <b>Delete</b> sell. Build: <b>Z X C V N M</b> open the menus, <b>1–9</b> picks a card. <b>F1–F4</b> powers, <b>Space</b> jump to alert, <b>H</b> base, <b>P</b> pause, <b>+/−</b> speed.',D:8,f(g,t){g.fillStyle='#10171b';g.fillRect(0,0,W_,H_);
+ {h:'Keyboard (PC)',x:'Playing on a computer? <b>Arrow keys</b> pan, the <b>mouse wheel</b> zooms. Selection: <b>Q</b> army, <b>Tab</b> idle unit, <b>1–5</b> squads (<b>Ctrl</b> saves, <b>Shift</b> adds), <b>Ctrl+click</b> adds or removes a unit. Commands: <b>A</b> attack-move, <b>S</b> stop, <b>G</b> guard, <b>E</b> scatter, <b>W</b> waypoint then <b>Enter</b>, <b>F</b> alert/focus, <b>T</b> types, <b>R</b> repair, <b>B</b> bridge, <b>Delete</b> sell. Build: <b>Z X C V N M</b> open the menus, <b>1–9</b> picks a card. <b>F1–F4</b> powers, <b>Space</b> jump to alert, <b>H</b> base, <b>P</b> pause, <b>+/−</b> speed.',D:8,f(g,t){g.fillStyle='#10171b';g.fillRect(0,0,W_,H_);
    const K=(x,y,w,l,c,on)=>{g.fillStyle=on?'rgba(70,52,12,.85)':'rgba(30,40,46,.95)';rr(g,x,y,w,16,3);g.fill();g.strokeStyle=on?'#f2b33d':'rgba(150,205,225,.45)';g.lineWidth=1;g.stroke();g.fillStyle=on?'#f2b33d':'#e2eaec';g.font='700 7px system-ui';g.textAlign='center';g.fillText(l,x+w/2,y+11);if(c){g.fillStyle='#8497a0';g.font='600 5.4px system-ui';g.fillText(c,x+w/2,y+23)}};
    const hl=Math.floor(t/.6)%14,rows=[[['Q','ARMY'],['W','WAYPT'],['E','SCATTER'],['R','REPAIR'],['T','TYPES']],[['A','ATK-MOVE'],['S','STOP'],['F','ALERT'],['G','GUARD'],['H','BASE']],[['Z','INF'],['X','VEH'],['C','AIR'],['V','NAVAL'],['B','BRIDGE'],['N','BASE'],['M','DEF']]];let q=0;
    rows.forEach((r,j)=>r.forEach((c,i)=>{K(18+j*10+i*36,20+j*44,30,c[0],c[1],q++===hl)}));K(18,152,30,'1-5','SQUADS');K(54,152,40,'CTRL+#','SAVE');K(100,152,34,'TAB','IDLE');K(140,152,46,'SPACE','ALERT');K(192,152,34,'F1-F4','POWERS');K(232,152,30,'P','PAUSE');K(268,152,34,'← ↑ → ↓','PAN')}},
@@ -4565,7 +4584,7 @@ function drawMini(){const s=mm.width/MW;mx.imageSmoothingEnabled=false;mx.drawIm
 
 /* ---------- UI ---------- */
 const tray=$('tray'),tabs=$('tabs'),infoEl=$('info'),wheel=$('wheel'),alertB=$('alert'),catsEl=$('cats'),ctxEl=$('ctx');
-let cards=[],trayOpen=null,trayKey=0,sellArm=0,wheelOpen=false,alertPos=null,chipSig='',speed=1,wpMode=false,wps=[],plusT=0;
+let cards=[],trayOpen=null,trayKey=0,sellArm=0,wheelOpen=false,alertPos=null,chipSig='',speed=1,wpMode=false,wps=[],plusH=null;/* plusH: the +1 button is being held {id,t,used}; units tapped meanwhile join the selection */
 const BASE=['pp','sc','bk','wf','rd','ny','af','tc','sfc','stc'],DEFS=['gt','sam','rdr','cb','rl'],squads=[[],[],[],[],[]];
 const buzz=ms=>{if(SET.hap==='0')return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(_){}};
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
@@ -4602,7 +4621,7 @@ const BR_ICO=SV('<path d="M2 17h20"/><path d="M3 17v-3.5c4-4.5 14-4.5 18 0V17"/>
  unload:SV('<path d="M3.5 16V5.5h11V16"/><path d="M9 11h11.5M17 7.5l3.5 3.5-3.5 3.5"/><path d="M2.5 19.5h19"/>'),
  types:SV('<rect x="4" y="4" width="6.6" height="6.6" rx="1.2"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.2"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.2"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.2"/>'),
  undo:SV('<path d="M9 6.5 4.5 11 9 15.5"/><path d="M5 11h9.5a5 5 0 0 1 0 10H12"/>')};
-$('moneyI').innerHTML=IC.coin;$('pwrI').innerHTML=IC.bolt;$('pause').innerHTML=IC.pause;$('fsb').innerHTML=IC.fs;alertB.innerHTML=IC.warn+'<span>JUMP</span>';
+$('moneyI').innerHTML=IC.coin;$('pwrI').innerHTML=IC.bolt;$('fsb').innerHTML=IC.fs;alertB.innerHTML=IC.warn+'<span>JUMP</span>';
 const MAKER={};for(const k in D)if(D[k].makes)for(const u of D[k].makes)MAKER[u]=k;
 const CATS=[{k:'inf',n:'Infantry',items:['rifle','atgm','stinger','fpv','mor','snp','sf','med','cyb','eng']},{k:'veh',n:'Vehicles',items:['truck','scout','apc','ifv','mbt','rdog','shorad','mlrs','d9','mbr']},{k:'air',n:'Aircraft',items:['sdr','loiter','ucav','f47','heli','tlt']},{k:'nav',n:'Naval',items:['pb','aav','lhd','ffg','ddg','dcs','ss','cg']},{k:'base',n:'Base',items:[...BASE]},{k:'def',n:'Defense',items:[...DEFS]}];
 const CATOF={};for(const c of CATS)for(const k of c.items)CATOF[k]=c.k;
@@ -4641,7 +4660,6 @@ function rteIssue(u){const R_=u.rte;let guard=0;while(R_&&guard++<R_.pts.length*
  u.rte=null}
 function rteStep(u){const R_=u.rte;if(!R_)return;if(u.ord&&u.ord.rte){if(u.ord.t==='move'||u.ord.t==='amove'){}return}R_.i++;rteIssue(u)}
 function goWaypoints(){const us=selU();if(!wps.length||!us.length)return;if(wps.some(w=>w.k&&w.k!=='pt'))startRoute(us,wps.slice(),amMode);else cmdRoute(us,wps.slice(),amMode);const l=wps[wps.length-1];addFx({k:'ring',x:l.x,y:l.y,t:0,life:.5,c:'#ffd24a'});wpMode=false;wps=[];amMode=false;uiDirty=true;sfx('ui');buzz(15)}
-function selectAllTypes(){const types=new Set(selU().map(u=>u.type));if(!types.size){toast('Select a unit first');return}sel=ents.filter(e=>!e.dead&&e.team===0&&!e.b&&types.has(e.type)&&e.life===undefined);uiDirty=true;buzz(15);sfx('ui');toast('All '+sel.length+' selected')}
 function rebuildBar(){uiDirty=false;tabs.innerHTML='';tray.innerHTML='';cards=[];tray.scrollLeft=0;const s0=sel[0];
  if(placing||targeting)trayOpen=null;
  else if(s0&&s0.b){if(trayKey!==s0.id){trayKey=s0.id;sellArm=0;if(s0.done&&s0.d.makes)trayOpen=CATOF[s0.d.makes[0]];else if(trayOpen==='types')trayOpen=null}}
@@ -4715,13 +4733,21 @@ function sqTap(i){const l=sqLive(i);if(!l.length){toast('Hold to save the select
  if(litSq.has(i)&&litSq.size>1){litSq.delete(i);sel=sqUnion(litSq);uiDirty=true;buzz(8);sfx('ui');return}
  if(litSq.has(i)){center(l);return}
  litSq.clear();litSq.add(i);if(sameIds(sel,l))center(l);else{sel=l;placing=targeting=null;amMode=false;uiDirty=true;buzz(10);sfx('ui')}}
-function buildChips(){const c=$('chips');c.innerHTML='';if(litSq.size&&!sameIds(sel.filter(u=>!u.dead),sqUnion(litSq)))litSq.clear();const add=(t,cls)=>{const b=el('button','gl chip '+(cls||''));b.innerHTML=t;c.appendChild(b);return b};
+/* +1: a quick tap adds the nearest unit of the same type; held down it works like Ctrl on a keyboard (see addTap in 21-input.js).
+   The button is kept between rebuilds of the row, otherwise the finger holding it would be lost */
+const plusB=el('button','gl chip plus','+1');
+plusB.addEventListener('pointerdown',e=>{if(e.button>0||plusH)return;plusH={id:e.pointerId,used:false,long:false};try{plusB.setPointerCapture(e.pointerId)}catch(_){}plusB.classList.add('held');
+ plusH.tm=setTimeout(()=>{if(plusH&&!plusH.used){plusH.long=true;buzz(20);toast('Tap units to add them · tap one again to remove it')}},350)});
+function plusEnd(ok){if(!plusH)return;const h=plusH;plusH=null;clearTimeout(h.tm);plusB.classList.remove('held');if(ok&&!h.used&&!h.long)plusOne()}
+addEventListener('pointerup',e=>{if(plusH&&e.pointerId===plusH.id)plusEnd(true)},true);addEventListener('pointercancel',e=>{if(plusH&&e.pointerId===plusH.id)plusEnd(false)},true);
+addEventListener('blur',()=>plusEnd(false));document.addEventListener('visibilitychange',()=>{if(document.hidden)plusEnd(false)});
+function buildChips(){const c=$('chips');for(const n of[...c.children])if(n!==plusB)n.remove();if(litSq.size&&!sameIds(sel.filter(u=>!u.dead),sqUnion(litSq)))litSq.clear();const add=(t,cls)=>{const b=el('button','gl chip '+(cls||''));b.innerHTML=t;c.appendChild(b);return b};
  add(IC.swords,'ico').onclick=()=>{const now=performance.now(),all=ents.filter(armyF);if(!all.length){toast('No combat units');selAllT.n=0;return}const free=all.filter(e=>!(e.hold&&!e.ord)),gN=all.length-free.length;let lv=now-selAllT.t<3000?selAllT.n+1:1;if(lv>3)lv=1;
   const setS=a=>{sel=a;placing=targeting=null;amMode=false;uiDirty=true;buzz(10);sfx('ui')};
   if(lv===1){const a=free.filter(onScr);if(a.length&&a.length<free.length){setS(a);selAllT={n:1,t:now};toast(a.length+' on screen · tap again for the whole map');return}lv=2}
   if(lv===2){if(free.length){setS(free);selAllT={n:2,t:now};toast('All units selected'+(gN?' · '+gN+' on guard left out (tap again to add them)':''));return}if(!gN)return;lv=3}
   for(const e of all)if(e.hold&&!e.ord)e.hold=false;setS(all);selAllT={n:3,t:now};toast(gN?'All units selected · '+gN+' taken off guard':'All units selected')};
- add('+1','plus').onclick=ev=>{const now=ev&&ev.timeStamp?ev.timeStamp:performance.now();if(now-plusT<260&&now>=plusT){plusT=0;selectAllTypes()}/* only a quick double tap selects every unit of the type, so tapping +1 two or three times just adds units */else{plusT=now;plusOne()}};
+ if(!plusB.parentNode)c.appendChild(plusB);c.insertBefore(c.lastChild,plusB);
  squads.forEach((sq,i)=>{const lv=()=>sqLive(i),n=lv().length,b=add('<i class="sqn">'+(i+1)+'</i>','sq'+(n?' has':'')+(litSq.has(i)?' lit':''));if(n){const c={};for(const u of lv())c[u.type]=(c[u.type]||0)+1;const ks=Object.keys(c).sort((a,b2)=>c[b2]-c[a]).slice(0,3),rw=el('span','rows');for(const k of ks){const r_=el('span','rw'),im=document.createElement('img');im.src=sil(k);im.alt=short(D[k].n);r_.appendChild(im);r_.appendChild(el('b','',String(c[k])));rw.appendChild(r_)}b.appendChild(rw)}let tm=0,held=false;
   b.onpointerdown=()=>{held=false;clearTimeout(tm);tm=setTimeout(()=>{held=true;const us=selU();if(!us.length){toast('Select units, then hold to save a squad');return}squads[i]=us.map(u=>u.id);litSq.clear();litSq.add(i);buzz(30);toast('Squad '+(i+1)+' saved');uiDirty=true},450)};
   b.onpointerup=()=>{clearTimeout(tm);if(held)return;sqTap(i)};b.onpointerleave=()=>clearTimeout(tm)});
@@ -4739,14 +4765,14 @@ function applyQuality(){const q=SET.q;autoG=q==='auto';QPR=q==='med'?1.25:2;setG
 const VOL=(()=>{const d={vo:80,fx:80,mu:60};try{const v=JSON.parse(localStorage.getItem('ks_vol')||'null');if(v)for(const k in d)if(typeof v[k]==='number')d[k]=Math.max(0,Math.min(100,v[k]))}catch(e){}return d})();
 function applyVol(){if(!AC||!AC.fx)return;const c=x=>Math.pow(x/100,1.6)*1.25,t=AC.currentTime;AC.vo.gain.setTargetAtTime(c(VOL.vo),t,.02);AC.fx.gain.setTargetAtTime(c(VOL.fx),t,.02);AC.mus.gain.setTargetAtTime(c(VOL.mu)*(MUS.pv||1),t,.02)}
 let setPaused=false;
-function setOpen(){setOpen.cb0=setOpen.cb0||SET.cb;initAudio();setTimeout(segSync,0);if(running&&!over&&!paused){paused=true;setPaused=true}
+function setOpen(){sQuitArm(false);$('smenu').classList.toggle('bat',running&&!over);$('sNote').textContent=running&&!over&&!NETC?'Battle paused.':'Saved on this device.';setOpen.cb0=setOpen.cb0||SET.cb;initAudio();setTimeout(segSync,0);if(running&&!over&&!paused){paused=true;setPaused=true}
  for(const[id,k]of[['sVo','vo'],['sFx','fx'],['sMu','mu']]){const r=$(id);r.value=VOL[k];setFill(r,k)}$('smenu').classList.remove('hide')}
 function setFill(r,k){r.style.setProperty('--p',r.value+'%');$(r.id+'V').textContent=r.value+'%'}
 function setClose(){setOpen.cb0=null;$('smenu').classList.add('hide');if(setPaused&&$('pmenu').classList.contains('hide'))paused=false;setPaused=false}
-function sndHint(){const b=$('sndT');if(!b)return;const blocked=!mute&&AC&&AC.state!=='running';b.classList.toggle('blk',!!blocked);b.title=blocked?'Sound is blocked: tap here to turn it on':''}
-function setMute(m){mute=m;if(!m)audioKick();setTimeout(sndHint,300);if(m&&VO.cur){try{VO.cur.stop()}catch(e){}VO.cur=null}$('sndT').innerHTML=mute?IC.sndOff:IC.sndOn;$('sndT').classList.toggle('off',mute);$('snd').textContent='SOUND: '+(mute?'OFF':'ON')}
+function sndHint(){const b=$('setB');const blocked=!mute&&AC&&AC.state!=='running';b.classList.toggle('blk',!!blocked);b.title=blocked?'Sound is blocked: tap here to turn it on':'Settings, pause and sound'}
+function setMute(m){mute=m;if(!m)audioKick();setTimeout(sndHint,300);if(m&&VO.cur){try{VO.cur.stop()}catch(e){}VO.cur=null}$('sMute').textContent=$('snd').textContent='SOUND: '+(mute?'OFF':'ON')}
 function setSpeed(v){speed=v;$('spd').innerHTML=IC.ff+'<span>'+v+'x</span>';$('spd').classList.toggle('on',v>1)}
-$('sndT').onclick=()=>{initAudio();if(!mute&&AC&&AC.state!=='running'){audioKick();setTimeout(()=>{sndHint();if(AC.state!=='running')toast('This app is blocking sound. Try the game in your phone browser',1)},400);return}setMute(!mute)};$('spd').onclick=()=>{setSpeed(speed===1?2:1);sfx('ui')};$('fsb').onclick=()=>goFS();setMute(false);
+$('sMute').onclick=()=>{initAudio();if(!mute&&AC&&AC.state!=='running'){audioKick();setTimeout(()=>{sndHint();if(AC.state!=='running')toast('This app is blocking sound. Try the game in your phone browser',1)},400);return}setMute(!mute)};$('spd').onclick=()=>{setSpeed(speed===1?2:1);sfx('ui')};$('fsb').onclick=()=>goFS();setMute(false);
 const WCMDS=[['ATTACK\nMOVE',-90,()=>{amMode=true;uiDirty=true}],['GUARD',0,()=>{for(const u of selU()){u.rqB=0;u.rte=null;u.rqT=undefined;u.ord=null;u.path=null;u.wq=null;u.hold=true;u.fg=null}toast('Guarding · left out of select-all')}],['SCATTER',90,()=>{for(const u of selU()){const a=Math.random()*TAU,r=45+Math.random()*45;order(u,{t:'move',x:u.x+Math.cos(a)*r,y:u.y+Math.sin(a)*r})}}],['STOP',180,()=>{for(const u of selU()){u.rte=null;u.ord=null;u.path=null;u.wq=null;u.tgt=0;u.hold=false}}]];
 let wheelW=null;
 const WFIRE=['ATTACK\nHERE',null,()=>{if(!wheelW)return;const us=selU(),n=forceFire(us,wheelW.x,wheelW.y);addFx({k:'ring',x:wheelW.x,y:wheelW.y,t:0,life:.6,c:'#ff5a4a'});sfx('ui');toast(NETC?'Firing on that spot':n?n+' unit'+(n>1?'s':'')+' firing on that spot':'None of these units can fire there')}];
@@ -4779,6 +4805,11 @@ function snapPlace(tx,ty){const d=D[placing.type];let best=null,bd=1e9;for(let d
 function cmdPath(us,pts,am){const thin=[pts[0]];for(let i=1;i<pts.length;i++){const l=thin[thin.length-1];if(hyp(pts[i].x-l.x,pts[i].y-l.y)>=46||i===pts.length-1)thin.push(pts[i])}if(thin.length>1)cmdRoute(us,thin.slice(1),am)}
 function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){if((p[i].y>y)!==(p[j].y>y)&&x<(p[j].x-p[i].x)*(y-p[i].y)/(p[j].y-p[i].y)+p[i].x)c=!c}return c}
 let lastG={t:0,x:0,y:0,us:null};
+/* adding to the selection: +1 held on the screen, or Ctrl (Cmd) with the mouse. A tap adds a unit or takes it out again; the
+   ground, enemies and buildings are ignored, so no order is given by accident */
+const addFree=()=>!placing&&!targeting&&!exMode&&!brMode&&!padMode&&!lzMode&&!demMode&&!wpMode;
+function addTap(sx,sy){if(plusH)plusH.used=true;lastG={t:0,x:0,y:0,us:null};lastTap={t:0,type:null};const e=pick(sx,sy);if(!e||e.team!==0||e.b||e.pile)return;
+ const us=selU();sel=us.includes(e)?us.filter(u=>u!==e):us.concat(e);amMode=false;uiDirty=true;sfx('ui');buzz(10)}
 function tap(sx,sy,ts){if(over||!running)return;const g=s2wT(sx,sy);if(!g)return;let wx=g.x,wy=g.y;
  if(placing){ghostTo(sx,sy);return}
  if(targeting){if(wx<0||wy<0||wx>WORLD||wy>WORLD)return;usePower(0,targeting,wx,wy);targeting=null;uiDirty=true;buzz(25);return}
@@ -4814,8 +4845,8 @@ function grab(ax,ay,bx,by,k){const a=s2w(ax,ay),b=s2w(bx,by);if(a&&b){k=k||1;cam
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}if(wheelOpen){closeWheel();return}if(trayOpen){trayOpen=null;uiDirty=true}/* touching the map always closes an open build or type tray */if(e.isPrimary||e.pointerType==='mouse'){if(ptrs.size){ptrs.clear();pinch=null}if(G){clearTimeout(G.lp);G=null}}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp});
  if(ptrs.size===1){const x=e.clientX,y=e.clientY;let mode='pan',unit=null;
   if(placing)mode='ghost';else if(brMode){mode='aim';const w=s2wT(x,y);if(w)brAim(w.x,w.y)}else if(!targeting&&running&&!over){const p=pick(x,y);if(p&&p.team===0&&!p.b){unit=p;mode=sel.includes(p)?'path':'lasso'}}
-  G={sx:x,sy:y,x,y,moved:false,mode,unit,pts:[],lp:0};if(mode==='lasso')G.pts.push({x,y});if(mode==='path')G.pts.push({x:unit.x,y:unit.y});
-  if(mode!=='ghost'&&mode!=='aim'&&!targeting)G.lp=setTimeout(()=>{if(G&&!G.moved&&ptrs.size===1&&selU().length){G.held=true;openWheel(G.x,G.y)}},400)}
+  const ad=(plusH||e.ctrlKey||e.metaKey)&&running&&!over&&addFree();if(ad&&mode==='path')mode='lasso';G={sx:x,sy:y,x,y,moved:false,mode,unit,pts:[],lp:0,add:!!ad};if(mode==='lasso')G.pts.push({x,y});if(mode==='path')G.pts.push({x:unit.x,y:unit.y});
+  if(mode!=='ghost'&&mode!=='aim'&&!targeting&&!ad)G.lp=setTimeout(()=>{if(G&&!G.moved&&ptrs.size===1&&selU().length){G.held=true;openWheel(G.x,G.y)}},400)}
  else if(ptrs.size===2){if(G){clearTimeout(G.lp);G.pin=true}const p=[...ptrs.values()];pinch={d:hyp(p[0].x-p[1].x,p[0].y-p[1].y),mx:(p[0].x+p[1].x)/2,my:(p[0].y+p[1].y)/2}}});
 cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;
  if(ptrs.size===1&&G&&!G.pin){const x=e.clientX,y=e.clientY;if(G.held&&hyp(x-G.sx,y-G.sy)>26)G.far=true;if(!G.moved&&hyp(x-G.sx,y-G.sy)>(e.pointerType==='mouse'?5:11)){G.moved=true;clearTimeout(G.lp)}
@@ -4828,9 +4859,10 @@ cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return
 function pup(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
  if(ptrs.size===0&&G){clearTimeout(G.lp);const g=G;G=null;if(g.pin||e.type==='pointercancel')return;
   if(g.held){wheelHit(g.x,g.y,!g.far);return}
+  if(g.add&&g.moved&&plusH)plusH.used=true;if(!g.moved&&g.add){addTap(g.x,g.y);return}
   if(!g.moved){tap(g.x,g.y,e.timeStamp);return}
   if(g.mode==='lasso'){const got=g.pts.length>2?ents.filter(u=>{if(u.dead||u.team!==0||u.b||u.d.nosel)return false;const s=w2sA(u.x,u.y,altOf(u));return inPoly(s.x,s.y,g.pts)}):[];if(g.unit&&!g.unit.dead&&!got.includes(g.unit))got.push(g.unit);
-   const army=got.filter(u=>!u.d.truck);if(got.length){sel=army.length?army:got;placing=targeting=null;amMode=false;uiDirty=true;buzz(15);sfx('ui')}}
+   const army=got.filter(u=>!u.d.truck);if(got.length){const add_=army.length?army:got;sel=g.add?[...new Set(selU().concat(add_))]:add_;placing=targeting=null;amMode=false;uiDirty=true;buzz(15);sfx('ui')}}
   else if(g.mode==='path'){const us=selU();if(g.pts.length>=2&&us.length){cmdPath(us,g.pts,amMode);const l=g.pts[g.pts.length-1];addFx({k:'ring',x:l.x,y:l.y,t:0,life:.4,c:amMode?'#ff9a3a':'#7dffa8'});sfx('ui');buzz(12);if(amMode){amMode=false;uiDirty=true}}}}}
 cv.addEventListener('pointerup',pup);cv.addEventListener('pointercancel',pup);
 cv.addEventListener('lostpointercapture',e=>{if(ptrs.has(e.pointerId))pup({pointerId:e.pointerId,type:'pointercancel',timeStamp:e.timeStamp})});
@@ -5550,6 +5582,10 @@ $('resume').onclick=()=>{paused=false;$('pmenu').classList.add('hide')};
 $('restart').onclick=()=>{$('pmenu').classList.add('hide');running=false;$('menu').classList.remove('hide')};
 $('snd').onclick=()=>setMute(!mute);
 $('setB').innerHTML=IC.gear;$('setB').onclick=setOpen;$('set2').onclick=setOpen;$('sDone').onclick=setClose;
+$('sRes').onclick=()=>{$('pmenu').classList.add('hide');setClose();paused=false};
+/* leaving the battle asks for a second tap */
+function sQuitArm(on){sQuitArm.on=on;$('sQuit').textContent=on?'TAP AGAIN TO LEAVE':'MAIN MENU'}
+$('sQuit').onclick=()=>{if(!sQuitArm.on){sQuitArm(true);return}sQuitArm(false);setClose();$('restart').onclick()};
 $('smenu').addEventListener('pointerdown',e=>{if(e.target===$('smenu'))setClose()});
 for(const[id,k]of[['sVo','vo'],['sFx','fx'],['sMu','mu']]){const r=$(id);r.addEventListener('input',()=>{VOL[k]=+r.value;setFill(r,k);applyVol();try{localStorage.setItem('ks_vol',JSON.stringify(VOL))}catch(e){}});
  r.addEventListener('change',()=>{if(k==='vo')testVo();else if(k==='fx')sfx('ok');else if(k==='mu'&&!MUS.mode)musTest()})}

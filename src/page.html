@@ -25,8 +25,8 @@
 </head>
 <body>
 <canvas id="g"></canvas><div id="grade"></div><canvas id="hud"></canvas>
-<div id="top"><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><span class="sp"></span><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="setB" class="gl ib" aria-label="Settings"></button><button id="sndT" class="gl ib"></button><button id="spd" class="gl ib wide"></button><span id="ver">@VERSION@</span><button id="netQ" class="gl">LEAVE</button><button id="pause" class="gl ib"></button></div>
-<div id="chips"></div><button id="alert" class="gl"></button>
+<div id="top"><div id="chips"></div><span class="sp"></span><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><button id="setB" class="gl ib" aria-label="Settings, pause and sound"></button><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="spd" class="gl ib wide"></button><button id="netQ" class="gl">LEAVE</button></div><button id="pause" hidden></button>
+<button id="alert" class="gl"></button>
 <div id="cats"></div><div id="tray"></div><div id="pows"></div>
 <canvas id="mm" width="384" height="384"></canvas>
 <div id="ctx"><div id="tabs"></div><div id="info"></div></div>
@@ -81,7 +81,8 @@
   <div class="row"><button class="big pri" id="eShare">SHARE</button><button class="big" id="eSave">SAVE VIDEO</button><button class="big" id="eAgain">WATCH AGAIN</button><button class="big" id="eFull">WATCH FULL BATTLE</button><button class="big pri" id="eRep">SHARE REPLAY</button><button class="big" id="eMenu">MAIN MENU</button></div>
 </div></div>
 <div class="ov hide" id="smenu"><div class="box sbox">
-  <h1>SETTINGS</h1><p>Saved on this device.</p>
+  <h1>SETTINGS</h1><p id="sNote">Saved on this device.</p>
+  <div class="row" id="sBat"><button class="big pri sbt" id="sRes">RESUME</button><button class="big" id="sMute">SOUND: ON</button><button class="big sbt" id="sQuit">MAIN MENU</button></div>
   <h3 class="sh">Sound</h3>
   <div class="srow"><label for="sVo">Voice</label><input type="range" id="sVo" min="0" max="100" step="5"><b id="sVoV"></b><button class="tst" id="tVo" aria-label="Test voice">TEST</button></div>
   <div class="srow"><label for="sFx">Effects</label><input type="range" id="sFx" min="0" max="100" step="5"><b id="sFxV"></b><button class="tst" id="tFx" aria-label="Test effects">TEST</button></div>
@@ -100,6 +101,7 @@
   <div class="orow"><label>Colour-blind colours</label><div class="sseg" data-k="cb"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
   <p class="snote" id="cbNote">Team colours change from the next battle.</p>
   <div class="row"><button class="big pri" id="sDone">DONE</button></div>
+  <div class="vtag" id="ver">KINETIC STRIKE @VERSION@</div>
 </div></div>
 <div class="ov hide" id="pmenu"><div class="box">
   <h1 id="ptitle">PAUSED</h1><p id="ptext"></p>
