@@ -57,7 +57,7 @@ function aiEconomy(AI,cnt,trucks,drones){const T=AI.T,tm=teams[T],diff=AI.diff,h
  // rebalance: send idle or crowded haulers to the least busy served pile, safe ones first
  if(time>(AI.balT||0)){AI.balT=time+6;const load=new Map(served.map(p=>[p.id,0]));for(const u of haulers)if(u.ord&&u.ord.t==='harv'&&load.has(u.ord.pile))load.set(u.ord.pile,load.get(u.ord.pile)+1);
   const danger=p=>aiKnownEnts(AI,e=>!e.b&&e.d.ag&&hyp(e.x-p.x,e.y-p.y)<420).length;
-  for(const u of haulers){const cur=u.ord&&u.ord.t==='harv'?u.ord.pile:null;if(cur!==null&&load.has(cur)&&load.get(cur)<=(diff>1?3:4))continue;if(u.st==='load'||u.st==='unload')continue;
+  for(const u of haulers){const cur=u.ord&&u.ord.t==='harv'?u.ord.pile:null;if(!u.d.sdr){/* haulers share out the piles themselves */if(cur===null&&!u.rx){const p=haulPile(u);if(p)order(u,{t:'harv',pile:p.id})}continue}if(cur!==null&&load.has(cur)&&load.get(cur)<=(diff>1?3:4))continue;if(u.st==='load'||u.st==='unload')continue;
    let best=null,bs=1e9;for(const p of served){const sc=load.get(p.id)*500+hyp(p.x-u.x,p.y-u.y)*.2+(diff>1?danger(p)*900:0);if(sc<bs){bs=sc;best=p}}
    if(best&&best.id!==cur){if(cur!==null&&load.has(cur))load.set(cur,load.get(cur)-1);load.set(best.id,load.get(best.id)+1);order(u,{t:'harv',pile:best.id})}}}
  // more haulers: Hard and Vicious mix in supply drones

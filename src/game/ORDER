@@ -8,6 +8,7 @@
 05-pathfinding.js
 06-entities-combat.js
 07-bridges.js
+07b-haulers.js
 08-unit-systems.js
 09-teams-fog-powers.js
 10-ai.js

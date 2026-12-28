@@ -1,7 +1,7 @@
 /* ---------- track marks and dust behind tracked vehicles (v10.3, visual only). Marks are flat pieces laid end to end behind each tank, all drawn in one go; they
    fade with age, and the oldest are reused when the pool is full ---------- */
 /* half the distance between the tracks, and from the middle to the back end, in world units */
-const TRKV={ifv:[7.27,14],mbt:[9.13,18.75],apc:[6.45,17.5],truck:[8.04,19],aav:[6,12],d9:[10.3,15],mbr:[10.3,16]};
+const TRKV={ifv:[7.27,14],mbt:[9.13,18.75],apc:[6.45,17.5],truck:[6.43,15.2],aav:[6,12],d9:[10.3,15],mbr:[10.3,16]};
 const TMK={cap:4000,head:0,m:null,step:15,last:0,mv:1,U:{now:{value:0},hd:{value:0}}};
 {const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d'),W1=.46/(2.56+.46);
  for(const s of[0,1]){const w=128*W1,y=s?128-w:0;x.fillStyle='rgba(255,255,255,.42)';x.fillRect(0,y+1,64,w-2);x.fillStyle='rgba(255,255,255,.95)';for(let i=0;i<8;i++)x.fillRect(i*8+1,y+2,4,w-4)}

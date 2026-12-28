@@ -6,7 +6,7 @@ import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from ks import page, NEW
 from playwright.sync_api import sync_playwright
-SZ = {'d9':[56,30],'truck':[48,22],'scout':[26,18],'ifv':[38,20],'mbt':[50,26],'shorad':[39,20],'mlrs':[39,21],'apc':[41,21]}
+SZ = {'d9':[56,30],'truck':[38,18],'scout':[26,18],'ifv':[38,20],'mbt':[50,26],'shorad':[39,20],'mlrs':[39,21],'apc':[41,21]}
 GR = {'6 mbt + 2 ifv': ['mbt']*6+['ifv']*2, '12 mbt': ['mbt']*12, '2 mbt': ['mbt']*2, 'mixed': ['mbt','mbt','mbt','ifv','ifv','ifv','apc','scout','shorad','mlrs','d9']}
 RUN = """([L,SZ,fl])=>{const iv=__iv,s=iv.s,X=iv.X,t0=s.teams[0],t1=s.teams[1];const W=X.MW()*32,free=(x,y)=>{const i=Math.floor(y/32)*X.MW()+Math.floor(x/32);return x>60&&y>60&&x<W-60&&y<W-60&&!iv.M.blk[i]&&!X.water(x,y)};
  const near=(x,y)=>{for(let k=0;k<400;k++){const a=k*.7,d=k*3,px=x+Math.cos(a)*d,py=y+Math.sin(a)*d;if(free(px,py))return[px,py]}return[x,y]};
