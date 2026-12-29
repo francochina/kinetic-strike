@@ -16,7 +16,7 @@ const D={
  atgm:{n:'AT Missile Team',cost:300,bt:6,hp:85,spd:40,range:195,dmg:62,rof:2.6,wt:'missile',ag:1,aa:0,arm:'inf',sight:7,r:8,pj:'missile'},
  stinger:{n:'AA Missile Team',cost:300,bt:6,hp:85,spd:42,range:240,dmg:60,rof:1.6,wt:'aa',ag:0,aa:1,arm:'inf',sight:8,r:8,pj:'aa'},
  fpv:{n:'FPV Team',cost:450,bt:8,hp:75,spd:40,range:310,dmg:78,rof:4.2,wt:'missile',ag:1,aa:0,arm:'inf',sight:8,r:8,pj:'fpv',splash:22,req:'wf'},
- d9:{n:'Combat Dozer',cost:1500,bt:12,hp:2600,spd:30,range:0,dmg:0,rof:1,wt:'bullet',ag:0,aa:0,arm:'heavy',sight:6,r:16,dozer:1},
+ d9:{n:'Combat Dozer',cost:1500,bt:12,hp:2600,spd:30,range:0,dmg:0,rof:1,wt:'bullet',ag:0,aa:0,arm:'heavy',sight:6,r:16,dozer:1,trn:.6},
  truck:{n:'Supply Hauler',cost:500,bt:7,hp:600,spd:64,range:0,dmg:0,rof:1,arm:'light',sight:5,r:10,truck:1},
  scout:{n:'Recon UGV',cost:450,bt:6,hp:250,spd:100,range:150,dmg:14,rof:.3,wt:'bullet',ag:1,aa:1,arm:'light',sight:10,r:11,tur:1},
  ifv:{n:'IFV',cost:700,bt:9,hp:430,spd:72,range:165,dmg:21,rof:.45,wt:'cannon',ag:1,aa:1,arm:'light',sight:7,r:13,tur:1},

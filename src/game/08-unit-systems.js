@@ -244,8 +244,9 @@ function headway(u,g,nx,ny){const Z=VSZ[u.type],F=u.fg,w=Z[0]*.4;let k=1;const s
   const fr=f-half(u,Z,nx,ny)-half(v,V,nx,ny);k=Math.min(k,clamp(fr/w,.12,1))};
  if(!g.lead.dead)see(g.lead);for(const m of g.mem)if(m!==u&&m.fg.idx<F.idx)see(m);return k}
 function formGo(u,g,tx,ty,sp,a,dt,bad){const dx=tx-u.x,dy=ty-u.y,ds=hyp(dx,dy);if(ds<.01)return true;const t=terr[tile(u.y)*MW+tile(u.x)];if(t===7||t===5)sp*=u.d.arm==='inf'?1.1:1.3;else if(t===6)sp*=.75;else if(u.d.amph&&WET[t])sp*=.8;if(RHM)sp*=hillF(u,dx,dy,ds);
+ if(u.d.trn){const e=turnTo(u,ds>8?Math.atan2(dy,dx):a,dt);if(e>.45){u.mv=true;return true}sp*=1-e*1.6}
  sp=Math.min(sp,ds);if(VSZ[u.type])sp*=headway(u,g,dx/ds,dy/ds);const nx=u.x+dx/ds*sp,ny=u.y+dy/ds*sp;if(bad(nx,ny))return false;
- u.x=nx;u.y=ny;u.mv=true;u.ang=lerpA(u.ang,ds>8?Math.atan2(dy,dx):a,dt*8);const tt=terr[tile(u.y)*MW+tile(u.x)];u.gh=u.d.amph&&WET[tt]&&(tt!==5||u.gh<8)?-2.5:groundH(u.x,u.y);return true}
+ u.x=nx;u.y=ny;u.mv=true;if(!u.d.trn)u.ang=lerpA(u.ang,ds>8?Math.atan2(dy,dx):a,dt*8);const tt=terr[tile(u.y)*MW+tile(u.x)];u.gh=u.d.amph&&WET[tt]&&(tt!==5||u.gh<8)?-2.5:groundH(u.x,u.y);return true}
 function updGroups(){for(let i=FG.length-1;i>=0;i--){const g=FG[i],L=g.lead;g.mem=g.mem.filter(m=>!m.dead&&m.fg&&m.fg.g===g);
   const lok=L&&!L.dead&&L.fg&&L.fg.g===g&&L.ord&&(L.ord.t==='move'||L.ord.t==='amove'),arrived=lok&&!L.path&&!(L.wq&&L.wq.length)&&hyp(L.x-g.fin.x,L.y-g.fin.y)<34;
   if(!lok||arrived||!g.mem.length){for(const m of g.mem){m.fg=null;if(m.ord&&(m.ord.t==='move'||m.ord.t==='amove')){m.path=null;const dx=m.ord.x-m.x,dy=m.ord.y-m.y,al=dx*Math.cos(m.ang)+dy*Math.sin(m.ang);/* a vehicle already about there rolls straight on to a stop instead of twisting to the exact spot */if(arrived&&VSZ[m.type]&&hyp(dx,dy)<48){const go=clamp(al,0,40),X=clamp(m.x+Math.cos(m.ang)*go,8,WORLD-8),Y=clamp(m.y+Math.sin(m.ang)*go,8,WORLD-8);if(go<6||blkOf(m)[tile(Y)*MW+tile(X)])m.ord=null;else{m.ord.x=X;m.ord.y=Y;setPath(m,X,Y)}}else setPath(m,m.ord.x,m.ord.y)}}if(L&&L.fg&&L.fg.g===g)L.fg=null;g.active=false;FG.splice(i,1);continue}

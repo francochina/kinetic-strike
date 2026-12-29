@@ -97,12 +97,15 @@ function updCDr(u,dt){const m=byId.get(u.mom);if(!m||m.dead){u.cdA=undefined;if(
  if(d<7){const sl=m.bay.find(b=>b.id===u.id);if(sl){sl.st='rel';sl.t=5;sl.land=time}despawn(u)}
  return true}
 const lerpA=(a,b,t)=>{let d=((b-a+PI)%TAU+TAU)%TAU-PI;return a+d*Math.min(1,t)};
+/* heavy vehicles with d.trn (radians a second) swing round slowly: returns how far they still have to turn */
+function turnTo(u,a,dt){const e=Math.atan2(Math.sin(a-u.ang),Math.cos(a-u.ang)),m=u.d.trn*dt;u.ang+=clamp(e,-m,m);return Math.max(0,Math.abs(e)-m)}
 function stepMove(u,dt){if(!u.path)return;const p=u.path[u.pi];
  const B=blkOf(u);if(B&&B[tile(p.y)*MW+tile(p.x)]){const f=u.path[u.path.length-1];setPath(u,f.x,f.y);if(!u.path)return}
  const q=u.path[u.pi],dx=q.x-u.x,dy=q.y-u.y,ds=hyp(dx,dy);let sp=u.d.spd*dt*(u.run?1.35:1)*(u.lk||1);/* infantry run into a fight */
  if(B&&!u.d.nav){const t=terr[tile(u.y)*MW+tile(u.x)];if(t===7||t===5)sp*=u.d.arm==='inf'?1.1:1.3;else if(t===6)sp*=.75;else if(t===10)sp*=.5;else if(u.d.amph&&WET[t])sp*=.8;if(RHM)sp*=hillF(u,dx,dy,ds)}
  if(u.fg&&u.fg.lead&&u.fg.g.active){const g=u.fg.g;sp*=Math.min(1,g.spd/u.d.spd)*g.wait}
- if(ds<=sp){u.x=q.x;u.y=q.y;if(++u.pi>=u.path.length)u.path=null}else{u.x+=dx/ds*sp;u.y+=dy/ds*sp;u.ang=lerpA(u.ang,Math.atan2(dy,dx),dt*(u.d.nav?3.5:9))}u.mv=true;
+ if(u.d.trn&&ds>2){const e=turnTo(u,Math.atan2(dy,dx),dt);u.mv=true;if(e>.45)return;/* pivots on the spot first */sp*=1-e*1.6}
+ if(ds<=sp){u.x=q.x;u.y=q.y;if(++u.pi>=u.path.length)u.path=null}else{u.x+=dx/ds*sp;u.y+=dy/ds*sp;if(!u.d.trn)u.ang=lerpA(u.ang,Math.atan2(dy,dx),dt*(u.d.nav?3.5:9))}u.mv=true;
  if(B&&!u.d.nav){const t=terr[tile(u.y)*MW+tile(u.x)];u.gh=u.d.amph&&WET[t]&&(t!==5||u.gh<8)?-2.5:groundH(u.x,u.y)}}
 function order(u,o){if(u&&u.sh&&o&&!o.sh&&!(NETC&&!NETAPPLY))u.sh=null;/* a new order ends a lifter's shuttle runs */if(NETC&&!NETAPPLY){if(u&&u.team===0&&o)netCmd({c:'o',id:u.id,o:netSer(o)});return}if(FR&&u.team===0&&o&&(o.t==='move'||o.t==='amove'||o.t==='atk'))frOrd(u,o);u.orb=null;if(!o.rte)u.rte=null;if(!o.rq&&u.rqB){u.rqB=0;u.rqT=undefined}u.fg=null;u.rx=u.hs=null;u.ord=o;u.tgt=0;u.path=null;u.rp=0;u.wq=null;u.hold=false;if(o.t==='move'||o.t==='amove'){setPath(u,o.x,o.y);if(u.path){const f=u.path[u.path.length-1];o.x=f.x;o.y=f.y}}if(o.t==='harv')u.st=u.cargo?'toBase':'toPile'}
 // escorting a unit: keep a little way off it, each escort on its own side

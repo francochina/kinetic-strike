@@ -105,7 +105,7 @@ function cratePut(e,o,q,c,dt){const P=HLV.cp,N=P.length,w=e.cargo>0?Math.min(N,M
 /* blade and ripper of the D9: the blade is carried a little above the ground while driving, comes down to work, shudders as it bites and lifts
    as the dozer backs off; the ripper drops into the ground for trenches */
 function dozPose(e,q,ud,dt){const w=ud.rk||0,ph=(ud.rph||0)%1,push=ph<.68,mv=Math.abs(q.sv)>3,tr=e.ord&&e.ord.dig,h=Math.min(1,dt*(w>.3?7:3)),sh=push?Math.sin(time*47+e.id)*.012+Math.sin(time*31)*.008:0;
- const b=w>.3?(push?-.012:.10):mv?.15:0,r=w>.3?(tr?.17:-.26):mv?-.26:0;q.bl=(q.bl||0)+(b-(q.bl||0))*h;q.rp=(q.rp||0)+(r-(q.rp||0))*h;return[q.bl+sh*w,q.rp+(tr?sh*1.4*w:0)]}
+ const b=w>.3?(push?-.012:.13):mv?.18:0,r=w>.3?(tr?.24:-.28):mv?-.28:0;q.bl=(q.bl||0)+(b-(q.bl||0))*h;q.rp=(q.rp||0)+(r-(q.rp||0))*h;return[q.bl+sh*w,q.rp+(tr?sh*1.4*w:0)]}
 function txGrow(TX,n){if(TX.M)for(const m of TX.M){SC.remove(m);m.dispose()}const cap=TX.cap=Math.max(64,n*2);
  const iT=new T3.InstancedBufferAttribute(new Float32Array(cap*4),4),A=[0,1].map(()=>new T3.InstancedBufferAttribute(new Float32Array(cap*4),4));for(const a of[iT,...A])a.setUsage(T3.DynamicDrawUsage);
  TX.iT=iT;TX.A=A;/* A[0]: wheel turn left, right, body pitch, gun recoil; A[1]: track roll left, right */

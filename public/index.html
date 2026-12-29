@@ -449,7 +449,7 @@ const D={
  atgm:{n:'AT Missile Team',cost:300,bt:6,hp:85,spd:40,range:195,dmg:62,rof:2.6,wt:'missile',ag:1,aa:0,arm:'inf',sight:7,r:8,pj:'missile'},
  stinger:{n:'AA Missile Team',cost:300,bt:6,hp:85,spd:42,range:240,dmg:60,rof:1.6,wt:'aa',ag:0,aa:1,arm:'inf',sight:8,r:8,pj:'aa'},
  fpv:{n:'FPV Team',cost:450,bt:8,hp:75,spd:40,range:310,dmg:78,rof:4.2,wt:'missile',ag:1,aa:0,arm:'inf',sight:8,r:8,pj:'fpv',splash:22,req:'wf'},
- d9:{n:'Combat Dozer',cost:1500,bt:12,hp:2600,spd:30,range:0,dmg:0,rof:1,wt:'bullet',ag:0,aa:0,arm:'heavy',sight:6,r:16,dozer:1},
+ d9:{n:'Combat Dozer',cost:1500,bt:12,hp:2600,spd:30,range:0,dmg:0,rof:1,wt:'bullet',ag:0,aa:0,arm:'heavy',sight:6,r:16,dozer:1,trn:.6},
  truck:{n:'Supply Hauler',cost:500,bt:7,hp:600,spd:64,range:0,dmg:0,rof:1,arm:'light',sight:5,r:10,truck:1},
  scout:{n:'Recon UGV',cost:450,bt:6,hp:250,spd:100,range:150,dmg:14,rof:.3,wt:'bullet',ag:1,aa:1,arm:'light',sight:10,r:11,tur:1},
  ifv:{n:'IFV',cost:700,bt:9,hp:430,spd:72,range:165,dmg:21,rof:.45,wt:'cannon',ag:1,aa:1,arm:'light',sight:7,r:13,tur:1},
@@ -1142,12 +1142,15 @@ function updCDr(u,dt){const m=byId.get(u.mom);if(!m||m.dead){u.cdA=undefined;if(
  if(d<7){const sl=m.bay.find(b=>b.id===u.id);if(sl){sl.st='rel';sl.t=5;sl.land=time}despawn(u)}
  return true}
 const lerpA=(a,b,t)=>{let d=((b-a+PI)%TAU+TAU)%TAU-PI;return a+d*Math.min(1,t)};
+/* heavy vehicles with d.trn (radians a second) swing round slowly: returns how far they still have to turn */
+function turnTo(u,a,dt){const e=Math.atan2(Math.sin(a-u.ang),Math.cos(a-u.ang)),m=u.d.trn*dt;u.ang+=clamp(e,-m,m);return Math.max(0,Math.abs(e)-m)}
 function stepMove(u,dt){if(!u.path)return;const p=u.path[u.pi];
  const B=blkOf(u);if(B&&B[tile(p.y)*MW+tile(p.x)]){const f=u.path[u.path.length-1];setPath(u,f.x,f.y);if(!u.path)return}
  const q=u.path[u.pi],dx=q.x-u.x,dy=q.y-u.y,ds=hyp(dx,dy);let sp=u.d.spd*dt*(u.run?1.35:1)*(u.lk||1);/* infantry run into a fight */
  if(B&&!u.d.nav){const t=terr[tile(u.y)*MW+tile(u.x)];if(t===7||t===5)sp*=u.d.arm==='inf'?1.1:1.3;else if(t===6)sp*=.75;else if(t===10)sp*=.5;else if(u.d.amph&&WET[t])sp*=.8;if(RHM)sp*=hillF(u,dx,dy,ds)}
  if(u.fg&&u.fg.lead&&u.fg.g.active){const g=u.fg.g;sp*=Math.min(1,g.spd/u.d.spd)*g.wait}
- if(ds<=sp){u.x=q.x;u.y=q.y;if(++u.pi>=u.path.length)u.path=null}else{u.x+=dx/ds*sp;u.y+=dy/ds*sp;u.ang=lerpA(u.ang,Math.atan2(dy,dx),dt*(u.d.nav?3.5:9))}u.mv=true;
+ if(u.d.trn&&ds>2){const e=turnTo(u,Math.atan2(dy,dx),dt);u.mv=true;if(e>.45)return;/* pivots on the spot first */sp*=1-e*1.6}
+ if(ds<=sp){u.x=q.x;u.y=q.y;if(++u.pi>=u.path.length)u.path=null}else{u.x+=dx/ds*sp;u.y+=dy/ds*sp;if(!u.d.trn)u.ang=lerpA(u.ang,Math.atan2(dy,dx),dt*(u.d.nav?3.5:9))}u.mv=true;
  if(B&&!u.d.nav){const t=terr[tile(u.y)*MW+tile(u.x)];u.gh=u.d.amph&&WET[t]&&(t!==5||u.gh<8)?-2.5:groundH(u.x,u.y)}}
 function order(u,o){if(u&&u.sh&&o&&!o.sh&&!(NETC&&!NETAPPLY))u.sh=null;/* a new order ends a lifter's shuttle runs */if(NETC&&!NETAPPLY){if(u&&u.team===0&&o)netCmd({c:'o',id:u.id,o:netSer(o)});return}if(FR&&u.team===0&&o&&(o.t==='move'||o.t==='amove'||o.t==='atk'))frOrd(u,o);u.orb=null;if(!o.rte)u.rte=null;if(!o.rq&&u.rqB){u.rqB=0;u.rqT=undefined}u.fg=null;u.rx=u.hs=null;u.ord=o;u.tgt=0;u.path=null;u.rp=0;u.wq=null;u.hold=false;if(o.t==='move'||o.t==='amove'){setPath(u,o.x,o.y);if(u.path){const f=u.path[u.path.length-1];o.x=f.x;o.y=f.y}}if(o.t==='harv')u.st=u.cargo?'toBase':'toPile'}
 // escorting a unit: keep a little way off it, each escort on its own side
@@ -1416,7 +1419,7 @@ function updDozer(u,dt){const o=u.ord;
  while(o.q.length&&!(o.pad?!o.pd.has(o.q[0]):o.dig?digOK(o.q[0]):clearable(terr[o.q[0]])))o.q.shift();
  if(!o.q.length){u.ord=null;u.dz=0;u.path=null;if(o.pad)padDone(u.team,o.pad.tx,o.pad.ty);if(u.team===0){toast(o.pad?'Forward pad ready · you can build on and around it':o.dig?'Trench dug':'Path cleared');sfx('ok')}return}
  const i=o.q[0],tx=i%MW,ty=(i/MW)|0,cx=(tx+.5)*TS,cy=(ty+.5)*TS;
- if(Math.max(Math.abs(tile(u.x)-tx),Math.abs(tile(u.y)-ty))<=1&&!u.path){u.mv=true;u.ang=lerpA(u.ang,Math.atan2(cy-u.y,cx-u.x),dt*4);u.dz=(u.dz||0)+dt;if(u.dz>=(o.pad?(clearable(terr[i])?CLR_T:PAD_T):o.dig?TR_T:CLR_T)){if(o.pad){if(clearable(terr[i]))clearTile(i);o.pd.add(i);padTile(i,u.team)}else if(o.dig)digTrench(i);else clearTile(i);u.dz=0;o.q.shift();o.fail=0}return}
+ if(Math.max(Math.abs(tile(u.x)-tx),Math.abs(tile(u.y)-ty))<=1&&!u.path){u.mv=true;if(hyp(cx-u.x,cy-u.y)>6&&turnTo(u,Math.atan2(cy-u.y,cx-u.x),dt)>.12)return;/* faces the work first */u.dz=(u.dz||0)+dt;if(u.dz>=(o.pad?(clearable(terr[i])?CLR_T:PAD_T):o.dig?TR_T:CLR_T)){if(o.pad){if(clearable(terr[i]))clearTile(i);o.pd.add(i);padTile(i,u.team)}else if(o.dig)digTrench(i);else clearTile(i);u.dz=0;o.q.shift();o.fail=0}return}
  u.dz=0;if(!u.path&&u.rp<=0){u.rp=1;let best=null,bd=1e9;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=tx+dx,y=ty+dy;if((!dx&&!dy)||x<0||y<0||x>=MW||y>=MH||blk[y*MW+x]||(o.dig&&o.q.includes(y*MW+x)))continue;const d=hyp((x+.5)*TS-u.x,(y+.5)*TS-u.y)+(dx&&dy?12:0);if(d<bd){bd=d;best=[x,y]}}
   if(best){if(best[0]===tile(u.x)&&best[1]===tile(u.y)){u.path=null}else setPath(u,(best[0]+.5)*TS,(best[1]+.5)*TS)}
   if(!best||(!u.path&&!(best[0]===tile(u.x)&&best[1]===tile(u.y)))){o.fail=(o.fail||0)+1;if(o.fail>4){const j=o.q.shift();o.rot=(o.rot||0)+1;if(o.rot<=CLR_MAX*2)o.q.push(j);o.fail=0}}}
@@ -1820,8 +1823,9 @@ function headway(u,g,nx,ny){const Z=VSZ[u.type],F=u.fg,w=Z[0]*.4;let k=1;const s
   const fr=f-half(u,Z,nx,ny)-half(v,V,nx,ny);k=Math.min(k,clamp(fr/w,.12,1))};
  if(!g.lead.dead)see(g.lead);for(const m of g.mem)if(m!==u&&m.fg.idx<F.idx)see(m);return k}
 function formGo(u,g,tx,ty,sp,a,dt,bad){const dx=tx-u.x,dy=ty-u.y,ds=hyp(dx,dy);if(ds<.01)return true;const t=terr[tile(u.y)*MW+tile(u.x)];if(t===7||t===5)sp*=u.d.arm==='inf'?1.1:1.3;else if(t===6)sp*=.75;else if(u.d.amph&&WET[t])sp*=.8;if(RHM)sp*=hillF(u,dx,dy,ds);
+ if(u.d.trn){const e=turnTo(u,ds>8?Math.atan2(dy,dx):a,dt);if(e>.45){u.mv=true;return true}sp*=1-e*1.6}
  sp=Math.min(sp,ds);if(VSZ[u.type])sp*=headway(u,g,dx/ds,dy/ds);const nx=u.x+dx/ds*sp,ny=u.y+dy/ds*sp;if(bad(nx,ny))return false;
- u.x=nx;u.y=ny;u.mv=true;u.ang=lerpA(u.ang,ds>8?Math.atan2(dy,dx):a,dt*8);const tt=terr[tile(u.y)*MW+tile(u.x)];u.gh=u.d.amph&&WET[tt]&&(tt!==5||u.gh<8)?-2.5:groundH(u.x,u.y);return true}
+ u.x=nx;u.y=ny;u.mv=true;if(!u.d.trn)u.ang=lerpA(u.ang,ds>8?Math.atan2(dy,dx):a,dt*8);const tt=terr[tile(u.y)*MW+tile(u.x)];u.gh=u.d.amph&&WET[tt]&&(tt!==5||u.gh<8)?-2.5:groundH(u.x,u.y);return true}
 function updGroups(){for(let i=FG.length-1;i>=0;i--){const g=FG[i],L=g.lead;g.mem=g.mem.filter(m=>!m.dead&&m.fg&&m.fg.g===g);
   const lok=L&&!L.dead&&L.fg&&L.fg.g===g&&L.ord&&(L.ord.t==='move'||L.ord.t==='amove'),arrived=lok&&!L.path&&!(L.wq&&L.wq.length)&&hyp(L.x-g.fin.x,L.y-g.fin.y)<34;
   if(!lok||arrived||!g.mem.length){for(const m of g.mem){m.fg=null;if(m.ord&&(m.ord.t==='move'||m.ord.t==='amove')){m.path=null;const dx=m.ord.x-m.x,dy=m.ord.y-m.y,al=dx*Math.cos(m.ang)+dy*Math.sin(m.ang);/* a vehicle already about there rolls straight on to a stop instead of twisting to the exact spot */if(arrived&&VSZ[m.type]&&hyp(dx,dy)<48){const go=clamp(al,0,40),X=clamp(m.x+Math.cos(m.ang)*go,8,WORLD-8),Y=clamp(m.y+Math.sin(m.ang)*go,8,WORLD-8);if(go<6||blkOf(m)[tile(Y)*MW+tile(X)])m.ord=null;else{m.ord.x=X;m.ord.y=Y;setPath(m,X,Y)}}else setPath(m,m.ord.x,m.ord.y)}}if(L&&L.fg&&L.fg.g===g)L.fg=null;g.active=false;FG.splice(i,1);continue}
@@ -3671,7 +3675,7 @@ function cratePut(e,o,q,c,dt){const P=HLV.cp,N=P.length,w=e.cargo>0?Math.min(N,M
 /* blade and ripper of the D9: the blade is carried a little above the ground while driving, comes down to work, shudders as it bites and lifts
    as the dozer backs off; the ripper drops into the ground for trenches */
 function dozPose(e,q,ud,dt){const w=ud.rk||0,ph=(ud.rph||0)%1,push=ph<.68,mv=Math.abs(q.sv)>3,tr=e.ord&&e.ord.dig,h=Math.min(1,dt*(w>.3?7:3)),sh=push?Math.sin(time*47+e.id)*.012+Math.sin(time*31)*.008:0;
- const b=w>.3?(push?-.012:.10):mv?.15:0,r=w>.3?(tr?.17:-.26):mv?-.26:0;q.bl=(q.bl||0)+(b-(q.bl||0))*h;q.rp=(q.rp||0)+(r-(q.rp||0))*h;return[q.bl+sh*w,q.rp+(tr?sh*1.4*w:0)]}
+ const b=w>.3?(push?-.012:.13):mv?.18:0,r=w>.3?(tr?.24:-.28):mv?-.28:0;q.bl=(q.bl||0)+(b-(q.bl||0))*h;q.rp=(q.rp||0)+(r-(q.rp||0))*h;return[q.bl+sh*w,q.rp+(tr?sh*1.4*w:0)]}
 function txGrow(TX,n){if(TX.M)for(const m of TX.M){SC.remove(m);m.dispose()}const cap=TX.cap=Math.max(64,n*2);
  const iT=new T3.InstancedBufferAttribute(new Float32Array(cap*4),4),A=[0,1].map(()=>new T3.InstancedBufferAttribute(new Float32Array(cap*4),4));for(const a of[iT,...A])a.setUsage(T3.DynamicDrawUsage);
  TX.iT=iT;TX.A=A;/* A[0]: wheel turn left, right, body pitch, gun recoil; A[1]: track roll left, right */
