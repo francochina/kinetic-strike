@@ -142,6 +142,10 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   30% faster empty, runs over infantry that shoots at it (not Cyborgs), flees from the rest to another pile / base / friends. HARVEST = haulCmd,
   orders every selected hauler, also in the hold menu. Checks: tests/haulers.py, hauler_crowd.py (40 haulers), hauler_meet.py (head-on).
   Isaac approved it on 29 Dec. Test page (artifact 6031a408-...) = Tank test v0.14.
+- v10.9 (30 Dec): Combat Dozer (`d9`), fifth painted unit, armoured D9R look, 582 triangles; models/d9/README.md. Isaac's notes: only the FRONT of the
+  blade polished steel and not too bright (steelMat in 16e), ripper with three big teeth; blade lifts while driving and drops to push, ripper digs in
+  for trenches (dozPose); turns slowly on the spot (`trn` = radians a second, turnTo in 06; any heavy vehicle can get it; tests/d9_turn.py).
+  Test page (artifact 6031a408-...) = Tank test v0.18. Asked him whether tanks should turn slower too: no answer yet.
 - Known: the golden battle desert-hard has TWO possible outcomes (also in v10.3; hashes 6ff45b4c / 5987eccc in v10.4, others since), timing dependent, splits
   within the first second. If it DIFFERS, run it again before suspecting a change. Ruled out: outside rnd() calls, terrain, page load order.
   Cause not found; could make a replay drift. Worth a proper look before online play goes live.
