@@ -12,25 +12,24 @@ function planBridge(u,wx,wy){const tx=tile(wx),ty=tile(wy),i0=ty*MW+tx;if(wx<0||
   if(!best||(best.part&&!c.part)||(!!best.part===!!c.part&&c.tiles.length+c.part<best.tiles.length+best.part))best=c}
  return best||{err:why||'No crossing here'}}
 /* where the deck starts (edge of the near tile), the unit direction and the deck length; dir may be diagonal (8 directions) */
-function mbSpot(P){if(P.S)return P.S;const L=hyp(P.dir[0],P.dir[1]),ux=P.dir[0]/L,uy=P.dir[1]/L,bx=(P.near[0]+.5+P.dir[0]*.5)*TS,by=(P.near[1]+.5+P.dir[1]*.5)*TS;return P.S={bx,by,ux,uy,x:bx-ux*24,y:by-uy*24}}
+const MB_OV=8,MB_BK=22;
+function mbSpot(P){if(P.S)return P.S;const L=hyp(P.dir[0],P.dir[1]),ux=P.dir[0]/L,uy=P.dir[1]/L,bx=(P.near[0]+.5+P.dir[0]*.5)*TS-ux*MB_OV,by=(P.near[1]+.5+P.dir[1]*.5)*TS-uy*MB_OV;return P.S={bx,by,ux,uy,x:bx-ux*MB_BK,y:by-uy*MB_BK}}
 /* corner tiles beside a diagonal bridge: open to units so they can squeeze through between two bridge tiles, but only on the deck itself */
 const MBE=new Map(),MBD=new Map(),mbDiag=P=>P.dir[0]&&P.dir[1],mbOff=(P,x,y)=>{const S=mbSpot(P);return(y-S.by)*S.ux-(x-S.bx)*S.uy},mbAll=P=>P.side&&P.side.length?P.tiles.concat(P.side):P.tiles;
 function mbeAt(x,y){return MBE.size?MBE.get(tile(y)*MW+tile(x)):undefined}
 /* deck height on a diagonal bridge: ramps at the banks, level where another bridge carries on */
-function mbH(P,x,y){const S=mbSpot(P),L=P.tiles.length*TS*Math.SQRT2,s=(x-S.bx)*S.ux+(y-S.by)*S.uy,l=P.tiles[P.tiles.length-1],a=MBT.has(P.near[1]*MW+P.near[0])?99:s+2,b=MBT.has(l+P.dir[1]*MW+P.dir[0])?99:L-s+2;return 3.4*clamp(Math.min(a,b)/16,0,1)}
+function mbH(P,x,y){const S=mbSpot(P),L=P.tiles.length*TS*Math.SQRT2,s=(x-S.bx)*S.ux+(y-S.by)*S.uy-MB_OV,l=P.tiles[P.tiles.length-1],a=MBT.has(P.near[1]*MW+P.near[0])?99:s+2,b=MBT.has(l+P.dir[1]*MW+P.dir[0])?99:L-s+2;return 3.4*clamp(Math.min(a,b)/16,0,1)}
 /* pushed units stay on the deck (separate, 08) */
 function mbKeep(u,P){const o=mbOff(P,u.x,u.y),k=10;if(Math.abs(o)<=k)return;const S=mbSpot(P);if(!mbeAt(u.ox,u.oy)&&!MBT.has(tile(u.oy)*MW+tile(u.ox))){u.x=u.ox;u.y=u.oy;return}const d=clamp(o-Math.sign(o)*k,-2,2);u.x+=S.uy*d;u.y-=S.ux*d}
-/* the laid bridge: up to four sections of two tiles each, one merged mesh per section; they leave the vehicle at pack length and slide out as they unfold */
-const MB_PK=49,mbGeo={};
-function mbSec(k,m,Ls){const key=k+'/'+m+'/'+Ls.toFixed(1);if(mbGeo[key])return mbGeo[key];const l=[],G1='#6d7274',G2='#5f6466',DK='#262a2c',YL='#c08a1e',c=k%2?G2:G1,n=Math.max(3,Math.round(Ls/11));
- for(const s of[-1,1]){B(l,c,Ls/2,-1.1,s*7.6,Ls-.5,2.2,10.4);B(l,DK,Ls/2,.12,s*7.6,Ls-1.6,.3,8.4);for(let i=0;i<Ls/2.6-1;i++)B(l,'#3b4042',1.8+i*2.6,.34,s*7.6,.7,.22,8);for(const z of[2.7,12.7])B(l,c,Ls/2,.35,s*z,Ls-.5,.9,.5);
-  for(let i=0;i<n;i++)B(l,DK,(i+.5)*Ls/n,-1.15,s*12.84,Ls/n*.62,1,.14);if(k===0)B(l,YL,.9,.4,s*7.6,1.1,.3,9.6);if(k===m-1)B(l,YL,Ls-.9,.4,s*7.6,1.1,.3,9.6);if(k<m-1)B(l,'#b9bec0',Ls,-1.1,s*7.6,1,1,7)}
- for(let i=0;i<3;i++)B(l,DK,Ls*(.18+.32*i),-1.2,0,2.4,1.3,5.2);return mbGeo[key]=build(l)}
-function mbBuild(P){const n=P.tiles.length,span=(n*hyp(P.dir[0],P.dir[1])+.9)*TS,m=clamp(Math.ceil(span/TS/2.25),1,4),Ls=span/m,root=new T3.Group(),segs=[],mv=[];
- let par=root;for(let k=0;k<m;k++){const g=new T3.Group(),q=new T3.Group();par.add(g);g.add(q);addMeshes(q,mbSec(k,m,Ls),true,true);segs.push(g);mv.push(q);par=g}
- const S=mbSpot(P);root.position.set(S.bx,15,S.by);root.rotation.y=-Math.atan2(P.dir[1],P.dir[0]);SC.add(root);P.g=root;P.segs=segs;P.mv=mv;P.m=m;P.Ls=Ls;P.dur=1.6+.95*(m-1)}
-function mbPose(P){let st=0,pl=0;const pk=Math.min(MB_PK,P.Ls);for(let k=0;k<P.m;k++){const fd=k?.95:1.6,f=clamp((P.t-st)/fd,0,1),e=f*f*(3-2*f),th=PI*(1-e),L=pk+(P.Ls-pk)*e;P.segs[k].rotation.z=th;P.mv[k].scale.x=L/P.Ls;if(k){P.segs[k].position.x=pl;P.segs[k].position.y=((k-1)%2===0?-1:1)*2.6*(th/PI)}pl=L;st+=fd}
- const f0=clamp(P.t/1.6,0,1),e0=f0*f0*(3-2*f0),S=mbSpot(P);P.g.position.set(S.bx-S.ux*11*(1-e0),15-11.6*e0,S.by-S.uy*11*(1-e0));P.g.visible=!!expl[P.near[1]*MW+P.near[0]]}
+/* the laid bridge: up to four sections of two tiles each. They start exactly where they lie on the vehicle (top one first), swing over the nose
+   and unfold one after the other, sliding out to full length. Only empty groups here; mbDraw (16e) draws all sections together */
+const MB_PK=49.2,MB_T0=.8,MB_T1=1.7,MB_TN=1;
+function mbBuild(P){const n=P.tiles.length,span=n*hyp(P.dir[0],P.dir[1])*TS+2*MB_OV,m=clamp(Math.ceil(span/TS/2.2),1,4),Ls=span/m,root=new T3.Group(),segs=[],mv=[];
+ let par=root;for(let k=0;k<m;k++){const g=new T3.Group(),q=new T3.Group();par.add(g);g.add(q);segs.push(g);mv.push(q);par=g}
+ root.rotation.y=-Math.atan2(P.dir[1],P.dir[0]);SC.add(root);const ow=byId.get(P.own);P.tm=ow&&teams[ow.team]?teams[ow.team].col:P.tm||0;P.lift=MBT.has(P.near[1]*MW+P.near[0])?.3:0;P.g=root;P.segs=segs;P.mv=mv;P.m=m;P.Ls=Ls;P.dur=MB_T0+MB_T1+MB_TN*(m-1)}
+function mbPose(P){let st=MB_T0,pl=0;const pk=Math.min(MB_PK,P.Ls);for(let k=0;k<P.m;k++){const fd=k?MB_TN:MB_T1,f=clamp((P.t-st)/fd,0,1),e=f*f*(3-2*f),th=PI*(1-e),L=pk+(P.Ls-pk)*e;P.segs[k].rotation.z=th;P.mv[k].scale.set(L/41,1.2+.5*e,1.2);
+   if(k){P.segs[k].position.x=pl;P.segs[k].position.y=(k%2?1:-1)*1.44*(th/PI)}pl=L;st+=fd}
+ const f0=clamp((P.t-MB_T0)/MB_T1,0,1),e0=f0*f0*(3-2*f0),S=mbSpot(P);P.g.position.set(S.bx-S.ux*(MB_BK-13.2)*(1-e0),15.2-12.7*e0+(P.lift||0)*e0,S.by-S.uy*(MB_BK-13.2)*(1-e0));P.g.visible=!!expl[P.near[1]*MW+P.near[0]]}
 function mbTiles(P,on){const m_=miniT.getContext('2d');
  if(on){const sd=new Set(P.side||[]);P.old=mbAll(P).map(i=>[i,terr[i],hgt[i],hax[i]]);for(const i of mbAll(P)){terr[i]=5;hgt[i]=3.4;hax[i]=mbDiag(P)?3:P.dir[0]?1:2;MBT.add(i);if(sd.has(i))MBE.set(i,P);if(mbDiag(P))MBD.set(i,P);m_.fillStyle=TH.mc[5];m_.fillRect(i%MW,(i/MW)|0,1,1)}}
  else if(P.old){for(const[i,t,h,a]of P.old){terr[i]=t;hgt[i]=h;hax[i]=a;MBT.delete(i);MBE.delete(i);MBD.delete(i);m_.fillStyle=TH.mc[t];m_.fillRect(i%MW,(i/MW)|0,1,1)}P.old=null}
@@ -40,44 +39,53 @@ function updMB(dt){for(let i=MBS.length-1;i>=0;i--){const P=MBS[i];
    const S=mbSpot(P);for(let k=0;k<6;k++)psS.add(S.bx+S.ux*P.Ls*P.m*Math.random()+R1()*14,2,S.by+S.uy*P.Ls*P.m*Math.random()+R1()*14,R1()*8,6,R1()*8,1,5,16,.9,.94,.98,.4)}mbPose(P)}
  else if(P.st==='ret'){P.t-=dt;if(P.t<=0){SC.remove(P.g);MBS.splice(i,1);const ow=byId.get(P.own);if(ow&&!ow.dead){ow.brg=null;ow.bdep=null;if(ow.team===0)uiDirty=true}continue}mbPose(P)}
  else if(P.st==='up')P.g.visible=!!expl[P.near[1]*MW+P.near[0]];
- if(P.st==='dep'&&P.segs){const k=Math.floor(Math.max(0,P.t-1.6)/.95)+(P.t>1.6?1:0);if(k!==P.lk){P.lk=k;const S=mbSpot(P);if(k>0&&visAt(S.bx,S.by)){sfx('ui',S.bx,S.by);const L=Math.min(k,P.m)*P.Ls;for(let j=0;j<4;j++)psS.add(S.bx+S.ux*L+R1()*10,3,S.by+S.uy*L+R1()*10,R1()*10,8,R1()*10,.8,4,13,.9,.95,1,.45)}}}}}
+ if(P.st==='dep'&&P.segs){const t1=P.t-MB_T0-MB_T1,k=t1>0?Math.floor(t1/MB_TN)+1:0;if(k!==P.lk){P.lk=k;const S=mbSpot(P);if(k>0&&visAt(S.bx,S.by)){sfx('ui',S.bx,S.by);const L=Math.min(k,P.m)*P.Ls;for(let j=0;j<4;j++)psS.add(S.bx+S.ux*L+R1()*10,3,S.by+S.uy*L+R1()*10,R1()*10,8,R1()*10,.8,4,13,.9,.95,1,.45)}}}}}
+/* the same bridge seen from its other bank (null when there is nothing to stand on there) */
+function mbOther(P){const l=P.tiles[P.tiles.length-1],x=l%MW+P.dir[0],y=((l/MW)|0)+P.dir[1];if(x<0||y<0||x>=MW||y>=MH)return null;const j=y*MW+x;if(!MBT.has(j)&&(!PASS_V[terr[j]]||blk[j]))return null;return{near:[x,y],far:P.near,dir:[-P.dir[0],-P.dir[1]],tiles:P.tiles.slice().reverse()}}
+function mbFlip(P,V){P.tiles=V.tiles;P.near=V.near;P.far=V.far;P.dir=V.dir;P.S=null;if(P.g)SC.remove(P.g);mbBuild(P);P.t=P.dur;mbPose(P)}
 function mbClear(P){for(const e of ents){if(e.dead||e.b||e.pile||e.d.air||e.d.nav)continue;if(P.tiles.includes(tile(e.y)*MW+tile(e.x))||MBE.size&&mbeAt(e.x,e.y)===P)return false}return true}
 function updBrl(u,dt){const o=u.ord;
  if(u.bdep){if(u.bdep.st==='dep'||u.bdep.st==='ret')return true;u.bdep=null}
  if(u.rev>0){const P=u.brg;if(!u.rvGo){u.rvGo=1;const p=P&&brAside(u,P);if(p){u.path=null;setPath(u,p.x,p.y)}else{u.rev=0;u.rvGo=0;return true}}if(u.path){stepMove(u,dt);return true}u.rev=0;u.rvGo=0;return true}
  if(!o||(o.t!=='brg'&&o.t!=='brr'))return false;
- const P=o.t==='brg'?o.plan:u.brg;if(!P||(o.t==='brr'&&P.st!=='up')){u.ord=null;return true}
+ let P=o.t==='brg'?o.plan:u.brg;if(!P||(o.t==='brr'&&P.st!=='up')){u.ord=null;return true}
+ if(o.t==='brr'){/* from whichever bank is nearer */if(!o.V){const Q=mbOther(P),d=q=>{const s=mbSpot(q);return hyp(s.x-u.x,s.y-u.y)};o.V=Q&&d(Q)<d(P)?Q:P}P=o.V}
  const S=mbSpot(P),ds=hyp(S.x-u.x,S.y-u.y);
- if(ds>5){if(ds>TS*1.2){if(!u.path&&u.rp<=0){setPath(u,(P.near[0]+.5)*TS,(P.near[1]+.5)*TS);u.rp=.8;if(!u.path&&tile(u.x)!==P.near[0]&&tile(u.y)!==P.near[1]){o.fail=(o.fail||0)+1;if(o.fail>3){u.ord=null;if(u.team===0)toast('Bridge layer cannot reach that bank',1)}}}if(u.path){stepMove(u,dt);return true}}
+ if(ds>5){if(ds>TS*1.2){if(!u.path&&u.rp<=0){setPath(u,(P.near[0]+.5)*TS,(P.near[1]+.5)*TS);u.rp=.8;if(!u.path&&tile(u.x)!==P.near[0]&&tile(u.y)!==P.near[1]){o.fail=(o.fail||0)+1;if(o.fail>3&&o.t==='brr'&&!o.sw){o.sw=1;o.fail=0;o.V=o.V===u.brg?mbOther(u.brg)||u.brg:u.brg;return true}if(o.fail>3){u.ord=null;if(u.team===0)toast('Bridge layer cannot reach that bank',1)}}}if(u.path){stepMove(u,dt);return true}}
   u.path=null;const a=Math.atan2(S.y-u.y,S.x-u.x),k=Math.min(1,u.d.spd*.7*dt/ds);if(u.d.trn){if(ds>12){u.mv=true;if(turnTo(u,a,dt)>.3)return true}}else u.ang=lerpA(u.ang,a,dt*4);u.x+=(S.x-u.x)*k;u.y+=(S.y-u.y)*k;u.mv=true;return true}
  const a=Math.atan2(P.dir[1],P.dir[0]),df=((a-u.ang+PI)%TAU+TAU)%TAU-PI;u.path=null;if(Math.abs(df)>.04){if(u.d.trn)turnTo(u,a,dt);else u.ang=lerpA(u.ang,a,dt*3);u.mv=true;return true}u.ang=a;
  if(o.t==='brg'){if(!mbAll(P).every(mbWet)||MBS.some(Q=>mbAll(Q).some(i=>mbAll(P).includes(i)))){u.ord=null;if(u.team===0)toast('That crossing is no longer clear',1);return true}
-  mbBuild(P);P.t=0;P.st='dep';P.own=u.id;MBS.push(P);u.bdep=P;mbPose(P);if(NETS)nsEv(['mbd',{tiles:P.tiles,side:P.side||[],near:P.near,far:P.far,dir:P.dir,part:P.part},u.id]);if(u.team===0&&visAt(u.x,u.y)){sfx('ui');toast('Deploying bridge')}}
- else{if(!mbClear(P)){if(u.team===0)toast('Clear the bridge before retracting',1);u.ord=null;return true}if(NETS)nsEv(['mbr',P.tiles.join()]);mbTiles(P,false);P.st='ret';u.bdep=P;if(u.team===0)toast('Retracting bridge')}
+  P.own=u.id;mbBuild(P);P.t=0;P.st='dep';MBS.push(P);u.bdep=P;mbPose(P);if(NETS)nsEv(['mbd',{tiles:P.tiles,side:P.side||[],near:P.near,far:P.far,dir:P.dir,part:P.part},u.id]);if(u.team===0&&visAt(u.x,u.y)){sfx('ui');toast('Deploying bridge')}}
+ else{P=u.brg;if(!mbClear(P)){if(u.team===0)toast('Clear the bridge before retracting',1);u.ord=null;return true}if(o.V&&o.V!==P)mbFlip(P,o.V);if(NETS)nsEv(['mbr',P.tiles.join()]);mbTiles(P,false);P.st='ret';u.bdep=P;if(u.team===0)toast('Retracting bridge')}
  u.ord=null;uiDirty=true;return true}
 /* ---- aimed bridge laying: drag to point it, DEPLOY, chain from the end of a bridge in a straight line ---- */
+/* ends of laid bridges that stop in open water: a bridge layer can carry on from there, in any direction */
+function mbEnds(){const E=[];for(const P of MBS){if(P.st!=='up')continue;const l=P.tiles[P.tiles.length-1],x=l%MW,y=(l/MW)|0,a=x+P.dir[0],b=y+P.dir[1];if(a>=0&&b>=0&&a<MW&&b<MH&&mbWet(b*MW+a)&&expl[l])E.push({x,y,P})}return E}
+function brAnchor(u,wx,wy){let b=null,bd=1e9;const on=MBE.size||MBT.size?MBT.has(tile(u.y)*MW+tile(u.x)):false,own=hyp(wx-u.x,wy-u.y);for(const e of mbEnds()){const d=hyp((e.x+.5)*TS-wx,(e.y+.5)*TS-wy);if(d<bd){bd=d;b=e}}return b&&(on||bd<own&&bd<TS*7)?b:null}
 function planDir(u,dir,start){let dx=dir[0],dy=dir[1],x,y,chain=false;
  if(start){x=start[0];y=start[1];chain=MBT.has(y*MW+x)}
  else{x=tile(u.x);y=tile(u.y);const onB=MBS.find(P=>P.st==='up'&&P.tiles.includes(y*MW+x));
   if(onB){dx=onB.dir[0];dy=onB.dir[1];const L=onB.tiles[onB.tiles.length-1];x=L%MW;y=(L/MW)|0;chain=true}
-  else{let k=0;while(k<6){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=MW||ny>=MH)break;const j=ny*MW+nx;if(mbWet(j))break;if(!PASS_V[terr[j]]||(blk[j]&&!MBT.has(j)))return{err:'Something is in the way · aim at open water',near:[x,y],dir:[dx,dy],tiles:[]};x=nx;y=ny;k++}}}
+  else{let k=0;while(k<6||(k<60&&MBT.has(y*MW+x))){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=MW||ny>=MH)break;const j=ny*MW+nx;if(mbWet(j))break;if(!PASS_V[terr[j]]||(blk[j]&&!MBT.has(j)))return{err:'Something is in the way · aim at open water',near:[x,y],dir:[dx,dy],tiles:[]};x=nx;y=ny;k++}}}
  const tiles=[],side=[],dg=dx&&dy,mx=dg?MB_DG:MB_MAX;let xx=x+dx,yy=y+dy;while(tiles.length<mx&&xx>=0&&yy>=0&&xx<MW&&yy<MH&&mbWet(yy*MW+xx)){tiles.push(yy*MW+xx);xx+=dx;yy+=dy}
  if(!tiles.length)return{err:'No water ahead in that direction',near:[x,y],dir:[dx,dy],tiles};
  let part=0,far=null;if(xx>=0&&yy>=0&&xx<MW&&yy<MH){if(mbWet(yy*MW+xx)){let a=xx,b=yy;while(a>=0&&b>=0&&a<MW&&b<MH&&mbWet(b*MW+a)&&part<99){part++;a+=dx;b+=dy}}else far=[xx,yy]}
  if(dg){let px=x,py=y;const go=tiles.map(i=>[i%MW,(i/MW)|0]);if(far)go.push(far);for(const[a,b]of go){for(const j of[py*MW+a,b*MW+px]){if(mbWet(j)){if(!side.includes(j))side.push(j)}else if(!PASS_V[terr[j]]||(blk[j]&&!MBT.has(j)))return{err:'Something is in the way · aim at open water',near:[x,y],dir:[dx,dy],tiles}}px=a;py=b}}
  return{tiles,side,near:[x,y],far,dir:[dx,dy],part,chain}}
 const snap8=a=>{const k=((Math.round(a/(PI/4))%8)+8)%8;return[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]][k]};
-function brStart(u){const P0=MBS.find(P=>P.st==='up'&&P.tiles.includes(tile(u.y)*MW+tile(u.x)));brMode={u,dir:P0?P0.dir.slice():snap8(u.ang||0)};brMode.P=planDir(u,brMode.dir);uiDirty=true;sfx('ui');
- toast(P0?'Continuing this bridge straight ahead · tap DEPLOY':'Drag to point the bridge, then tap DEPLOY')}
-function brAim(wx,wy){const B=brMode;if(!B||!B.u||B.u.dead){brMode=null;uiDirty=true;return}const u=B.u;if(MBS.some(P=>P.st==='up'&&P.tiles.includes(tile(u.y)*MW+tile(u.x))))return;
- const an=Math.atan2(wy-u.y,wx-u.x),d=snap8(an),c0=Math.atan2(B.dir[1],B.dir[0]);if(Math.abs(Math.atan2(Math.sin(an-c0),Math.cos(an-c0)))<.47)return;if(d[0]!==B.dir[0]||d[1]!==B.dir[1]){B.dir=d;B.P=planDir(u,d);uiDirty=true;buzz(6)}}
+function brStart(u){let A=null,bd=TS*4;for(const e of mbEnds()){const P=e.P,q=[e.x,e.y],ds=P.tiles.concat(P.near[1]*MW+P.near[0]).reduce((m,i)=>Math.min(m,hyp((i%MW+.5)*TS-u.x,(((i/MW)|0)+.5)*TS-u.y)),1e9);if(ds<bd){bd=ds;A={x:q[0],y:q[1],P}}}
+ brMode={u,A,dir:A?A.P.dir.slice():snap8(u.ang||0)};brMode.P=planDir(u,brMode.dir,A?[A.x,A.y]:undefined);uiDirty=true;sfx('ui');
+ toast(A?'Carrying on from the end of this bridge · drag to point it, then tap DEPLOY':mbEnds().length?'Drag to point the bridge, or tap the end of a bridge to carry on from there, then DEPLOY':'Drag to point the bridge, then tap DEPLOY')}
+function brAim(wx,wy){const B=brMode;if(!B||!B.u||B.u.dead){brMode=null;uiDirty=true;return}const u=B.u,A0=B.A,A=brAnchor(u,wx,wy),ch=(A&&A.x+A.y*MW)!==(A0&&A0.x+A0.y*MW),ox=A?(A.x+.5)*TS:u.x,oy=A?(A.y+.5)*TS:u.y;B.A=A;
+ let d=B.dir;const c0=Math.atan2(d[1],d[0]),an=Math.atan2(wy-oy,wx-ox);if(ch&&A&&hyp(wx-ox,wy-oy)<TS*1.3)d=A.P.dir.slice();else if(hyp(wx-ox,wy-oy)>TS*.7&&(ch||Math.abs(Math.atan2(Math.sin(an-c0),Math.cos(an-c0)))>=.47))d=snap8(an);
+ if(ch||d[0]!==B.dir[0]||d[1]!==B.dir[1]){B.dir=d;B.P=planDir(u,d,A?[A.x,A.y]:undefined);uiDirty=true;buzz(6)}}
 function brTap(wx,wy){brAim(wx,wy)}
-function brDeploy(){const B=brMode;if(!B||!B.u||B.u.dead){brMode=null;uiDirty=true;return}const P=B.P=planDir(B.u,B.dir);if(P.err){toast(P.err,1);buzz(30);return}
+function brDeploy(){const B=brMode;if(!B||!B.u||B.u.dead){brMode=null;uiDirty=true;return}const P=B.P=planDir(B.u,B.dir,B.A?[B.A.x,B.A.y]:undefined);if(P.err){toast(P.err,1);buzz(30);return}
  order(B.u,{t:'brg',plan:P});brMode=null;uiDirty=true;sfx('ok');buzz(15);const S=mbSpot(P);addFx({k:'ring',x:S.bx,y:S.by,t:0,life:.5,c:'#5fd38a'});
  toast('Bridge '+P.tiles.length+' tile'+(P.tiles.length>1?'s':'')+(P.part?' · '+P.part+' more tile'+(P.part>1?'s':'')+' of water: send a second bridge layer onto its end to carry on':P.far?' · reaches the far bank':''))}
-function brAside(u,P){const dx=P.dir[0],dy=P.dir[1];let x=tile(u.x),y=tile(u.y),k=0;while(k<40&&MBT.has(y*MW+x)){x-=dx;y-=dy;k++}
- const ok=(a,b)=>{if(a<0||b<0||a>=MW||b>=MH)return false;const j=b*MW+a;return PASS_V[terr[j]]&&!blk[j]&&!MBT.has(j)&&!mbWet(j)&&!ents.some(e=>!e.dead&&e!==u&&!e.b&&!e.d.air&&tile(e.x)===a&&tile(e.y)===b)};
- const px=-dy,py=dx;for(const[a,b]of[[x+px,y+py],[x-px,y-py],[x+px-dx,y+py-dy],[x-px-dx,y-py-dy],[x+2*px,y+2*py],[x-2*px,y-2*py],[x-dx,y-dy],[x-2*dx,y-2*dy]])if(ok(a,b))return{x:(a+.5)*TS,y:(b+.5)*TS};return null}
+function brAside(u,P){for(let g=0;g<30&&MBT.has(P.near[1]*MW+P.near[0]);g++){/* on an extension: leave by the first bridge */const Q=MBS.find(q=>q!==P&&q.tiles.includes(P.near[1]*MW+P.near[0]));if(!Q)break;P=Q;}const dx=P.dir[0],dy=P.dir[1];let x=P.near[0],y=P.near[1],k=0;while(k<40&&MBT.has(y*MW+x)){x-=dx;y-=dy;k++}
+ const ok=(a,b)=>{if(a<0||b<0||a>=MW||b>=MH)return false;const j=b*MW+a;return PASS_V[terr[j]]&&!blk[j]&&!MBT.has(j)&&!mbWet(j)&&!ents.some(e=>!e.dead&&e!==u&&!e.b&&!e.pile&&!e.d.air&&hyp(e.x/TS-a-.5,e.y/TS-b-.5)<(e.d.arm==='inf'?.5:1.1))};
+ const px=-dy,py=dx;for(const[a,b]of[...[2,3,4].flatMap(k=>[0,1,2].flatMap(b=>[1,-1].map(q=>[x+q*k*px-b*dx,y+q*k*py-b*dy]))).sort((A,B)=>hyp(A[0]-u.x/TS,A[1]-u.y/TS)-hyp(B[0]-u.x/TS,B[1]-u.y/TS)),/* at least two tiles off the approach, so the long vehicle is out of the way */[x+px,y+py],[x-px,y-py],[x+px-dx,y+py-dy],[x-px-dx,y-py-dy],[x-dx,y-dy],[x-2*dx,y-2*dy]])if(ok(a,b))return{x:(a+.5)*TS,y:(b+.5)*TS};return null}
 
 let brMode=null,padMode=null,lzMode=null;const ZONE_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><path d="M12 8v8M8 12h8"/></svg>';
 function lzTap(x,y){const m=lzMode;if(!m)return;lzMode=null;const u=m.u;if(u.dead)return;setShuttle(u,m.k,x,y);addFx({k:'ring',x,y,t:0,life:.6,c:m.k==='a'?'#7dffa8':'#ffb35a'});const S=u.sh||{};toast(S.ax!==undefined&&S.bx!==undefined?'Shuttle runs: Pickup Zone to Landing Zone until the PZ is empty':m.k==='a'?'Pickup Zone set - now place the Landing Zone':'Landing Zone set - now place the Pickup Zone');sfx('ok');uiDirty=true}const pads=[],PAD_T=1.1;
@@ -109,7 +117,8 @@ function drawBridgePlans(){const L=[];if(brMode&&brMode.u)L.push(brMode.u);if(br
   P.tiles.forEach((i,k)=>{const a=.18+.14*Math.max(0,Math.sin(t*5-k*.6));sq(i,ok?`rgba(95,231,138,${a})`:'rgba(255,90,74,.2)',ok?'#5fe78a':'#ff5a4a')});
   if(P.part){let a=P.tiles[P.tiles.length-1]%MW+P.dir[0],b=((P.tiles[P.tiles.length-1]/MW)|0)+P.dir[1];hx.setLineDash([4,4]);for(let k=0;k<Math.min(P.part,4);k++){sq(b*MW+a,'rgba(255,190,80,.08)','rgba(255,190,80,.7)');a+=P.dir[0];b+=P.dir[1]}hx.setLineDash([])}
   if(P.far)sq(P.far[1]*MW+P.far[0],'rgba(95,231,138,.06)','rgba(95,231,138,.5)');
-  const u=brMode.u,p0=w2s(u.x,u.y,0),aL=TS*1.6/hyp(P.dir[0],P.dir[1]),p1=w2s(u.x+P.dir[0]*aL,u.y+P.dir[1]*aL,0);hx.strokeStyle='#fff';hx.lineWidth=3;hx.beginPath();hx.moveTo(p0.x,p0.y);hx.lineTo(p1.x,p1.y);hx.stroke();const an=Math.atan2(p1.y-p0.y,p1.x-p0.x);hx.beginPath();hx.moveTo(p1.x,p1.y);hx.lineTo(p1.x-Math.cos(an-.5)*10,p1.y-Math.sin(an-.5)*10);hx.moveTo(p1.x,p1.y);hx.lineTo(p1.x-Math.cos(an+.5)*10,p1.y-Math.sin(an+.5)*10);hx.stroke()}for(const u of sel)if(!u.dead&&u.d&&u.d.brl&&u.ord&&u.ord.t==='brg')L.push(u);
+  for(const e of mbEnds()){const q=w2s((e.x+.5)*TS,(e.y+.5)*TS,4);hx.strokeStyle='#ffd27a';hx.lineWidth=2.5;hx.beginPath();hx.arc(q.x,q.y,9+2*Math.sin(t*5),0,TAU);hx.stroke()}
+  const A=brMode.A,u=A?{x:(A.x+.5)*TS,y:(A.y+.5)*TS}:brMode.u,p0=w2s(u.x,u.y,0),aL=TS*1.6/hyp(P.dir[0],P.dir[1]),p1=w2s(u.x+P.dir[0]*aL,u.y+P.dir[1]*aL,0);hx.strokeStyle='#fff';hx.lineWidth=3;hx.beginPath();hx.moveTo(p0.x,p0.y);hx.lineTo(p1.x,p1.y);hx.stroke();const an=Math.atan2(p1.y-p0.y,p1.x-p0.x);hx.beginPath();hx.moveTo(p1.x,p1.y);hx.lineTo(p1.x-Math.cos(an-.5)*10,p1.y-Math.sin(an-.5)*10);hx.moveTo(p1.x,p1.y);hx.lineTo(p1.x-Math.cos(an+.5)*10,p1.y-Math.sin(an+.5)*10);hx.stroke()}for(const u of sel)if(!u.dead&&u.d&&u.d.brl&&u.ord&&u.ord.t==='brg')L.push(u);
  for(const u of sel){if(u.dead||!u.d||!u.d.brl||!u.ord||u.ord.t!=='brg')continue;const P=u.ord.plan;hx.strokeStyle='rgba(95,211,138,.9)';hx.fillStyle='rgba(95,211,138,.16)';hx.lineWidth=1.6;hx.setLineDash([5,4]);
   for(const i of P.tiles){const Q=mbQuad(P.dir,(i%MW+.5)*TS,(((i/MW)|0)+.5)*TS,2);hx.beginPath();Q.forEach((p,j)=>j?hx.lineTo(p.x,p.y):hx.moveTo(p.x,p.y));hx.closePath();hx.fill();hx.stroke()}hx.setLineDash([])}}
 function nearestOf(u,f){let b=null,bd=1e9;for(const e of ents){if(e.dead||!f(e))continue;const d=hyp(e.x-u.x,e.y-u.y);if(d<bd){bd=d;b=e}}return b}

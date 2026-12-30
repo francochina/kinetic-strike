@@ -63,6 +63,7 @@ B = np.asarray(col.convert('L').filter(ImageFilter.BoxBlur(4))).astype(int); B =
 o = dict(dark=[round(x/N, 4), round(1-y/N, 4)], tp=R(c['tp']), s=round(S, 4), wr=c['wr'], lk=c['lk'], hw=c['hw'], zi=c['zi'], zo=c['zo'], gy=round(gy*S, 3), paint=c['paint'], gpaint=c['gpaint'], slide=round(c['slide']*Z, 2),
   body=dict(p=R(bp), u=bu, w=bw, c=facecol(bu, c['paint'])), tur=dict(p=R(T), u=g['turret']['u'], c=tc, g=gf), trk=dict(p=R(tp), u=[round(v, 3) for v in tu]), col=webp(col, 84), mask=webp(mask.resize((256, 256), Image.LANCZOS), 70))
 if 'crate' in g: o['crate'] = dict(p=R(g['crate']['p']), u=g['crate']['u']); o['cp'] = [[round(x*S, 2), round(c['floor']*S, 2), round(z*S, 2)] for x, z in c['crates']]   # load: one crate, and the places it fills in order
+if 'sec' in g: o['sec'] = dict(p=R(g['sec']['p']), u=g['sec']['u'], c=facecol(g['sec']['u'], c['paint']))   # one section of the bridge layer's bridge, hinge end at 0
 if 'steel' in c: o['steel'] = 1
 if 'tnt' in c: o['tnt'] = c['tnt']      # how strongly other teams' colour shows in the paint (default .62)
 root = pathlib.Path(__file__).resolve().parent.parent

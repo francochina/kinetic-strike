@@ -74,8 +74,8 @@ function xrApplyRec(S,fr){for(const c of fr[5]){if(c.length>=11)S.set(c[0],{q:c.
 function netEv(v,fx_){const k=v[1];try{
  if(k==='tc'){clearTile(v[2]);return}if(k==='hd'){houseDestroy({house:v[2]});return}
  if(k==='bc'){const B=bridges[v[2]];if(B&&B.secs[v[3]]&&secAlive(B.secs[v[3]]))secCollapse(B,B.secs[v[3]]);return}if(k==='brp'){const B=bridges[v[2]];if(B)brgRepair(B);return}
- if(k==='mbd'){const P=netDes(v[2]);if(MBS.some(Q=>Q.tiles.join()===P.tiles.join()))return;mbBuild(P);P.t=fx_?0:P.dur;P.st=fx_?'dep':'dep';P.own=v[3];MBS.push(P);mbPose(P);return}
- if(k==='mbr'){const P=MBS.find(Q=>Q.tiles.join()===v[2]);if(P&&P.st==='up'){mbTiles(P,false);P.st='ret'}return}
+ if(k==='mbd'){const P=netDes(v[2]);if(MBS.some(Q=>Q.tiles.join()===P.tiles.join()))return;P.own=v[3];mbBuild(P);P.t=fx_?0:P.dur;P.st=fx_?'dep':'dep';P.own=v[3];MBS.push(P);mbPose(P);return}
+ if(k==='mbr'){const rv=v[2].split(',').reverse().join(),P=MBS.find(Q=>{const j=Q.tiles.join();return j===v[2]||j===rv});if(P&&P.st==='up'){if(P.tiles.join()!==v[2]){const V=mbOther(P);if(V)mbFlip(P,V)}mbTiles(P,false);P.st='ret'}return}
  if(!fx_)return;
  if(k==='pw'){if(netRT(v[2])===0){NETAPPLY=true;try{const tm=teams[0];const keep=tm.pcd[v[3]];usePower(0,v[3],v[4],v[5]);tm.pcd[v[3]]=keep}finally{NETAPPLY=false}}else if(v[3]==='strike'&&foe(0,netRT(v[2]))){toast('Enemy cruise missile inbound',1);sfx('bad');alertAt(v[4],v[5])}return}
  if(k==='out'){const t=teams[netRT(v[2])];if(t&&t!==teams[0]){t.out=1;toast(t.name+' has been eliminated')}return}

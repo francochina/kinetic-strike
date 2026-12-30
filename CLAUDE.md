@@ -149,3 +149,4 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
 - Known: the golden battle desert-hard has TWO possible outcomes (also in v10.3; hashes 6ff45b4c / 5987eccc in v10.4, others since), timing dependent, splits
   within the first second. If it DIFFERS, run it again before suspecting a change. Ruled out: outside rnd() calls, terrain, page load order.
   Cause not found; could make a replay drift. Worth a proper look before online play goes live.
+- Branch `bridge-layer` (31 Dec, NOT released, waiting for Isaac): sixth painted unit, Bridge Layer (`mbr`), models/bridge-layer/README.md. Test page = Tank test v0.20.

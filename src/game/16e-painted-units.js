@@ -42,17 +42,20 @@ function txType(LTK){const TX={d:LTK,list:new Set(),n:0,cap:0,mats:[],G:null,M:n
  TX.wk={mat:new T3.MeshStandardMaterial({map:col,vertexColors:true,flatShading:true,roughness:.95,metalness:.05,side:T3.DoubleSide}),body:[0,1].map(v=>burn(BP,BU,v*1.7)),tur:[0,1].map(v=>burn(LTK.tur.p,LTK.tur.u,v*1.7+.6))};
  TX.wk.mat.onBeforeCompile=s=>{s.uniforms.uMsk={value:msk};s.fragmentShader=s.fragmentShader.replace('void main','uniform sampler2D uMsk;\nvoid main').replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb*=1.-.72*texture2D(uMsk,vMapUv).r;')}
  return TX}
-TXU.ifv=txType(LTK);TXU.mbt=txType(MKV);TXU.apc=txType(APV);TXU.truck=txType(HLV);TXU.d9=txType(D9V);
-const txMats=()=>[...Object.values(TXU).flatMap(q=>[...q.mats,q.wk.mat]),APX.mat,APX.cm];
+TXU.ifv=txType(LTK);TXU.mbt=txType(MKV);TXU.apc=txType(APV);TXU.truck=txType(HLV);TXU.d9=txType(D9V);TXU.mbr=txType(BLV);
+const txMats=()=>[...Object.values(TXU).flatMap(q=>[...q.mats,q.wk.mat]),APX.mat,APX.cm,APX.bm];
 /* ---------- APC add-ons (shapes in 16d-apc-mods.js). One InstancedMesh per
    kind, all with one shared picture; only the kinds in use are drawn ---------- */
 const APX={M:{},mat:null};{const t=new T3.TextureLoader().load(APM.col);t.colorSpace=T3.SRGBColorSpace;t.anisotropy=Math.min(4,REN.capabilities.getMaxAnisotropy());
  const m=APX.mat=new T3.MeshStandardMaterial({map:t,flatShading:true,roughness:.78,metalness:.06,side:T3.DoubleSide});
  m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('void main','attribute vec4 iT;varying vec4 vTm;\nvoid main').replace('#include <begin_vertex>','#include <begin_vertex>\n vTm=iT;');
   s.fragmentShader=s.fragmentShader.replace('void main','varying vec4 vTm;\nvoid main').replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb*=.80;{float lm=dot(diffuseColor.rgb,vec3(.3,.55,.15));vec3 tn=vTm.rgb/max(max(vTm.r,vTm.g),max(vTm.b,.01));diffuseColor.rgb=mix(diffuseColor.rgb,lm*2.1*mix(vec3(1.),tn,.62),vTm.a*.55);}')};m.customProgramCacheKey=()=>'apm';
- /* the hauler's crates are drawn the same way, with the hauler's own picture */APX.cm=new T3.MeshStandardMaterial({map:TXU.truck.col,flatShading:true,roughness:.85,metalness:0,color:0xe8e8e8})}
-function apmGrow(k){const o=APX.M[k],P=k==='crate'?HLV.crate:APM.parts[k],cap=o?o.cap*2:16,g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(P.p),3));g.setAttribute('uv',new T3.BufferAttribute(new Float32Array(P.u),2));g.computeVertexNormals();
- const iT=new T3.InstancedBufferAttribute(new Float32Array(cap*4),4);iT.setUsage(T3.DynamicDrawUsage);g.setAttribute('iT',iT);const m=new T3.InstancedMesh(g,k==='crate'?APX.cm:APX.mat,cap);m.instanceMatrix.setUsage(T3.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;
+ /* the hauler's crates are drawn the same way, with the hauler's own picture */APX.cm=new T3.MeshStandardMaterial({map:TXU.truck.col,flatShading:true,roughness:.85,metalness:0,color:0xe8e8e8});
+ /* bridge sections, on the bridge layer and laid: the bridge layer's own picture, team stripe through the mask */
+ const bm=APX.bm=TXU.mbr.mats[0].clone(),mk_=new T3.TextureLoader().load(BLV.mask);bm.onBeforeCompile=s=>{s.uniforms.uMsk={value:mk_};s.vertexShader=s.vertexShader.replace('void main','attribute vec4 iT;varying vec4 vTm;\nvoid main').replace('#include <begin_vertex>','#include <begin_vertex>\n vTm=iT;');
+  s.fragmentShader=s.fragmentShader.replace('void main','uniform sampler2D uMsk;varying vec4 vTm;\nvoid main').replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb*1.12,vTm.rgb*(.25+1.1*diffuseColor.r),texture2D(uMsk,vMapUv).r);')};bm.customProgramCacheKey=()=>'mbsec'}
+function apmGrow(k){const o=APX.M[k],P=k==='crate'?HLV.crate:k==='mbs'?BLV.sec:APM.parts[k],cap=o?o.cap*2:16,g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(P.p),3));g.setAttribute('uv',new T3.BufferAttribute(new Float32Array(P.u),2));g.computeVertexNormals();
+ const iT=new T3.InstancedBufferAttribute(new Float32Array(cap*4),4);iT.setUsage(T3.DynamicDrawUsage);g.setAttribute('iT',iT);const m=new T3.InstancedMesh(g,k==='crate'?APX.cm:k==='mbs'?APX.bm:APX.mat,cap);m.instanceMatrix.setUsage(T3.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;
  if(o){m.instanceMatrix.array.set(o.m.instanceMatrix.array);iT.array.set(o.iT.array);SC.remove(o.m);o.m.geometry.dispose();o.m.dispose()}SC.add(m);return APX.M[k]={m,iT,cap,n:o?o.n:0}}
 /* Isaac's rules (28 Dec): the plain APC has no turret. A weapon needs APN of the same kind inside. It rises through the two-sided roof door,
    which then closes under it (the mortar's stays open); riflemen get four side guns that each cover half a circle. Two medics bring the
@@ -106,6 +109,14 @@ function cratePut(e,o,q,c,dt){const P=HLV.cp,N=P.length,w=e.cargo>0?Math.min(N,M
    as the dozer backs off; the ripper drops into the ground for trenches */
 function dozPose(e,q,ud,dt){const w=ud.rk||0,ph=(ud.rph||0)%1,push=ph<.68,mv=Math.abs(q.sv)>3,tr=e.ord&&e.ord.dig,h=Math.min(1,dt*(w>.3?7:3)),sh=push?Math.sin(time*47+e.id)*.012+Math.sin(time*31)*.008:0;
  const b=w>.3?(push?-.012:.13):mv?.18:0,r=w>.3?(tr?.24:-.28):mv?-.28:0;q.bl=(q.bl||0)+(b-(q.bl||0))*h;q.rp=(q.rp||0)+(r-(q.rp||0))*h;return[q.bl+sh*w,q.rp+(tr?sh*1.4*w:0)]}
+/* bridge layer: the front claws go down and the arms swing up while the bridge is being laid or taken back; the sections that are not in use
+   ride on top (all four without a bridge out). Section 0 is the top one, see mbPose in 07 */
+const BLC=-.02,BLU=.42;
+function brlPose(e,q,o,c,dt){const P=e.bdep,w=P?1:0;q.cl=apTo(q.cl===undefined?w:q.cl,w,dt/.8);let ar=0;if(P&&P.dur){const t=clamp((P.t-MB_T0)/2.6,0,1);ar=.62*Math.sin(PI*t)}q.am=(q.am||0)+(ar-(q.am||0))*Math.min(1,dt*8);
+ const out=P?P.m||4:e.brg?e.brg.m||4:0;if(out<4){const H=_ah.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(0,-3,0)).premultiply(o.matrixWorld);for(let i=0;i<4-out;i++)apmAdd('mbs',_aw.copy(H).multiply(_tr.makeTranslation(-30,9.09+i*1.2,0)),c,0)}
+ return[q.am,BLU+(BLC-BLU)*apEase(q.cl)]}
+/* the laid bridges */
+function mbDraw(){for(const P of MBS){if(!P.g||!P.g.visible)continue;P.g.updateMatrixWorld(true);_c.set(PAL[P.tm||0].m).convertSRGBToLinear();for(const m of P.mv)apmAdd('mbs',m.matrixWorld,_c,0)}}
 function txGrow(TX,n){if(TX.M)for(const m of TX.M){SC.remove(m);m.dispose()}const cap=TX.cap=Math.max(64,n*2);
  const iT=new T3.InstancedBufferAttribute(new Float32Array(cap*4),4),A=[0,1].map(()=>new T3.InstancedBufferAttribute(new Float32Array(cap*4),4));for(const a of[iT,...A])a.setUsage(T3.DynamicDrawUsage);
  TX.iT=iT;TX.A=A;/* A[0]: wheel turn left, right, body pitch, gun recoil; A[1]: track roll left, right */
@@ -118,7 +129,7 @@ function txGeo(type,tm){const LTK=TXU[type].d,p=PAL[tm]||PAL[0],mkG=o=>{const n=
 /* e.m for a painted unit: empty groups that 18-effects.js poses as usual */
 function txModel(e){const tm=e.team>=0&&teams&&teams[e.team]?teams[e.team].col:0,LTK=TXU[e.type].d,G=modelGeo(e.type,tm),o=new T3.Group(),t=new T3.Group();t.position.set(...LTK.tp);o.add(t);o.userData.tur=t;o.userData.tp0=LTK.tp.slice();o.userData.muz=G.muz;o.userData.tx={e,tm,l:0,r:0,sv:0,pit:0,x:null};o.scale.setScalar(1.2);TXU[e.type].list.add(o);return o}
 const _tm=new T3.Matrix4(),_tr=new T3.Matrix4();
-function txSync(dt){for(const k in APX.M)APX.M[k].n=0;for(const k in TXU)txSync1(TXU[k],dt);for(const k in APX.M){const Q=APX.M[k];Q.m.count=Q.n;Q.m.visible=Q.n>0;if(Q.n){Q.m.instanceMatrix.needsUpdate=true;Q.iT.needsUpdate=true}}}
+function txSync(dt){for(const k in APX.M)APX.M[k].n=0;for(const k in TXU)txSync1(TXU[k],dt);mbDraw();for(const k in APX.M){const Q=APX.M[k];Q.m.count=Q.n;Q.m.visible=Q.n>0;if(Q.n){Q.m.instanceMatrix.needsUpdate=true;Q.iT.needsUpdate=true}}}
 function txSync1(TX,dt){const LTK=TX.d,L=[];for(const o of TX.list){if(o.parent!==entRoot){TX.list.delete(o);continue}if(o.visible&&entRoot.visible)L.push(o)}
  if(L.length>TX.cap||!TX.M)txGrow(TX,L.length);const[B_,U_,K_]=TX.M,iT=TX.iT.array,a=TX.A[0].array,k=TX.A[1].array,R=LTK.wr*LTK.s*1.2,LK=LTK.lk*LTK.s*1.2,W2=LTK.hw*LTK.s*1.2;let n=0;
  for(const o of L){const q=o.userData.tx,e=q.e,me=o.matrixWorld.elements,x=me[12],z=me[14],an=Math.atan2(me[2],me[0]);/* where it really is on screen */
@@ -126,7 +137,7 @@ function txSync1(TX,dt){const LTK=TX.d,L=[];for(const o of TX.list){if(o.parent!
   q.l=(q.l+ds+da*W2)%(LK*R*400);q.r=(q.r+ds-da*W2)%(LK*R*400);
   if(dt>0){const v=ds/dt,h=Math.min(1,dt*3.5);q.sv+=(v-q.sv)*h;const want=clamp((v-q.sv)/(e.d.spd||60),-1,1)*.075+(Math.abs(v)>4?Math.sin(time*13+e.id)*.004:0);q.pit+=(want-q.pit)*Math.min(1,dt*9)}
   const ud=o.userData;if(e.cd>(q.cd||0)+.12&&e.tgt)ud.rec=Math.max(ud.rec||0,.75);/* just fired */q.cd=e.cd;const rec=ud.rec>0?ud.rec*ud.rec:0,c=_c.set(PAL[q.tm].m).convertSRGBToLinear();
-  iT[n*4]=c.r;iT[n*4+1]=c.g;iT[n*4+2]=c.b;iT[n*4+3]=q.tm?(LTK.tnt===undefined?.62:LTK.tnt):0;a[n*4]=q.l/R;a[n*4+1]=q.r/R;a[n*4+2]=q.pit;const dzp=LTK===D9V?dozPose(e,q,ud,dt):null;a[n*4+3]=dzp?dzp[1]:rec*LTK.slide;k[n*4]=(q.l/LK)%64;k[n*4+1]=(q.r/LK)%64;
+  iT[n*4]=c.r;iT[n*4+1]=c.g;iT[n*4+2]=c.b;iT[n*4+3]=q.tm?(LTK.tnt===undefined?.62:LTK.tnt):0;a[n*4]=q.l/R;a[n*4+1]=q.r/R;a[n*4+2]=q.pit;const dzp=LTK===D9V?dozPose(e,q,ud,dt):LTK===BLV?brlPose(e,q,o,c,dt):null;a[n*4+3]=dzp?dzp[1]:rec*LTK.slide;k[n*4]=(q.l/LK)%64;k[n*4+1]=(q.r/LK)%64;
   B_.setMatrixAt(n,o.matrixWorld);K_.setMatrixAt(n,o.matrixWorld);
   /* turret: follows the hull's dip, turns on its own; only the barrel slides back */
   _tm.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(LTK.tp[0],LTK.tp[1]-3,LTK.tp[2])).multiply(dzp?_tr.makeRotationZ(dzp[0]):_tr.makeRotationY(ud.tur.rotation.y));_tm.premultiply(o.matrixWorld);U_.setMatrixAt(n,_tm);if(LTK===APV&&(e.cargoU&&e.cargoU.length||q.ds||q.ar>0)){apmPut(e,o,q,c,q.tm?1:0,dt);c.set(PAL[q.tm].m)}if(LTK===HLV&&(e.cargo>0||q.cn))cratePut(e,o,q,c,dt);n++}
