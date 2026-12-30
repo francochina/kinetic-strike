@@ -152,9 +152,9 @@ function groundH(x,y){return bridgeH(x,y)+GH(x,y)}
 // where a ground unit stands, from its position now: the stored e.gh is only refreshed while the unit walks, so it goes
 // stale when a unit is pushed, unstuck, unloaded or spawned. Amphibious vehicles afloat keep their water line (gh<0).
 const surfH=e=>e.d&&e.d.amph&&(e.gh||0)<0?e.gh:groundH(e.x,e.y);
-function bridgeH(x,y){const tx=tile(x),ty=tile(y),i=ty*MW+tx,h0=hgt[i];
- if(hax[i]===2){const t=y/TS-.5-ty,j=t>=0?(ty<NN?i+MW:i):(ty>0?i-MW:i),hn=hax[j]===1?h0:hgt[j];return h0+(hn-h0)*Math.min(Math.abs(t),1)}
- const t=x/TS-.5-tx,j=t>=0?(tx<NN?i+1:i):(tx>0?i-1:i),hn=hax[j]===2?h0:hgt[j];return h0+(hn-h0)*Math.min(Math.abs(t),1)}
+function bridgeH(x,y){const tx=tile(x),ty=tile(y),i=ty*MW+tx,h0=hgt[i];if(MBD.size){const P=MBD.get(i);if(P)return mbH(P,x,y)}
+ if(hax[i]===2){const t=y/TS-.5-ty,j=t>=0?(ty<NN?i+MW:i):(ty>0?i-MW:i),hn=hax[j]===1||hax[j]===3?h0:hgt[j];return h0+(hn-h0)*Math.min(Math.abs(t),1)}
+ const t=x/TS-.5-tx,j=t>=0?(tx<NN?i+1:i):(tx>0?i-1:i),hn=hax[j]===2||hax[j]===3?h0:hgt[j];return h0+(hn-h0)*Math.min(Math.abs(t),1)}
 function paintTerrain(){const c=terrC.getContext('2d'),m=miniT.getContext('2d');c.setTransform(1,0,0,1,0,0);
  const base=TH.g,mc=TH.mc,colOf=i=>{const t=terr[i];let b=base[t]||base[0];
   if(WET[t]){const k=clamp(landD[i]/5,0,1),S_=TH.sh,P_=TH.dp;b=[S_[0]+(P_[0]-S_[0])*k,S_[1]+(P_[1]-S_[1])*k,S_[2]+(P_[2]-S_[2])*k]}else if(seaD[i]<=1&&t!==3&&t!==7&&t!==8)b=TH.beach;
@@ -198,6 +198,6 @@ function rebuildBlock(){labC.clear();blkMB();blk=new Uint8Array(NT);blkI=new Uin
  for(const e of ents){if(e.dead)continue;if(e.b){for(let y=0;y<e.d.h;y++)for(let x=0;x<e.d.w;x++){const j=(e.ty+y)*MW+e.tx+x;blk[j]=blkI[j]=blkA[j]=blkN[j]=1}}else if(e.pile){const j=tile(e.y)*MW+tile(e.x);blk[j]=blkI[j]=blkA[j]=1}}
  for(const i of MBT)blkN[i]=1;
  blockDirty=false}
-const MBT=new Set(),MBS=[],MB_MAX=10;function blkMB(){}
+const MBT=new Set(),MBS=[],MB_MAX=8,MB_DG=6/* a diagonal bridge has the same four sections: 6 tiles corner to corner */;function blkMB(){}
 const blkOf=u=>u.d.air?null:u.d.nav?blkN:u.d.amph?blkA:u.d.arm==='inf'||u.d.leg?blkI:blk;
 

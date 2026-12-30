@@ -118,7 +118,7 @@ function aiRetreat(AI,army){if(AI.diff<2)return;const T=AI.T,tm=teams[T],rd=near
 function aiBridgePlan(AI){const T=AI.T,R=AI.reach;if(!R)return null;const en=aiStarts(T);if(!en.length)return null;const tgt=en[0];
  // land the enemy can reach on foot from its base
  const E=new Uint8Array(NT),s=tile(tgt.y)*MW+tile(tgt.x),q=[s];E[s]=1;while(q.length){const i=q.pop(),x=i%MW,y=(i/MW)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=MW||yy>=MH)continue;const j=yy*MW+xx;if(E[j]||!PASS_V[terr[j]])continue;E[j]=1;q.push(j)}}
- let best=null;const LIM=MB_MAX*3;for(let i=0;i<NT;i++){if(!R[i]||blk[i])continue;const x=i%MW,y=(i/MW)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){let n=0,xx=x+dx,yy=y+dy;while(n<=LIM&&xx>=0&&yy>=0&&xx<MW&&yy<MH&&mbWet(yy*MW+xx)){n++;xx+=dx;yy+=dy}
+ let best=null;const LIM=30;for(let i=0;i<NT;i++){if(!R[i]||blk[i])continue;const x=i%MW,y=(i/MW)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){let n=0,xx=x+dx,yy=y+dy;while(n<=LIM&&xx>=0&&yy>=0&&xx<MW&&yy<MH&&mbWet(yy*MW+xx)){n++;xx+=dx;yy+=dy}
    if(!n||n>LIM||xx<0||yy<0||xx>=MW||yy>=MH)continue;const j=yy*MW+xx;if(!E[j])continue;const sc=n*100+hyp(x-tile(teams[T].cx),y-tile(teams[T].cy));if(!best||sc<best.sc)best={sc,x,y,dx,dy,n}}}
  return best}
 function aiBridges(AI,army){if(AI.land||AI.diff<1)return;const T=AI.T,tm=teams[T];if(!AI.bp&&time>(AI.bpT||0)){AI.bpT=time+60;AI.bp=aiBridgePlan(AI);if(AI.bp)AI.bp.k=0}const P=AI.bp;if(!P)return;

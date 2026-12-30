@@ -28,7 +28,7 @@ function separate(){const us=SEP.us;us.length=0;let mr=0;for(const e of ents)if(
   for(let i=0;i<n;i++){const a=us[i],R=(a.r+mr)*.85+M,x0=Math.max(0,(a.x-R)/cs|0),x1=Math.min(nx-1,(a.x+R)/cs|0),y0=Math.max(0,(a.y-R)/cs|0),y1=Math.min(nx-1,(a.y+R)/cs|0);cand.length=0;
    for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const L=C[cy*nx+cx];for(let k=0;k<L.length;k++)if(L[k]>i)cand.push(L[k])}
    if(cand.length>1)cand.sort((p,q)=>p-q);for(let k=0;k<cand.length;k++)sepPair(a,us[cand[k]])}}
- for(const u of us){u.x=clamp(u.x,6,WORLD-6);u.y=clamp(u.y,6,WORLD-6);const B=blkOf(u);if(B&&B[tile(u.y)*MW+tile(u.x)]){u.x=u.ox;u.y=u.oy}}}
+ for(const u of us){u.x=clamp(u.x,6,WORLD-6);u.y=clamp(u.y,6,WORLD-6);const B=blkOf(u);if(B&&B[tile(u.y)*MW+tile(u.x)]){u.x=u.ox;u.y=u.oy}if(MBE.size&&B&&!u.d.nav){const P=mbeAt(u.x,u.y);if(P)mbKeep(u,P)}}}
 const pH=p=>p.hz!==undefined?p.hz:projH(p);
 function updProjs(dt){for(let i=projs.length-1;i>=0;i--){const p=projs[i];
   if(p.prof&&p.vt>0){p.vt-=dt;p.vz=Math.min(p.vz+dt*(p.prof==='cruise'?380:p.prof==='top'?260:620),p.prof==='top'?55:280);p.hz+=p.vz*dt;p.sm-=dt;if(p.sm<=0){p.sm=.03;addFx({k:'sm',x:p.x,y:p.y,h:p.hz})}continue}
@@ -259,7 +259,7 @@ function updGroups(){for(let i=FG.length-1;i>=0;i--){const g=FG[i],L=g.lead;g.me
   g.line=g.uline||g.auto>time;
   let lag=0;for(const m of g.mem)lag=Math.max(lag,m.fg.lag||0);g.wait=lag>g.sp*6?.5:lag>g.sp*3?.85:1}}
 // free width across the direction of travel, in tiles: 3 or less counts as a choke point (bridges, gaps, ramps)
-function narrowAt(x,y,a,B){const tx=tile(x),ty=tile(y);if(tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;const px=-Math.sin(a),py=Math.cos(a);let w=1;
+function narrowAt(x,y,a,B){const tx=tile(x),ty=tile(y);if(MBD.size&&B!==blkN&&MBD.has(ty*MW+tx))return true;if(tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;const px=-Math.sin(a),py=Math.cos(a);let w=1;
  for(const sd of[-1,1])for(let k=1;k<=3;k++){const xx=tile(x+px*sd*k*TS),yy=tile(y+py*sd*k*TS);if(xx<0||yy<0||xx>=MW||yy>=MH||B[yy*MW+xx])break;w++}return w<=3}
 
 
