@@ -16,10 +16,10 @@ function edgeScroll(dt){if(!placing||!G||G.mode!=='ghost'||!G.moved)return;const
 let last=0;
 /* game time follows the wall clock on every device: a slow frame is made up with extra simulation steps of at most
    50 ms each (up to a quarter second per frame), so a phone at 60 fps and a busy PC at 15 fps play at the same speed */
-function frame(t){if(SRVMODE)return;requestAnimationFrame(frame);const cap=+SET.fps;if(cap&&t-last<1000/cap-1.5)return;const real=Math.min(Math.max(0,(t-last)/1000),.25),ns=Math.max(1,Math.ceil(real/.05-1e-6)),dt=real/ns;last=t;if(!running)return;
+function frame(t){if(SRVMODE)return;requestAnimationFrame(frame);const cap=+SET.fps;if(cap&&t-last<1000/cap-1.5)return;const real=Math.min(Math.max(0,(t-last)/1000),.25),ns=Math.max(1,Math.ceil(real/.05-1e-6)),dt=real/ns;last=t;if(!running)return;camTick(Math.min(real,.1));
  if(XR&&!NETC){xrStep(Math.min(real,.05));render(Math.min(real,.05));xrHud();return}
  if(RP){hlStep(Math.min(real,.05));render(Math.min(real,.05));hlCap();return}
- if(!paused){const ks=cam.d*1.1*real*SET.cs/100;let mv=false;if(keys.arrowleft){cam.x-=ks;mv=true}if(keys.arrowright){cam.x+=ks;mv=true}if(keys.arrowup){cam.y-=ks;mv=true}if(keys.arrowdown){cam.y+=ks;mv=true}if(mv)clampCam();edgeScroll(real);for(let k=0;k<(NETC?1:speed)*ns;k++)update(dt);coachTick(real)}
+ if(!paused){const ks=cam.d*1.1*real*SET.cs/100;let mv=false;if(keys.arrowleft){camPan(-ks,0);mv=true}if(keys.arrowright){camPan(ks,0);mv=true}if(keys.arrowup){camPan(0,ks);mv=true}if(keys.arrowdown){camPan(0,-ks);mv=true}if(mv)camHalt();if(mv)clampCam();edgeScroll(real);for(let k=0;k<(NETC?1:speed)*ns;k++)update(dt);coachTick(real)}
  if(uiDirty)rebuildBar();render(Math.min(real,.1))}
 requestAnimationFrame(frame);
 

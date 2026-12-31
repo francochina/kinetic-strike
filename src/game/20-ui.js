@@ -6,7 +6,7 @@ const buzz=ms=>{if(SET.hap==='0')return;try{navigator.vibrate&&navigator.vibrate
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
 const short=n=>n.replace('Drone Airfield','Airfield').replace('Space Command','Space Cmd').replace('AT Missile Team','AT Team').replace('AA Missile Team','AA Team').replace('Rocket Artillery','Rocket Arty').replace('Supply Hauler','Hauler').replace('Main Battle Tank','MBT').replace('Loitering Munition','Loiter Mun.').replace('Amphibious AAV','AAV').replace('Attack Submarine','Submarine').replace('Missile Cruiser','Cruiser').replace('Coastal Battery','Coast Battery');
 const selU=()=>sel.filter(u=>!u.b&&!u.dead);
-function center(a){let x=0,y=0;for(const u of a){x+=u.x;y+=u.y}cam.x=x/a.length;cam.y=y/a.length;clampCam()}
+function center(a){let x=0,y=0;for(const u of a){x+=u.x;y+=u.y}camGo(x/a.length,y/a.length)}
 // line icons (no emoji)
 const SV=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const PATROL_ICO=SV('<path d="M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4"/><path d="M20 12a8 8 0 0 1-14 5.3"/><path d="M6 21v-4h4"/>');
@@ -123,7 +123,7 @@ function rebuildBar(){uiDirty=false;tabs.innerHTML='';tray.innerHTML='';cards=[]
  ctxEl.classList.toggle('show',!!(placing||targeting||wpMode||exMode||brMode||padMode||lzMode||sel.length));
  if(trayOpen==='types'){const by={};for(const u of sel)by[u.type]=(by[u.type]||0)+1;for(const k in by){const c=el('button','gl card');c.style.backgroundImage=`url(${icon(k)})`;c.appendChild(el('b','',short(D[k].n)));c.appendChild(el('span','','×'+by[k]));c.onclick=()=>{sel=sel.filter(u=>u.type===k);uiDirty=true};tray.appendChild(c)}}
  else if(trayOpen){for(const k of CATS.find(c=>c.k===trayOpen).items)card(k)}
- tray.classList.toggle('open',!!trayOpen);for(const k in catBtn)catBtn[k].classList.toggle('on',trayOpen===k);posTray();buildChips();refreshBar();if(moreOpen)tabs.scrollLeft=9999}
+ tray.classList.toggle('open',!!trayOpen);catsEl.classList.toggle('names',newbie()||!!catBtn[trayOpen]);for(const k in catBtn)catBtn[k].classList.toggle('on',trayOpen===k);posTray();buildChips();refreshBar();if(moreOpen)tabs.scrollLeft=9999}
 function refreshBar(){const tm=teams[0];
  for(const o of cards){const d=D[o.k],why=lockWhy(o.k);o.c.classList.toggle('lock',!!why);o.c.classList.toggle('poor',!why&&tm.money<d.cost);o.pr.textContent=why?'LOCKED':'$'+d.cost;
   if(!o.build){let n=0,pg=0;for(const b of producers(o.k)){for(const q of b.queue)if(q===o.k)n++;if(b.queue[0]===o.k)pg=Math.max(pg,b.prog/d.bt)}o.q.textContent=n||'';o.pg.style.width=pg*100+'%'}}
@@ -183,8 +183,8 @@ function updSpot(){for(const u of ents){if(u.dead||u.team!==0||u.type!=='scout')
   for(const e of ents){if(e.dead||e.pile||!foe(e.team,0)||hidden(e,0))continue;const dx=e.x-u.x,dy=e.y-u.y;if(dx*dx+dy*dy>R*R)continue;now.add(e.id);if(!S.has(e.id)){nx+=e.x;ny+=e.y;n++}}
   u.spot=now;if(n&&time-(u.spT||-99)>3){u.spT=time;const x=nx/n,y=ny/n;if(!pings.some(p=>p.k==='spot'&&hyp(p.x-x,p.y-y)<TS*6&&p.t>1.5)){pings.push({x,y,t:3.5,k:'spot'});sfx('ui');say(29)}}}}
 function alertAt(x,y){pings.push({x,y,t:4});alertPos={x,y};alertB.style.display='flex';clearTimeout(alertAt.h);alertAt.h=setTimeout(()=>alertB.style.display='none',7000);buzz(40)}
-alertB.onclick=()=>{if(alertPos){cam.x=alertPos.x;cam.y=alertPos.y;clampCam()}alertB.style.display='none'};
-const SET=(()=>{const d={vf:'all',q:'auto',fps:'60',cs:100,zs:100,hap:'1',hb:'dmg',hint:'1',cb:'0'};try{const v=JSON.parse(localStorage.getItem('ks_set')||'null');if(v)for(const k in d)if(v[k]!==undefined&&typeof v[k]===typeof d[k])d[k]=v[k]}catch(e){}return d})();
+alertB.onclick=()=>{if(alertPos)camGo(alertPos.x,alertPos.y);alertB.style.display='none'};
+const SET=(()=>{const d={vf:'all',q:'auto',fps:'60',cs:100,zs:100,hap:'1',hb:'dmg',hint:'1',cb:'0',mms:'m',rot:'1'};try{const v=JSON.parse(localStorage.getItem('ks_set')||'null');if(v)for(const k in d)if(v[k]!==undefined&&typeof v[k]===typeof d[k])d[k]=v[k]}catch(e){}return d})();
 const saveSet=()=>{try{localStorage.setItem('ks_set',JSON.stringify(SET))}catch(e){}};
 const VO_IMP=new Set([1,2,4,13,14,19,22,23,24,25,27,28,30,31,38,40,41,43,48,49,50,52]);
 function applyQuality(){const q=SET.q;autoG=q==='auto';QPR=q==='med'?1.25:2;setGfx(q==='low'?0:1)}

@@ -78,7 +78,7 @@ function xrStep(dt){const F=XR.R.f,E=XR.R.ev;if(XR.seekTo!==undefined){const s=X
  while(XR.ei<E.length&&E[XR.ei][0]/10<=XR.t)xrEv(E[XR.ei++],true);
  xrMat();xrProj();time=XR.t;for(let i=fx.length-1;i>=0;i--){fx[i].t+=dt*(XR.play?XR.spd:0);if(fx[i].t>=fx[i].life)fx.splice(i,1)}
  if(XR.mode==='follow'){xrCam(0);if(XR.t-XR.vt>.2||XR.vt<0){XR.vt=XR.t;calcVis();for(let i=0;i<NT;i++)if(vis[i])expl[i]=1}}
- else{const ks=cam.d*1.1*dt*SET.cs/100;let mv=false;if(keys.arrowleft){cam.x-=ks;mv=true}if(keys.arrowright){cam.x+=ks;mv=true}if(keys.arrowup){cam.y-=ks;mv=true}if(keys.arrowdown){cam.y+=ks;mv=true}if(mv)clampCam()}
+ else{const ks=cam.d*1.1*dt*SET.cs/100;let mv=false;if(keys.arrowleft){camPan(-ks,0);mv=true}if(keys.arrowright){camPan(ks,0);mv=true}if(keys.arrowup){camPan(0,ks);mv=true}if(keys.arrowdown){camPan(0,-ks);mv=true}if(mv)camHalt();if(mv)clampCam()}
  xrUI()}
 function xrHud(){const now=performance.now();XR.ords=XR.ords.filter(o=>now-o.t<1100);if(!XR.ords.length)return;hx.save();hx.setTransform(dpr,0,0,dpr,0,0);
  for(const o of XR.ords){const a=(now-o.t)/1100,p=w2s(o.x,o.y);hx.globalAlpha=1-a;hx.strokeStyle=o.a?'#ff6a5a':'#7cf08a';hx.lineWidth=2.5;hx.beginPath();hx.ellipse(p.x,p.y,8+22*(1-a),(8+22*(1-a))*.55,0,0,TAU);hx.stroke();hx.beginPath();hx.ellipse(p.x,p.y,4,2.4,0,0,TAU);hx.fillStyle=hx.strokeStyle;hx.fill()}hx.restore()}

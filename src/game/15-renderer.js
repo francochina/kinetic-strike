@@ -11,7 +11,9 @@ const sun=new T3.DirectionalLight(0xffe4b8,1.62*PI);sun.castShadow=true;sun.shad
 const SUN=new T3.Vector3(-.8,.72,.28).normalize();
 const _v=new T3.Vector3(),_c=new T3.Color(),_m=new T3.Matrix4(),_q=new T3.Quaternion(),_e=new T3.Euler(),_s=new T3.Vector3(),_p=new T3.Vector3(),_n=new T3.Matrix3();
 let gfx=1,pr=1,emaDt=.016,slowT=0,autoG=true,QPR=2;
-function camUpdate(){const sh=cam.sh>0?cam.sh*9:0,ox=(Math.random()-.5)*sh,oz=(Math.random()-.5)*sh;const P=PITCH+.2*clamp((cam.d-520)/1000,0,1);CAMR.position.set(cam.x+ox,cam.d*Math.sin(P),cam.y+cam.d*Math.cos(P)+oz);CAMR.lookAt(cam.x+ox,0,cam.y+oz);CAMR.updateMatrixWorld();CAMR.matrixWorldInverse.copy(CAMR.matrixWorld).invert()}
+/* the camera looks down at 52 degrees (a little steeper far out) and sinks to 34 when zoomed right in, so units show their sides */
+const camLow=()=>{const k=clamp((500-cam.d)/270,0,1);return k*k*(3-2*k)};
+function camUpdate(){const sh=cam.sh>0?cam.sh*9:0,ox=(Math.random()-.5)*sh,oz=(Math.random()-.5)*sh;const P=PITCH+.2*clamp((cam.d-520)/1000,0,1)-18*PI/180*camLow(),r=cam.d*Math.cos(P);CAMR.position.set(cam.x+ox+r*Math.sin(cam.a),cam.d*Math.sin(P),cam.y+r*Math.cos(cam.a)+oz);CAMR.lookAt(cam.x+ox,0,cam.y+oz);CAMR.updateMatrixWorld();CAMR.matrixWorldInverse.copy(CAMR.matrixWorld).invert()}
 function s2w(sx,sy,h){_v.set(sx/W*2-1,1-sy/H*2,.5).unproject(CAMR);const cp=CAMR.position,dx=_v.x-cp.x,dy=_v.y-cp.y,dz=_v.z-cp.z;if(dy>=-1e-6)return null;const t=((h||0)-cp.y)/dy;return{x:cp.x+dx*t,y:cp.z+dz*t}}
 const _cv=new T3.Vector3();
 function camZ(x,y,h){_cv.set(x,h,y).applyMatrix4(CAMR.matrixWorldInverse);return _cv.z}

@@ -301,3 +301,10 @@ body.embed #mvBar,body.embed #toast,body.embed #mm,body.embed #mmw,body.embed #t
 @media (max-width:940px) and (min-width:761px){#top{gap:6px}#top #chips{gap:4px}#top #pwr i{display:none}}@media (max-width:860px){#top #clock{display:none}}
 @media (max-width:940px){#top .chip.sq{width:46px}}@media (max-width:520px){#top .chip.sq{width:43px}#top #chips{gap:4px}#top #chips .chip.plus{margin:0 3px;width:48px}}
 #pows .pw[hidden]{display:none}#pows .pw.fresh{animation:pwNew .7s ease-in-out 6 alternate}@keyframes pwNew{to{box-shadow:0 0 0 3px rgba(242,179,61,.75)}}
+
+/* v11.2: icon-only left column (names while a build menu is open, or in the first battles), see-through minimap, compass */
+#cats .cat{width:42px;max-height:48px;gap:1px}#cats .cat svg{width:23px;height:23px}#cats .cat span{display:none;font-size:8px;letter-spacing:0}#cats.names .cat span{display:block}#cats.names .cat svg{width:19px;height:19px}
+#tray,#ctx{left:calc(48px + env(safe-area-inset-left))}
+#mm{background:rgba(4,9,12,.18);opacity:1}
+#cmp{position:fixed;right:calc(6px + env(safe-area-inset-right));bottom:150px;width:40px;height:40px;padding:0;border-radius:50%;z-index:4;display:none;align-items:center;justify-content:center;background-color:rgba(20,44,56,.35)}#cmp.on{display:flex}#cmp svg{width:30px;height:30px}#cmp i{position:absolute;font:800 8px system-ui;font-style:normal;color:#10181c}
+body.hl #cmp,body.embed #cmp{display:none!important}

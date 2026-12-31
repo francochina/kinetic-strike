@@ -134,7 +134,7 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
 - v10.7 (28 Dec): powers without their building are hidden (strip order scan, strike, swarm, sweep = F1-F4; minimap size is fixed for four);
   command bar MORE (moreOpen, 20-ui.js) holds COLUMNS and TYPES, TYPES only with 2+ kinds selected, SINGLE FILE stays visible while on;
   "N selected / hold = commands" only in the first 3 battles per device (ks_bat, newbie()). Check: tests/hud_v107.py.
-  Other suggestions given to Isaac, not chosen yet: icon-only left column, minimap size setting, left-handed layout, PC mouse
+  Other suggestions given to Isaac, not chosen yet: follow a squad (hold its button), left-handed layout, PC mouse
   (right-click orders, box select, building follows the mouse).
 - v10.8 (29 Dec): Supply Hauler (`truck`), fourth painted unit, Isaac's own design (revisions B-F), 428 triangles instead of 4,240, 20% smaller at his
   request; crates (instanced, cratePut in 16e) come down into the bed one by one; models/hauler/README.md. Behaviour in 07b-haulers.js: own
@@ -158,3 +158,10 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
 - v11.1 (1 Jan 2027): amphibious carrier (`aav`), seventh painted unit, eight wheels, in the style of the ACV 1.1 (Isaac's wish), 498 triangles; models/aav/README.md.
   Front board opens before the water and folds back on land, propellers turn, hull sits deep (aavPose in 16e). No sound for entering the water: Isaac did not like
   the shell splash used at first. Only this vehicle has three-colour camouflage; asked him about the others, no answer yet. Test page = Tank test v0.21.
+- v11.2 (1 Jan 2027), camera + screen (Isaac chose 1 2 3 5 6 of the list). cam.a = map turned, radians, 0 = north up, + = map turned clockwise. NEVER assume screen
+  up = north: use camPan(right,up), camSide(x,y), s2w. Camera sinks from 52 to 34 degrees below zoom 500 (camLow, 15-renderer.js); normal view unchanged.
+  21-input.js: CM / camTick (runs each frame, also paused) = glide after a drag, camGo slides (squads, alert, H), wheel zoom, compass (#cmp, only while turned);
+  camStop() before setting cam directly. Twist needs 15 degrees (24 while zooming) before it turns, settles on north within 8; [ ] on PC. camMargins = map
+  edge limits at any angle, every corner reachable. The minimap stays north up, its white outline turns. Settings: Minimap S/M/L (mms), Turn map on/off (rot).
+  Left column icons only, names while a build menu is open or in the first 3 battles (#cats.names). Low view draws about as much as the normal view.
+  Checks: tests/camera_v112.py [WxH] (slow: one size per run). Not tried on a real phone yet.
