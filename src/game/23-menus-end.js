@@ -4,7 +4,7 @@ const REC={fr:[],ev:[],lt:0,W:24};let RP=null;
 function recReset(){REC.fr=[];REC.ev=[];REC.lt=-1;REC.vid=null;REC.pm=new Map()}
 function recEv(a){if(NETS&&!over){nsEv(a);return}if(!RP&&stats&&!over){REC.ev.push([time,...a]);if(FR&&!XR)frEv(a)}}
 function recSnap(){if(over)return;const F={t:time,e:[],p:[]};
- for(const e of ents){if(e.dead||e.pile||e.brg)continue;F.e.push([e,e.x,e.y,e.ang||0,e.tang||0,e.hp,e.gh||0,e.b?(e.done?-1:e.build):(e.path||e.mv?1:0)])}
+ for(const e of ents){if(e.dead||e.pile)continue;F.e.push([e,e.x,e.y,e.ang||0,e.tang||0,e.hp,e.gh||0,e.b?(e.done?-1:e.build):(e.path||e.mv?1:0)])}
  for(const q of projs)F.p.push([q,q.x,q.y]);
  REC.fr.push(F);while(REC.fr.length&&time-REC.fr[0].t>REC.W)REC.fr.shift();while(REC.ev.length&&time-REC.ev[0][0]>REC.W)REC.ev.shift()}
 const lerpH=(a,b,k)=>{let d=b-a;while(d>PI)d-=TAU;while(d<-PI)d+=TAU;return a+d*k};

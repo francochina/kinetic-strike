@@ -149,4 +149,9 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
 - Known: the golden battle desert-hard has TWO possible outcomes (also in v10.3; hashes 6ff45b4c / 5987eccc in v10.4, others since), timing dependent, splits
   within the first second. If it DIFFERS, run it again before suspecting a change. Ruled out: outside rnd() calls, terrain, page load order.
   Cause not found; could make a replay drift. Worth a proper look before online play goes live.
-- Branch `bridge-layer` (31 Dec, NOT released, waiting for Isaac): sixth painted unit, Bridge Layer (`mbr`), models/bridge-layer/README.md. Test page = Tank test v0.20.
+- v11.0 (1 Jan 2027): Bridge Layer (`mbr`), sixth painted unit, long and low, 396 triangles + 88 per section on board; models/bridge-layer/README.md. Bridges: 4 sections =
+  8 tiles, 8 directions (6 tiles on a diagonal), RETRACT from either bank, extend from an open end in any direction (07-bridges.js). Both can be destroyed: laid bridge =
+  MB_HP 450 per section, target P.ft (team -3), falls as a whole (mbFall) and takes units on it down; the layer then has noB=1 and buys a new bridge at a War Factory
+  (order 'newb', $600, 8 s). Tap an enemy bridge = attack it; own bridge through ATTACK HERE; the AI sends up to 4 units (aiBridgeHit). Wrecks and soldiers on water sink.
+  Old bug: a unit with .brg (layer whose bridge was out) passed all damage to the bridge = could not be hurt; test `T.brg&&T.brg.ft===T` for a real bridge target.
+  Checks: tests/bridges.py, tests/bridge_fight.py. Blender now runs here too: `pip install bpy scipy`, models/ks_lib.py. Test page = Tank test v0.20.

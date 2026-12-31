@@ -113,7 +113,7 @@ function dozPose(e,q,ud,dt){const w=ud.rk||0,ph=(ud.rph||0)%1,push=ph<.68,mv=Mat
    ride on top (all four without a bridge out). Section 0 is the top one, see mbPose in 07 */
 const BLC=-.02,BLU=.42;
 function brlPose(e,q,o,c,dt){const P=e.bdep,w=P?1:0;q.cl=apTo(q.cl===undefined?w:q.cl,w,dt/.8);let ar=0;if(P&&P.dur){const t=clamp((P.t-MB_T0)/2.6,0,1);ar=.62*Math.sin(PI*t)}q.am=(q.am||0)+(ar-(q.am||0))*Math.min(1,dt*8);
- const out=P?P.m||4:e.brg?e.brg.m||4:0;if(out<4){const H=_ah.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(0,-3,0)).premultiply(o.matrixWorld);for(let i=0;i<4-out;i++)apmAdd('mbs',_aw.copy(H).multiply(_tr.makeTranslation(-30,9.09+i*1.2,0)),c,0)}
+ const out=P?P.m||4:e.brg?e.brg.m||4:e.noB?4:0;if(out<4){const H=_ah.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(0,-3,0)).premultiply(o.matrixWorld);for(let i=0;i<4-out;i++)apmAdd('mbs',_aw.copy(H).multiply(_tr.makeTranslation(-30,9.09+i*1.2,0)),c,0)}
  return[q.am,BLU+(BLC-BLU)*apEase(q.cl)]}
 /* the laid bridges */
 function mbDraw(){for(const P of MBS){if(!P.g||!P.g.visible)continue;P.g.updateMatrixWorld(true);_c.set(PAL[P.tm||0].m).convertSRGBToLinear();for(const m of P.mv)apmAdd('mbs',m.matrixWorld,_c,0)}}

@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon192.png">
 <meta name="copyright" content="© 2026 Kinetic Strike. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Kinetic Strike v10.9</title>
+<title>Kinetic Strike v11.0</title>
 <meta name="description" content="Real-time strategy in your browser: build a base, command tanks, drones, helicopters and warships, and destroy the enemy HQ. Free on phone or PC.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kinetic Strike">
 <meta property="og:title" content="Kinetic Strike · real-time strategy in your browser">
@@ -349,18 +349,18 @@ body.embed #mvBar,body.embed #toast,body.embed #mm,body.embed #mmw,body.embed #t
 </svg><small>MODERN COMBINED-ARMS RTS</small><span class="wm"><span>KINETIC</span> <b>STRIKE</b></span></h1>
   <p>Build a base, secure supply, and break the enemy with drones, armour and precision fires.</p>
   <div class="row"><button class="big pri" id="start">PLAY</button><button class="big" id="howB">TUTORIAL</button><button class="big" id="mpB">MULTIPLAYER</button><button class="big" id="xrOpenB">WATCH REPLAY</button><button class="big" id="edB">MAP EDITOR</button><input type="file" id="xrFile" accept=".ksreplay,application/octet-stream,application/gzip" hidden><button class="big" id="fs">FULLSCREEN</button></div>
-  <div class="vtag">v10.9 · © 2026 Kinetic Strike · All rights reserved</div>
+  <div class="vtag">v11.0 · © 2026 Kinetic Strike · All rights reserved</div>
   <div class="vtag" id="lastErr" style="display:none;color:#ffb35a"></div>
 </div></div>
 <div class="ov hide" id="mpS"><div class="sbox mpBox">
-  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v10.9</span></div>
+  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v11.0</span></div>
   <div id="mpEntry"><label>Your name<input id="mpName" maxlength="16" placeholder="Player"></label><label>Server<input id="mpUrl" spellcheck="false" placeholder="e.g. nuc.tail1234.ts.net"></label>
    <div class="row"><button class="big pri" id="mpCreate">CREATE ROOM</button><input id="mpJoinCode" maxlength="5" placeholder="CODE" autocapitalize="characters"><button class="big" id="mpJoin">JOIN</button></div></div>
   <div id="mpLobby" class="hide"><div class="mpHead">ROOM <b id="mpCode"></b><span>Share this code with your friends</span></div><label>Map<select id="mpMap"></select></label><div id="mpSlots"></div>
    <div class="row"><button class="big pri" id="mpStart">START BATTLE</button><span id="mpWait" class="hide"></span><button class="big" id="mpLeave">LEAVE ROOM</button></div></div>
   <p id="mpMsg"></p></div></div>
 <div class="ov hide" id="setup"><div class="sbox">
-  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v10.9</span></div>
+  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v11.0</span></div>
   <div class="sgrid">
    <div class="spv"><canvas id="sPrev" width="384" height="384"></canvas><div id="sMapN"></div><div id="sMapD"></div></div>
    <div class="slist" id="sMaps"></div>
@@ -404,13 +404,13 @@ body.embed #mvBar,body.embed #toast,body.embed #mm,body.embed #mmw,body.embed #t
   <div class="orow"><label>Colour-blind colours</label><div class="sseg" data-k="cb"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
   <p class="snote" id="cbNote">Team colours change from the next battle.</p>
   <div class="row"><button class="big pri" id="sDone">DONE</button></div>
-  <div class="vtag" id="ver">KINETIC STRIKE v10.9</div>
+  <div class="vtag" id="ver">KINETIC STRIKE v11.0</div>
 </div></div>
 <div class="ov hide" id="pmenu"><div class="box">
   <h1 id="ptitle">PAUSED</h1><p id="ptext"></p>
   <div class="row"><button class="big pri" id="resume">RESUME</button><button class="big" id="restart">NEW BATTLE</button></div>
   <div class="row"><button class="big" id="snd">SOUND: ON</button><button class="big" id="set2">SETTINGS</button><button class="big" id="fs2">FULLSCREEN</button></div>
-  <div class="vtag">KINETIC STRIKE v10.9</div>
+  <div class="vtag">KINETIC STRIKE v11.0</div>
 </div></div>
 
 <div class="ov hide" id="iosG" role="dialog" aria-label="Play full screen on iPhone"><div class="box iosg"><h2>PLAY FULL SCREEN ON IPHONE</h2>
@@ -421,7 +421,7 @@ body.embed #mvBar,body.embed #toast,body.embed #mm,body.embed #mmw,body.embed #t
 <div class="row"><button class="big pri" id="iosOk">GOT IT</button></div></div></div>
 <script>
 (()=>{'use strict';
-const VERSION='v10.9';
+const VERSION='v11.0';
 const SZ=(()=>{try{const v=+new URLSearchParams(location.search).get('sz');return v===176||v===224?v:128}catch(e){return 128}})(),TEXW=SZ>128?3072:2048;
 const TS=32,MW=SZ,MH=SZ,WORLD=TS*MW,NT=MW*MH,CAP=150,TSC=TEXW/WORLD;
 const $=id=>document.getElementById(id);
@@ -1064,7 +1064,7 @@ const seen=e=>ally0(e.team)||(e.b||e.pile?expl[tile(e.y)*MW+tile(e.x)]:vis[tile(
 function boom(x,y,r,big,h){fxBoom(x,y,r,big,h);sfx(big||r>30?'EXP-L':r>13?'EXP-M':'EXP-S',x,y);if((h||3)<6&&onWater(x,y))sfx('SPLASH',x,y)}
 const HINT_RE=/^(Tap |Pick |Hold |Select units, then|Park |Attack Move:|Attack waypoint|Follow waypoint|FOLLOW |Guarding|Patrolling|Nothing queued|Satellite sweep:)/;
 function toast(msg,warn){if(SET.hint==='0'&&!warn&&HINT_RE.test(msg))return;voToast(msg);const t=$('toast');t.textContent=msg;try{const c=$('chips').getBoundingClientRect(),tr=$('tray'),tb=tr&&tr.classList.contains('open')?tr.getBoundingClientRect():null,ct=$('top').getBoundingClientRect();t.style.top=Math.round(Math.max(ct.bottom,c.height?c.bottom:0,tb&&tb.height?tb.bottom:0)+8)+'px'}catch(_){}t.className='show'+(warn?' warn':'');clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',2400)}
-function hurt(T,dmg,src){if(dmg<=0||T.dead)return;if(DBG.god&&T.team===0)return;if(src&&src.team!==T.team&&(T.team===0||src.team===0))musHit();if(T.gt){const V=entAt(T.x,T.y,src);if(V)hurt(V,dmg,src);return}if(T.brg){brgDmg(T.brg,dmg,src);return}if(T.dn)dmg*=.75;/* kneeling or prone */T.hp-=dmg;T.hit=.12;
+function hurt(T,dmg,src){if(dmg<=0||T.dead)return;if(DBG.god&&T.team===0)return;if(src&&src.team!==T.team&&(T.team===0||src.team===0))musHit();if(T.gt){const V=entAt(T.x,T.y,src);if(V)hurt(V,dmg,src);return}if(T.brg&&T.brg.ft===T){/* a bridge itself; a bridge layer also has .brg, the bridge it laid */brgDmg(T.brg,dmg,src);return}if(T.dn)dmg*=.75;/* kneeling or prone */T.hp-=dmg;T.hit=.12;
  if(T.team===0&&T.type==='cc'&&T.hp<T.max*.3)say(28);if(T.team===0&&!T.b&&!T.d.truck&&src&&src.team>=0&&hyp(T.x-cam.x,T.y-cam.y)>cam.d*1.4)say(23);
  if(T.team===0&&(T.b||T.d.truck)&&time-lastAlert>14){lastAlert=time;say(T.d.truck?24:22);if(!T.d.truck||T.d.sdr)toast(T.b?'Base under attack':'Supply drone under attack',1);sfx('bad');alertAt(T.x,T.y)}
  if((T.b||T.d.truck)&&src&&T.team>=0){const A_=teams[T.team].ai;if(A_)A_.alert={x:src.x,y:src.y,t:time};if(T.team===0)for(const t of teams)if(t.ai&&t.al===teams[0].al&&!(t.ai.alert&&time-t.ai.alert.t<8))t.ai.alert={x:src.x,y:src.y,t:time}}
@@ -1072,7 +1072,7 @@ function hurt(T,dmg,src){if(dmg<=0||T.dead)return;if(DBG.god&&T.team===0)return;
   order(T,{t:'move',x:clamp(T.x+dx*TS*7,8,WORLD-8),y:clamp(T.y+dy*TS*7,8,WORLD-8),flee:1});if(T.team===0&&time-(T.fleeTo||-99)>8){T.fleeTo=time;toast('Engineer under fire · running',1)}}
  if(!T.b&&!T.ord&&!T.tgt&&!T.hold&&src&&!src.dead&&!T.d.truck&&canHit(T.d,src))T.ord={t:'atk',id:src.id};
  if(T.hp<=0)kill(T,src);else if(src&&src.d&&T.type==='truck')haulHit(T,src)}
-function kill(e,src){if(e.dead)return;e.dead=true;byId.delete(e.id);if(!e.pile&&!e.brg){if(e.team===0&&!e.sold){if(e.b&&!e.d.gar)say(27);else if(e.d.truck)say(25);else if(!e.b)say(26)}else if(e.b&&e.type==='cc'&&e.team>0&&foe(0,e.team))say(48)}if(e.d.gar){const H_=HOUSES[e.house];if(H_)H_.ent=0;setTimeout(()=>houseDestroy(e),0)}if(e.b||e.pile)blockDirty=true;if(src&&!src.dead&&foe(src.team,e.team)&&!e.pile){if(e.b&&DEFS.includes(e.type)&&src.xp!==undefined&&!src.b&&(src.rank||0)<RANKX.length){src.xp=Math.max(src.xp,src.d.cost*RANKX[src.rank||0]);gainXP(src,0)}else gainXP(src,e.b?e.d.cost*.5:e.d.cost)}if(e.d.lhd&&!(e.ramp>=.95&&e.beach))e.cargoU=[];if(e.cargoU&&e.cargoU.length){const c=e.cargoU.slice();unload(e);for(const u of c)u.hp*=.5}
+function kill(e,src){if(e.dead)return;e.dead=true;byId.delete(e.id);if(!e.pile){if(e.team===0&&!e.sold){if(e.b&&!e.d.gar)say(27);else if(e.d.truck)say(25);else if(!e.b)say(26)}else if(e.b&&e.type==='cc'&&e.team>0&&foe(0,e.team))say(48)}if(e.d.gar){const H_=HOUSES[e.house];if(H_)H_.ent=0;setTimeout(()=>houseDestroy(e),0)}if(e.b||e.pile)blockDirty=true;if(src&&!src.dead&&foe(src.team,e.team)&&!e.pile){if(e.b&&DEFS.includes(e.type)&&src.xp!==undefined&&!src.b&&(src.rank||0)<RANKX.length){src.xp=Math.max(src.xp,src.d.cost*RANKX[src.rank||0]);gainXP(src,0)}else gainXP(src,e.b?e.d.cost*.5:e.d.cost)}if(e.d.lhd&&!(e.ramp>=.95&&e.beach))e.cargoU=[];if(e.cargoU&&e.cargoU.length){const c=e.cargoU.slice();unload(e);for(const u of c)u.hp*=.5}
  if(!e.pile){e.kwt=src&&src.d?src.d.wt:null;fxDeath(e);if(NETS&&NETS.st&&src&&foe(src.team,e.team))nsKill(src,e);if(src&&stats&&foe(src.team,e.team)){if(src.team===0)stats.k++;if(e.team===0)stats.l++;if(e.b){if(src.team===0)stats.bk++;if(e.team===0)stats.bl++}
   if(src.team===0&&!src.b){src.kc=(src.kc||0)+1;if(!stats.mvp||src.kc>stats.mvp.kc)stats.mvp={kc:src.kc,type:src.type,rank:src.rank||0,id:src.id};(stats.top||(stats.top={}))[src.id]={kc:src.kc,type:src.type,rank:src.rank||0,id:src.id}}}}
  const i=sel.indexOf(e);if(i>=0){sel.splice(i,1);uiDirty=true}}
@@ -1080,10 +1080,10 @@ function kill(e,src){if(e.dead)return;e.dead=true;byId.delete(e.id);if(!e.pile&&
 let gtN=0;
 function entAt(x,y,src){let best=null,bd=1e9;for(const e of ents){if(e.dead||e.pile||e===src||e.d.air)continue;const d=hyp(e.x-x,e.y-y)-(e.b?e.r*.7:e.r*.5);if(d<14&&d<bd){bd=d;best=e}}return best}
 function forceFire(us,x,y){if(NETC&&!NETAPPLY){netCmd({c:'gf',ids:us.filter(u=>u.team===0).map(u=>u.id),x:Math.round(x),y:Math.round(y)});return 0}
- x=clamp(x,4,WORLD-4);y=clamp(y,4,WORLD-4);const B=brgAt(x,y),tg=B&&!B.dead&&B.ft?B.ft:{id:-(++gtN),gt:1,x,y,r:6,b:false,team:-1,dead:false,hp:1e9,max:1e9,d:{arm:'light',hp:1e9},gh:groundH(x,y)};
+ x=clamp(x,4,WORLD-4);y=clamp(y,4,WORLD-4);const M=mbAt(x,y);if(M){mbAimAt(M,x,y);M.ff=time+120}const B=M||brgAt(x,y),tg=B&&!B.dead&&B.ft?B.ft:{id:-(++gtN),gt:1,x,y,r:6,b:false,team:-1,dead:false,hp:1e9,max:1e9,d:{arm:'light',hp:1e9},gh:groundH(x,y)};
  if(tg.gt)byId.set(tg.id,tg);let n=0;for(const u of us){if(u.d.range>0&&canHit(u.d,tg)&&!u.d.truck){order(u,{t:'atk',id:tg.id});n++}}
  if(tg.gt&&!n)byId.delete(tg.id);return n}
-function splash(x,y,r,dmg,wt,team,src,air){if(!air&&bridges)for(const B of bridges)if(B.ft&&!B.dead&&x>=B.X0-r&&x<=B.X1+r&&y>=B.Y0-r&&y<=B.Y1+r)brgDmg(B,dmg*mult(wt,B.ft),src,x,y);for(let i=0,n=ents.length;i<n;i++){const e=ents[i];if(e.dead||!foe(e.team,team)||!!e.d.air!==!!air)continue;const d=hyp(e.x-x,e.y-y)-(e.b?e.r*.7:0);if(d<r)hurt(e,dmg*(1-.5*Math.max(d,0)/r)*mult(wt,e),src)}}
+function splash(x,y,r,dmg,wt,team,src,air){if(!air&&bridges)for(const B of bridges)if(B.ft&&!B.dead&&x>=B.X0-r&&x<=B.X1+r&&y>=B.Y0-r&&y<=B.Y1+r)brgDmg(B,dmg*mult(wt,B.ft),src,x,y);if(!air&&MBS.length)for(const P of MBS)if(P.st==='up'&&(foe(P.otm,team)||P.ff>time)&&mbAt(x,y,r*.6)===P)mbDmg(P,dmg*mult(wt,P.ft),src);for(let i=0,n=ents.length;i<n;i++){const e=ents[i];if(e.dead||!foe(e.team,team)||!!e.d.air!==!!air)continue;const d=hyp(e.x-x,e.y-y)-(e.b?e.r*.7:0);if(d<r)hurt(e,dmg*(1-.5*Math.max(d,0)/r)*mult(wt,e),src)}}
 /* target search: a coarse grid of entity indices, rebuilt once per tick (grdBuild at the top of update).
    Searches only visit nearby cells; ties still go to the earlier entity, so results match a full scan exactly.
    Entities added or moved far mid-tick are checked directly (indices past GRD.n0, and GRD.ex). */
@@ -1277,7 +1277,7 @@ function mbKeep(u,P){const o=mbOff(P,u.x,u.y),k=10;if(Math.abs(o)<=k)return;cons
 const MB_PK=49.2,MB_T0=.8,MB_T1=1.7,MB_TN=1;
 function mbBuild(P){const n=P.tiles.length,span=n*hyp(P.dir[0],P.dir[1])*TS+2*MB_OV,m=clamp(Math.ceil(span/TS/2.2),1,4),Ls=span/m,root=new T3.Group(),segs=[],mv=[];
  let par=root;for(let k=0;k<m;k++){const g=new T3.Group(),q=new T3.Group();par.add(g);g.add(q);segs.push(g);mv.push(q);par=g}
- root.rotation.y=-Math.atan2(P.dir[1],P.dir[0]);SC.add(root);const ow=byId.get(P.own);P.tm=ow&&teams[ow.team]?teams[ow.team].col:P.tm||0;P.lift=MBT.has(P.near[1]*MW+P.near[0])?.3:0;P.g=root;P.segs=segs;P.mv=mv;P.m=m;P.Ls=Ls;P.dur=MB_T0+MB_T1+MB_TN*(m-1)}
+ root.rotation.y=-Math.atan2(P.dir[1],P.dir[0]);SC.add(root);const ow=byId.get(P.own);P.tm=ow&&teams[ow.team]?teams[ow.team].col:P.tm||0;P.lift=MBT.has(P.near[1]*MW+P.near[0])?.3:0;P.g=root;P.segs=segs;P.mv=mv;P.m=m;P.Ls=Ls;if(!P.ft)mbFt(P);P.dur=MB_T0+MB_T1+MB_TN*(m-1)}
 function mbPose(P){let st=MB_T0,pl=0;const pk=Math.min(MB_PK,P.Ls);for(let k=0;k<P.m;k++){const fd=k?MB_TN:MB_T1,f=clamp((P.t-st)/fd,0,1),e=f*f*(3-2*f),th=PI*(1-e),L=pk+(P.Ls-pk)*e;P.segs[k].rotation.z=th;P.mv[k].scale.set(L/41,1.2+.5*e,1.2);
    if(k){P.segs[k].position.x=pl;P.segs[k].position.y=(k%2?1:-1)*1.44*(th/PI)}pl=L;st+=fd}
  const f0=clamp((P.t-MB_T0)/MB_T1,0,1),e0=f0*f0*(3-2*f0),S=mbSpot(P);P.g.position.set(S.bx-S.ux*(MB_BK-13.2)*(1-e0),15.2-12.7*e0+(P.lift||0)*e0,S.by-S.uy*(MB_BK-13.2)*(1-e0));P.g.visible=!!expl[P.near[1]*MW+P.near[0]]}
@@ -1285,10 +1285,44 @@ function mbTiles(P,on){const m_=miniT.getContext('2d');
  if(on){const sd=new Set(P.side||[]);P.old=mbAll(P).map(i=>[i,terr[i],hgt[i],hax[i]]);for(const i of mbAll(P)){terr[i]=5;hgt[i]=3.4;hax[i]=mbDiag(P)?3:P.dir[0]?1:2;MBT.add(i);if(sd.has(i))MBE.set(i,P);if(mbDiag(P))MBD.set(i,P);m_.fillStyle=TH.mc[5];m_.fillRect(i%MW,(i/MW)|0,1,1)}}
  else if(P.old){for(const[i,t,h,a]of P.old){terr[i]=t;hgt[i]=h;hax[i]=a;MBT.delete(i);MBE.delete(i);MBD.delete(i);m_.fillStyle=TH.mc[t];m_.fillRect(i%MW,(i/MW)|0,1,1)}P.old=null}
  blockDirty=true}
+/* ---- a laid bridge can be shot to pieces ----
+   P.ft stands for it as a target (team -3, like the bridges of the map); P.otm = team that laid it. When its strength is gone the whole bridge
+   falls into the water with everything on it, and its bridge layer has to fetch a new one at a War Factory (order 'newb') */
+const MB_HP=450,MB_NEW=600,MB_NT=8;let mbNo=0;
+function mbFt(P){const ow=byId.get(P.own),S=mbSpot(P),L=P.Ls*P.m;P.otm=ow?ow.team:-1;P.max=P.hp=MB_HP*P.m;P.ft={id:910000+(++mbNo),x:S.bx+S.ux*L/2,y:S.by+S.uy*L/2,r:24,b:0,brg:P,team:-3,hp:P.hp,max:P.hp,d:{n:'Bridge',arm:'bldg',sight:0},gh:4,dead:false};byId.set(P.ft.id,P.ft)}
+/* the laid bridge under a point (or within r of it) */
+function mbAt(x,y,r){for(const P of MBS){if(!P.ft||P.ft.dead||P.st!=='up')continue;const S=mbSpot(P),s=(x-S.bx)*S.ux+(y-S.by)*S.uy;if(s>-6-(r||0)&&s<P.Ls*P.m+6+(r||0)&&Math.abs(mbOff(P,x,y))<17+(r||0))return P}return null}
+/* aim at the part of the deck nearest to a point */
+function mbAimAt(P,x,y){const S=mbSpot(P),L=P.Ls*P.m,s=clamp((x-S.bx)*S.ux+(y-S.by)*S.uy,24,L-24);P.ft.x=S.bx+S.ux*s;P.ft.y=S.by+S.uy*s}
+function mbDmg(P,dmg,src){if(!P.ft||P.ft.dead||NETC||(DBG.god&&P.otm===0))return;P.hp-=dmg;P.ft.hp=Math.max(0,P.hp);P.ft.hit=.12;
+ if(P.otm===0&&src&&foe(src.team,0)&&time-(P.alT||-99)>14){P.alT=time;toast('Your bridge is under attack',1);sfx('bad');alertAt(P.ft.x,P.ft.y)}if(P.hp<=0)mbFall(P)}
+const mbGone=P=>{if(P.ft){P.ft.dead=true;byId.delete(P.ft.id);for(const e of ents){if(e.ord&&e.ord.t==='atk'&&e.ord.id===P.ft.id){e.ord=null;e.path=null}if(e.tgt===P.ft.id)e.tgt=0}}};
+function mbFall(P){if(P.st==='fall')return;if(NETS)nsEv(['mbx',P.tiles.join()]);const up=P.st==='up',S=mbSpot(P),L=P.Ls*P.m,on=new Set(mbAll(P));mbGone(P);
+ if(P.old){mbTiles(P,false);if(!NETC)for(const e of ents.slice())if(!e.dead&&!e.b&&!e.pile&&!e.d.air&&!e.d.nav&&on.has(tile(e.y)*MW+tile(e.x)))kill(e,null)}
+ P.st='fall';P.t=0;P.spl=0;const ow=byId.get(P.own);if(ow&&!ow.dead){ow.brg=null;ow.bdep=null;ow.noB=1;if(ow.ord&&ow.ord.t==='brr')ow.ord=null}
+ if(up)for(let q=0;q<P.m;q++){const x=S.bx+S.ux*L*(q+.5)/P.m,y=S.by+S.uy*L*(q+.5)/P.m;setTimeout(()=>{if(MBS.includes(P)){boom(x,y,20,false,6);addChunks(x,y,6,10,6)}},q*110)}
+ if(visAt(P.ft.x,P.ft.y)||expl[tile(P.ft.y)*MW+tile(P.ft.x)]){toast(P.otm===0?'Your bridge has been destroyed':'A bridge has been destroyed',P.otm===0?1:0);sfx('COLLAPSE',P.ft.x,P.ft.y)}uiDirty=true}
+/* sinking (looks only) */
+function mbSink(P,dt){P.t+=dt;const k=Math.min(1,P.t/2),S=mbSpot(P),L=P.Ls*P.m;if(P.g){P.g.position.y-=dt*(3+16*k);for(let q=0;q<P.m;q++)P.segs[q].rotation.z+=dt*((q*37%5)-2)*.055*(q?1:.5)}
+ if(!P.spl&&k>.15){P.spl=1;for(let q=0;q<nq(30);q++){const s=Math.random()*L;psS.add(S.bx+S.ux*s+R1()*14,2,S.by+S.uy*s+R1()*14,R1()*16,22+Math.random()*30,R1()*16,1.1+Math.random()*.6,5,18,.92,.96,1,.7,60)}sfx('SPLASH',P.ft.x,P.ft.y)}return k>=1}
+/* smoke and small fires on a damaged bridge */
+function mbBurn(P,dt){const f=P.ft.hp/P.max;if(f>=.7||!dt||!visAt(P.ft.x,P.ft.y))return;P.sm=(P.sm||0)-dt;if(P.sm>0)return;P.sm=f<.35?.07:.2;const S=mbSpot(P),s=(.15+.7*Math.random())*P.Ls*P.m,x=S.bx+S.ux*s+R1()*9,y=S.by+S.uy*s+R1()*9;
+ psS.add(x,5,y,R1()*4,11+Math.random()*9,R1()*4,2+Math.random(),7,24,.22,.22,.22,.55);if(f<.35)psF.add(x,5,y,R1()*3,13+Math.random()*9,R1()*3,.5+Math.random()*.3,8,2,1,.55,.18,.95)}
+/* strength bars: shown while a bridge is damaged */
+function drawMbBars(){for(const P of MBS){if(P.st!=='up'||!P.ft||P.ft.hp>=P.max||!visAt(P.ft.x,P.ft.y))continue;const S=mbSpot(P),L=P.Ls*P.m/2,q=w2s(S.bx+S.ux*L,S.by+S.uy*L,16),f=P.ft.hp/P.max;hx.fillStyle='rgba(0,0,0,.65)';hx.fillRect(q.x-23,q.y-3,46,6);hx.fillStyle=f>.6?'#5fe78a':f>.3?'#ffc14d':'#ff5a4a';hx.fillRect(q.x-22,q.y-2,44*f,4)}}
+/* a bridge layer whose bridge was destroyed drives to the nearest War Factory and buys a new one there */
+function mbShop(u){return nearestOf(u,e=>e.b&&e.team===u.team&&e.done&&e.type==='wf')}
+function updNewB(u,dt){const o=u.ord;if(!u.noB||u.brg){u.ord=null;return}const W=mbShop(u);if(!W){u.ord=null;if(u.team===0)toast('A War Factory is needed for a new bridge',1);return}
+ if(rectDist(u,W)>TS*2.2){if(!u.path&&u.rp<=0){pathAdj(u,W);u.rp=1;if(!u.path&&(o.fail=(o.fail||0)+1)>4){u.ord=null;if(u.team===0)toast('Bridge layer cannot reach the War Factory',1);return}}if(u.path)stepMove(u,dt);return}
+ u.path=null;if(!o.paid){const tm=teams[u.team];if(tm.money<MB_NEW){if(!o.wn&&u.team===0){o.wn=1;toast('Waiting for $'+MB_NEW+' for a new bridge',1)}return}tm.money-=MB_NEW;o.paid=1;o.w=MB_NT;if(u.team===0)toast('Fitting a new bridge')}
+ o.w-=dt;if(o.w<=0){u.noB=0;u.ord=null;uiDirty=true;if(u.team===0){toast('New bridge on board');sfx('ok',u.x,u.y)}}}
 function updMB(dt){for(let i=MBS.length-1;i>=0;i--){const P=MBS[i];
+ if(P.st==='fall'){if(mbSink(P,dt)){SC.remove(P.g);MBS.splice(i,1)}continue}
+ if((P.st==='dep'||P.st==='ret')&&!NETC&&!byId.get(P.own)){mbFall(P);continue}/* its vehicle was destroyed while laying it or taking it back */
+ if(P.st==='up')mbBurn(P,dt);
  if(P.st==='dep'){P.t+=dt;if(P.t>=P.dur){P.t=P.dur;P.st='up';mbTiles(P,true);if(visAt(P.g.position.x,P.g.position.z)){sfx('ok',P.g.position.x,P.g.position.z)}const ow=byId.get(P.own);if(ow&&!ow.dead){if(ow.team===0)say(39);ow.brg=P;ow.bdep=null;ow.rev=1.1;if(ow.team===0)uiDirty=true}
    const S=mbSpot(P);for(let k=0;k<6;k++)psS.add(S.bx+S.ux*P.Ls*P.m*Math.random()+R1()*14,2,S.by+S.uy*P.Ls*P.m*Math.random()+R1()*14,R1()*8,6,R1()*8,1,5,16,.9,.94,.98,.4)}mbPose(P)}
- else if(P.st==='ret'){P.t-=dt;if(P.t<=0){SC.remove(P.g);MBS.splice(i,1);const ow=byId.get(P.own);if(ow&&!ow.dead){ow.brg=null;ow.bdep=null;if(ow.team===0)uiDirty=true}continue}mbPose(P)}
+ else if(P.st==='ret'){P.t-=dt;if(P.t<=0){mbGone(P);SC.remove(P.g);MBS.splice(i,1);const ow=byId.get(P.own);if(ow&&!ow.dead){ow.brg=null;ow.bdep=null;if(ow.team===0)uiDirty=true}continue}mbPose(P)}
  else if(P.st==='up')P.g.visible=!!expl[P.near[1]*MW+P.near[0]];
  if(P.st==='dep'&&P.segs){const t1=P.t-MB_T0-MB_T1,k=t1>0?Math.floor(t1/MB_TN)+1:0;if(k!==P.lk){P.lk=k;const S=mbSpot(P);if(k>0&&visAt(S.bx,S.by)){sfx('ui',S.bx,S.by);const L=Math.min(k,P.m)*P.Ls;for(let j=0;j<4;j++)psS.add(S.bx+S.ux*L+R1()*10,3,S.by+S.uy*L+R1()*10,R1()*10,8,R1()*10,.8,4,13,.9,.95,1,.45)}}}}}
 /* the same bridge seen from its other bank (null when there is nothing to stand on there) */
@@ -1298,14 +1332,14 @@ function mbClear(P){for(const e of ents){if(e.dead||e.b||e.pile||e.d.air||e.d.na
 function updBrl(u,dt){const o=u.ord;
  if(u.bdep){if(u.bdep.st==='dep'||u.bdep.st==='ret')return true;u.bdep=null}
  if(u.rev>0){const P=u.brg;if(!u.rvGo){u.rvGo=1;const p=P&&brAside(u,P);if(p){u.path=null;setPath(u,p.x,p.y)}else{u.rev=0;u.rvGo=0;return true}}if(u.path){stepMove(u,dt);return true}u.rev=0;u.rvGo=0;return true}
- if(!o||(o.t!=='brg'&&o.t!=='brr'))return false;
+ if(o&&o.t==='newb'){updNewB(u,dt);return true}if(!o||(o.t!=='brg'&&o.t!=='brr'))return false;if(o.t==='brg'&&u.noB){u.ord=null;return true}
  let P=o.t==='brg'?o.plan:u.brg;if(!P||(o.t==='brr'&&P.st!=='up')){u.ord=null;return true}
  if(o.t==='brr'){/* from whichever bank is nearer */if(!o.V){const Q=mbOther(P),d=q=>{const s=mbSpot(q);return hyp(s.x-u.x,s.y-u.y)};o.V=Q&&d(Q)<d(P)?Q:P}P=o.V}
  const S=mbSpot(P),ds=hyp(S.x-u.x,S.y-u.y);
  if(ds>5){if(ds>TS*1.2){if(!u.path&&u.rp<=0){setPath(u,(P.near[0]+.5)*TS,(P.near[1]+.5)*TS);u.rp=.8;if(!u.path&&tile(u.x)!==P.near[0]&&tile(u.y)!==P.near[1]){o.fail=(o.fail||0)+1;if(o.fail>3&&o.t==='brr'&&!o.sw){o.sw=1;o.fail=0;o.V=o.V===u.brg?mbOther(u.brg)||u.brg:u.brg;return true}if(o.fail>3){u.ord=null;if(u.team===0)toast('Bridge layer cannot reach that bank',1)}}}if(u.path){stepMove(u,dt);return true}}
   u.path=null;const a=Math.atan2(S.y-u.y,S.x-u.x),k=Math.min(1,u.d.spd*.7*dt/ds);if(u.d.trn){if(ds>12){u.mv=true;if(turnTo(u,a,dt)>.3)return true}}else u.ang=lerpA(u.ang,a,dt*4);u.x+=(S.x-u.x)*k;u.y+=(S.y-u.y)*k;u.mv=true;return true}
  const a=Math.atan2(P.dir[1],P.dir[0]),df=((a-u.ang+PI)%TAU+TAU)%TAU-PI;u.path=null;if(Math.abs(df)>.04){if(u.d.trn)turnTo(u,a,dt);else u.ang=lerpA(u.ang,a,dt*3);u.mv=true;return true}u.ang=a;
- if(o.t==='brg'){if(!mbAll(P).every(mbWet)||MBS.some(Q=>mbAll(Q).some(i=>mbAll(P).includes(i)))){u.ord=null;if(u.team===0)toast('That crossing is no longer clear',1);return true}
+ if(o.t==='brg'){if(!mbAll(P).every(mbWet)||MBS.some(Q=>Q.st!=='fall'&&mbAll(Q).some(i=>mbAll(P).includes(i)))){u.ord=null;if(u.team===0)toast('That crossing is no longer clear',1);return true}
   P.own=u.id;mbBuild(P);P.t=0;P.st='dep';MBS.push(P);u.bdep=P;mbPose(P);if(NETS)nsEv(['mbd',{tiles:P.tiles,side:P.side||[],near:P.near,far:P.far,dir:P.dir,part:P.part},u.id]);if(u.team===0&&visAt(u.x,u.y)){sfx('ui');toast('Deploying bridge')}}
  else{P=u.brg;if(!mbClear(P)){if(u.team===0)toast('Clear the bridge before retracting',1);u.ord=null;return true}if(o.V&&o.V!==P)mbFlip(P,o.V);if(NETS)nsEv(['mbr',P.tiles.join()]);mbTiles(P,false);P.st='ret';u.bdep=P;if(u.team===0)toast('Retracting bridge')}
  u.ord=null;uiDirty=true;return true}
@@ -1363,7 +1397,7 @@ const lastPtr={x:-999,y:-999};
 function drawPadMode(){if(!drawPadMode.l){drawPadMode.l=1;cv.addEventListener('pointermove',e=>{lastPtr.x=e.clientX;lastPtr.y=e.clientY},{passive:true})}if(!padMode||lastPtr.x<0)return;const g=s2w(lastPtr.x,lastPtr.y);if(!g)return;const cx=tile(g.x),cy=tile(g.y),ok=!padCheck(cx,cy),x0=(cx-1)*TS,y0=(cy-1)*TS,P=[[x0,y0],[x0+3*TS,y0],[x0+3*TS,y0+3*TS],[x0,y0+3*TS]].map(p=>w2s(p[0],p[1],0));
  hx.fillStyle=ok?'rgba(125,255,168,.18)':'rgba(255,90,74,.18)';hx.strokeStyle=ok?'#7dffa8':'#ff5a4a';hx.lineWidth=2;hx.setLineDash([6,4]);hx.beginPath();P.forEach((p,i)=>i?hx.lineTo(p.x,p.y):hx.moveTo(p.x,p.y));hx.closePath();hx.fill();hx.stroke();hx.setLineDash([])}
 function mbQuad(d,x,y,g){const L=hyp(d[0],d[1]),a=(TS*L/2-g)/L,w=(TS/2-g)/L;return[[1,1],[1,-1],[-1,-1],[-1,1]].map(([p,q])=>w2s(x+d[0]*a*p-d[1]*w*q,y+d[1]*a*p+d[0]*w*q,0))}
-function drawBridgePlans(){const L=[];if(brMode&&brMode.u)L.push(brMode.u);if(brMode&&brMode.P&&!brMode.u.dead){const P=brMode.P,ok=!P.err,t=performance.now()/1000;hx.lineWidth=2;hx.setLineDash([]);
+function drawBridgePlans(){drawMbBars();const L=[];if(brMode&&brMode.u)L.push(brMode.u);if(brMode&&brMode.P&&!brMode.u.dead){const P=brMode.P,ok=!P.err,t=performance.now()/1000;hx.lineWidth=2;hx.setLineDash([]);
   const sq=(i,f,st)=>{const x=(i%MW+.5)*TS,y=(((i/MW)|0)+.5)*TS,Q=mbQuad(P.dir,x,y,3);hx.fillStyle=f;hx.strokeStyle=st;hx.beginPath();Q.forEach((p,j)=>j?hx.lineTo(p.x,p.y):hx.moveTo(p.x,p.y));hx.closePath();hx.fill();hx.stroke()};
   P.tiles.forEach((i,k)=>{const a=.18+.14*Math.max(0,Math.sin(t*5-k*.6));sq(i,ok?`rgba(95,231,138,${a})`:'rgba(255,90,74,.2)',ok?'#5fe78a':'#ff5a4a')});
   if(P.part){let a=P.tiles[P.tiles.length-1]%MW+P.dir[0],b=((P.tiles[P.tiles.length-1]/MW)|0)+P.dir[1];hx.setLineDash([4,4]);for(let k=0;k<Math.min(P.part,4);k++){sq(b*MW+a,'rgba(255,190,80,.08)','rgba(255,190,80,.7)');a+=P.dir[0];b+=P.dir[1]}hx.setLineDash([])}
@@ -2044,11 +2078,15 @@ function aiBridgePlan(AI){const T=AI.T,R=AI.reach;if(!R)return null;const en=aiS
  let best=null;const LIM=30;for(let i=0;i<NT;i++){if(!R[i]||blk[i])continue;const x=i%MW,y=(i/MW)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){let n=0,xx=x+dx,yy=y+dy;while(n<=LIM&&xx>=0&&yy>=0&&xx<MW&&yy<MH&&mbWet(yy*MW+xx)){n++;xx+=dx;yy+=dy}
    if(!n||n>LIM||xx<0||yy<0||xx>=MW||yy>=MH)continue;const j=yy*MW+xx;if(!E[j])continue;const sc=n*100+hyp(x-tile(teams[T].cx),y-tile(teams[T].cy));if(!best||sc<best.sc)best={sc,x,y,dx,dy,n}}}
  return best}
+/* enemy bridges within reach get shot at by a few units that have nothing better to do; a bridge layer without a bridge fetches a new one */
+function aiBridgeHit(AI,army){for(const u of army)if(u.noB&&!(u.ord&&u.ord.t==='newb')&&teams[AI.T].money>MB_NEW+400){order(u,{t:'newb'});if(AI.bp){AI.bp=null;AI.bpT=time+40}}
+ for(const P of MBS){if(P.st!=='up'||!foe(P.otm,AI.T))continue;let n=0;for(const u of army)if(u.ord&&u.ord.t==='atk'&&u.ord.id===P.ft.id)n++;if(n>=4)continue;const S=mbSpot(P),L=P.Ls*P.m,D_=u=>{const s=clamp((u.x-S.bx)*S.ux+(u.y-S.by)*S.uy,24,L-24);return hyp(S.bx+S.ux*s-u.x,S.by+S.uy*s-u.y)};
+  for(const u of army){if(n>=4)break;if(u.tgt||u.rtb||u.aiRole==='gar'||u.d.brl||!(u.d.range>0)||u.d.minR||(u.ord&&u.ord.t!=='amove')||!canHit(u.d,P.ft)||mult(u.d.wt,P.ft)<.3||D_(u)>u.d.range+110)continue;if(!n)mbAimAt(P,u.x,u.y);order(u,{t:'atk',id:P.ft.id});n++}}}
 function aiBridges(AI,army){if(AI.land||AI.diff<1)return;const T=AI.T,tm=teams[T];if(!AI.bp&&time>(AI.bpT||0)){AI.bpT=time+60;AI.bp=aiBridgePlan(AI);if(AI.bp)AI.bp.k=0}const P=AI.bp;if(!P)return;
  const need=Math.ceil(P.n/MB_MAX),have=army.filter(u=>u.d.brl),q=ents.filter(b=>!b.dead&&b.team===T&&b.type==='wf').reduce((n,b)=>n+b.queue.filter(k=>k==='mbr').length,0);
  if(have.length+q<need-P.k&&tm.money>=D.mbr.cost){const wf=ents.find(b=>!b.dead&&b.team===T&&b.type==='wf'&&b.done&&b.queue.length<2);if(wf){tm.money-=D.mbr.cost;wf.queue.unshift('mbr')}}
  const busy=have.some(u=>u.ord&&u.ord.t==='brg'||u.bdep&&u.bdep.st==='dep');if(busy)return;
- const free=have.filter(u=>!u.brg);if(!free.length)return;
+ const free=have.filter(u=>!u.brg&&!u.noB);if(!free.length)return;
  // the next layer drives to the current bank (or the end of the last bridge) and lays the next stretch in a straight line
  const sx=P.x+P.dx*P.k*MB_MAX,sy=P.y+P.dy*P.k*MB_MAX;const u=free[0];u.aiRole='brl';u.x0=u.x0||u.x;const plan=planDir(u,[P.dx,P.dy],[sx,sy]);if(plan.err){AI.bp=null;AI.bpT=time+40;return}
  order(u,{t:'brg',plan});P.k++;if(P.k*MB_MAX>=P.n)AI.bpDone=time}
@@ -2076,7 +2114,7 @@ function aiThink(AI){const T=AI.T,diff=AI.diff,tm=teams[T],cnt={};let constructi
  // spare money with a full army: Hard and Vicious add defences and tech
  if(diff>1&&army.length>=cap*.95&&tm.money>4000&&!constructing){const k=['gt','sam','pp','rl','cb'].find(k=>(!D[k].req||tm.has[D[k].req])&&(k!=='cb'||HAS_SEA)&&(cnt[k]||0)<(k==='pp'?9:k==='rl'?3:8));if(k){const s=aiSpot(T,k);if(s){tm.money-=D[k].cost;placeB(T,k,s[0],s[1])}}}
  if(diff>2)aiVicious(AI,army);
- aiRetreat(AI,army);aiGarrison(AI,army);aiScout(AI,army);aiRaid(AI,army);aiFollow(AI,army);aiBridges(AI,army);aiSpread(AI,army);
+ aiRetreat(AI,army);aiGarrison(AI,army);aiScout(AI,army);aiRaid(AI,army);aiFollow(AI,army);aiBridgeHit(AI,army);aiBridges(AI,army);aiSpread(AI,army);
  for(const u of army)if(u.aiRole==='scout'&&!u.ord)u.aiRole=null;for(const u of army)if(u.aiRole==='raid'&&!u.ord&&!u.tgt){u.aiRole=null;u.aiTg=null}
  const idleAll=army.filter(u=>!u.ord&&!u.tgt&&!u.rtb&&!u.aiRole&&!u.aiTg&&!(diff>2&&u.d.air&&!u.d.kami)&&!u.d.brl),idle=idleAll.filter(u=>!u.d.nav&&(AI.land||u.d.air)),idleN=idleAll.filter(u=>u.d.nav);
  if(AI.alert&&time-AI.alert.t<3){const al=AI.alert,sea=seaD[tile(al.y)*MW+tile(al.x)]<=9;for(const u of army)if(!u.ord&&!u.rtb&&u.aiRole!=='gar'&&(!u.d.nav||sea)&&hyp(u.x-al.x,u.y-al.y)<1100)order(u,{t:'amove',x:al.x+(rnd()-.5)*60,y:al.y+(rnd()-.5)*60})}
@@ -2105,7 +2143,7 @@ function checkEnd(){const al0=teams[0].al;
  if(!teams[0].blds){endGame(false);return}if(teams.every(t=>t.al===al0||!t.blds))endGame(true)}
 
 /* ---------- game setup ---------- */
-function newGame(){TRN.clear();coachReset();applyCB();rs=CFG.seed||((Date.now()&0xfffffff)|1);const seed0_=rs;FR=null;ents=[];byId=new Map();projs=[];fx=[];scans=[];FLS.length=0;strikes=[];pings=[];sel=[];uid=0;FG=[];wpMode=false;wps=[];time=0;over=false;placing=targeting=null;amMode=false;lastAlert=-99;stats={k:0,l:0,bk:0,bl:0,bu:0,sup:0,mvp:null,top:{}};recReset();RP=null;document.body.classList.remove('hl');$('endS').classList.add('hide');$('hlO').classList.add('hide');waveT=-99;wrecksClear();for(const r of RUB){r.t=99;r.g.visible=false}fallsClear();crashes.length=0;delayed.length=0;for(const P of MBS)if(P.g)SC.remove(P.g);MBS.length=0;MBT.clear();MBE.clear();MBD.clear();brMode=null;padMode=null;for(const q of PADT.values())if(q.m&&q.m.parent)q.m.parent.remove(q.m);PADT.clear();for(const P of pads)if(P.m&&P.m.parent)P.m.parent.remove(P.m);pads.length=0;for(const c of CHK)c.on=false;swT=new Float32Array(NT);sweeps=[];mapRev=false;
+function newGame(){TRN.clear();coachReset();applyCB();rs=CFG.seed||((Date.now()&0xfffffff)|1);const seed0_=rs;FR=null;ents=[];byId=new Map();projs=[];fx=[];scans=[];FLS.length=0;strikes=[];pings=[];sel=[];uid=0;FG=[];wpMode=false;wps=[];time=0;over=false;placing=targeting=null;amMode=false;lastAlert=-99;stats={k:0,l:0,bk:0,bl:0,bu:0,sup:0,mvp:null,top:{}};recReset();RP=null;document.body.classList.remove('hl');$('endS').classList.add('hide');$('hlO').classList.add('hide');waveT=-99;wrecksClear();for(const r of RUB){r.t=99;r.g.visible=false}fallsClear();crashes.length=0;delayed.length=0;for(const P of MBS)if(P.g)SC.remove(P.g);MBS.length=0;MBT.clear();MBE.clear();MBD.clear();mbNo=0;brMode=null;padMode=null;for(const q of PADT.values())if(q.m&&q.m.parent)q.m.parent.remove(q.m);PADT.clear();for(const P of pads)if(P.m&&P.m.parent)P.m.parent.remove(P.m);pads.length=0;for(const c of CHK)c.on=false;swT=new Float32Array(NT);sweeps=[];mapRev=false;
  vis=new Uint8Array(NT);expl=new Uint8Array(NT);
  const MD=NETCFG?{sym:NETCFG.sym,cn:[],al:[]}:MODES[CFG.mode],rec=MAPS[CFG.map];genMap(rec,MD.sym===4?4:(rec.sym2||2));
  const mkTeam=(i,corner,al,col,d)=>{const im=IMG[corner],c=im.f(BASEC[0],BASEC[1]),dx=Math.sign(NN/2-c[0])||1,dy=Math.sign(NN/2-c[1])||1;
@@ -2352,7 +2390,7 @@ const TUT=(()=>{
    if(!eDead)tank(g,E[0],E[1],RD,-2.6,false,t>3?Math.max(0,1-(t-3)/1.6):1);tank(g,H[0],H[1],BL,Math.atan2(E[1]-H[1],E[0]-H[0]),true);if(t>2.8&&t<4.6)fxT(g,[H[0]+8,H[1]+2],E,t);boom(g,E[0],E[1],t-4.6);
    const cm=cl((t-5.2)/2.6),C=kf(cm*3,[[0,262,186],[1,ramp[0]+14,ramp[1]+16],[2,ramp[0]-8,ramp[1]-6],[3,150,76]]);if(t>5)tank(g,C[0],C[1],BL,cm<.66?-2.3:-2.7);end();
    if(t>1.2&&t<2.8)tag(g,'+20% RANGE FROM HIGH GROUND',150,22,GN);if(t>2.9&&t<4.6)tag(g,"ENEMY BELOW CAN'T SEE UP",210,118,RD);if(t>5.4)tag(g,'CLIMB VIA THE RAMP',220,22)}},
- {h:'Special forces and bridges',x:'Build a <b>SOF Compound</b> to train elite <b>Special Forces</b> at the Training Center (gold star). The <b>Bridge Layer</b> from the Vehicle Plant spans water up to 8 tiles (6 on a diagonal): tap <b>BRIDGE</b>, <b>drag to point</b> the bridge in any of 8 directions, then tap <b>DEPLOY</b>. It steps aside once the bridge is down. Wider water: it builds as far as it reaches, and a second bridge layer carries on from its end, in any direction: tap BRIDGE, then the end of the bridge. RETRACT works from either bank. Map bridges can be destroyed (artillery, missiles, or <b>ATTACK HERE</b> on the bridge) and Engineers rebuild them: tap the wreck with engineers selected.',D:8,f(g,t){const end=bg(g);
+ {h:'Special forces and bridges',x:'Build a <b>SOF Compound</b> to train elite <b>Special Forces</b> at the Training Center (gold star). The <b>Bridge Layer</b> from the Vehicle Plant spans water up to 8 tiles (6 on a diagonal): tap <b>BRIDGE</b>, <b>drag to point</b> the bridge in any of 8 directions, then tap <b>DEPLOY</b>. It steps aside once the bridge is down. Wider water: it builds as far as it reaches, and a second bridge layer carries on from its end, in any direction: tap BRIDGE, then the end of the bridge. RETRACT works from either bank. The vehicle and its bridge can both be destroyed, and whatever is on a bridge goes down with it: tap an enemy bridge to attack it. A bridge layer that lost its bridge gets a new one at a War Factory ($600). Map bridges can be destroyed (artillery, missiles, or <b>ATTACK HERE</b> on the bridge) and Engineers rebuild them: tap the wreck with engineers selected.',D:8,f(g,t){const end=bg(g);
    g.fillStyle='#2d6468';g.fillRect(150,0,64,200);g.fillStyle='#2b5a5e';g.fillRect(150,0,4,200);g.fillRect(210,0,4,200);g.fillStyle='rgba(255,255,255,.12)';for(let y=10;y<200;y+=22)g.fillRect(156+((y/22|0)%2)*20,y,26,2);
    const go=cl((t-1.8)/1.4);const V=[lerp(84,128,go),110];tank(g,V[0],V[1],BL,0,t<3.4,undefined,'mbr');
    const un=cl((t-3.4)/2),segs=4,L=16;for(let k=0;k<segs;k++){const f=cl(un*segs-k);if(f<=0)continue;const a=PI*(1-ez(f));g.save();g.translate(144+k*L,110);g.rotate(-a);g.fillStyle=k%2?'#555848':'#5f6250';g.fillRect(0,-6,L,12);g.fillStyle='#e2c24f';g.fillRect(L-1.5,-6,1.5,12);g.restore()}
@@ -3706,7 +3744,7 @@ function dozPose(e,q,ud,dt){const w=ud.rk||0,ph=(ud.rph||0)%1,push=ph<.68,mv=Mat
    ride on top (all four without a bridge out). Section 0 is the top one, see mbPose in 07 */
 const BLC=-.02,BLU=.42;
 function brlPose(e,q,o,c,dt){const P=e.bdep,w=P?1:0;q.cl=apTo(q.cl===undefined?w:q.cl,w,dt/.8);let ar=0;if(P&&P.dur){const t=clamp((P.t-MB_T0)/2.6,0,1);ar=.62*Math.sin(PI*t)}q.am=(q.am||0)+(ar-(q.am||0))*Math.min(1,dt*8);
- const out=P?P.m||4:e.brg?e.brg.m||4:0;if(out<4){const H=_ah.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(0,-3,0)).premultiply(o.matrixWorld);for(let i=0;i<4-out;i++)apmAdd('mbs',_aw.copy(H).multiply(_tr.makeTranslation(-30,9.09+i*1.2,0)),c,0)}
+ const out=P?P.m||4:e.brg?e.brg.m||4:e.noB?4:0;if(out<4){const H=_ah.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(0,-3,0)).premultiply(o.matrixWorld);for(let i=0;i<4-out;i++)apmAdd('mbs',_aw.copy(H).multiply(_tr.makeTranslation(-30,9.09+i*1.2,0)),c,0)}
  return[q.am,BLU+(BLC-BLU)*apEase(q.cl)]}
 /* the laid bridges */
 function mbDraw(){for(const P of MBS){if(!P.g||!P.g.visible)continue;P.g.updateMatrixWorld(true);_c.set(PAL[P.tm||0].m).convertSRGBToLinear();for(const m of P.mv)apmAdd('mbs',m.matrixWorld,_c,0)}}
@@ -4106,7 +4144,7 @@ function fxDamage(e,dt){const f=e.hp/e.max;if(f>.5||!dt)return;if(!nearCam(e.x,e
 function fxDeath(e){if(e.pile)return;recEv(['d',Object.assign({},e)]);
  if(e.b){const w=e.d.w*TS*.4,big=e.d.w*e.d.h>=6,ht=e.d.ht||22,bh=e.bh||0;boom(e.x,e.y,e.r*.75,false,6+bh);addChunks(e.x,e.y,ht,w,big?30:20,big?135:110,big?4:3.2);later(.45,()=>addChunks(e.x,e.y,ht*.6,w*1.3,big?22:14,80,2.6));for(let k=1;k<=(big?3:2);k++)later(.18*k+Math.random()*.1,()=>fxBoom(e.x+R1()*w*2,e.y+R1()*w*2,e.r*(.6+.2*k),k===(big?3:2),4+bh));later(.5,()=>{addRubble(e);sfx('COLLAPSE',e.x,e.y)});return}
  if(e.d.air&&!e.d.kami&&!(e.life!==undefined&&e.type!=='cdr')){fxBoom(e.x,e.y,e.r*.8,false,altOf(e));sfx('EXP-AIR',e.x,e.y);addCrash(e);return}
- if(e.d.arm==='inf'){const g=visAt(e.x,e.y)?keepModel(e):null;if(g){const K=g.userData.kit,down=!!K&&(e.type==='snp'&&!(K.wk.visible||K.rn.visible)||e.type==='rifle'&&K.dn&&K.dn.visible);falls.push({g,t:0,y0:g.position.y,down,sd:Math.random()<.5?-1:1})}if(visAt(e.x,e.y))for(let i=0;i<nq(5);i++)psS.add(e.x+R1()*6,3,e.y+R1()*6,R1()*14,6+Math.random()*6,R1()*14,.7,3,9,.55,.5,.42,.4);return}
+ if(e.d.arm==='inf'){if(onWater(e.x,e.y)){if(visAt(e.x,e.y))for(let i=0;i<nq(8);i++)psS.add(e.x+R1()*6,1,e.y+R1()*6,R1()*10,10+Math.random()*14,R1()*10,.8,3,9,.92,.96,1,.6);return}const g=visAt(e.x,e.y)?keepModel(e):null;if(g){const K=g.userData.kit,down=!!K&&(e.type==='snp'&&!(K.wk.visible||K.rn.visible)||e.type==='rifle'&&K.dn&&K.dn.visible);falls.push({g,t:0,y0:g.position.y,down,sd:Math.random()<.5?-1:1})}if(visAt(e.x,e.y))for(let i=0;i<nq(5);i++)psS.add(e.x+R1()*6,3,e.y+R1()*6,R1()*14,6+Math.random()*6,R1()*14,.7,3,9,.55,.5,.42,.4);return}
  boom(e.x,e.y,e.r*1.6,e.d.nav&&e.r>18,e.d.nav?altOf(e):3+surfH(e));if(visAt(e.x,e.y)){wrecksAdd(e);if(!e.d.nav)addChunks(e.x,e.y,8+surfH(e),e.r*.6,e.d.arm==='heavy'?9:6,95,1.8,1)}}
 
 /* projectiles, ghost, strikes */
@@ -4461,6 +4499,7 @@ function wkVehicle(e){const G=modelGeo(e.type,colOf(e)),k=unitK(e),g=new T3.Grou
  g.rotation.order='YXZ';g.scale.set(k,k*(pose==='up'?.86:1),k);g.position.set(e.x,h,e.y);g.rotation.set(0,a+R1()*.35,0);SC.add(g);
  const W={g,x:e.x,y:e.y,h,r:e.r,t:0,l:28,smk:0,pose,rx:0,rz:0,lift:0};
  if(pose==='side'){W.rx=(Math.random()<.5?1:-1)*(PI/2-.12);W.lift=e.r*({truck:.75,d9:.62}[e.type]||.32)}else if(pose==='roof'){W.rx=PI*(Math.random()<.5?1:-1);W.lift=e.r*({truck:1.15,d9:1.3}[e.type]||.42);W.rz=R1()*.12}else{W.rx=R1()*.22;W.rz=R1()*.2;if(tur&&!e.d.dozer&&Math.random()<.35){tur.rotation.y+=R1()*1.2;tur.rotation.z=R1()*.35;tur.position.y-=1.2}}
+ if(onWater(e.x,e.y)){/* its bridge fell: it goes down */W.wet=1;W.pose='up';W.lift=0;W.l=4;W.rx=R1()*.5;W.rz=(Math.random()<.5?1:-1)*(.25+Math.random()*.3)}
  WK.push(W);
  // turret blown off
  if(tur&&TOSS[e.type]&&Math.random()<1/3){g.updateMatrixWorld(true);const p=new T3.Vector3();tur.getWorldPosition(p);g.remove(tur);const T=new T3.Group();T.add(tur);tur.position.set(0,0,0);T.scale.set(k,k,k);T.rotation.y=a+tur.rotation.y;tur.rotation.y=0;
@@ -4501,6 +4540,7 @@ function wrecksUpd(dt){if(!dt)return;
      if(dn>4&&Math.random()<.5)psS.add(px,1,py,R1()*10,4,R1()*10,.9,4,10,.9,.95,1,.45)}}
    if(t>=W.l){for(const P of W.parts)SC.remove(P.g);WK.splice(i,1)}continue}
   if(W.pose&&t<.7){const q=sm(t/.55),hop=W.pose==='up'?0:Math.sin(Math.min(1,t/.55)*PI)*W.r*.7;W.g.rotation.x=W.rx*q;W.g.rotation.z=W.rz*q;W.g.position.y=W.h+W.lift*q+hop}
+  if(W.wet){W.g.position.y=W.h-t*2.5-t*t*2.4;if(vis&&Math.random()<dt*14)psS.add(W.x+R1()*W.r,1,W.y+R1()*W.r,R1()*9,5+Math.random()*8,R1()*9,.9,4,12,.9,.95,1,.5);if(t>=W.l){SC.remove(W.g);WK.splice(i,1)}continue}
   if(t>W.l-3)W.g.position.y=W.h+(W.lift||0)-(t-(W.l-3))*W.r*.25;
   if(t<12&&vis){W.smk-=dt;if(W.smk<=0){W.smk=(.18+t*.04)/FXQ();psS.add(W.x+R1()*W.r,W.h+W.r*.6,W.y+R1()*W.r,R1()*4,10+Math.random()*8,R1()*4,2+Math.random(),W.r*.5,W.r*2.2,.13,.12,.11,.5);
    if(t<4)psF.add(W.x+R1()*W.r*.8,W.h+W.r*.5,W.y+R1()*W.r*.8,R1()*4,12,R1()*4,.35,W.r*.6,W.r*.2,1,.5+Math.random()*.3,.12,.85)}}
@@ -4669,12 +4709,12 @@ const brgAt=(wx,wy)=>bridges.find(B=>B.tiles&&wx>=B.X0-8&&wx<=B.X1+8&&wy>=B.Y0-8
 const secAlive=S=>S.st===0;
 function brgNear(B,x,y){let b=null,bd=1e9;for(const S of B.secs)if(secAlive(S)){const d=hyp(S.cx-x,S.cy-y);if(d<bd){bd=d;b=S}}return b}
 function brgAim(B){const S=B.tsec&&secAlive(B.tsec)?B.tsec:null;if(S){B.ft.x=S.cx;B.ft.y=S.cy;B.ft.r=Math.max(20,(S.hi-S.lo)*.45)}}
-function brgDmg(B,dmg,src,x,y){if(B.dead||!B.ft)return;let S;
+function brgDmg(B,dmg,src,x,y){if(B.near){mbDmg(B,dmg,src);return}if(B.dead||!B.ft)return;let S;
  if(x!==undefined)S=brgNear(B,x,y);else{if(!B.tsec||!secAlive(B.tsec))B.tsec=src?brgNear(B,src.x,src.y):brgNear(B,B.ft.x,B.ft.y);S=B.tsec}
  if(!S)return;S.hp-=dmg;S.hit=.12;B.ft.hit=.12;if(!B.tsec)B.tsec=S;brgAim(B);if(S.hp<=0)secCollapse(B,S);B.hp=B.secs.reduce((a,q)=>a+(secAlive(q)?Math.max(0,q.hp):0),0);B.ft.hp=B.hp}
 function secCollapse(B,S){if(NETS)nsEv(['bc',bridges.indexOf(B),B.secs.indexOf(S)]);S.st='fall';S.t=0;S.hp=0;B.broken=true;const k=B.secs.indexOf(S),m_=miniT.getContext('2d'),V_=B.ax===1;
  for(const T_ of B.tiles){if(T_[4]!==k)continue;const i=T_[0];hgt[i]=0;hax[i]=0;if(terr[i]===5)terr[i]=2;m_.fillStyle=TH.mc[2]||'#2a5a7a';m_.fillRect(i%MW,(i/MW)|0,1,1)}
- for(const e of ents){if(e.dead||e.d.air||e.d.nav||e.brg)continue;const al=V_?e.y:e.x;if(al>=S.lo-2&&al<=S.hi+2&&e.x>=B.X0-4&&e.x<=B.X1+4&&e.y>=B.Y0-4&&e.y<=B.Y1+4)kill(e,null)}
+ for(const e of ents){if(e.dead||e.d.air||e.d.nav)continue;const al=V_?e.y:e.x;if(al>=S.lo-2&&al<=S.hi+2&&e.x>=B.X0-4&&e.x<=B.X1+4&&e.y>=B.Y0-4&&e.y<=B.Y1+4)kill(e,null)}
  blockDirty=true;for(let q=0;q<3;q++){const f=(q+.5)/3,x=V_?S.cx:S.lo+(S.hi-S.lo)*f,y=V_?S.lo+(S.hi-S.lo)*f:S.cy;setTimeout(()=>{boom(x,y,26,false,18);addChunks(x,y,18,20,10)},q*120)}
  for(const e of ents){if(e.dead)continue;if(e.ord&&e.ord.t==='atk'&&e.ord.id===B.ft.id){e.ord=null;e.path=null}if(e.tgt===B.ft.id)e.tgt=0}
  const nx=brgNear(B,S.cx,S.cy);B.tsec=nx;if(nx)brgAim(B);
@@ -4823,7 +4863,7 @@ function rebuildBar(){uiDirty=false;tabs.innerHTML='';tray.innerHTML='';cards=[]
   cbtn(IC.stop,'STOP',()=>{if(NETC)netCmd({c:'set',ids:us.map(u=>u.id),k:'stop'});for(const u of us){u.rqB=0;u.rte=null;u.rqT=undefined;u.ord=null;u.path=null;u.wq=null;u.tgt=0;u.hold=false;u.fg=null;u.sh=null}sfx('ui');uiDirty=true});
   cbtn(IC.guard,'GUARD',()=>{if(NETC)netCmd({c:'set',ids:us.map(u=>u.id),k:'guard'});for(const u of us){u.rqB=0;u.rte=null;u.rqT=undefined;u.ord=null;u.path=null;u.wq=null;u.hold=true;u.fg=null}toast('Guarding · left out of select-all');sfx('ui')});
   if(us.some(u=>u.d.dozer)){cbtn(DOZ_ICO(),'CLEAR PATH',exStart,'on');cbtn(SV('<path d="M4 9h16v10H4z"/><path d="M9.3 9v10M14.7 9v10M4 12.4h16M4 15.7h16"/><path d="M12 2.5v4.5M9.5 4.5 12 2.5l2.5 2"/>'),'BUILD PAD',padStart,'on');cbtn(SV('<path d="M2 9h20"/><path d="M4 9l2 7h12l2-7"/><path d="M8 12.5h8"/>'),'TRENCH',()=>exStart(true),'on')}
-    {const bl=us.filter(u=>u.d.brl&&!u.bdep);const dep=bl.find(u=>u.brg),idle=bl.find(u=>!u.brg);if(idle)cbtn(BR_ICO,'BRIDGE',()=>brStart(idle),'on');if(dep)cbtn(BR_ICO,'RETRACT',()=>{order(dep,{t:'brr'});uiDirty=true;sfx('ui')})}
+    {const bl=us.filter(u=>u.d.brl&&!u.bdep);const dep=bl.find(u=>u.brg),idle=bl.find(u=>!u.brg&&!u.noB),lost=bl.find(u=>u.noB&&!(u.ord&&u.ord.t==='newb'));if(idle)cbtn(BR_ICO,'BRIDGE',()=>brStart(idle),'on');if(lost)cbtn(BR_ICO,'NEW BRIDGE $'+MB_NEW,()=>{for(const u of bl)if(u.noB)order(u,{t:'newb'});toast('Driving to the War Factory for a new bridge ($'+MB_NEW+')');uiDirty=true;sfx('ui')},'on');if(dep)cbtn(BR_ICO,'RETRACT',()=>{order(dep,{t:'brr'});uiDirty=true;sfx('ui')})}
   if(us.some(u=>u.hp<u.max&&u.d.arm!=='inf'))cbtn(IC.wrench,'REPAIR',()=>sendRepair(us));
   
   const apcs=us.filter(u=>u.cargoU&&u.cargoU.length);if(apcs.length)cbtn(IC.unload,'UNLOAD '+apcs.reduce((a,u)=>a+u.cargoU.length,0),()=>{for(const a of apcs)unload(a)});
@@ -4957,8 +4997,9 @@ function tap(sx,sy,ts){if(over||!running)return;const g=s2wT(sx,sy);if(!g)return
     if(brMode){brTap(wx,wy);return}
     if(padMode){padTap(wx,wy);return}
     if(lzMode){lzTap(wx,wy);return}
- if(demMode){demMode=false;uiDirty=true;const B=brgAt(wx,wy);if(!B||B.dead){toast('Tap an intact bridge');return}const us=selU().filter(u=>canHit(u.d,B.ft)&&u.d.range>0);for(const u of us)order(u,{t:'atk',id:B.ft.id});toast(us.length?us.length+' unit'+(us.length>1?'s':'')+' targeting the bridge':'None of these units can hit a bridge');sfx('ui');buzz(15);return}
+ if(demMode){demMode=false;uiDirty=true;const B=mbAt(wx,wy)||brgAt(wx,wy);if(!B||B.dead){toast('Tap an intact bridge');return}const us=selU().filter(u=>canHit(u.d,B.ft)&&u.d.range>0);for(const u of us)order(u,{t:'atk',id:B.ft.id});toast(us.length?us.length+' unit'+(us.length>1?'s':'')+' targeting the bridge':'None of these units can hit a bridge');sfx('ui');buzz(15);return}
  {const B=brgAt(wx,wy),en=selU().filter(u=>u.d.eng);if(B&&B.ft&&(B.broken||B.hp<B.ft.max)&&en.length){for(const u of en)order(u,{t:'fixb',b:bridges.indexOf(B)});toast(en.length+' engineer'+(en.length>1?'s':'')+' heading to repair the bridge');sfx('ok');return}}
+ {const M=!wpMode&&!amMode&&mbAt(wx,wy);if(M&&foe(0,M.otm)&&!pick(sx,sy)){const us=selU().filter(u=>u.d.range>0&&canHit(u.d,M.ft));if(us.length){forceFire(us,wx,wy);addFx({k:'ring',x:wx,y:wy,t:0,life:.4,c:'#ff5a4a'});toast('Attacking the enemy bridge · to cross it, tap the far bank');sfx('ui');buzz(15);return}}}
  if(wpMode){if(wx>=0&&wy>=0&&wx<=WORLD&&wy<=WORLD){const L=wps[wps.length-1];if(L&&L.k==='fol'){toast('FOLLOW ends the route · press GO');return}
    const t=pick(sx,sy),us=selU();
    if(t&&!t.pile&&foe(0,t.team)){wps.push({k:'atk',id:t.id,x:t.x,y:t.y});addFx({k:'ring',x:t.x,y:t.y,t:0,life:.4,c:'#ff5a4a'});toast('Attack waypoint: destroy '+short(t.d.n)+', then move on')}
@@ -5162,7 +5203,7 @@ const REC={fr:[],ev:[],lt:0,W:24};let RP=null;
 function recReset(){REC.fr=[];REC.ev=[];REC.lt=-1;REC.vid=null;REC.pm=new Map()}
 function recEv(a){if(NETS&&!over){nsEv(a);return}if(!RP&&stats&&!over){REC.ev.push([time,...a]);if(FR&&!XR)frEv(a)}}
 function recSnap(){if(over)return;const F={t:time,e:[],p:[]};
- for(const e of ents){if(e.dead||e.pile||e.brg)continue;F.e.push([e,e.x,e.y,e.ang||0,e.tang||0,e.hp,e.gh||0,e.b?(e.done?-1:e.build):(e.path||e.mv?1:0)])}
+ for(const e of ents){if(e.dead||e.pile)continue;F.e.push([e,e.x,e.y,e.ang||0,e.tang||0,e.hp,e.gh||0,e.b?(e.done?-1:e.build):(e.path||e.mv?1:0)])}
  for(const q of projs)F.p.push([q,q.x,q.y]);
  REC.fr.push(F);while(REC.fr.length&&time-REC.fr[0].t>REC.W)REC.fr.shift();while(REC.ev.length&&time-REC.ev[0][0]>REC.W)REC.ev.shift()}
 const lerpH=(a,b,k)=>{let d=b-a;while(d>PI)d-=TAU;while(d<-PI)d+=TAU;return a+d*k};
@@ -5220,7 +5261,7 @@ function frStart(seed){const rec=MAPS[CFG.map]||{};FR={seed,cfg:Object.assign(JS
 const frA=a=>Math.round((((a||0)%TAU)+TAU)%TAU*40.6)&255;
 function frQ(e){return[Math.round(e.x),Math.round(e.y),frA(e.ang),frA(e.tang),Math.max(0,Math.round(100*e.hp/(e.max||1))),Math.round(e.d.air?altOf(e):(e.gh||0)),e.b?(e.done?-1:Math.round((e.build||0)*10)):(e.path||e.mv?1:0)]}
 function frSnap(){if(!FR)return;const C=[],R=[],sn=new Set(),L=FR.last;
- for(const e of ents){if(e.dead||e.pile||e.brg)continue;sn.add(e.id);const q=frQ(e),k=q.join(','),o=L.get(e.id);if(o===k)continue;C.push(o===undefined?[e.id,...q,e.type,e.team]:[e.id,...q]);L.set(e.id,k)}
+ for(const e of ents){if(e.dead||e.pile)continue;sn.add(e.id);const q=frQ(e),k=q.join(','),o=L.get(e.id);if(o===k)continue;C.push(o===undefined?[e.id,...q,e.type,e.team]:[e.id,...q]);L.set(e.id,k)}
  for(const id of [...L.keys()])if(!sn.has(id)){R.push(id);L.delete(id)}
  FR.f.push([Math.round(time*10),Math.round(teams[0].money||0),Math.round(cam.x),Math.round(cam.y),Math.round(cam.d),C,R])}
 function frProj(){if(!FR)return;const P=[];for(const p of projs){if(!p._pid)p._pid=++FR.pn;P.push([p._pid,p.k,Math.round(p.x),Math.round(p.y),Math.round(pH(p)),Math.round((p.a||0)*100)/100])}
@@ -5311,7 +5352,7 @@ function netDes(o){return JSON.parse(JSON.stringify(o),(k,v)=>v&&typeof v==='obj
 /* ===== server page (runs headless on the NUC) ===== */
 function nsQ(e){const q=frQ(e),u={};
  if(e.b){if(e.queue&&e.queue.length){u.q=e.queue.slice();u.p=Math.round((e.prog||0)*10)/10}if(e.rally)u.r=[Math.round(e.rally.x),Math.round(e.rally.y)];if(e.repairing)u.rp=1;if(e.house!==undefined)u.h=e.house;if(e.cargoU&&e.cargoU.length)u.cu=e.cargoU.map(c=>c.type);if(e.sabT>time)u.sb=1}
- else{if(e.rank)u.k=e.rank;if(e.kc)u.kc=e.kc;if(e.cargo)u.c=Math.round(e.cargo);if(e.cargoU&&e.cargoU.length)u.cu=e.cargoU.map(c=>c.type);if(e.stance==='focus')u.s=1;if(e.hold)u.hd=1;if(e.brg)u.bg=1;if(e.bdep)u.bd=1;if(e.fline)u.fl=1;if(e.camo)u.cm=1;if(e.dn)u.dn=1;if(e.run)u.rn=1;if(e.ramp>.02)u.rm=Math.round(e.ramp*20)/20;if(e.life!==undefined)u.lf=1;if(e.ord&&e.ord.t)u.o=e.ord.t}
+ else{if(e.rank)u.k=e.rank;if(e.kc)u.kc=e.kc;if(e.cargo)u.c=Math.round(e.cargo);if(e.cargoU&&e.cargoU.length)u.cu=e.cargoU.map(c=>c.type);if(e.stance==='focus')u.s=1;if(e.hold)u.hd=1;if(e.brg)u.bg=1;if(e.bdep)u.bd=1;if(e.noB)u.nb=1;if(e.fline)u.fl=1;if(e.camo)u.cm=1;if(e.dn)u.dn=1;if(e.run)u.rn=1;if(e.ramp>.02)u.rm=Math.round(e.ramp*20)/20;if(e.life!==undefined)u.lf=1;if(e.ord&&e.ord.t)u.o=e.ord.t}
  return[q,u]}
 function nsSnap(full){const N=NETS,C=[],R=[],sn=new Set(),L=full?new Map():N.last;
  for(const e of ents){if(e.dead||e.pile||e.brg===undefined&&false)continue;if(e.dead)continue;if(e.pile)continue;sn.add(e.id);const[q,u]=nsQ(e),k=q.join(',')+JSON.stringify(u),o=L.get(e.id);if(o===k)continue;C.push(o===undefined?[e.id,...q,u,e.type,e.team]:[e.id,...q,u]);L.set(e.id,k)}
@@ -5324,7 +5365,7 @@ function nsEv(a){if(!NETS)return;const t=Math.round(time*10),k=a[0];let o;
  if(k==='d'){const e=a[1];o=[t,'d',e.id,e.b?1:0,e.team]}
  else if(k==='x'){const s={};for(const q in a[1]){const v=a[1][q];if(typeof v==='number'||typeof v==='string'||typeof v==='boolean')s[q]=frV(v)}o=[t,'x',s]}
  else{o=[t,k];for(let i=1;i<a.length;i++){const v=a[i];o.push(v!==null&&typeof v==='object'?netSer(v):frV(v))}}
- NETS.ev.push(o);if(k==='tc'||k==='hd'||k==='bc'||k==='brp'||k==='mbd'||k==='mbr'||k==='pad')NETS.terr.push(o)}
+ NETS.ev.push(o);if(k==='tc'||k==='hd'||k==='bc'||k==='brp'||k==='mbd'||k==='mbr'||k==='mbx'||k==='pad')NETS.terr.push(o)}
 const producersT=(T,k)=>ents.filter(e=>!e.dead&&e.team===T&&e.b&&e.done&&e.type===MAKER[k]);
 function nsApply(T,c){const tm=teams[T];if(!tm||tm.out)return;const own=id=>{const e=byId.get(id);return e&&!e.dead&&e.team===T?e:null},us=ids=>(ids||[]).map(own).filter(Boolean);NETAPPLY=true;
  try{switch(c.c){
@@ -5363,7 +5404,7 @@ window.__ksSrv={start(cfg){NETCFG=cfg;NETTEAMS=cfg.teams;CFG.map=cfg.mapI;CFG.se
 const netRT=st=>NETC?((st-NETC.p)%NETC.n+NETC.n)%NETC.n:st;
 function netCmd(c){if(!NETC)return;mpSend({t:'cmd',c})}
 function netApplyRec(e,r){const u=r.u||{};if(e.b){e.queue=u.q?u.q.slice():[];e.prog=u.p||0;e.rally=u.r?{x:u.r[0],y:u.r[1]}:null;e.repairing=!!u.rp;if(u.h!==undefined){e.house=u.h;const H_=HOUSES[u.h];if(H_)H_.ent=e.id}if(e.d.cap)e.cargoU=(u.cu||[]).map(k=>({type:k,d:D[k],hp:1,max:1,team:e.team}));e.sabT=u.sb?time+1:0}
- else{e.rank=u.k||0;e.kc=u.kc||0;if(e.d.truck)e.cargo=u.c||0;if(e.d.cap)e.cargoU=(u.cu||[]).map(k=>({type:k,d:D[k],hp:1,max:1,team:e.team}));e.stance=u.s?'focus':'alert';e.hold=!!u.hd;e.brg=u.bg?(e.brg||{st:'up'}):null;e.bdep=u.bd?(e.bdep||{st:'dep'}):null;e.fline=!!u.fl;e.ramp=u.rm||0;e.camo=!!u.cm;e.dn=!!u.dn;e.run=!!u.rn;e.ord=u.o?{t:u.o}:null}}
+ else{e.rank=u.k||0;e.kc=u.kc||0;if(e.d.truck)e.cargo=u.c||0;if(e.d.cap)e.cargoU=(u.cu||[]).map(k=>({type:k,d:D[k],hp:1,max:1,team:e.team}));e.stance=u.s?'focus':'alert';e.hold=!!u.hd;e.brg=u.bg?(e.brg||{st:'up'}):null;e.bdep=u.bd?(e.bdep||{st:'dep'}):null;e.noB=u.nb?1:0;e.fline=!!u.fl;e.ramp=u.rm||0;e.camo=!!u.cm;e.dn=!!u.dn;e.run=!!u.rn;e.ord=u.o?{t:u.o}:null}}
 function netMsg(m){const X=NETC&&NETC.X;if(!X)return;
  if(m.t==='s'||m.t==='k'){const fr=[Math.round(m.tm*10),0,0,0,0,[],m.R||[]];X.T=m.T;for(const c of m.C){const nw=c.length>=11;fr[5].push(nw?[c[0],...c.slice(1,8),c[8],c[9],netRT(c[10])]:[c[0],...c.slice(1,8),c[8]])}
   if(m.t==='k'){X.f.length=0;X.SA=new Map();X.SB=new Map();X.p.length=0;X.ev.length=0;X.ei=0;X.fi=-1;X.t=m.tm-.3;for(const v of m.terr||[])netEv(v,false)}
@@ -5381,6 +5422,7 @@ function netEv(v,fx_){const k=v[1];try{
  if(k==='bc'){const B=bridges[v[2]];if(B&&B.secs[v[3]]&&secAlive(B.secs[v[3]]))secCollapse(B,B.secs[v[3]]);return}if(k==='brp'){const B=bridges[v[2]];if(B)brgRepair(B);return}
  if(k==='mbd'){const P=netDes(v[2]);if(MBS.some(Q=>Q.tiles.join()===P.tiles.join()))return;P.own=v[3];mbBuild(P);P.t=fx_?0:P.dur;P.st=fx_?'dep':'dep';P.own=v[3];MBS.push(P);mbPose(P);return}
  if(k==='mbr'){const rv=v[2].split(',').reverse().join(),P=MBS.find(Q=>{const j=Q.tiles.join();return j===v[2]||j===rv});if(P&&P.st==='up'){if(P.tiles.join()!==v[2]){const V=mbOther(P);if(V)mbFlip(P,V)}mbTiles(P,false);P.st='ret'}return}
+ if(k==='mbx'){const P=MBS.find(Q=>{const j=Q.tiles.join();return Q.st!=='fall'&&(j===v[2]||j===v[2].split(',').reverse().join())});if(P){if(fx_)mbFall(P);else{if(P.old)mbTiles(P,false);mbGone(P);SC.remove(P.g);MBS.splice(MBS.indexOf(P),1)}}return}
  if(!fx_)return;
  if(k==='pw'){if(netRT(v[2])===0){NETAPPLY=true;try{const tm=teams[0];const keep=tm.pcd[v[3]];usePower(0,v[3],v[4],v[5]);tm.pcd[v[3]]=keep}finally{NETAPPLY=false}}else if(v[3]==='strike'&&foe(0,netRT(v[2]))){toast('Enemy cruise missile inbound',1);sfx('bad');alertAt(v[4],v[5])}return}
  if(k==='out'){const t=teams[netRT(v[2])];if(t&&t!==teams[0]){t.out=1;toast(t.name+' has been eliminated')}return}

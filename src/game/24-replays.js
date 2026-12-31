@@ -4,7 +4,7 @@ function frStart(seed){const rec=MAPS[CFG.map]||{};FR={seed,cfg:Object.assign(JS
 const frA=a=>Math.round((((a||0)%TAU)+TAU)%TAU*40.6)&255;
 function frQ(e){return[Math.round(e.x),Math.round(e.y),frA(e.ang),frA(e.tang),Math.max(0,Math.round(100*e.hp/(e.max||1))),Math.round(e.d.air?altOf(e):(e.gh||0)),e.b?(e.done?-1:Math.round((e.build||0)*10)):(e.path||e.mv?1:0)]}
 function frSnap(){if(!FR)return;const C=[],R=[],sn=new Set(),L=FR.last;
- for(const e of ents){if(e.dead||e.pile||e.brg)continue;sn.add(e.id);const q=frQ(e),k=q.join(','),o=L.get(e.id);if(o===k)continue;C.push(o===undefined?[e.id,...q,e.type,e.team]:[e.id,...q]);L.set(e.id,k)}
+ for(const e of ents){if(e.dead||e.pile)continue;sn.add(e.id);const q=frQ(e),k=q.join(','),o=L.get(e.id);if(o===k)continue;C.push(o===undefined?[e.id,...q,e.type,e.team]:[e.id,...q]);L.set(e.id,k)}
  for(const id of [...L.keys()])if(!sn.has(id)){R.push(id);L.delete(id)}
  FR.f.push([Math.round(time*10),Math.round(teams[0].money||0),Math.round(cam.x),Math.round(cam.y),Math.round(cam.d),C,R])}
 function frProj(){if(!FR)return;const P=[];for(const p of projs){if(!p._pid)p._pid=++FR.pn;P.push([p._pid,p.k,Math.round(p.x),Math.round(p.y),Math.round(pH(p)),Math.round((p.a||0)*100)/100])}

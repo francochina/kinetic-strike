@@ -121,11 +121,15 @@ function aiBridgePlan(AI){const T=AI.T,R=AI.reach;if(!R)return null;const en=aiS
  let best=null;const LIM=30;for(let i=0;i<NT;i++){if(!R[i]||blk[i])continue;const x=i%MW,y=(i/MW)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){let n=0,xx=x+dx,yy=y+dy;while(n<=LIM&&xx>=0&&yy>=0&&xx<MW&&yy<MH&&mbWet(yy*MW+xx)){n++;xx+=dx;yy+=dy}
    if(!n||n>LIM||xx<0||yy<0||xx>=MW||yy>=MH)continue;const j=yy*MW+xx;if(!E[j])continue;const sc=n*100+hyp(x-tile(teams[T].cx),y-tile(teams[T].cy));if(!best||sc<best.sc)best={sc,x,y,dx,dy,n}}}
  return best}
+/* enemy bridges within reach get shot at by a few units that have nothing better to do; a bridge layer without a bridge fetches a new one */
+function aiBridgeHit(AI,army){for(const u of army)if(u.noB&&!(u.ord&&u.ord.t==='newb')&&teams[AI.T].money>MB_NEW+400){order(u,{t:'newb'});if(AI.bp){AI.bp=null;AI.bpT=time+40}}
+ for(const P of MBS){if(P.st!=='up'||!foe(P.otm,AI.T))continue;let n=0;for(const u of army)if(u.ord&&u.ord.t==='atk'&&u.ord.id===P.ft.id)n++;if(n>=4)continue;const S=mbSpot(P),L=P.Ls*P.m,D_=u=>{const s=clamp((u.x-S.bx)*S.ux+(u.y-S.by)*S.uy,24,L-24);return hyp(S.bx+S.ux*s-u.x,S.by+S.uy*s-u.y)};
+  for(const u of army){if(n>=4)break;if(u.tgt||u.rtb||u.aiRole==='gar'||u.d.brl||!(u.d.range>0)||u.d.minR||(u.ord&&u.ord.t!=='amove')||!canHit(u.d,P.ft)||mult(u.d.wt,P.ft)<.3||D_(u)>u.d.range+110)continue;if(!n)mbAimAt(P,u.x,u.y);order(u,{t:'atk',id:P.ft.id});n++}}}
 function aiBridges(AI,army){if(AI.land||AI.diff<1)return;const T=AI.T,tm=teams[T];if(!AI.bp&&time>(AI.bpT||0)){AI.bpT=time+60;AI.bp=aiBridgePlan(AI);if(AI.bp)AI.bp.k=0}const P=AI.bp;if(!P)return;
  const need=Math.ceil(P.n/MB_MAX),have=army.filter(u=>u.d.brl),q=ents.filter(b=>!b.dead&&b.team===T&&b.type==='wf').reduce((n,b)=>n+b.queue.filter(k=>k==='mbr').length,0);
  if(have.length+q<need-P.k&&tm.money>=D.mbr.cost){const wf=ents.find(b=>!b.dead&&b.team===T&&b.type==='wf'&&b.done&&b.queue.length<2);if(wf){tm.money-=D.mbr.cost;wf.queue.unshift('mbr')}}
  const busy=have.some(u=>u.ord&&u.ord.t==='brg'||u.bdep&&u.bdep.st==='dep');if(busy)return;
- const free=have.filter(u=>!u.brg);if(!free.length)return;
+ const free=have.filter(u=>!u.brg&&!u.noB);if(!free.length)return;
  // the next layer drives to the current bank (or the end of the last bridge) and lays the next stretch in a straight line
  const sx=P.x+P.dx*P.k*MB_MAX,sy=P.y+P.dy*P.k*MB_MAX;const u=free[0];u.aiRole='brl';u.x0=u.x0||u.x;const plan=planDir(u,[P.dx,P.dy],[sx,sy]);if(plan.err){AI.bp=null;AI.bpT=time+40;return}
  order(u,{t:'brg',plan});P.k++;if(P.k*MB_MAX>=P.n)AI.bpDone=time}
@@ -153,7 +157,7 @@ function aiThink(AI){const T=AI.T,diff=AI.diff,tm=teams[T],cnt={};let constructi
  // spare money with a full army: Hard and Vicious add defences and tech
  if(diff>1&&army.length>=cap*.95&&tm.money>4000&&!constructing){const k=['gt','sam','pp','rl','cb'].find(k=>(!D[k].req||tm.has[D[k].req])&&(k!=='cb'||HAS_SEA)&&(cnt[k]||0)<(k==='pp'?9:k==='rl'?3:8));if(k){const s=aiSpot(T,k);if(s){tm.money-=D[k].cost;placeB(T,k,s[0],s[1])}}}
  if(diff>2)aiVicious(AI,army);
- aiRetreat(AI,army);aiGarrison(AI,army);aiScout(AI,army);aiRaid(AI,army);aiFollow(AI,army);aiBridges(AI,army);aiSpread(AI,army);
+ aiRetreat(AI,army);aiGarrison(AI,army);aiScout(AI,army);aiRaid(AI,army);aiFollow(AI,army);aiBridgeHit(AI,army);aiBridges(AI,army);aiSpread(AI,army);
  for(const u of army)if(u.aiRole==='scout'&&!u.ord)u.aiRole=null;for(const u of army)if(u.aiRole==='raid'&&!u.ord&&!u.tgt){u.aiRole=null;u.aiTg=null}
  const idleAll=army.filter(u=>!u.ord&&!u.tgt&&!u.rtb&&!u.aiRole&&!u.aiTg&&!(diff>2&&u.d.air&&!u.d.kami)&&!u.d.brl),idle=idleAll.filter(u=>!u.d.nav&&(AI.land||u.d.air)),idleN=idleAll.filter(u=>u.d.nav);
  if(AI.alert&&time-AI.alert.t<3){const al=AI.alert,sea=seaD[tile(al.y)*MW+tile(al.x)]<=9;for(const u of army)if(!u.ord&&!u.rtb&&u.aiRole!=='gar'&&(!u.d.nav||sea)&&hyp(u.x-al.x,u.y-al.y)<1100)order(u,{t:'amove',x:al.x+(rnd()-.5)*60,y:al.y+(rnd()-.5)*60})}

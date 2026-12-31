@@ -38,6 +38,7 @@ function wkVehicle(e){const G=modelGeo(e.type,colOf(e)),k=unitK(e),g=new T3.Grou
  g.rotation.order='YXZ';g.scale.set(k,k*(pose==='up'?.86:1),k);g.position.set(e.x,h,e.y);g.rotation.set(0,a+R1()*.35,0);SC.add(g);
  const W={g,x:e.x,y:e.y,h,r:e.r,t:0,l:28,smk:0,pose,rx:0,rz:0,lift:0};
  if(pose==='side'){W.rx=(Math.random()<.5?1:-1)*(PI/2-.12);W.lift=e.r*({truck:.75,d9:.62}[e.type]||.32)}else if(pose==='roof'){W.rx=PI*(Math.random()<.5?1:-1);W.lift=e.r*({truck:1.15,d9:1.3}[e.type]||.42);W.rz=R1()*.12}else{W.rx=R1()*.22;W.rz=R1()*.2;if(tur&&!e.d.dozer&&Math.random()<.35){tur.rotation.y+=R1()*1.2;tur.rotation.z=R1()*.35;tur.position.y-=1.2}}
+ if(onWater(e.x,e.y)){/* its bridge fell: it goes down */W.wet=1;W.pose='up';W.lift=0;W.l=4;W.rx=R1()*.5;W.rz=(Math.random()<.5?1:-1)*(.25+Math.random()*.3)}
  WK.push(W);
  // turret blown off
  if(tur&&TOSS[e.type]&&Math.random()<1/3){g.updateMatrixWorld(true);const p=new T3.Vector3();tur.getWorldPosition(p);g.remove(tur);const T=new T3.Group();T.add(tur);tur.position.set(0,0,0);T.scale.set(k,k,k);T.rotation.y=a+tur.rotation.y;tur.rotation.y=0;
@@ -78,6 +79,7 @@ function wrecksUpd(dt){if(!dt)return;
      if(dn>4&&Math.random()<.5)psS.add(px,1,py,R1()*10,4,R1()*10,.9,4,10,.9,.95,1,.45)}}
    if(t>=W.l){for(const P of W.parts)SC.remove(P.g);WK.splice(i,1)}continue}
   if(W.pose&&t<.7){const q=sm(t/.55),hop=W.pose==='up'?0:Math.sin(Math.min(1,t/.55)*PI)*W.r*.7;W.g.rotation.x=W.rx*q;W.g.rotation.z=W.rz*q;W.g.position.y=W.h+W.lift*q+hop}
+  if(W.wet){W.g.position.y=W.h-t*2.5-t*t*2.4;if(vis&&Math.random()<dt*14)psS.add(W.x+R1()*W.r,1,W.y+R1()*W.r,R1()*9,5+Math.random()*8,R1()*9,.9,4,12,.9,.95,1,.5);if(t>=W.l){SC.remove(W.g);WK.splice(i,1)}continue}
   if(t>W.l-3)W.g.position.y=W.h+(W.lift||0)-(t-(W.l-3))*W.r*.25;
   if(t<12&&vis){W.smk-=dt;if(W.smk<=0){W.smk=(.18+t*.04)/FXQ();psS.add(W.x+R1()*W.r,W.h+W.r*.6,W.y+R1()*W.r,R1()*4,10+Math.random()*8,R1()*4,2+Math.random(),W.r*.5,W.r*2.2,.13,.12,.11,.5);
    if(t<4)psF.add(W.x+R1()*W.r*.8,W.h+W.r*.5,W.y+R1()*W.r*.8,R1()*4,12,R1()*4,.35,W.r*.6,W.r*.2,1,.5+Math.random()*.3,.12,.85)}}

@@ -33,8 +33,9 @@ function tap(sx,sy,ts){if(over||!running)return;const g=s2wT(sx,sy);if(!g)return
     if(brMode){brTap(wx,wy);return}
     if(padMode){padTap(wx,wy);return}
     if(lzMode){lzTap(wx,wy);return}
- if(demMode){demMode=false;uiDirty=true;const B=brgAt(wx,wy);if(!B||B.dead){toast('Tap an intact bridge');return}const us=selU().filter(u=>canHit(u.d,B.ft)&&u.d.range>0);for(const u of us)order(u,{t:'atk',id:B.ft.id});toast(us.length?us.length+' unit'+(us.length>1?'s':'')+' targeting the bridge':'None of these units can hit a bridge');sfx('ui');buzz(15);return}
+ if(demMode){demMode=false;uiDirty=true;const B=mbAt(wx,wy)||brgAt(wx,wy);if(!B||B.dead){toast('Tap an intact bridge');return}const us=selU().filter(u=>canHit(u.d,B.ft)&&u.d.range>0);for(const u of us)order(u,{t:'atk',id:B.ft.id});toast(us.length?us.length+' unit'+(us.length>1?'s':'')+' targeting the bridge':'None of these units can hit a bridge');sfx('ui');buzz(15);return}
  {const B=brgAt(wx,wy),en=selU().filter(u=>u.d.eng);if(B&&B.ft&&(B.broken||B.hp<B.ft.max)&&en.length){for(const u of en)order(u,{t:'fixb',b:bridges.indexOf(B)});toast(en.length+' engineer'+(en.length>1?'s':'')+' heading to repair the bridge');sfx('ok');return}}
+ {const M=!wpMode&&!amMode&&mbAt(wx,wy);if(M&&foe(0,M.otm)&&!pick(sx,sy)){const us=selU().filter(u=>u.d.range>0&&canHit(u.d,M.ft));if(us.length){forceFire(us,wx,wy);addFx({k:'ring',x:wx,y:wy,t:0,life:.4,c:'#ff5a4a'});toast('Attacking the enemy bridge · to cross it, tap the far bank');sfx('ui');buzz(15);return}}}
  if(wpMode){if(wx>=0&&wy>=0&&wx<=WORLD&&wy<=WORLD){const L=wps[wps.length-1];if(L&&L.k==='fol'){toast('FOLLOW ends the route · press GO');return}
    const t=pick(sx,sy),us=selU();
    if(t&&!t.pile&&foe(0,t.team)){wps.push({k:'atk',id:t.id,x:t.x,y:t.y});addFx({k:'ring',x:t.x,y:t.y,t:0,life:.4,c:'#ff5a4a'});toast('Attack waypoint: destroy '+short(t.d.n)+', then move on')}

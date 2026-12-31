@@ -146,12 +146,12 @@ const brgAt=(wx,wy)=>bridges.find(B=>B.tiles&&wx>=B.X0-8&&wx<=B.X1+8&&wy>=B.Y0-8
 const secAlive=S=>S.st===0;
 function brgNear(B,x,y){let b=null,bd=1e9;for(const S of B.secs)if(secAlive(S)){const d=hyp(S.cx-x,S.cy-y);if(d<bd){bd=d;b=S}}return b}
 function brgAim(B){const S=B.tsec&&secAlive(B.tsec)?B.tsec:null;if(S){B.ft.x=S.cx;B.ft.y=S.cy;B.ft.r=Math.max(20,(S.hi-S.lo)*.45)}}
-function brgDmg(B,dmg,src,x,y){if(B.dead||!B.ft)return;let S;
+function brgDmg(B,dmg,src,x,y){if(B.near){mbDmg(B,dmg,src);return}if(B.dead||!B.ft)return;let S;
  if(x!==undefined)S=brgNear(B,x,y);else{if(!B.tsec||!secAlive(B.tsec))B.tsec=src?brgNear(B,src.x,src.y):brgNear(B,B.ft.x,B.ft.y);S=B.tsec}
  if(!S)return;S.hp-=dmg;S.hit=.12;B.ft.hit=.12;if(!B.tsec)B.tsec=S;brgAim(B);if(S.hp<=0)secCollapse(B,S);B.hp=B.secs.reduce((a,q)=>a+(secAlive(q)?Math.max(0,q.hp):0),0);B.ft.hp=B.hp}
 function secCollapse(B,S){if(NETS)nsEv(['bc',bridges.indexOf(B),B.secs.indexOf(S)]);S.st='fall';S.t=0;S.hp=0;B.broken=true;const k=B.secs.indexOf(S),m_=miniT.getContext('2d'),V_=B.ax===1;
  for(const T_ of B.tiles){if(T_[4]!==k)continue;const i=T_[0];hgt[i]=0;hax[i]=0;if(terr[i]===5)terr[i]=2;m_.fillStyle=TH.mc[2]||'#2a5a7a';m_.fillRect(i%MW,(i/MW)|0,1,1)}
- for(const e of ents){if(e.dead||e.d.air||e.d.nav||e.brg)continue;const al=V_?e.y:e.x;if(al>=S.lo-2&&al<=S.hi+2&&e.x>=B.X0-4&&e.x<=B.X1+4&&e.y>=B.Y0-4&&e.y<=B.Y1+4)kill(e,null)}
+ for(const e of ents){if(e.dead||e.d.air||e.d.nav)continue;const al=V_?e.y:e.x;if(al>=S.lo-2&&al<=S.hi+2&&e.x>=B.X0-4&&e.x<=B.X1+4&&e.y>=B.Y0-4&&e.y<=B.Y1+4)kill(e,null)}
  blockDirty=true;for(let q=0;q<3;q++){const f=(q+.5)/3,x=V_?S.cx:S.lo+(S.hi-S.lo)*f,y=V_?S.lo+(S.hi-S.lo)*f:S.cy;setTimeout(()=>{boom(x,y,26,false,18);addChunks(x,y,18,20,10)},q*120)}
  for(const e of ents){if(e.dead)continue;if(e.ord&&e.ord.t==='atk'&&e.ord.id===B.ft.id){e.ord=null;e.path=null}if(e.tgt===B.ft.id)e.tgt=0}
  const nx=brgNear(B,S.cx,S.cy);B.tsec=nx;if(nx)brgAim(B);

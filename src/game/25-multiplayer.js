@@ -6,7 +6,7 @@ function netDes(o){return JSON.parse(JSON.stringify(o),(k,v)=>v&&typeof v==='obj
 /* ===== server page (runs headless on the NUC) ===== */
 function nsQ(e){const q=frQ(e),u={};
  if(e.b){if(e.queue&&e.queue.length){u.q=e.queue.slice();u.p=Math.round((e.prog||0)*10)/10}if(e.rally)u.r=[Math.round(e.rally.x),Math.round(e.rally.y)];if(e.repairing)u.rp=1;if(e.house!==undefined)u.h=e.house;if(e.cargoU&&e.cargoU.length)u.cu=e.cargoU.map(c=>c.type);if(e.sabT>time)u.sb=1}
- else{if(e.rank)u.k=e.rank;if(e.kc)u.kc=e.kc;if(e.cargo)u.c=Math.round(e.cargo);if(e.cargoU&&e.cargoU.length)u.cu=e.cargoU.map(c=>c.type);if(e.stance==='focus')u.s=1;if(e.hold)u.hd=1;if(e.brg)u.bg=1;if(e.bdep)u.bd=1;if(e.fline)u.fl=1;if(e.camo)u.cm=1;if(e.dn)u.dn=1;if(e.run)u.rn=1;if(e.ramp>.02)u.rm=Math.round(e.ramp*20)/20;if(e.life!==undefined)u.lf=1;if(e.ord&&e.ord.t)u.o=e.ord.t}
+ else{if(e.rank)u.k=e.rank;if(e.kc)u.kc=e.kc;if(e.cargo)u.c=Math.round(e.cargo);if(e.cargoU&&e.cargoU.length)u.cu=e.cargoU.map(c=>c.type);if(e.stance==='focus')u.s=1;if(e.hold)u.hd=1;if(e.brg)u.bg=1;if(e.bdep)u.bd=1;if(e.noB)u.nb=1;if(e.fline)u.fl=1;if(e.camo)u.cm=1;if(e.dn)u.dn=1;if(e.run)u.rn=1;if(e.ramp>.02)u.rm=Math.round(e.ramp*20)/20;if(e.life!==undefined)u.lf=1;if(e.ord&&e.ord.t)u.o=e.ord.t}
  return[q,u]}
 function nsSnap(full){const N=NETS,C=[],R=[],sn=new Set(),L=full?new Map():N.last;
  for(const e of ents){if(e.dead||e.pile||e.brg===undefined&&false)continue;if(e.dead)continue;if(e.pile)continue;sn.add(e.id);const[q,u]=nsQ(e),k=q.join(',')+JSON.stringify(u),o=L.get(e.id);if(o===k)continue;C.push(o===undefined?[e.id,...q,u,e.type,e.team]:[e.id,...q,u]);L.set(e.id,k)}
@@ -19,7 +19,7 @@ function nsEv(a){if(!NETS)return;const t=Math.round(time*10),k=a[0];let o;
  if(k==='d'){const e=a[1];o=[t,'d',e.id,e.b?1:0,e.team]}
  else if(k==='x'){const s={};for(const q in a[1]){const v=a[1][q];if(typeof v==='number'||typeof v==='string'||typeof v==='boolean')s[q]=frV(v)}o=[t,'x',s]}
  else{o=[t,k];for(let i=1;i<a.length;i++){const v=a[i];o.push(v!==null&&typeof v==='object'?netSer(v):frV(v))}}
- NETS.ev.push(o);if(k==='tc'||k==='hd'||k==='bc'||k==='brp'||k==='mbd'||k==='mbr'||k==='pad')NETS.terr.push(o)}
+ NETS.ev.push(o);if(k==='tc'||k==='hd'||k==='bc'||k==='brp'||k==='mbd'||k==='mbr'||k==='mbx'||k==='pad')NETS.terr.push(o)}
 const producersT=(T,k)=>ents.filter(e=>!e.dead&&e.team===T&&e.b&&e.done&&e.type===MAKER[k]);
 function nsApply(T,c){const tm=teams[T];if(!tm||tm.out)return;const own=id=>{const e=byId.get(id);return e&&!e.dead&&e.team===T?e:null},us=ids=>(ids||[]).map(own).filter(Boolean);NETAPPLY=true;
  try{switch(c.c){
@@ -58,7 +58,7 @@ window.__ksSrv={start(cfg){NETCFG=cfg;NETTEAMS=cfg.teams;CFG.map=cfg.mapI;CFG.se
 const netRT=st=>NETC?((st-NETC.p)%NETC.n+NETC.n)%NETC.n:st;
 function netCmd(c){if(!NETC)return;mpSend({t:'cmd',c})}
 function netApplyRec(e,r){const u=r.u||{};if(e.b){e.queue=u.q?u.q.slice():[];e.prog=u.p||0;e.rally=u.r?{x:u.r[0],y:u.r[1]}:null;e.repairing=!!u.rp;if(u.h!==undefined){e.house=u.h;const H_=HOUSES[u.h];if(H_)H_.ent=e.id}if(e.d.cap)e.cargoU=(u.cu||[]).map(k=>({type:k,d:D[k],hp:1,max:1,team:e.team}));e.sabT=u.sb?time+1:0}
- else{e.rank=u.k||0;e.kc=u.kc||0;if(e.d.truck)e.cargo=u.c||0;if(e.d.cap)e.cargoU=(u.cu||[]).map(k=>({type:k,d:D[k],hp:1,max:1,team:e.team}));e.stance=u.s?'focus':'alert';e.hold=!!u.hd;e.brg=u.bg?(e.brg||{st:'up'}):null;e.bdep=u.bd?(e.bdep||{st:'dep'}):null;e.fline=!!u.fl;e.ramp=u.rm||0;e.camo=!!u.cm;e.dn=!!u.dn;e.run=!!u.rn;e.ord=u.o?{t:u.o}:null}}
+ else{e.rank=u.k||0;e.kc=u.kc||0;if(e.d.truck)e.cargo=u.c||0;if(e.d.cap)e.cargoU=(u.cu||[]).map(k=>({type:k,d:D[k],hp:1,max:1,team:e.team}));e.stance=u.s?'focus':'alert';e.hold=!!u.hd;e.brg=u.bg?(e.brg||{st:'up'}):null;e.bdep=u.bd?(e.bdep||{st:'dep'}):null;e.noB=u.nb?1:0;e.fline=!!u.fl;e.ramp=u.rm||0;e.camo=!!u.cm;e.dn=!!u.dn;e.run=!!u.rn;e.ord=u.o?{t:u.o}:null}}
 function netMsg(m){const X=NETC&&NETC.X;if(!X)return;
  if(m.t==='s'||m.t==='k'){const fr=[Math.round(m.tm*10),0,0,0,0,[],m.R||[]];X.T=m.T;for(const c of m.C){const nw=c.length>=11;fr[5].push(nw?[c[0],...c.slice(1,8),c[8],c[9],netRT(c[10])]:[c[0],...c.slice(1,8),c[8]])}
   if(m.t==='k'){X.f.length=0;X.SA=new Map();X.SB=new Map();X.p.length=0;X.ev.length=0;X.ei=0;X.fi=-1;X.t=m.tm-.3;for(const v of m.terr||[])netEv(v,false)}
@@ -76,6 +76,7 @@ function netEv(v,fx_){const k=v[1];try{
  if(k==='bc'){const B=bridges[v[2]];if(B&&B.secs[v[3]]&&secAlive(B.secs[v[3]]))secCollapse(B,B.secs[v[3]]);return}if(k==='brp'){const B=bridges[v[2]];if(B)brgRepair(B);return}
  if(k==='mbd'){const P=netDes(v[2]);if(MBS.some(Q=>Q.tiles.join()===P.tiles.join()))return;P.own=v[3];mbBuild(P);P.t=fx_?0:P.dur;P.st=fx_?'dep':'dep';P.own=v[3];MBS.push(P);mbPose(P);return}
  if(k==='mbr'){const rv=v[2].split(',').reverse().join(),P=MBS.find(Q=>{const j=Q.tiles.join();return j===v[2]||j===rv});if(P&&P.st==='up'){if(P.tiles.join()!==v[2]){const V=mbOther(P);if(V)mbFlip(P,V)}mbTiles(P,false);P.st='ret'}return}
+ if(k==='mbx'){const P=MBS.find(Q=>{const j=Q.tiles.join();return Q.st!=='fall'&&(j===v[2]||j===v[2].split(',').reverse().join())});if(P){if(fx_)mbFall(P);else{if(P.old)mbTiles(P,false);mbGone(P);SC.remove(P.g);MBS.splice(MBS.indexOf(P),1)}}return}
  if(!fx_)return;
  if(k==='pw'){if(netRT(v[2])===0){NETAPPLY=true;try{const tm=teams[0];const keep=tm.pcd[v[3]];usePower(0,v[3],v[4],v[5]);tm.pcd[v[3]]=keep}finally{NETAPPLY=false}}else if(v[3]==='strike'&&foe(0,netRT(v[2]))){toast('Enemy cruise missile inbound',1);sfx('bad');alertAt(v[4],v[5])}return}
  if(k==='out'){const t=teams[netRT(v[2])];if(t&&t!==teams[0]){t.out=1;toast(t.name+' has been eliminated')}return}
