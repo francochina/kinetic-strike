@@ -7,7 +7,7 @@
  first. Nothing here touches the simulation: kill() only notes the weapon that made the kill (e.kwt). */
 const MATW=new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95,metalness:.05,color:0x5e5750});
 const MATWS=new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.85,metalness:.15,color:0x9a948e});
-const TOSS={mbt:1,ifv:1,aav:1},WHEELS={truck:1,scout:1,shorad:1,mlrs:1,apc:1};
+const TOSS={mbt:1,ifv:1},WHEELS={truck:1,scout:1,shorad:1,mlrs:1,apc:1,aav:1};
 const WK=[],FLY=[];let wheelGeo=null;
 const unitK=e=>{const d=e.d;return e.type==='cdr'?.7:d.arm==='inf'?1.15:d.air?1.15:d.nav?(SHIPK[e.type]||1.9):1.2};
 const colOf=e=>e.team>=0&&teams&&teams[e.team]?teams[e.team].col:0;

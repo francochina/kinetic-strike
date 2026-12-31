@@ -181,7 +181,7 @@ function sendRepair(us){if(NETC&&!NETAPPLY){netCmd({c:'srep',ids:us.map(u=>u.id)
 let FG=[],gid=0;
 /* drawn length and width of the ground vehicles: a column keeps about a third of a vehicle's length free between them
    (Isaac, 27 Dec), front to back and side to side. Add new vehicles here, or they get the old round spacing. */
-const VSZ={d9:[61,30],truck:[38,18],scout:[26,18],ifv:[38,20],mbt:[50,26],shorad:[39,20],mlrs:[39,21],rdog:[27,12],mbr:[62,30],apc:[44,18],aav:[34,17]};
+const VSZ={d9:[61,30],truck:[38,18],scout:[26,18],ifv:[38,20],mbt:[50,26],shorad:[39,20],mlrs:[39,21],rdog:[27,12],mbr:[62,30],apc:[44,18],aav:[50,17]};
 const vLen=u=>(VSZ[u.type]||[u.r*2])[0],vWid=u=>(VSZ[u.type]||[0,u.r*1.7])[1];
 function cmdMove(us,wx,wy,am){cmdRoute(us,[{x:wx,y:wy}],am)}
 function cmdRoute(us,pts,am){if(NETC&&!NETAPPLY){netCmd({c:'rt',ids:us.filter(u=>u.team===0).map(u=>u.id),pts:pts.map(p=>({x:Math.round(p.x),y:Math.round(p.y)})),am:!!am});return}pts=pts.map(p=>({x:clamp(p.x,8,WORLD-8),y:clamp(p.y,8,WORLD-8)}));

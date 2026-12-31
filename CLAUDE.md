@@ -155,3 +155,4 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   (order 'newb', $600, 8 s). Tap an enemy bridge = attack it; own bridge through ATTACK HERE; the AI sends up to 4 units (aiBridgeHit). Wrecks and soldiers on water sink.
   Old bug: a unit with .brg (layer whose bridge was out) passed all damage to the bridge = could not be hurt; test `T.brg&&T.brg.ft===T` for a real bridge target.
   Checks: tests/bridges.py, tests/bridge_fight.py. Blender now runs here too: `pip install bpy scipy`, models/ks_lib.py. Test page = Tank test v0.20.
+- Branch `aav` (1 Jan 2027, NOT released, waiting for Isaac): seventh painted unit, amphibious carrier (`aav`) like the ACV 1.1, models/aav/README.md. Test page = Tank test v0.21.

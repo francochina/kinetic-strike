@@ -39,7 +39,7 @@ const D={
  ny:{n:'Shipyard',b:1,w:3,h:3,hp:1700,cost:1200,bt:15,pw:-2,sight:8,lbl:'NAV',makes:['pb','aav','lhd','ffg','ddg','dcs','ss','cg'],req:'sc',coastal:1,hint:'place on any explored shoreline away from enemy bases'},
  cb:{n:'Coastal Battery',b:1,w:1,h:1,hp:850,cost:900,bt:9,pw:-1,sight:11,req:'ny',range:390,dmg:120,rof:3.2,wt:'missile',ag:1,aa:0,navOnly:1,pj:'missile',shore:1,hint:'must be near the coast'},
  pb:{n:'Patrol Boat',cost:500,bt:6,hp:320,spd:112,range:175,dmg:15,rof:.35,wt:'cannon',ag:1,aa:1,arm:'ship',sight:9,r:24,tur:1,nav:1},
- aav:{n:'Amphibious AAV',cost:650,bt:8,hp:400,spd:60,range:155,dmg:18,rof:.45,wt:'cannon',ag:1,aa:0,arm:'light',sight:7,r:13,tur:1,amph:1,cap:3},
+ aav:{n:'Amphibious AAV',cost:650,bt:8,hp:400,spd:60,range:155,dmg:18,rof:.45,wt:'cannon',ag:1,aa:0,arm:'light',sight:7,r:14,tur:1,amph:1,cap:3},
  lhd:{n:'Amphibious Assault Ship',cost:1500,bt:16,hp:1300,spd:74,range:230,dmg:16,rof:.4,wt:'cannon',ag:1,aa:1,arm:'ship',sight:9,r:50,tur:1,nav:1,cap:10,icap:8,vcap:2,lhd:1},
  ffg:{n:'Frigate',cost:1300,bt:14,hp:950,spd:80,range:300,dmg:82,rof:2.4,wt:'missile',ag:1,aa:0,asw:1,arm:'ship',sight:10,r:34,tur:1,nav:1,pj:'missile',w2:{range:310,dmg:58,rof:1,wt:'aa',ag:0,aa:1,pj:'aa'}},
  ddg:{n:'Destroyer',cost:1700,bt:17,hp:1250,spd:72,range:330,dmg:56,rof:1.35,wt:'shell',ag:1,aa:0,asw:1,arm:'ship',sight:10,r:40,tur:1,nav:1,pj:'shell',splash:18,w2:{range:260,dmg:42,rof:.8,wt:'aa',ag:0,aa:1,pj:'aa'}},

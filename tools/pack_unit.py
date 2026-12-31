@@ -65,6 +65,7 @@ o = dict(dark=[round(x/N, 4), round(1-y/N, 4)], tp=R(c['tp']), s=round(S, 4), wr
 if 'crate' in g: o['crate'] = dict(p=R(g['crate']['p']), u=g['crate']['u']); o['cp'] = [[round(x*S, 2), round(c['floor']*S, 2), round(z*S, 2)] for x, z in c['crates']]   # load: one crate, and the places it fills in order
 if 'sec' in g: o['sec'] = dict(p=R(g['sec']['p']), u=g['sec']['u'], c=facecol(g['sec']['u'], c['paint']))   # one section of the bridge layer's bridge, hinge end at 0
 if 'steel' in c: o['steel'] = 1
+if 'vane' in c: o['vane'] = 1      # the 'ripper' is a board that opens forward while the gun still recoils (amphibious carrier)
 if 'tnt' in c: o['tnt'] = c['tnt']      # how strongly other teams' colour shows in the paint (default .62)
 root = pathlib.Path(__file__).resolve().parent.parent
 (root/c['out']).write_text('/* ---------- '+c['note']+' ----------\n   Written by tools/pack_unit.py from '+str(cfg.parent.name)+"/unit.json in models/; don't edit by hand. p = corners (x forward, y up, z side), u = place in the\n   picture, w = wheel (side, centre), g = gun barrel, c = plain colour per triangle (icons), last 1 = team colour. */\nconst "+c['const']+'='+json.dumps(o, separators=(',', ':'))+';\n')
