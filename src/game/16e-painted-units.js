@@ -123,7 +123,7 @@ function brlPose(e,q,o,c,dt){const P=e.bdep,w=P?1:0;q.cl=apTo(q.cl===undefined?w
 const AVP={p:[],u:[]};for(let i=0;i<4;i++){const a=i*PI/2,q=(r,b,x)=>[x,r*Math.sin(a+b),r*Math.cos(a+b)];for(const v of[q(.2,0,0),q(1.65,-.24,-.3),q(1.65,.24,.3)])AVP.p.push(...v);AVP.u.push(0,0,0,0,0,0)}
 function aavPose(e,q,o,c,dt){const c_=Math.cos(e.ang),s_=Math.sin(e.ang),wet=e.gh<-1,ahead=!!e.path&&(onWater(e.x+c_*52,e.y+s_*52)||onWater(e.x+c_*26,e.y+s_*26));if(q.vo===undefined){q.vo=wet?1:0;q.dp=wet?1:0;q.wt=wet}
  q.vo=apTo(q.vo,wet||ahead?1:0,dt/.9);q.dp+=((wet?1:0)-q.dp)*Math.min(1,dt*3);o.matrixWorld.elements[13]-=5.4*q.dp-(q.dp>.5?Math.sin(time*1.7+e.id)*.45:0);
- if(wet!==q.wt){q.wt=wet;if(dt>0&&nearCam(e.x,e.y,1.6)&&visAt(e.x,e.y)){for(let i=0;i<nq(18);i++)psS.add(e.x+c_*22+R1()*12,1,e.y+s_*22+R1()*12,c_*14+R1()*16,14+Math.random()*20,s_*14+R1()*16,.8+Math.random()*.5,4,13,.92,.96,1,.65,60);if(wet)sfx('SPLASH',e.x,e.y)}}
+ if(wet!==q.wt){q.wt=wet;if(dt>0&&nearCam(e.x,e.y,1.6)&&visAt(e.x,e.y)){for(let i=0;i<nq(18);i++)psS.add(e.x+c_*22+R1()*12,1,e.y+s_*22+R1()*12,c_*14+R1()*16,14+Math.random()*20,s_*14+R1()*16,.8+Math.random()*.5,4,13,.92,.96,1,.65,60);}}
  if(wet)q.ps=((q.ps||0)+dt*(e.path?21:5))%TAU;const H=_ah.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(0,-3,0)).premultiply(o.matrixWorld);
  for(const s of[-1,1])apmAdd('prop',_aw.copy(H).multiply(_tr.makeTranslation(-19.55,5,s*5)).multiply(_tr.makeRotationX(s*(q.ps||0))),c,0);
  return Math.round(200*apEase(q.vo))*10}

@@ -155,4 +155,6 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   (order 'newb', $600, 8 s). Tap an enemy bridge = attack it; own bridge through ATTACK HERE; the AI sends up to 4 units (aiBridgeHit). Wrecks and soldiers on water sink.
   Old bug: a unit with .brg (layer whose bridge was out) passed all damage to the bridge = could not be hurt; test `T.brg&&T.brg.ft===T` for a real bridge target.
   Checks: tests/bridges.py, tests/bridge_fight.py. Blender now runs here too: `pip install bpy scipy`, models/ks_lib.py. Test page = Tank test v0.20.
-- Branch `aav` (1 Jan 2027, NOT released, waiting for Isaac): seventh painted unit, amphibious carrier (`aav`) like the ACV 1.1, models/aav/README.md. Test page = Tank test v0.21.
+- v11.1 (1 Jan 2027): amphibious carrier (`aav`), seventh painted unit, eight wheels, in the style of the ACV 1.1 (Isaac's wish), 498 triangles; models/aav/README.md.
+  Front board opens before the water and folds back on land, propellers turn, hull sits deep (aavPose in 16e). No sound for entering the water: Isaac did not like
+  the shell splash used at first. Only this vehicle has three-colour camouflage; asked him about the others, no answer yet. Test page = Tank test v0.21.
