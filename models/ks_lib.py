@@ -38,7 +38,7 @@ def empty(name,loc,c,par=None):
     o=bpy.data.objects.new(name,None); o.empty_display_size=.3; o.location=loc; c.objects.link(o)
     if par: o.parent=par
     return o
-def paint(name,a,b,dust=(.36,.27,.17),edge=False,rough=.72,camo=.5,cs=.9,low=(1.35,.1),dn=(.36,.70)):
+def paint(name,a,b,dust=(.36,.27,.17),edge=False,rough=.72,camo=.5,cs=.9,low=(1.35,.1),dn=(.36,.70),third=None):
     """worn vehicle paint: two shades, dirt, dust low down and on top; edge=True adds chips"""
     m=bpy.data.materials.get(name)
     if m: bpy.data.materials.remove(m)
@@ -59,7 +59,9 @@ def paint(name,a,b,dust=(.36,.27,.17),edge=False,rough=.72,camo=.5,cs=.9,low=(1.
         if hasattr(q,'node'): L.new(q,x.inputs[1])
         else: x.inputs[1].default_value=q
         return x.outputs[0]
-    col=mix(ramp(noise(cs,2),camo-.015,camo+.015),a,b); col=mix(mul(ramp(noise(9,8),.45,.7),.4),col,tuple(x*.55 for x in a))
+    col=mix(ramp(noise(cs,2),camo-.015,camo+.015),a,b);
+    if third: col=mix(ramp(noise(cs*1.37,2),.585,.605),col,third)
+    col=mix(mul(ramp(noise(9,8),.45,.7),.4),col,tuple(x*.55 for x in a))
     if edge: col=mix(ramp(noise(14,6),.53,.60),col,(.20,.20,.18))
     sep=N.new('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Position'],sep.inputs[0]); col=mix(mul(ramp(sep.outputs[2],*low),ramp(noise(3.5,8),*dn)),col,dust)
     nz=N.new('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Normal'],nz.inputs[0]); col=mix(mul(mul(ramp(nz.outputs[2],.6,1),ramp(noise(5,8),.4,.75)),.32),col,dust)
