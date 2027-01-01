@@ -22,7 +22,7 @@ const D={
  ifv:{n:'IFV',cost:700,bt:9,hp:430,spd:72,range:165,dmg:21,rof:.45,wt:'cannon',ag:1,aa:1,arm:'light',sight:7,r:13,tur:1},
  mbt:{n:'Main Battle Tank',cost:1100,bt:13,hp:820,spd:56,range:185,dmg:88,rof:2,wt:'shell',ag:1,aa:0,arm:'heavy',sight:7,r:19,ri:15,tur:1,pj:'shell',aps:1},
  shorad:{n:'Laser SHORAD',cost:850,bt:10,hp:360,spd:72,range:370,dmg:46,rof:.8,wt:'aa',ag:0,aa:1,arm:'light',sight:12,r:13,tur:1,laser:1},
- mlrs:{n:'Rocket Artillery',cost:1400,bt:15,hp:300,spd:52,range:430,minR:110,dmg:78,rof:7,wt:'rocket',ag:1,aa:0,arm:'light',sight:7,r:15,tur:1,pj:'rocket',splash:46,burst:4,bi:.3,dep:1,gua:1,req:'tc'},
+ mlrs:{n:'Rocket Artillery',cost:1400,bt:15,hp:300,spd:52,range:430,minR:110,dmg:78,rof:7,wt:'rocket',ag:1,aa:0,arm:'light',sight:7,r:15,tur:1,pj:'mrk',splash:46,burst:4,bi:.3,dep:1,gua:1,req:'tc'},
  loiter:{n:'Loitering Munition',cost:300,bt:5,hp:55,spd:150,range:0,dmg:240,rof:1,wt:'kami',ag:1,aa:0,arm:'air',sight:7,r:8,air:1,kami:1,splash:34},
  ucav:{n:'Strike UCAV',cost:1200,bt:14,hp:270,spd:118,range:205,dmg:115,rof:3.4,wt:'missile',ag:1,aa:0,arm:'air',sight:11,r:13,air:1,pj:'missile',pass:1},
  heli:{n:'Attack Helo',cost:1500,bt:16,hp:480,spd:98,range:185,dmg:26,rof:.4,wt:'cannon',ag:1,aa:1,asw:1,arm:'air',sight:9,r:13,air:1,req:'tc'},
@@ -55,7 +55,7 @@ const D={
 for(const[w,h]of[[1,1],[2,1],[1,2],[2,2]])D['gh'+w+h]={n:'Occupied Building',b:1,w,h,hp:700+w*h*450,cost:0,bt:0,pw:0,sight:9,cap:w*h>=4?6:w*h>=2?4:3,gar:1};
 for(const k in D){D[k].k=k;if(D[k].b)D[k].arm='bldg'}
 const MULT={bullet:{inf:1,light:.45,heavy:.1,air:.5,bldg:.14,ship:.15},cannon:{inf:.8,light:1,heavy:.38,air:.9,bldg:.42,ship:.5},shell:{inf:.35,light:1,heavy:1,air:0,bldg:.8,ship:.9},missile:{inf:.3,light:1.1,heavy:1.25,air:.8,bldg:.55,ship:1.15},rocket:{inf:1.1,light:.9,heavy:.5,air:0,bldg:1.3,ship:.8},aa:{inf:0,light:0,heavy:0,air:1,bldg:0,ship:0},kami:{inf:1,light:1,heavy:.8,air:0,bldg:.7,ship:.9},torp:{inf:0,light:0,heavy:0,air:0,bldg:0,ship:1.6}};
-const PJS={shell:560,missile:300,fpv:165,aa:430,rocket:340,torp:200,brk:430};
+const PJS={shell:560,missile:300,fpv:165,aa:430,rocket:340,mrk:300,torp:200,brk:430};
 const POW={sweep:{n:'SAT SWEEP',cd:120,req:'stc'},scan:{n:'SAT SCAN',cd:60,req:'cc'},strike:{n:'CRUISE',cd:150,req:'tc'},swarm:{n:'SWARM',cd:200,req:'tc'}};
 const MMC0=['#5ab0ff','#ff5a4a','#6ee36a','#c58bff','#ffa040','#ffe35a'],MMCB=['#5ab0ff','#ffb000','#f4f4f4','#c58bff','#ff8fcf','#ffe35a'],MMC=MMC0.slice(),CN0=['Blue','Red','Green','Purple','Orange','Yellow'],CNB=['Blue','Orange','White','Purple','Pink','Yellow'],CNAME=CN0.slice();
 function applyCB(){const on=SET.cb==='1';for(let i=0;i<PAL.length;i++){PAL[i]=on?PALCB[i]:PAL0[i];MMC[i]=on?MMCB[i]:MMC0[i];CNAME[i]=on?CNB[i]:CN0[i]}for(const k in geoCache)delete geoCache[k]}

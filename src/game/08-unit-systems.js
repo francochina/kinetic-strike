@@ -29,13 +29,14 @@ function separate(){const us=SEP.us;us.length=0;let mr=0;for(const e of ents)if(
    for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const L=C[cy*nx+cx];for(let k=0;k<L.length;k++)if(L[k]>i)cand.push(L[k])}
    if(cand.length>1)cand.sort((p,q)=>p-q);for(let k=0;k<cand.length;k++)sepPair(a,us[cand[k]])}}
  for(const u of us){u.x=clamp(u.x,6,WORLD-6);u.y=clamp(u.y,6,WORLD-6);const B=blkOf(u);if(B&&B[tile(u.y)*MW+tile(u.x)]){u.x=u.ox;u.y=u.oy}if(MBE.size&&B&&!u.d.nav){const P=mbeAt(u.x,u.y);if(P)mbKeep(u,P)}}}
-const pH=p=>p.hz!==undefined?p.hz:projH(p);
+const pH=p=>p.A!==undefined?mrkH(p):p.hz!==undefined?p.hz:projH(p);
 function updProjs(dt){for(let i=projs.length-1;i>=0;i--){const p=projs[i];
   if(p.prof&&p.vt>0){p.vt-=dt;p.vz=Math.min(p.vz+dt*(p.prof==='cruise'?380:p.prof==='top'?260:620),p.prof==='top'?55:280);p.hz+=p.vz*dt;p.sm-=dt;if(p.sm<=0){p.sm=.03;addFx({k:'sm',x:p.x,y:p.y,h:p.hz})}continue}
-  if(p.k!=='rocket'&&p.k!=='brk'){const T=byId.get(p.id);if(T&&!T.dead){p.tx=T.x;p.ty=T.y}}
+  const mrk=p.k==='mrk';if(mrk&&!mrkStep(p,dt))continue;
+  if(!mrk&&p.k!=='rocket'&&p.k!=='brk'){const T=byId.get(p.id);if(T&&!T.dead){p.tx=T.x;p.ty=T.y}}
   if(p.prof)p.sf=Math.min(1,p.sf+dt*(p.prof==='cruise'?1.3:2.8));
   const dx=p.tx-p.x,dy=p.ty-p.y,ds=hyp(dx,dy),sp=p.spd*dt*(p.prof?(.25+.75*p.sf):1);
-  if(ds<=sp){const T=byId.get(p.id),src=byId.get(p.src)||{team:p.team,x:p.x,y:p.y,dead:true};
+  if(mrk||ds<=sp){const T=byId.get(p.id),src=byId.get(p.src)||{team:p.team,x:p.x,y:p.y,dead:true};
    impSnd(p,T);if(p.spl){splash(p.tx,p.ty,p.spl,p.dmg,p.wt,p.team,src,p.air);fxBoom(p.tx,p.ty,p.spl*.8)}
    else if(T&&!T.dead){if(T.d.aps&&T.aps<=0&&p.k==='missile'){T.aps=9;addFx({k:'aps',x:T.x,y:T.y,t:0,life:.3})}else hurt(T,p.dmg*mult(p.wt,T),src);fxBoom(p.tx,p.ty,p.k==='shell'?8:p.k==='aa'?7:10,false,p.h1);fxSpark(p.tx,p.ty,p.h1+3)}
    if(p.spl&&T&&!T.dead&&T.d.aps&&T.aps<=0&&p.k==='fpv'){T.aps=9}

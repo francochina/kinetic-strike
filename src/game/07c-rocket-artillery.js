@@ -19,7 +19,7 @@ function setGuardArea(us,x,y,r){us=us.filter(u=>u.d.gua&&!u.dead&&gaOK(u,x,y));r
  for(const u of us){u.rqB=0;u.rqT=undefined;u.rte=null;u.ord=null;u.path=null;u.wq=null;u.tgt=0;u.fg=null;u.hold=true;u.scan=0;u.ga={x,y,r}}return us.length}
 /* where the next rocket leaves: the twelve tubes take turns, left and right box. Worked out, not read off the drawing, so it is the same everywhere */
 const ML_RING=-11.5,ML_TUBE=[];for(let i=0;i<12;i++)ML_TUBE.push([(i&1?1:-1)*(3.75+((i>>1)&1?1.12:-1.12)),[13.6,11.4,9.2][i>>2]]);
-const ML_UP=.72,mlEase=k=>{k=clamp(k,0,1);return k*k*(3-2*k)};
+const ML_UP=.9,mlEase=k=>{k=clamp(k,0,1);return k*k*(3-2*k)};
 /* how far the legs are out, the plates down, the boxes up and turned, for a given u.dep */
 const mlPose=d=>({out:mlEase(d/.28),down:mlEase((d-.2)/.27),up:mlEase((d-DEP_BOX)/.5)});
 function mlMuzzle(u){const i=u.mi=((u.mi||0)+1)%12,[z,y]=ML_TUBE[i],k=.92*1.2,c=Math.cos(ML_UP),s=Math.sin(ML_UP),L=22.6,h=y-8.6,f=(ML_RING*0-5.1+L*c-h*s)*k,ca=Math.cos(u.ang),sa=Math.sin(u.ang),ct=Math.cos(u.tang),st=Math.sin(u.tang);
@@ -29,3 +29,12 @@ let gaMode=null,gaR=GA_R[1];
 function gaTap(x,y){if(!gaMode)return;const us=gaMode.us.filter(u=>!u.dead);const n=setGuardArea(us,x,y,gaR);
  if(!n){const near=us.some(u=>hyp(x-u.x,y-u.y)<(u.d.minR||0));toast(near?'Too close: pick a spot outside the small red circle':'Out of range: pick a spot inside the big circle',1);sfx('bad');return}
  gaMode=null;addFx({k:'ring',x,y,t:0,life:.6,c:'#ffd24a'});toast((n<us.length?n+' of '+us.length+' can reach it. ':'')+'Guarding this area: fires at enemy units that enter it, as long as one of your units can see them');sfx('ok');buzz(15);uiDirty=true}
+/* ---- flight: leaves the tube at the angle of the box, the motor pushes it faster and faster, it climbs, tips over and dives onto the spot ---- */
+const MRK_BURN=1.0;
+function mrkLaunch(P,u,T){const S=Math.max(40,P.d0);P.T=1.15+S/235;P.t=0;
+ /* aims ahead of a target that is driving */if(T.path&&T.mv&&!T.b&&!T.gt){const v=(T.d.spd||0)*P.T*.75;P.tx=clamp(P.tx+Math.cos(T.ang)*v,4,WORLD-4);P.ty=clamp(P.ty+Math.sin(T.ang)*v,4,WORLD-4)}
+ P.x0=P.x;P.y0=P.y;P.d0=hyp(P.tx-P.x,P.ty-P.y)||1;P.h1=Math.max(groundH(P.tx,P.ty),0)+(T.b?(T.d.ht||20)*.45:3);P.A=(Math.tan(ML_UP)*P.d0+P.h0-P.h1)/4;P.hz=P.h0;P.bow=(rnd()-.5)*.16*P.d0;P.seg=Math.max(8,Math.hypot(P.d0,P.A*1.9)/30)}
+/* height worked out from the place alone: highlights only keep x and y */
+function mrkH(p){const s=clamp(1-hyp(p.tx-p.x,p.ty-p.y)/p.d0,0,1);return p.h0+(p.h1-p.h0)*s+p.A*4*s*(1-s)}
+/* true when it has arrived */
+function mrkStep(p,dt){p.t+=dt;const q=Math.min(1,p.t/p.T),s=Math.pow(q,1.5);p.a=Math.atan2(p.ty-p.y0,p.tx-p.x0);p.x=p.x0+(p.tx-p.x0)*s;p.y=p.y0+(p.ty-p.y0)*s;{const w=p.bow*Math.sin(PI*s)*s;/* each one drifts a little to its own side */p.x-=Math.sin(p.a)*w;p.y+=Math.cos(p.a)*w}p.hz=p.h0+(p.h1-p.h0)*s+p.A*4*s*(1-s);return q>=1}

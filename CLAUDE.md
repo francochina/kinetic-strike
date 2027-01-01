@@ -160,4 +160,7 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   the shell splash used at first. Only this vehicle has three-colour camouflage; asked him about the others, no answer yet. Test page = Tank test v0.21.
 - Rocket Artillery (`mlrs`), eighth painted unit, branch rocket-artillery, NOT released yet (planned v11.2): Lynx-style 8x8, models/rocket-artillery/README.md. Isaac's rules:
   stabiliser legs go down before it fires and fold before it drives; GUARD AREA (circle in range, fires at enemy UNITS that enter it; needs someone to see them).
-  4 rockets per salvo kept (asked him, no answer). Golden re-recorded (the test armies contain mlrs). Test page = Tank test v0.22. Check tests/rocket_artillery.py.
+  4 rockets per salvo kept (asked him, no answer). Golden re-recorded (the test armies contain mlrs). Check tests/rocket_artillery.py.
+  Isaac (1 Jan): "most importantly" the rockets must act like real rockets, visible projectile + trail. Projectile kind `mrk`: flight mrkLaunch/mrkStep in 07c (leaves at the box
+  angle ML_UP, speeds up, arc, dive, 2-3 s, leads a driving target), drawing in 18e-rocket-flight.js (rocket, flame for MRK_BURN s, back-blast, RTR = all smoke trails in one
+  ribbon mesh, own clock, 72 trails, 7.5 s). Could be reused for other missiles. Test page = Tank test v0.23.

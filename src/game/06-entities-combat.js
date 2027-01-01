@@ -63,10 +63,10 @@ function launch(u,T,w){const d=w||u.d;if(u.d.gar)u.revT=time+12;if(HMAX&&!u.d.ai
  const prof=pjProf(u,d),M=d.dep?mlMuzzle(u):muzzleW(u,prof==='skim'&&u.d.nav||prof==='cruise'||prof==='vlsaa');if(M&&hyp(M.x-u.x,M.y-u.y)<u.r*2.6+24){mx=M.x;my=M.y;mh=M.h}
  if(d.laser){hurt(T,d.dmg*mult(d.wt,T)*vm(u)*upP(u,T),u);addFx({k:'lz',x:mx,y:my,x2:T.x,y2:T.y,t:0,life:.32,h:mh,h2:altOf(T)+3});fxLight(mx,my,mh+4,60,1.6,.12,0x7fe8ff);fxSpark(T.x,T.y,altOf(T));sfx(wsnd(u,d),u.x,u.y);return}
  if(!d.pj){hurt(T,d.dmg*mult(d.wt,T)*vm(u)*upP(u,T),u);addFx({k:'tr',x:mx,y:my,x2:T.x+(rnd()-.5)*6,y2:T.y+(rnd()-.5)*6,t:0,life:d.wt==='cannon'?.12:.09,h:mh,h2:altOf(T)+2,wt:d.wt});sfx(wsnd(u,d),u.x,u.y);if(T.b||T.d.arm!=='inf')sfx(d.wt==='cannon'?'HIT-AC':'HIT-BUL',T.x,T.y)}
- else{let tx=T.x,ty=T.y;if(d.pj==='rocket'){tx+=(rnd()-.5)*36;ty+=(rnd()-.5)*36}
+ else{let tx=T.x,ty=T.y;if(d.pj==='rocket'||d.pj==='mrk'){tx+=(rnd()-.5)*36;ty+=(rnd()-.5)*36}
   const P={k:d.pj,x:mx,y:my,id:T.id,tx,ty,spd:d.lob?240:PJS[d.pj],lob:d.lob?1:0,dmg:d.dmg*vm(u)*upP(u,T),wt:d.wt,spl:d.splash||0,team:u.team,src:u.id,air:!!T.d.air,a,sm:0,d0:hyp(tx-mx,ty-my)||1,h0:mh,h1:altOf(T)+(T.b?(T.d.ht||20)*.45:T.d.air?0:4)};
   if(prof){P.prof=prof;P.hz=mh;P.vz=0;P.sf=0;P.vt=prof==='cruise'?.85:prof==='skim'?(u.d.nav?.55:.2):prof==='vlsaa'?.32:prof==='top'?.16:prof==='aa'?.1:0;P.ap=prof==='top'?mh+Math.min(58,P.d0*.3):prof==='cruise'?Math.max(70,HMAX+34):Math.max(14,P.h1+10)}
-  projs.push(P);sfx(wsnd(u,d),u.x,u.y);
+  if(d.pj==='mrk')mrkLaunch(P,u,T);projs.push(P);sfx(wsnd(u,d),u.x,u.y);
   if(d.pj==='shell'&&u.m){u.m.userData.rec=1;if(!u.d.nav&&visAt(u.x,u.y)&&nearCam(u.x,u.y))for(let i=0;i<nq(10);i++){const q=i/10*TAU;psS.add(u.x+Math.cos(q)*u.r*.8,(u.gh||0)+2,u.y+Math.sin(q)*u.r*.8,Math.cos(q)*30,4+Math.random()*4,Math.sin(q)*30,.9+Math.random()*.5,6,18,.72,.66,.55,.45)}}
   if(P.vt>.3&&visAt(mx,my))for(let i=0;i<nq(9);i++)psS.add(mx+R1()*4,mh+2,my+R1()*4,R1()*22,8+Math.random()*30,R1()*22,1.4+Math.random()*.8,7,26,.88,.88,.86,.55)}
  addFx({k:'fl',x:mx,y:my,h:mh,a:prof&&P_UP[prof]?undefined:a,wt:d.wt,s:d.wt==='shell'||d.wt==='cannon'?16:d.wt==='missile'||d.wt==='rocket'?12:d.wt==='aa'?10:d.arm==='inf'||u.d.arm==='inf'?5:8})}

@@ -67,7 +67,7 @@ function sfxLoops(){if(!AC||!SB['FLY-MSL'])return;const r=cam.d,on=running&&!pau
   if(!L)continue;const t=AC.currentTime;L.g.gain.setTargetAtTime(want?(SFXV[k]||.3)*Math.max(0,1-bd/(r*.9))*clamp(760/r,.55,1.15):0,t,.08);
   if(want&&L.pn)L.pn.pan.setTargetAtTime(clamp((best.x-cam.x)/(r*1.1),-1,1)*.6,t,.08);
   if(want)L.off=0;else if(++L.off>45){try{L.s.stop()}catch(e){}delete SL[k]}}
- if(on)for(const p of projs)if(!p.wh&&(p.k==='brk'||(p.k==='rocket'&&!p.prof))&&hyp(p.tx-p.x,p.ty-p.y)/p.spd<1.05){p.wh=1;sfx('FLY-RKT',p.tx,p.ty)}}
+ if(on)for(const p of projs)if(!p.wh&&(p.k==='brk'||(p.k==='rocket'&&!p.prof)||p.k==='mrk'&&p.T>0)&&(p.k==='mrk'?p.T-p.t:hyp(p.tx-p.x,p.ty-p.y)/p.spd)<1.05){p.wh=1;sfx('FLY-RKT',p.tx,p.ty)}}
 function sfx(k,x,y){if(k!=='ui'&&k!=='ok'&&k!=='bad')recEv(['s',k,x,y]);if(!AC||mute||AC.state!=='running')return;
  if(SFXA[k]||SFXM[k]){const al=SFXA[k];if(smp(al?al[0]:k,x,y,al&&al[1]))return;k=SFXF[al?al[0]:k]||'msl'}
  if(x!==undefined&&hyp(x-cam.x,y-cam.y)>cam.d*1.25)return;
