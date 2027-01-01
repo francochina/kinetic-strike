@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Finds the flat places for the flag on every vehicle, aircraft and ship: one on top, one on each side. Writes src/game/16i-flag-spots.js.
+"""Finds the flat places for the flag on every vehicle, aircraft and ship: one on each side, and one on top of aircraft and ships. Writes src/game/16i-flag-spots.js.
 Run again after a new or changed model: python3 tests/flag_spots.py   (hints by hand: HINT below = search area in model units, t = top [x0,x1,z0,z1], s = sides [x0,x1,y0,y1], measured from the unit's centre)"""
 import sys, pathlib, json
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent)); import bridges as X, common; from ks import page, NEW
@@ -17,10 +17,10 @@ JS=r"""(()=>{const out={};for(const t in D){const d=D[t];if(d.b||SKIP.includes(t
     for(let j=0;j<wb&&ok;j++)for(let i=0;i<wa;i++){const o=(b+j)*na+a+i,r=I[o];if(r<0){ok=0;break}const t_=T[r],e=Math.abs(H[o]-(h0+ga*(i-(wa>>1))*S+gb*(j-(wb>>1))*S));if(e>.22||t_.part!==q.part||t_.n[0]*q.n[0]+t_.n[1]*q.n[1]+t_.n[2]*q.n[2]<.96){ok=0;break}tm+=t_.tm}
     if(!ok)continue;const A=a0+(a+wa/2)*S,B=b0+(b+wb/2)*S,sc=-tm/(wa*wb)*3+(lowest?(B-y0)/(y1-y0)*.8-Math.abs(A-(x0+x1)/2)/len*.5:-Math.abs(B)/(z1-z0)*1.2+(h0-y0)/(y1-y0)*1.1-Math.abs(A-(x0+x1)/2)/len*.4);if(!best||sc>best.sc)best={sc,W,A,B,h:h0+ga*S*.5*(1-wa%2)+gb*S*.5*(1-wb%2),n:q.n,part:q.part}}if(best)break}return best};
  const hi=HINT[t]||{},cT=Math.min(len*.2,Math.max(3.2,Math.min(13,len*.17))),top=scan(0,2,1,1,x0,x1,z0,z1,.86,cT,false,hi.t),ri=scan(0,1,2,1,x0,x1,y0,y1,.55,cT*.8,true,hi.s),le=scan(0,1,2,-1,x0,x1,y0,y1,.55,cT*.8,true,hi.s);const r=v=>+v.toFixed(2);
- if(top)R.push([top.part,r(top.A),r(top.h),r(top.B),...top.n.map(r),r(top.W*.94)]);if(ri)R.push([ri.part,r(ri.A),r(ri.B),r(ri.h),...ri.n.map(r),r(ri.W*.94)]);if(le)R.push([le.part,r(le.A),r(le.B),r(-le.h),...le.n.map(r),r(le.W*.94)]);
+ /* Isaac, 2 Jan 2027: ground vehicles carry it on the sides only; aircraft and ships also on top */if(top&&(d.air||d.nav||NAVAL.includes(t)))R.push([top.part,r(top.A),r(top.h),r(top.B),...top.n.map(r),r(top.W*.94)]);if(ri)R.push([ri.part,r(ri.A),r(ri.B),r(ri.h),...ri.n.map(r),r(ri.W*.94)]);if(le)R.push([le.part,r(le.A),r(le.B),r(-le.h),...le.n.map(r),r(le.W*.94)]);
  /* turret spots are kept relative to the turret's own centre */for(const q of R)if(q[0]===1){q[1]=r(q[1]-G.tp[0]);q[2]=r(q[2]-G.tp[1]);q[3]=r(q[3]-G.tp[2])}out[t]=R}return out})()"""
 if __name__=='__main__':
     with common.sync_playwright() as p:
-        b,pg,errs=page(p,False,(400,300)); E=lambda c:pg.evaluate("c=>window.__zz(c)",c); pg.evaluate(NEW,[3,11,[{'d':0,'c':1}],False]); E(X.SETUP); o=E(JS.replace('SKIP',json.dumps(SKIP)).replace('HINT[t]','('+json.dumps(HINT)+')[t]')); print(errs[:3])
+        b,pg,errs=page(p,False,(400,300)); E=lambda c:pg.evaluate("c=>window.__zz(c)",c); pg.evaluate(NEW,[3,11,[{'d':0,'c':1}],False]); E(X.SETUP); o=E(JS.replace('SKIP',json.dumps(SKIP)).replace('NAVAL',json.dumps('pb lhd ffg ddg dcs ss cg sdr'.split())).replace('HINT[t]','('+json.dumps(HINT)+')[t]')); print(errs[:3])
     for t,v in o.items(): print(f'{t:7}',len(v),' '.join(f"{'bt k'[q[0]] if q[0]<2 else 'k'}:{q[7]}" for q in v))
     (pathlib.Path(__file__).resolve().parents[1]/'src/game/16i-flag-spots.js').write_text('/* ---------- where the flag goes on each unit (written by tests/flag_spots.py): part (0 body, 1 turret), centre x y z, direction it faces, width ---------- */\nconst FLGP='+json.dumps(o,separators=(',',':')).replace('],"','],\n"')+';\n')
