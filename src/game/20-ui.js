@@ -39,6 +39,7 @@ const BR_ICO=SV('<path d="M2 17h20"/><path d="M3 17v-3.5c4-4.5 14-4.5 18 0V17"/>
  undo:SV('<path d="M9 6.5 4.5 11 9 15.5"/><path d="M5 11h9.5a5 5 0 0 1 0 10H12"/>')};
 $('moneyI').innerHTML=IC.coin;$('pwrI').innerHTML=IC.bolt;$('fsb').innerHTML=IC.fs;alertB.innerHTML=IC.warn+'<span>JUMP</span>';
 const MAKER={};for(const k in D)if(D[k].makes)for(const u of D[k].makes)MAKER[u]=k;
+const AREA_ICO=SV('<circle cx="12" cy="12" r="9" stroke-dasharray="4 2.5"/><path d="M12 7.2 8 8.8v2.9c0 2.5 1.7 4.4 4 5.1 2.3-.7 4-2.6 4-5.1V8.800z"/>'),gaSz=r=>['S','M','L'][GA_R.indexOf(r)]||'M',gaNext=r=>GA_R[(GA_R.indexOf(r)+1)%GA_R.length];
 const CATS=[{k:'inf',n:'Infantry',items:['rifle','atgm','stinger','fpv','mor','snp','sf','med','cyb','eng']},{k:'veh',n:'Vehicles',items:['truck','scout','apc','ifv','mbt','rdog','shorad','mlrs','d9','mbr']},{k:'air',n:'Aircraft',items:['sdr','loiter','ucav','f47','heli','tlt']},{k:'nav',n:'Naval',items:['pb','aav','lhd','ffg','ddg','dcs','ss','cg']},{k:'base',n:'Base',items:[...BASE]},{k:'def',n:'Defense',items:[...DEFS]}];
 const CATOF={};for(const c of CATS)for(const k of c.items)CATOF[k]=c.k;
 const producers=k=>ents.filter(e=>!e.dead&&e.team===0&&e.b&&e.done&&e.type===MAKER[k]);
@@ -88,11 +89,13 @@ function rebuildBar(){uiDirty=false;tabs.innerHTML='';tray.innerHTML='';cards=[]
  if(exMode&&!exMode.us.some(u=>!u.dead&&sel.includes(u)))exMode=null;
     if(brMode&&(brMode.u.dead||!sel.includes(brMode.u)))brMode=null;
     if(padMode&&(padMode.u.dead||!sel.includes(padMode.u)))padMode=null;
+    if(gaMode&&!(gaMode.us=gaMode.us.filter(u=>!u.dead&&sel.includes(u))).length)gaMode=null;
     if(lzMode&&(lzMode.u.dead||!sel.includes(lzMode.u)))lzMode=null;
  if(placing){tbtn(IC.ok+'<span>BUILD</span>',confirmPlace,'ok');tbtn(IC.x,()=>{placing=null;uiDirty=true},'bad ico')}
  else if(targeting)tbtn(IC.x+'<span>CANCEL</span>',()=>{targeting=null;uiDirty=true},'bad');
  else if(brMode){const ok_=brMode.P&&!brMode.P.err;tbtn(IC.ok+'<span>DEPLOY</span>',brDeploy,'ok'+(ok_?'':' off'));tbtn(IC.x,()=>{brMode=null;uiDirty=true},'bad ico')}
  else if(padMode){tbtn(IC.x+'<span>CANCEL PAD</span>',()=>{padMode=null;uiDirty=true},'bad')}
+ else if(gaMode){tbtn(AREA_ICO+'<span>SIZE '+gaSz(gaR)+'</span>',()=>{gaR=gaNext(gaR);sfx('ui');uiDirty=true});tbtn(IC.x+'<span>CANCEL</span>',()=>{gaMode=null;uiDirty=true},'bad')}
  else if(lzMode){tbtn(IC.x+'<span>CANCEL '+(lzMode.k==='a'?'PZ':'LZ')+'</span>',()=>{lzMode=null;uiDirty=true},'bad')}
     else if(exMode){const n=exMode.tiles.length;tbtn(IC.ok+'<span>'+(exMode.dig?'DIG '+n+'/'+TR_MAX:'EXCAVATE '+n+'/'+CLR_MAX)+'</span>',exGo,'ok'+(n?'':' off'));tbtn(IC.undo+'<span>UNDO</span>',()=>{exMode.tiles.pop();uiDirty=true},n?'':'off');tbtn(IC.x,()=>{exMode=null;uiDirty=true},'bad ico')}
  else if(wpMode){tbtn(IC.ok+'<span>GO</span>',goWaypoints,'ok'+(wps.length?'':' off'));tbtn(PATROL_ICO+'<span>PATROL</span>',goPatrol,wps.length?'':'off');tbtn(IC.undo+'<span>UNDO</span>',()=>{wps.pop();uiDirty=true},wps.length?'':'off');tbtn(IC.x,()=>{wpMode=false;wps=[];uiDirty=true},'bad ico')}
@@ -107,8 +110,10 @@ function rebuildBar(){uiDirty=false;tabs.innerHTML='';tray.innerHTML='';cards=[]
   {const L=us.filter(u=>u.d.lift);if(L.length===1){const u=L[0],S=u.sh||{};cbtn(ZONE_ICO+'',S.ax!==undefined?'MOVE PZ':'PICKUP ZONE',()=>{lzMode={u,k:'a'};toast('Tap the map or the minimap to place the Pickup Zone (PZ): units standing in it are flown out in the order they arrive');sfx('ui');uiDirty=true},lzMode&&lzMode.k==='a'?'on':'');
    cbtn(ZONE_ICO+'',S.bx!==undefined?'MOVE LZ':'LANDING ZONE',()=>{lzMode={u,k:'b'};toast('Tap the map or the minimap to place the Landing Zone (LZ): where the lifter sets them down');sfx('ui');uiDirty=true},lzMode&&lzMode.k==='b'?'on':'');
    if(u.sh)cbtn(IC.x,'END RUNS',()=>{setShuttle(u,'x');lzMode=null;toast('Shuttle runs ended');sfx('ui');uiDirty=true})}}
-  cbtn(IC.stop,'STOP',()=>{if(NETC)netCmd({c:'set',ids:us.map(u=>u.id),k:'stop'});for(const u of us){u.rqB=0;u.rte=null;u.rqT=undefined;u.ord=null;u.path=null;u.wq=null;u.tgt=0;u.hold=false;u.fg=null;u.sh=null}sfx('ui');uiDirty=true});
-  cbtn(IC.guard,'GUARD',()=>{if(NETC)netCmd({c:'set',ids:us.map(u=>u.id),k:'guard'});for(const u of us){u.rqB=0;u.rte=null;u.rqT=undefined;u.ord=null;u.path=null;u.wq=null;u.hold=true;u.fg=null}toast('Guarding · left out of select-all');sfx('ui')});
+  {const L=us.filter(u=>u.d.gua);if(L.length){const G_=L.filter(u=>u.ga);cbtn(AREA_ICO,G_.length?'MOVE AREA':'GUARD AREA',()=>{gaMode={us:L.slice()};if(G_.length)gaR=G_[0].ga.r;toast('Tap the map inside the big circle: it will fire at enemy units that enter that area');sfx('ui');uiDirty=true},G_.length?'on':'');
+   if(G_.length)cbtn(AREA_ICO,'SIZE '+gaSz(G_[0].ga.r),()=>{const r=gaR=gaNext(G_[0].ga.r);for(const u of G_)setGuardArea([u],u.ga.x,u.ga.y,r);sfx('ui');uiDirty=true})}}
+  cbtn(IC.stop,'STOP',()=>{if(NETC)netCmd({c:'set',ids:us.map(u=>u.id),k:'stop'});for(const u of us){u.rqB=0;u.rte=null;u.rqT=undefined;u.ord=null;u.path=null;u.wq=null;u.tgt=0;u.hold=false;u.fg=null;u.sh=null;u.ga=null}sfx('ui');uiDirty=true});
+  cbtn(IC.guard,'GUARD',()=>{if(NETC)netCmd({c:'set',ids:us.map(u=>u.id),k:'guard'});for(const u of us){u.rqB=0;u.rte=null;u.rqT=undefined;u.ord=null;u.path=null;u.wq=null;u.hold=true;u.fg=null;u.ga=null}toast('Guarding · left out of select-all');sfx('ui')});
   if(us.some(u=>u.d.dozer)){cbtn(DOZ_ICO(),'CLEAR PATH',exStart,'on');cbtn(SV('<path d="M4 9h16v10H4z"/><path d="M9.3 9v10M14.7 9v10M4 12.4h16M4 15.7h16"/><path d="M12 2.5v4.5M9.5 4.5 12 2.5l2.5 2"/>'),'BUILD PAD',padStart,'on');cbtn(SV('<path d="M2 9h20"/><path d="M4 9l2 7h12l2-7"/><path d="M8 12.5h8"/>'),'TRENCH',()=>exStart(true),'on')}
     {const bl=us.filter(u=>u.d.brl&&!u.bdep);const dep=bl.find(u=>u.brg),idle=bl.find(u=>!u.brg&&!u.noB),lost=bl.find(u=>u.noB&&!(u.ord&&u.ord.t==='newb'));if(idle)cbtn(BR_ICO,'BRIDGE',()=>brStart(idle),'on');if(lost)cbtn(BR_ICO,'NEW BRIDGE $'+MB_NEW,()=>{for(const u of bl)if(u.noB)order(u,{t:'newb'});toast('Driving to the War Factory for a new bridge ($'+MB_NEW+')');uiDirty=true;sfx('ui')},'on');if(dep)cbtn(BR_ICO,'RETRACT',()=>{order(dep,{t:'brr'});uiDirty=true;sfx('ui')})}
   if(us.some(u=>u.hp<u.max&&u.d.arm!=='inf'))cbtn(IC.wrench,'REPAIR',()=>sendRepair(us));
@@ -120,7 +125,7 @@ function rebuildBar(){uiDirty=false;tabs.innerHTML='';tray.innerHTML='';cards=[]
    const file=()=>cbtn(ln?SV('<circle cx="12" cy="4" r="1.8"/><circle cx="12" cy="10" r="1.8"/><circle cx="12" cy="16" r="1.8"/><path d="M12 19v3M9.5 20l2.5 2 2.5-2"/>'):SV('<circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><path d="M12 16v6M9.5 20l2.5 2 2.5-2"/>'),ln?'SINGLE FILE':'COLUMNS',()=>{for(const u of gnd)u.fline=!ln;if(NETC)netCmd({c:'set',ids:gnd.map(u=>u.id),k:'fl',v:!ln});moreOpen=false;uiDirty=true;sfx('ui');toast(!ln?'Single file: the group follows one line, good for bridges and narrow passes':'Columns: the group moves three abreast')},ln?'on':'');
    if(ln)file();if((two&&!ln)||ty){cbtn(MORE_ICO,'MORE',()=>{moreOpen=!moreOpen;if(!moreOpen&&trayOpen==='types')trayOpen=null;uiDirty=true;sfx('ui')},moreOpen?'on':'');
     if(moreOpen){if(two&&!ln)file();if(ty)cbtn(IC.types,'TYPES',typesTog,trayOpen==='types'?'on':'')}}else moreOpen=false}}
- ctxEl.classList.toggle('show',!!(placing||targeting||wpMode||exMode||brMode||padMode||lzMode||sel.length));
+ ctxEl.classList.toggle('show',!!(placing||targeting||wpMode||exMode||brMode||padMode||lzMode||gaMode||sel.length));
  if(trayOpen==='types'){const by={};for(const u of sel)by[u.type]=(by[u.type]||0)+1;for(const k in by){const c=el('button','gl card');c.style.backgroundImage=`url(${icon(k)})`;c.appendChild(el('b','',short(D[k].n)));c.appendChild(el('span','','×'+by[k]));c.onclick=()=>{sel=sel.filter(u=>u.type===k);uiDirty=true};tray.appendChild(c)}}
  else if(trayOpen){for(const k of CATS.find(c=>c.k===trayOpen).items)card(k)}
  tray.classList.toggle('open',!!trayOpen);for(const k in catBtn)catBtn[k].classList.toggle('on',trayOpen===k);posTray();buildChips();refreshBar();if(moreOpen)tabs.scrollLeft=9999}
@@ -199,7 +204,7 @@ function sndHint(){const b=$('setB');const blocked=!mute&&AC&&AC.state!=='runnin
 function setMute(m){mute=m;if(!m)audioKick();setTimeout(sndHint,300);if(m&&VO.cur){try{VO.cur.stop()}catch(e){}VO.cur=null}$('sMute').textContent=$('snd').textContent='SOUND: '+(mute?'OFF':'ON')}
 function setSpeed(v){speed=v;$('spd').innerHTML=IC.ff+'<span>'+v+'x</span>';$('spd').classList.toggle('on',v>1)}
 $('sMute').onclick=()=>{initAudio();if(!mute&&AC&&AC.state!=='running'){audioKick();setTimeout(()=>{sndHint();if(AC.state!=='running')toast('This app is blocking sound. Try the game in your phone browser',1)},400);return}setMute(!mute)};$('spd').onclick=()=>{setSpeed(speed===1?2:1);sfx('ui')};$('fsb').onclick=()=>goFS();setMute(false);
-const WCMDS=[['ATTACK\nMOVE',-90,()=>{amMode=true;uiDirty=true}],['GUARD',0,()=>{for(const u of selU()){u.rqB=0;u.rte=null;u.rqT=undefined;u.ord=null;u.path=null;u.wq=null;u.hold=true;u.fg=null}toast('Guarding · left out of select-all')}],['SCATTER',90,()=>{for(const u of selU()){const a=Math.random()*TAU,r=45+Math.random()*45;order(u,{t:'move',x:u.x+Math.cos(a)*r,y:u.y+Math.sin(a)*r})}}],['STOP',180,()=>{for(const u of selU()){u.rte=null;u.ord=null;u.path=null;u.wq=null;u.tgt=0;u.hold=false}}]];
+const WCMDS=[['ATTACK\nMOVE',-90,()=>{amMode=true;uiDirty=true}],['GUARD',0,()=>{for(const u of selU()){u.rqB=0;u.rte=null;u.rqT=undefined;u.ord=null;u.path=null;u.wq=null;u.hold=true;u.fg=null;u.ga=null}toast('Guarding · left out of select-all')}],['SCATTER',90,()=>{for(const u of selU()){const a=Math.random()*TAU,r=45+Math.random()*45;order(u,{t:'move',x:u.x+Math.cos(a)*r,y:u.y+Math.sin(a)*r})}}],['STOP',180,()=>{for(const u of selU()){u.rte=null;u.ord=null;u.path=null;u.wq=null;u.tgt=0;u.hold=false;u.ga=null}}]];
 let wheelW=null;
 const WFIRE=['ATTACK\nHERE',null,()=>{if(!wheelW)return;const us=selU(),n=forceFire(us,wheelW.x,wheelW.y);addFx({k:'ring',x:wheelW.x,y:wheelW.y,t:0,life:.6,c:'#ff5a4a'});sfx('ui');toast(NETC?'Firing on that spot':n?n+' unit'+(n>1?'s':'')+' firing on that spot':'None of these units can fire there')}];
 const wcmds=()=>(selU().some(u=>u.d.dozer)?WCMDS.concat([['CLEAR\nPATH',135,()=>exStart()]]):WCMDS).concat(selU().some(u=>u.d.truck)?[['HARVEST',45,()=>haulCmd(selU())]]:[]).concat(selU().some(u=>u.d.range>0)?[WFIRE]:[]);

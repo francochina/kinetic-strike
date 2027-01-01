@@ -1,0 +1,61 @@
+{
+ "const": "MLV",
+ "out": "src/game/16d-rocket-artillery-data.js",
+ "note": "Rocket Artillery, 8x8 truck with two boxes of six (type mlrs): shape and picture",
+ "s": 4.5455,
+ "size": 0.92,
+ "tp": [
+  -3.652,
+  1.892,
+  0.0
+ ],
+ "wheels": [
+  [
+   3.388,
+   0.649
+  ],
+  [
+   1.958,
+   0.649
+  ],
+  [
+   -1.826,
+   0.649
+  ],
+  [
+   -3.256,
+   0.649
+  ]
+ ],
+ "wheel3d": [
+  1.958,
+  0.649
+ ],
+ "wr": 0.649,
+ "lk": 0.155,
+ "hw": 1.177,
+ "zi": 98,
+ "zo": 99,
+ "outline": [
+  [
+   0,
+   0
+  ],
+  [
+   1,
+   0
+  ],
+  [
+   0,
+   1
+  ]
+ ],
+ "gun": [
+  99,
+  0
+ ],
+ "paint": 0.84,
+ "gpaint": 0.7,
+ "slide": 0,
+ "tnt": 0.5
+}

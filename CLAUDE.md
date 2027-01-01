@@ -158,3 +158,6 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
 - v11.1 (1 Jan 2027): amphibious carrier (`aav`), seventh painted unit, eight wheels, in the style of the ACV 1.1 (Isaac's wish), 498 triangles; models/aav/README.md.
   Front board opens before the water and folds back on land, propellers turn, hull sits deep (aavPose in 16e). No sound for entering the water: Isaac did not like
   the shell splash used at first. Only this vehicle has three-colour camouflage; asked him about the others, no answer yet. Test page = Tank test v0.21.
+- Rocket Artillery (`mlrs`), eighth painted unit, branch rocket-artillery, NOT released yet (planned v11.2): Lynx-style 8x8, models/rocket-artillery/README.md. Isaac's rules:
+  stabiliser legs go down before it fires and fold before it drives; GUARD AREA (circle in range, fires at enemy UNITS that enter it; needs someone to see them).
+  4 rockets per salvo kept (asked him, no answer). Golden re-recorded (the test armies contain mlrs). Test page = Tank test v0.22. Check tests/rocket_artillery.py.

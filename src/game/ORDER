@@ -9,6 +9,7 @@
 06-entities-combat.js
 07-bridges.js
 07b-haulers.js
+07c-rocket-artillery.js
 08-unit-systems.js
 09-teams-fog-powers.js
 10-ai.js
@@ -29,6 +30,7 @@
 16d-d9-data.js
 16d-bridge-layer-data.js
 16d-aav-data.js
+16d-rocket-artillery-data.js
 16d-apc-mods.js
 16e-painted-units.js
 16f-track-marks.js

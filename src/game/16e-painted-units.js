@@ -44,8 +44,8 @@ function txType(LTK){const TX={d:LTK,list:new Set(),n:0,cap:0,mats:[],G:null,M:n
  TX.wk={mat:new T3.MeshStandardMaterial({map:col,vertexColors:true,flatShading:true,roughness:.95,metalness:.05,side:T3.DoubleSide}),body:[0,1].map(v=>burn(BP,BU,v*1.7)),tur:[0,1].map(v=>burn(LTK.tur.p,LTK.tur.u,v*1.7+.6))};
  TX.wk.mat.onBeforeCompile=s=>{s.uniforms.uMsk={value:msk};s.fragmentShader=s.fragmentShader.replace('void main','uniform sampler2D uMsk;\nvoid main').replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb*=1.-.72*texture2D(uMsk,vMapUv).r;')}
  return TX}
-TXU.ifv=txType(LTK);TXU.mbt=txType(MKV);TXU.apc=txType(APV);TXU.truck=txType(HLV);TXU.d9=txType(D9V);TXU.mbr=txType(BLV);TXU.aav=txType(AVV);
-const txMats=()=>[...Object.values(TXU).flatMap(q=>[...q.mats,q.wk.mat]),APX.mat,APX.cm,APX.bm,APX.pm];
+TXU.ifv=txType(LTK);TXU.mbt=txType(MKV);TXU.apc=txType(APV);TXU.truck=txType(HLV);TXU.d9=txType(D9V);TXU.mbr=txType(BLV);TXU.aav=txType(AVV);TXU.mlrs=txType(MLV);
+const txMats=()=>[...Object.values(TXU).flatMap(q=>[...q.mats,q.wk.mat]),APX.mat,APX.cm,APX.bm,APX.pm,APX.lm];
 /* ---------- APC add-ons (shapes in 16d-apc-mods.js). One InstancedMesh per
    kind, all with one shared picture; only the kinds in use are drawn ---------- */
 const APX={M:{},mat:null};{const t=new T3.TextureLoader().load(APM.col);t.colorSpace=T3.SRGBColorSpace;t.anisotropy=Math.min(4,REN.capabilities.getMaxAnisotropy());
@@ -54,11 +54,12 @@ const APX={M:{},mat:null};{const t=new T3.TextureLoader().load(APM.col);t.colorS
   s.fragmentShader=s.fragmentShader.replace('void main','varying vec4 vTm;\nvoid main').replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb*=.80;{float lm=dot(diffuseColor.rgb,vec3(.3,.55,.15));vec3 tn=vTm.rgb/max(max(vTm.r,vTm.g),max(vTm.b,.01));diffuseColor.rgb=mix(diffuseColor.rgb,lm*2.1*mix(vec3(1.),tn,.62),vTm.a*.55);}')};m.customProgramCacheKey=()=>'apm';
  /* the hauler's crates are drawn the same way, with the hauler's own picture */APX.cm=new T3.MeshStandardMaterial({map:TXU.truck.col,flatShading:true,roughness:.85,metalness:0,color:0xe8e8e8});
  APX.pm=new T3.MeshStandardMaterial({color:0x8d9294,flatShading:true,roughness:.5,metalness:.3,side:T3.DoubleSide});/* propeller blades */
+ APX.lm=new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.8,metalness:.05});/* Rocket Artillery: legs, cradle, rocket tips */
  /* bridge sections, on the bridge layer and laid: the bridge layer's own picture, team stripe through the mask */
  const bm=APX.bm=TXU.mbr.mats[0].clone(),mk_=new T3.TextureLoader().load(BLV.mask);bm.onBeforeCompile=s=>{s.uniforms.uMsk={value:mk_};s.vertexShader=s.vertexShader.replace('void main','attribute vec4 iT;varying vec4 vTm;\nvoid main').replace('#include <begin_vertex>','#include <begin_vertex>\n vTm=iT;');
   s.fragmentShader=s.fragmentShader.replace('void main','uniform sampler2D uMsk;varying vec4 vTm;\nvoid main').replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb*1.12,vTm.rgb*(.25+1.1*diffuseColor.r),texture2D(uMsk,vMapUv).r);')};bm.customProgramCacheKey=()=>'mbsec'}
-function apmGrow(k){const o=APX.M[k],P=k==='crate'?HLV.crate:k==='mbs'?BLV.sec:k==='prop'?AVP:APM.parts[k],cap=o?o.cap*2:16,g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(P.p),3));g.setAttribute('uv',new T3.BufferAttribute(new Float32Array(P.u),2));g.computeVertexNormals();
- const iT=new T3.InstancedBufferAttribute(new Float32Array(cap*4),4);iT.setUsage(T3.DynamicDrawUsage);g.setAttribute('iT',iT);const m=new T3.InstancedMesh(g,k==='crate'?APX.cm:k==='mbs'?APX.bm:k==='prop'?APX.pm:APX.mat,cap);m.instanceMatrix.setUsage(T3.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;
+function apmGrow(k){const o=APX.M[k],P=k==='crate'?HLV.crate:k==='mbs'?BLV.sec:k==='prop'?AVP:MLP[k]||APM.parts[k],cap=o?o.cap*2:16,g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(P.p),3));g.setAttribute('uv',new T3.BufferAttribute(new Float32Array(P.u),2));if(P.c)g.setAttribute('color',new T3.BufferAttribute(new Float32Array(P.c),3));g.computeVertexNormals();
+ const iT=new T3.InstancedBufferAttribute(new Float32Array(cap*4),4);iT.setUsage(T3.DynamicDrawUsage);g.setAttribute('iT',iT);const m=new T3.InstancedMesh(g,k==='crate'?APX.cm:k==='mbs'?APX.bm:k==='prop'?APX.pm:MLP[k]?APX.lm:APX.mat,cap);m.instanceMatrix.setUsage(T3.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;
  if(o){m.instanceMatrix.array.set(o.m.instanceMatrix.array);iT.array.set(o.iT.array);SC.remove(o.m);o.m.geometry.dispose();o.m.dispose()}SC.add(m);return APX.M[k]={m,iT,cap,n:o?o.n:0}}
 /* Isaac's rules (28 Dec): the plain APC has no turret. A weapon needs APN of the same kind inside. It rises through the two-sided roof door,
    which then closes under it (the mortar's stays open); riflemen get four side guns that each cover half a circle. Two medics bring the
@@ -127,6 +128,25 @@ function aavPose(e,q,o,c,dt){const c_=Math.cos(e.ang),s_=Math.sin(e.ang),wet=e.g
  if(wet)q.ps=((q.ps||0)+dt*(e.path?21:5))%TAU;const H=_ah.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(0,-3,0)).premultiply(o.matrixWorld);
  for(const s of[-1,1])apmAdd('prop',_aw.copy(H).multiply(_tr.makeTranslation(-19.55,5,s*5)).multiply(_tr.makeRotationX(s*(q.ps||0))),c,0);
  return Math.round(200*apEase(q.vo))*10}
+/* Rocket Artillery: four stabiliser legs (a beam slides out of the chassis, then the plate goes down), the cradle and its lifting ram, and a tip in
+   every loaded tube; sizes in model units, x forward, y up, z to the side */
+const MLK=MLV.s/4.5455*1,MLP={};{const bxs=(k,L)=>{const P=MLP[k]={p:[],u:[],c:[]};for(const[x,y,z,a,b,c,col,tp]of L){const X=a/2,Y=b/2,Z=c/2,q=tp||1,V=[[-X,-Y,-Z],[X,-Y,-Z],[X,-Y,Z],[-X,-Y,Z],[-X*q,Y,-Z*q],[X*q,Y,-Z*q],[X*q,Y,Z*q],[-X*q,Y,Z*q]].map(v=>[(v[0]+x)*MLK,(v[1]+y)*MLK,(v[2]+z)*MLK]);_c.set(col).convertSRGBToLinear();
+  for(const f of[[4,7,6,5],[0,4,5,1],[3,2,6,7],[1,5,6,2],[0,3,7,4]])for(const i of[0,1,2,0,2,3]){P.p.push(...V[f[i]]);P.u.push(0,0);P.c.push(_c.r,_c.g,_c.b)}}};
+ bxs('mlb',[[0,4.75,-3,1.3,1.2,7.2,'#2a2c2a'],[0,4.75,.1,1.9,3.0,1.7,'#59614a']]);bxs('mlf',[[0,4.6,0,.95,3,.95,'#b9bcbb'],[0,3.0,0,3.5,.55,3.5,'#c8962a',.8]]);
+ bxs('mlc',[[-1.6,8.3,0,7.4,1.7,1.5,'#2e302d',.7],[-4.9,8.6,0,2.0,2.0,2.3,'#4f5742',.8]]);bxs('mlr',[[.5/MLK,0,0,1/MLK,.9,.9,'#b9bcbb']]);
+ {const P=MLP.mlt={p:[],u:[],c:[]},n=6;for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU,r=.74*MLK,w=(x,r,a)=>[x*MLK,r*Math.sin(a),r*Math.cos(a)];_c.set('#d9d3bf').convertSRGBToLinear();for(const v of[[.5,0,0],w(.08,r,b),w(.08,r,a)]){P.p.push(...v);P.u.push(0,0);P.c.push(_c.r,_c.g,_c.b)}}}}
+function mlrsPut(e,q,o,c,dt){let d=e.dep||0;if(typeof XR!=='undefined'&&XR){/* highlights and replays do not record the legs: up while it drives, down while it aims */const w=!e.path&&!e.mv&&Math.abs(apWrap(e.tang-e.ang))>.03;if(w)q.xt=time;q.xd=apTo(q.xd||0,!e.path&&!e.mv&&(w||time-(q.xt||-99)<5)?1:0,dt/2);d=q.xd}
+ const P=mlPose(d),S=MLK;o.matrixWorld.elements[13]+=.9*P.down;/* the legs take some of the weight */
+ const H=_ah.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(0,-3,0)).premultiply(o.matrixWorld);
+ if(d>0)for(const x of[5,-18.9])for(const s of[1,-1]){_aw.copy(H).multiply(_tr.makeTranslation(x*S,0,0));if(s<0)_aw.multiply(_tr.makeRotationY(PI));_aw.multiply(_tr.makeTranslation(0,0,(5.7+5.4*P.out)*S));apmAdd('mlb',_aw,c,0);apmAdd('mlf',_aw.multiply(_tr.makeTranslation(0,-3.35*S*P.down,0)),c,0)}
+ /* boxes: turn round the ring on the deck, rise round the pin at the back */
+ const up=ML_UP*P.up,yw=-apWrap(e.tang-e.ang)*P.up,R=_ay.copy(H).multiply(_tr.makeTranslation(ML_RING*S,0,0)).multiply(_tr.makeRotationY(yw));
+ if(P.up>0){apmAdd('mlc',R,c,0);const ax=3*S,ay=7.6*S,L=14*S,bx=-5.1*S+L*Math.cos(up),by=8.3*S+L*Math.sin(up),l=Math.hypot(bx-ax,by-ay);apmAdd('mlr',_aw.copy(R).multiply(_tr.makeTranslation(ax,ay,0)).multiply(_tr.makeRotationZ(Math.atan2(by-ay,bx-ax))).multiply(_tr.makeScale(l,1,1)),c,0)}
+ _tm.copy(R).multiply(_tr.makeTranslation(-5.1*S,8.6*S,0)).multiply(_tr.makeRotationZ(up));
+ /* tubes empty one after the other, and fill again after the twelfth */const n=e.mi||0,all=n===0&&e.lfT!==undefined?clamp((time-e.lfT-2.5)*5,0,12):12;
+ for(let i=0;i<12;i++){if(n?i>0&&i<=n:i>=all)continue;const T=ML_TUBE[i];apmAdd('mlt',_aw.copy(_tm).multiply(_tr.makeTranslation(22.2*S,(T[1]-8.6)*S,T[0]*S)),c,0)}
+ _mlM.copy(_tm)}
+const _mlM=new T3.Matrix4();
 /* the laid bridges */
 function mbDraw(){for(const P of MBS){if(!P.g||!P.g.visible)continue;P.g.updateMatrixWorld(true);_c.set(PAL[P.tm||0].m).convertSRGBToLinear();for(const m of P.mv)apmAdd('mbs',m.matrixWorld,_c,0)}}
 function txGrow(TX,n){if(TX.M)for(const m of TX.M){SC.remove(m);m.dispose()}const cap=TX.cap=Math.max(64,n*2);
@@ -151,8 +171,8 @@ function txSync1(TX,dt){const LTK=TX.d,L=[];for(const o of TX.list){if(o.parent!
   if(dt>0){const v=ds/dt,h=Math.min(1,dt*3.5);q.sv+=(v-q.sv)*h;const want=clamp((v-q.sv)/(e.d.spd||60),-1,1)*.075+(Math.abs(v)>4?Math.sin(time*13+e.id)*.004:0);q.pit+=(want-q.pit)*Math.min(1,dt*9)}
   const ud=o.userData;if(e.cd>(q.cd||0)+.12&&e.tgt)ud.rec=Math.max(ud.rec||0,.75);/* just fired */q.cd=e.cd;const rec=ud.rec>0?ud.rec*ud.rec:0,c=_c.set(PAL[q.tm].m).convertSRGBToLinear();
   iT[n*4]=c.r;iT[n*4+1]=c.g;iT[n*4+2]=c.b;iT[n*4+3]=q.tm?(LTK.tnt===undefined?.62:LTK.tnt):0;a[n*4]=q.l/R;a[n*4+1]=q.r/R;a[n*4+2]=q.pit;const dzp=LTK===D9V?dozPose(e,q,ud,dt):LTK===BLV?brlPose(e,q,o,c,dt):null;a[n*4+3]=dzp?dzp[1]:rec*LTK.slide+(q.vw||0);k[n*4]=(q.l/LK)%64;k[n*4+1]=(q.r/LK)%64;
-  B_.setMatrixAt(n,o.matrixWorld);K_.setMatrixAt(n,o.matrixWorld);
+  if(LTK===MLV)mlrsPut(e,q,o,c,dt);B_.setMatrixAt(n,o.matrixWorld);K_.setMatrixAt(n,o.matrixWorld);
   /* turret: follows the hull's dip, turns on its own; only the barrel slides back */
-  _tm.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(LTK.tp[0],LTK.tp[1]-3,LTK.tp[2])).multiply(dzp?_tr.makeRotationZ(dzp[0]):_tr.makeRotationY(ud.tur.rotation.y));_tm.premultiply(o.matrixWorld);U_.setMatrixAt(n,_tm);if(LTK===APV&&(e.cargoU&&e.cargoU.length||q.ds||q.ar>0)){apmPut(e,o,q,c,q.tm?1:0,dt);c.set(PAL[q.tm].m)}if(LTK===HLV&&(e.cargo>0||q.cn))cratePut(e,o,q,c,dt);n++}
+  _tm.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(LTK.tp[0],LTK.tp[1]-3,LTK.tp[2])).multiply(dzp?_tr.makeRotationZ(dzp[0]):_tr.makeRotationY(ud.tur.rotation.y));_tm.premultiply(o.matrixWorld);if(LTK===MLV)_tm.copy(_mlM);U_.setMatrixAt(n,_tm);if(LTK===APV&&(e.cargoU&&e.cargoU.length||q.ds||q.ar>0)){apmPut(e,o,q,c,q.tm?1:0,dt);c.set(PAL[q.tm].m)}if(LTK===HLV&&(e.cargo>0||q.cn))cratePut(e,o,q,c,dt);n++}
  for(const m of TX.M){m.count=n;m.visible=n>0&&m.geometry.attributes.position.count>0;m.instanceMatrix.needsUpdate=true}for(const q of[TX.iT,...TX.A])q.needsUpdate=true;TX.n=n}
 

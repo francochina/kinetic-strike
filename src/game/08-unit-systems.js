@@ -19,7 +19,7 @@ function sepPair(a,b){let rr=((a.d.ri&&b.d.arm==='inf'?a.d.ri:a.r)+(b.d.ri&&a.d.
  const ia=a.d.arm==='inf',ib=b.d.arm==='inf';
  if(ia!==ib&&!a.d.air&&!b.d.air&&!a.d.nav&&!b.d.nav){const v=ia?b:a,f=ia?a:b,sg=ia?-1:1,ro=runOver(v,f,d,rr);if(ro)return;
   const p=(rr-d)*.45;f.x+=nx*p*sg;f.y+=ny*p*sg;return}
- const p=(rr-d)*.2,wk=u=>u.path?.35:u.type==='truck'&&(u.st==='load'||u.st==='unload')&&u.hs?.06:1/* a hauler at work stays put */,wa=wk(a),wb=wk(b);a.x-=nx*p*wa;a.y-=ny*p*wa;b.x+=nx*p*wb;b.y+=ny*p*wb}
+ const p=(rr-d)*.2,wk=u=>u.dep>0?.03:u.path?.35:u.type==='truck'&&(u.st==='load'||u.st==='unload')&&u.hs?.06:1/* a hauler at work stays put */,wa=wk(a),wb=wk(b);a.x-=nx*p*wa;a.y-=ny*p*wa;b.x+=nx*p*wb;b.y+=ny*p*wb}
 function separate(){const us=SEP.us;us.length=0;let mr=0;for(const e of ents)if(!e.dead&&!e.b&&!e.pile){e.ox=e.x;e.oy=e.y;us.push(e);if(e.r>mr)mr=e.r}
  const n=us.length;
  if(n<48){for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)sepPair(us[i],us[j])}
@@ -181,7 +181,7 @@ function sendRepair(us){if(NETC&&!NETAPPLY){netCmd({c:'srep',ids:us.map(u=>u.id)
 let FG=[],gid=0;
 /* drawn length and width of the ground vehicles: a column keeps about a third of a vehicle's length free between them
    (Isaac, 27 Dec), front to back and side to side. Add new vehicles here, or they get the old round spacing. */
-const VSZ={d9:[61,30],truck:[38,18],scout:[26,18],ifv:[38,20],mbt:[50,26],shorad:[39,20],mlrs:[39,21],rdog:[27,12],mbr:[62,30],apc:[44,18],aav:[50,17]};
+const VSZ={d9:[61,30],truck:[38,18],scout:[26,18],ifv:[38,20],mbt:[50,26],shorad:[39,20],mlrs:[47,16],rdog:[27,12],mbr:[62,30],apc:[44,18],aav:[50,17]};
 const vLen=u=>(VSZ[u.type]||[u.r*2])[0],vWid=u=>(VSZ[u.type]||[0,u.r*1.7])[1];
 function cmdMove(us,wx,wy,am){cmdRoute(us,[{x:wx,y:wy}],am)}
 function cmdRoute(us,pts,am){if(NETC&&!NETAPPLY){netCmd({c:'rt',ids:us.filter(u=>u.team===0).map(u=>u.id),pts:pts.map(p=>({x:Math.round(p.x),y:Math.round(p.y)})),am:!!am});return}pts=pts.map(p=>({x:clamp(p.x,8,WORLD-8),y:clamp(p.y,8,WORLD-8)}));

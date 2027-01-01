@@ -6,7 +6,7 @@ function netDes(o){return JSON.parse(JSON.stringify(o),(k,v)=>v&&typeof v==='obj
 /* ===== server page (runs headless on the NUC) ===== */
 function nsQ(e){const q=frQ(e),u={};
  if(e.b){if(e.queue&&e.queue.length){u.q=e.queue.slice();u.p=Math.round((e.prog||0)*10)/10}if(e.rally)u.r=[Math.round(e.rally.x),Math.round(e.rally.y)];if(e.repairing)u.rp=1;if(e.house!==undefined)u.h=e.house;if(e.cargoU&&e.cargoU.length)u.cu=e.cargoU.map(c=>c.type);if(e.sabT>time)u.sb=1}
- else{if(e.rank)u.k=e.rank;if(e.kc)u.kc=e.kc;if(e.cargo)u.c=Math.round(e.cargo);if(e.cargoU&&e.cargoU.length)u.cu=e.cargoU.map(c=>c.type);if(e.stance==='focus')u.s=1;if(e.hold)u.hd=1;if(e.brg)u.bg=1;if(e.bdep)u.bd=1;if(e.noB)u.nb=1;if(e.fline)u.fl=1;if(e.camo)u.cm=1;if(e.dn)u.dn=1;if(e.run)u.rn=1;if(e.ramp>.02)u.rm=Math.round(e.ramp*20)/20;if(e.life!==undefined)u.lf=1;if(e.ord&&e.ord.t)u.o=e.ord.t}
+ else{if(e.rank)u.k=e.rank;if(e.kc)u.kc=e.kc;if(e.cargo)u.c=Math.round(e.cargo);if(e.cargoU&&e.cargoU.length)u.cu=e.cargoU.map(c=>c.type);if(e.stance==='focus')u.s=1;if(e.hold)u.hd=1;if(e.brg)u.bg=1;if(e.bdep)u.bd=1;if(e.noB)u.nb=1;if(e.dep>0)u.dp=Math.round(e.dep*20)/20;if(e.ga)u.ga=[Math.round(e.ga.x),Math.round(e.ga.y),e.ga.r];if(e.fline)u.fl=1;if(e.camo)u.cm=1;if(e.dn)u.dn=1;if(e.run)u.rn=1;if(e.ramp>.02)u.rm=Math.round(e.ramp*20)/20;if(e.life!==undefined)u.lf=1;if(e.ord&&e.ord.t)u.o=e.ord.t}
  return[q,u]}
 function nsSnap(full){const N=NETS,C=[],R=[],sn=new Set(),L=full?new Map():N.last;
  for(const e of ents){if(e.dead||e.pile||e.brg===undefined&&false)continue;if(e.dead)continue;if(e.pile)continue;sn.add(e.id);const[q,u]=nsQ(e),k=q.join(',')+JSON.stringify(u),o=L.get(e.id);if(o===k)continue;C.push(o===undefined?[e.id,...q,u,e.type,e.team]:[e.id,...q,u]);L.set(e.id,k)}
@@ -33,8 +33,9 @@ function nsApply(T,c){const tm=teams[T];if(!tm||tm.out)return;const own=id=>{con
   case'sell':{const b=own(c.id);if(!b||!b.b)break;tm.money+=Math.round(b.d.cost*.5*b.hp/b.max);for(const k of b.queue)tm.money+=D[k].cost;b.sold=1;kill(b);break}
   case'rep':{const b=own(c.id);if(b&&b.b)b.repairing=!!c.on;break}
   case'ral':{const b=own(c.id);if(b&&b.b){b.rally={x:clamp(c.x,8,WORLD-8),y:clamp(c.y,8,WORLD-8)};b.rallyT=time+3.5}break}
+  case'ga':{const L=us(c.ids).filter(u=>u.d.gua);if(L.length)setGuardArea(L,clamp(+c.x||0,8,WORLD-8),clamp(+c.y||0,8,WORLD-8),+c.r);break}
   case'shut':{const u=own(c.id);if(u&&u.d.lift)setShuttle(u,c.k==='a'||c.k==='b'?c.k:'x',clamp(+c.x||0,8,WORLD-8),clamp(+c.y||0,8,WORLD-8));break}
-  case'set':{for(const u of us(c.ids)){if(c.k==='stop'||c.k==='guard'){u.sh=null;u.rqB=0;u.rte=null;u.rqT=undefined;u.ord=null;u.path=null;u.wq=null;u.tgt=0;u.hold=c.k==='guard';u.fg=null}else if(c.k==='stance')u.stance=c.v==='focus'?'focus':'alert';else if(c.k==='fl')u.fline=!!c.v;else if(c.k==='lo'&&u.d.jet)setLoad(u,c.v==='ag'?'ag':'aa')}break}
+  case'set':{for(const u of us(c.ids)){if(c.k==='stop'||c.k==='guard'){u.sh=null;u.ga=null;u.rqB=0;u.rte=null;u.rqT=undefined;u.ord=null;u.path=null;u.wq=null;u.tgt=0;u.hold=c.k==='guard';u.fg=null}else if(c.k==='stance')u.stance=c.v==='focus'?'focus':'alert';else if(c.k==='fl')u.fline=!!c.v;else if(c.k==='lo'&&u.d.jet)setLoad(u,c.v==='ag'?'ag':'aa')}break}
   case'ul':{const A=own(c.id);if(A&&A.cargoU)unload(A);break}
   case'pw':{const P_=POW[c.k];if(!P_||tm.pcd[c.k]>0)break;if(P_.req&&!tm.has[P_.req])break;usePower(T,c.k,c.x,c.y);nsEv(['pw',T,c.k,c.x,c.y]);break}
   case'rl':{const b=own(c.id);if(b)fireRL(b,c.x,c.y);break}
@@ -58,7 +59,7 @@ window.__ksSrv={start(cfg){NETCFG=cfg;NETTEAMS=cfg.teams;CFG.map=cfg.mapI;CFG.se
 const netRT=st=>NETC?((st-NETC.p)%NETC.n+NETC.n)%NETC.n:st;
 function netCmd(c){if(!NETC)return;mpSend({t:'cmd',c})}
 function netApplyRec(e,r){const u=r.u||{};if(e.b){e.queue=u.q?u.q.slice():[];e.prog=u.p||0;e.rally=u.r?{x:u.r[0],y:u.r[1]}:null;e.repairing=!!u.rp;if(u.h!==undefined){e.house=u.h;const H_=HOUSES[u.h];if(H_)H_.ent=e.id}if(e.d.cap)e.cargoU=(u.cu||[]).map(k=>({type:k,d:D[k],hp:1,max:1,team:e.team}));e.sabT=u.sb?time+1:0}
- else{e.rank=u.k||0;e.kc=u.kc||0;if(e.d.truck)e.cargo=u.c||0;if(e.d.cap)e.cargoU=(u.cu||[]).map(k=>({type:k,d:D[k],hp:1,max:1,team:e.team}));e.stance=u.s?'focus':'alert';e.hold=!!u.hd;e.brg=u.bg?(e.brg||{st:'up'}):null;e.bdep=u.bd?(e.bdep||{st:'dep'}):null;e.noB=u.nb?1:0;e.fline=!!u.fl;e.ramp=u.rm||0;e.camo=!!u.cm;e.dn=!!u.dn;e.run=!!u.rn;e.ord=u.o?{t:u.o}:null}}
+ else{e.rank=u.k||0;e.kc=u.kc||0;if(e.d.truck)e.cargo=u.c||0;if(e.d.cap)e.cargoU=(u.cu||[]).map(k=>({type:k,d:D[k],hp:1,max:1,team:e.team}));e.stance=u.s?'focus':'alert';e.hold=!!u.hd;e.brg=u.bg?(e.brg||{st:'up'}):null;e.bdep=u.bd?(e.bdep||{st:'dep'}):null;e.noB=u.nb?1:0;e.dep=u.dp||0;e.ga=u.ga?{x:u.ga[0],y:u.ga[1],r:u.ga[2]}:null;e.fline=!!u.fl;e.ramp=u.rm||0;e.camo=!!u.cm;e.dn=!!u.dn;e.run=!!u.rn;e.ord=u.o?{t:u.o}:null}}
 function netMsg(m){const X=NETC&&NETC.X;if(!X)return;
  if(m.t==='s'||m.t==='k'){const fr=[Math.round(m.tm*10),0,0,0,0,[],m.R||[]];X.T=m.T;for(const c of m.C){const nw=c.length>=11;fr[5].push(nw?[c[0],...c.slice(1,8),c[8],c[9],netRT(c[10])]:[c[0],...c.slice(1,8),c[8]])}
   if(m.t==='k'){X.f.length=0;X.SA=new Map();X.SB=new Map();X.p.length=0;X.ev.length=0;X.ei=0;X.fi=-1;X.t=m.tm-.3;for(const v of m.terr||[])netEv(v,false)}
