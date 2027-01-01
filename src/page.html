@@ -28,7 +28,7 @@
 <div id="top"><div id="chips"></div><span class="sp"></span><span id="moneyW"><i id="moneyI"></i><span id="money">0</span></span><span id="pwrW"><i id="pwrI"></i><span id="pwr">PWR 0/0</span></span><span id="clock">00:00</span><button id="setB" class="gl ib" aria-label="Settings, pause and sound"></button><button id="fsb" class="gl ib" aria-label="Fullscreen"></button><button id="spd" class="gl ib wide"></button><button id="netQ" class="gl">LEAVE</button></div><button id="pause" hidden></button>
 <button id="alert" class="gl"></button>
 <div id="cats"></div><div id="tray"></div><div id="pows"></div>
-<canvas id="mm" width="384" height="384"></canvas>
+<canvas id="mm" width="384" height="384"></canvas><button id="cmp" class="gl" aria-label="Face north"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 16 12H8z" fill="#ff6a4a"/><path d="M12 21.5 8 12h8z" fill="#dfe9ed"/></svg><i>N</i></button>
 <div id="ctx"><div id="tabs"></div><div id="info"></div></div>
 <div id="wheel"></div>
 <div id="toast"></div>
@@ -94,8 +94,10 @@
   <h3 class="sh">Controls</h3>
   <div class="srow"><label for="sCs">Camera speed</label><input type="range" id="sCs" min="50" max="200" step="10"><b id="sCsV"></b><span></span></div>
   <div class="srow"><label for="sZs">Zoom speed</label><input type="range" id="sZs" min="50" max="200" step="10"><b id="sZsV"></b><span></span></div>
+  <div class="orow"><label>Turn map with two fingers</label><div class="sseg" data-k="rot"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
   <div class="orow"><label>Vibration</label><div class="sseg" data-k="hap"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
   <h3 class="sh">Interface</h3>
+  <div class="orow"><label>Minimap</label><div class="sseg" data-k="mms"><button data-v="s">Small</button><button data-v="m">Medium</button><button data-v="l">Large</button></div></div>
   <div class="orow"><label>Health bars</label><div class="sseg" data-k="hb"><button data-v="dmg">Damaged</button><button data-v="all">Always</button><button data-v="sel">Selected</button></div></div>
   <div class="orow"><label>Hints and tips</label><div class="sseg" data-k="hint"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
   <div class="orow"><label>Colour-blind colours</label><div class="sseg" data-k="cb"><button data-v="0">Off</button><button data-v="1">On</button></div></div>

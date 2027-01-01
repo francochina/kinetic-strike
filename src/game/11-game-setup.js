@@ -13,9 +13,9 @@ function newGame(){TRN.clear();coachReset();applyCB();rs=CFG.seed||((Date.now()&
  rebuildBlock();
  if(!VIEW_&&!XR&&!NETC)for(const tm of teams){const im=tm.im;for(const[t,x,y]of SU){const p=im.f(x,y);const u=mk(t,tm.i,(p[0]+.5)*TS,(p[1]+.5)*TS);if(t==='truck'){const pl=haulPile(u);if(pl)order(u,{t:'harv',pile:pl.id})}}
   if(tm.ai){const p=im.f(BASEC[0]-2,BASEC[1]-5);mk('atgm',tm.i,(p[0]+.5)*TS,(p[1]+.5)*TS)}}
- calcTeams();calcVis();cam.d=W>H?560:860;cam.sh=0;cam.x=(BASEC[0]+1)*TS;cam.y=(BASEC[1]-1)*TS;clampCam();closeWheel();alertB.style.display='none';trayOpen=null;trayKey=0;uiDirty=true;buildStrip();running=true;paused=false;armBack();VO.pr={};VO.low=undefined;VO.base=0;VO.bt=0;VO.last={};VO.q=null;if(VIEW_)mapView();else if(NETC)netBegin();else if(NETS){}else if(XR)xrBegin();else{frStart(seed0_);setTimeout(()=>say(Math.random()<.6?1:2),1400)}}
+ calcTeams();calcVis();camStop();cam.a=0;cam.d=W>H?560:860;cam.sh=0;cam.x=(BASEC[0]+1)*TS;cam.y=(BASEC[1]-1)*TS;clampCam();closeWheel();alertB.style.display='none';trayOpen=null;trayKey=0;uiDirty=true;buildStrip();running=true;paused=false;armBack();VO.pr={};VO.low=undefined;VO.base=0;VO.bt=0;VO.last={};VO.q=null;if(VIEW_)mapView();else if(NETC)netBegin();else if(NETS){}else if(XR)xrBegin();else{frStart(seed0_);setTimeout(()=>say(Math.random()<.6?1:2),1400)}}
 
-function mapView(){vis.fill(1);expl.fill(1);document.body.classList.add('mview');{const d=fogI.data;for(let i=0;i<NT;i++)d[i*4+3]=0;fogX.putImageData(fogI,0,0)}cam.x=cam.y=WORLD/2;cam.d=dMax();cam.sh=0;clampCam();try{drawMini()}catch(e){}
+function mapView(){vis.fill(1);expl.fill(1);document.body.classList.add('mview');{const d=fogI.data;for(let i=0;i<NT;i++)d[i*4+3]=0;fogX.putImageData(fogI,0,0)}camStop();cam.x=cam.y=WORLD/2;cam.d=dMax();cam.sh=0;clampCam();try{drawMini()}catch(e){}
  const rec=MAPS[CFG.map];let b=document.getElementById('mvBar');if(!b){b=document.createElement('div');b.id='mvBar';document.body.appendChild(b)}
  b.innerHTML='<span><b>MAP VIEW</b> <i></i></span><button id="mvEd">◀ Back to editor</button>'+(CM_?'<button id="mvPlay">▶ Play this map</button>':'');b.querySelector('i').textContent=rec.n;
  b.querySelector('#mvEd').onclick=()=>{leaving=true;location.href='editor.html'};

@@ -20,10 +20,10 @@ if(EMBED_){document.body.classList.add('embed');initAudio=function(){};/* the ed
  addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data||{};
   if(d.ks==='live'&&d.map){const rec=MAPS[CFG.map];if(!rec||rec.id!=='c___live')return;if(+d.map.sz!==SZ){try{localStorage.setItem('ks_livemap',JSON.stringify(d.map))}catch(_){}location.reload();return}
    const M=d.map;Object.assign(rec,{M,n:String(M.n||'Custom map').slice(0,28),th:THEMES[M.th]?M.th:'temperate',cs:M.sym===4?4:2,auto:(M.auto&&typeof M.auto==='object')?M.auto:{},pc:(M.ore||[]).filter(o=>Array.isArray(o)).map(o=>[o[0]|0,o[1]|0,+o[2]||20000]),_pv:null});
-   if(rec.cs===2&&MODES[CFG.mode].sym===4)CFG.mode=0;const c={x:cam.x,y:cam.y,d:cam.d},first=!running;newGame();if(!first)Object.assign(cam,c);clampCam();buildWire();parent.postMessage({ks:'built'},location.origin)}
+   if(rec.cs===2&&MODES[CFG.mode].sym===4)CFG.mode=0;const c={x:cam.x,y:cam.y,d:cam.d,a:cam.a},first=!running;newGame();if(!first)Object.assign(cam,c);clampCam();buildWire();parent.postMessage({ks:'built'},location.origin)}
   else if(d.ks==='wire')setWire(d.on);
-  else if(d.ks==='look'){cam.x=(d.x+.5)*TS;cam.y=(d.y+.5)*TS;if(d.d)cam.d=d.d;clampCam()}
-  else if(d.ks==='home'){cam.x=cam.y=WORLD/2;cam.d=dMax();clampCam()}});
+  else if(d.ks==='look'){camStop();cam.x=(d.x+.5)*TS;cam.y=(d.y+.5)*TS;if(d.d)cam.d=d.d;clampCam()}
+  else if(d.ks==='home'){camStop();cam.a=0;cam.x=cam.y=WORLD/2;cam.d=dMax();clampCam()}});
  setTimeout(()=>{try{parent.postMessage({ks:'ready'},location.origin)}catch(_){}},50)}
 /* map view zooms out much further than play; push the distance haze back with the camera so the far map isn't dark */
 if(VIEW_){const f=()=>{if(SC.fog){SC.fog.near=Math.max(2400,cam.d*1.15);SC.fog.far=Math.max(5600,cam.d*2.8)}requestAnimationFrame(f)};requestAnimationFrame(f)}

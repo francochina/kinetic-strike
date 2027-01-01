@@ -23,11 +23,11 @@ function drawClears(){drawPadMode();drawRadarRings();drawCamo();if((edgeChk+=1)%
    hx.fillStyle=k===0?`rgba(255,170,60,${.25+.15*Math.sin(performance.now()/150)})`:'rgba(255,170,60,.14)';hx.strokeStyle=k===0?'#ffb347':'rgba(255,179,71,.7)';hx.lineWidth=k===0?2:1.2;hx.setLineDash(k===0?[]:[4,3]);
    hx.beginPath();P.forEach((p,i)=>i?hx.lineTo(p.x,p.y):hx.moveTo(p.x,p.y));hx.closePath();hx.fill();hx.stroke();hx.setLineDash([]);
    const c=w2s(x+TS/2,y+TS/2,0);hx.fillStyle='#fff';hx.font='700 10px system-ui';hx.textAlign='center';hx.fillText(k+1,c.x,c.y+3.5)})}}
-function drawSweeps(){if(!sweeps.length)return;const c0=s2w(W/2,H/2)||{y:cam.y},tp=s2w(W/2,2),bt=s2w(W/2,H),y0=clamp((tp?tp.y:c0.y-1200)-40,0,WORLD),y1=clamp((bt?bt.y:c0.y+900)+40,0,WORLD);
+function drawSweeps(){if(!sweeps.length)return;const c0=s2w(W/2,H/2)||{x:cam.x,y:cam.y},qs=[[0,2],[W,2],[W,H],[0,H]].map(p=>s2w(p[0],p[1])),all=qs.every(Boolean),y0=clamp((all?Math.min(...qs.map(p=>p.y)):c0.y-1600)-40,0,WORLD),y1=clamp((all?Math.max(...qs.map(p=>p.y)):c0.y+1600)+40,0,WORLD);
  for(const s of sweeps){const wx=sweepX(s)*TS,bw=SWB*TS*.6,P=[[wx-bw,y0],[wx+bw,y0],[wx+bw,y1],[wx-bw,y1]].map(p=>w2s(p[0],p[1],0));
   hx.fillStyle='rgba(110,220,255,.16)';hx.beginPath();P.forEach((p,i)=>i?hx.lineTo(p.x,p.y):hx.moveTo(p.x,p.y));hx.closePath();hx.fill();
   const a=w2s(wx,y0,0),b=w2s(wx,y1,0);hx.strokeStyle='rgba(170,240,255,.95)';hx.lineWidth=2.4;hx.setLineDash([10,8]);hx.lineDashOffset=-performance.now()/30;hx.beginPath();hx.moveTo(a.x,a.y);hx.lineTo(b.x,b.y);hx.stroke();hx.setLineDash([]);
-  const top=s2w(W/2,70),sp=w2s(wx,top?top.y:c0.y,0);if(sp.x>-60&&sp.x<W+60){const x=sp.x,y=78;hx.save();hx.translate(x,y);hx.rotate(-.25);hx.fillStyle='rgba(150,235,255,.25)';hx.beginPath();hx.moveTo(-4,4);hx.lineTo(4,4);hx.lineTo(16,40);hx.lineTo(-16,40);hx.closePath();hx.fill();
+  /* the satellite sits where the line leaves the screen: at the top, or at a side when the map is turned */const f_=b.y===a.y?0:(78-a.y)/(b.y-a.y),e_=f_>0&&f_<1?{x:a.x+(b.x-a.x)*f_,y:78}:null,tw=Math.abs(b.x-a.x)>1?((b.x>a.x?W-60:70)-a.x)/(b.x-a.x):0,sp=e_&&e_.x>-60&&e_.x<W+60?e_:{x:a.x+(b.x-a.x)*tw,y:a.y+(b.y-a.y)*tw};if(sp.x>-60&&sp.x<W+60&&sp.y>60&&sp.y<H){const x=sp.x,y=sp.y;hx.save();hx.translate(x,y);hx.rotate(-.25);hx.fillStyle='rgba(150,235,255,.25)';hx.beginPath();hx.moveTo(-4,4);hx.lineTo(4,4);hx.lineTo(16,40);hx.lineTo(-16,40);hx.closePath();hx.fill();
    hx.fillStyle='#2b5e9e';hx.strokeStyle='#cfe8ff';hx.lineWidth=1;for(const sx of[-1,1]){hx.fillRect(sx>0?7:-25,-4,18,8);hx.strokeRect(sx>0?7:-25,-4,18,8);hx.beginPath();hx.moveTo(sx*7,0);hx.lineTo(sx*3,0);hx.stroke()}
    hx.fillStyle='#e6edf2';hx.fillRect(-4,-6,8,12);hx.fillStyle='#ffd27a';hx.beginPath();hx.arc(0,7,2.2,0,TAU);hx.fill();hx.restore();
    hx.font='600 10px system-ui';hx.textAlign='center';hx.fillStyle='#cfefff';hx.fillText('SAT SWEEP',x,y-12)}}}
@@ -98,9 +98,9 @@ let hudDt=.016;
    sits over its own ground (exact at the screen centre) */
 function fogAlign(){if(fogAlign.off){fogTex.offset.set(0,0);fogTex2.offset.set(0,0);return}const P=CAMR.position,g=GH(clamp(cam.x,0,WORLD-1),clamp(cam.y,0,WORLD-1)),dy=P.y-g;if(dy<5)return;const sx=(P.x-cam.x)/dy,sz=(P.z-cam.y)/dy,h2=Math.max(0,54-g);
  fogTex.offset.set(-25*sx/WORLD,-25*sz/WORLD);fogTex2.offset.set(-h2*sx/WORLD,-h2*sz/WORLD)}
-function render(dt){hudDt=Math.min(.1,Math.max(.001,(performance.now()-(render.lt||performance.now()))/1000));render.lt=performance.now();{const n_=performance.now();if(n_-terrChk>8000){terrChk=n_;repaintTerrain()}}cam.sh=Math.max(0,cam.sh-dt*2.2);camUpdate();fogAlign();const tt=performance.now()/1000,e=cam.d*1.05,sc=sun.shadow.camera;
+function render(dt){hudDt=Math.min(.1,Math.max(.001,(performance.now()-(render.lt||performance.now()))/1000));render.lt=performance.now();{const n_=performance.now();if(n_-terrChk>8000){terrChk=n_;repaintTerrain()}}cam.sh=Math.max(0,cam.sh-dt*2.2);camUpdate();fogAlign();const tt=performance.now()/1000,e=Math.round(cam.d*(1.05+.4*camLow())),sc=sun.shadow.camera;
  if(sc.right!==e){sc.left=-e;sc.right=e;sc.top=e;sc.bottom=-e;sc.near=100;sc.far=3000;sc.updateProjectionMatrix()}
- sun.position.set(cam.x+SUN.x*1400,SUN.y*1400,cam.y-cam.d*.12+SUN.z*1400);sun.target.position.set(cam.x,0,cam.y-cam.d*.12);sun.target.updateMatrixWorld();
+ const sf=cam.d*(.12+.12*camLow()),sx_=cam.x-sf*Math.sin(cam.a),sy_=cam.y-sf*Math.cos(cam.a);sun.position.set(sx_+SUN.x*1400,SUN.y*1400,sy_+SUN.z*1400);sun.target.position.set(sx_,0,sy_);sun.target.updateMatrixWorld();
  const sd=paused&&!RP?0:dt;sync(tt,sd);subShadeTick(sync.n);brgFx(sd);batSync();txSync(sd);tmkSync(sd);voTick();sfxLoops();updSelGlow(tt);fxUpd(sd);psF.upd(sd);psS.upd(sd);updFog(dt);waterMat.uniforms.t.value=tt;decoAnim(dt,tt);REN.render(SC,CAMR);if(SNAP.want){SNAP.want=0;snapNow()}hud();
  if(gfx&&autoG&&!paused&&!RP){emaDt+=(dt-emaDt)*.05;if(emaDt>.036){slowT+=dt;if(slowT>5){setGfx(0);toast('Graphics lowered for smoother play')}}else slowT=0}}
 const icons={};
@@ -183,9 +183,9 @@ function updRadar(dt){if((rdrT-=dt)>0)return;rdrT=.4;RDR.length=0;for(const e of
  for(const e of ents){if(e.dead||!e.d.air||!foe(0,e.team))continue;let ok=false;for(const r of RDR)if(hyp(e.x-r.x,e.y-r.y)<r.d.radar){ok=true;break}
   if(ok){if(!(e.rdT>time-1.5))fresh++;e.rdT=time+.9}}
  if(fresh&&time-rdrWarn>9){rdrWarn=time;toast('Radar: '+(fresh>1?fresh+' enemy aircraft incoming':'enemy aircraft incoming'),1);sfx('bad')}}
-function drawMini(){const s=mm.width/MW;mx.imageSmoothingEnabled=false;mx.drawImage(miniT,0,0,mm.width,mm.height);
+function drawMini(){const s=mm.width/MW;mx.clearRect(0,0,mm.width,mm.height);mx.imageSmoothingEnabled=false;mx.drawImage(miniT,0,0,mm.width,mm.height);
  const SS=new Set(sel);for(const e of ents){if(e.dead||!seen(e))continue;const on=SS.has(e);if(e.pile)mx.fillStyle='#f2b33d';else mx.fillStyle=on?'#8dffb0':MMC[teams[e.team].col];const r=(e.b?e.d.w*s*.5:s*.75)*(on&&!e.b?1.35:1);mx.fillRect(e.x/TS*s-r,e.y/TS*s-r,r*2,r*2)}
- mx.imageSmoothingEnabled=true;mx.drawImage(fogC,0,0,mm.width,mm.height);
+ mx.imageSmoothingEnabled=true;mx.drawImage(fogC,0,0,mm.width,mm.height);/* unexplored parts let the battlefield show through */mx.globalCompositeOperation='destination-out';mx.globalAlpha=.62;mx.drawImage(fogC,0,0,mm.width,mm.height);mx.globalAlpha=1;mx.globalCompositeOperation='source-over';
  if(RDR.length){mx.setLineDash([3,3]);mx.strokeStyle='rgba(109,255,216,.45)';mx.lineWidth=1.2;for(const r of RDR){mx.beginPath();mx.arc(r.x/TS*s,r.y/TS*s,r.d.radar/TS*s,0,TAU);mx.stroke()}mx.setLineDash([]);const bl=(performance.now()/260|0)%2;for(const e of ents){if(e.dead||!(e.rdT>time))continue;const X=e.x/TS*s,Y=e.y/TS*s;mx.fillStyle='#ff3b30';mx.beginPath();mx.arc(X,Y,s*1.5,0,TAU);mx.fill();if(bl){mx.strokeStyle='rgba(255,90,74,.8)';mx.lineWidth=1;mx.beginPath();mx.arc(X,Y,s*3,0,TAU);mx.stroke()}}}
  for(const sw of sweeps){const x=sweepX(sw)*s;mx.fillStyle='rgba(120,225,255,.25)';mx.fillRect(x-SWB*s*.6,0,SWB*s*1.2,mm.height);mx.fillStyle='rgba(170,240,255,.9)';mx.fillRect(x-1,0,2,mm.height)}
  for(const p of pings){const X=p.x/TS*s,Y=p.y/TS*s;if(p.k==='spot'){const ph=(p.t*1.6)%1;mx.fillStyle=`rgba(255,60,50,${.55+.45*Math.sin(p.t*9)**2})`;mx.beginPath();mx.arc(X,Y,3.2,0,TAU);mx.fill();mx.strokeStyle=`rgba(255,80,70,${ph})`;mx.lineWidth=2;mx.beginPath();mx.arc(X,Y,3+(1-ph)*12,0,TAU);mx.stroke();continue}mx.strokeStyle='#ff5a4a';mx.lineWidth=2;mx.beginPath();mx.arc(X,Y,4+(p.t%1)*10,0,TAU);mx.stroke()}

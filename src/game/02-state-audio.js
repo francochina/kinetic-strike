@@ -2,7 +2,7 @@
 let wInst=null,swT=null,sweeps=[],mapRev=false;
 let terr,blk,blkI,blkA,blkN,hgt,bridges=[],roads=[],mapPiles=[],vis,expl,ents,byId,projs,fx,scans,strikes,teams,sel,uid,time,over,paused=true,running=false;
 let placing=null,targeting=null,amMode=false,uiDirty=true,blockDirty=true,tickT=0,stats,lastAlert=-99,pings;
-const cam={x:0,y:0,d:560,sh:0};let W=0,H=0,dpr=1;
+const cam={x:0,y:0,d:560,sh:0,a:0};/* a = map turned, radians; 0 = north up */const camSide=(x,y)=>(x-cam.x)*Math.cos(cam.a)-(y-cam.y)*Math.sin(cam.a);let W=0,H=0,dpr=1;
 const terrC=document.createElement('canvas'),miniT=document.createElement('canvas'),fogC=document.createElement('canvas');
 terrC.width=terrC.height=TEXW;miniT.width=MW;miniT.height=MH;fogC.width=MW;fogC.height=MH;
 const fogX=fogC.getContext('2d');let fogI=fogX.createImageData(MW,MH);
@@ -44,7 +44,7 @@ const LOUD=new Set(['TANK','NAVGUN','CRUISE','VLS','MLRS','EXP-M','EXP-L','EXP-A
 function sfxLoad(){if(SBL.l||!AC||location.protocol==='file:')return;SBL.l=1;for(const k in SFXM)SFXM[k].forEach((f,i)=>fetch('sfx/'+f).then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a)AC.decodeAudioData(a,b=>{(SB[k]=SB[k]||[])[i]=b},()=>{})}).catch(()=>{}))}
 function smp(k,x,y,o){const L=SB[k];if(!L||!L.length)return false;const now=AC.currentTime;if(now-(slast[k]??-9)<(SFXI[k]||.03))return true;
  let v=SFXV[k]||.7,pan=0,lp=o&&o.lp||0;const r=cam.d;
- if(x!==undefined){const d=hyp(x-cam.x,y-cam.y),f=d<r*.55?1:Math.max(0,1-(d-r*.55)/(r*(LOUD.has(k)?2.4:1.3)));if(f<.04)return true;v*=f*f*.85+.15*f;pan=clamp((x-cam.x)/(r*1.1),-1,1)*.65;
+ if(x!==undefined){const d=hyp(x-cam.x,y-cam.y),f=d<r*.55?1:Math.max(0,1-(d-r*.55)/(r*(LOUD.has(k)?2.4:1.3)));if(f<.04)return true;v*=f*f*.85+.15*f;pan=clamp(camSide(x,y)/(r*1.1),-1,1)*.65;
   if(d>r*.7){const c=Math.max(700,16000*Math.pow(.5,(d-r*.7)/(r*.35)));lp=lp?Math.min(lp,c):c}}
  v*=clamp(760/r,.55,1.15);if(sact.n>=28||(sact.k[k]||0)>=(/^HIT|RIFLE|MG/.test(k)?4:6))return true;
  slast[k]=now;let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===sprev[k])i=(i+1)%L.length;sprev[k]=i;const b=L[i]||L.find(Boolean);if(!b)return false;
@@ -65,7 +65,7 @@ function sfxLoops(){if(!AC||!SB['FLY-MSL'])return;const r=cam.d,on=running&&!pau
   const want=!!best&&bd<r*.9;let L=SL[k];
   if(want&&!L){const s=AC.createBufferSource();s.buffer=SB[k][0];s.loop=true;const g=AC.createGain();g.gain.value=0;s.connect(g);let o=g,pn=null;if(AC.createStereoPanner){pn=AC.createStereoPanner();g.connect(pn);o=pn}o.connect(AC.fx||AC.master);s.start();L=SL[k]={s,g,pn,off:0}}
   if(!L)continue;const t=AC.currentTime;L.g.gain.setTargetAtTime(want?(SFXV[k]||.3)*Math.max(0,1-bd/(r*.9))*clamp(760/r,.55,1.15):0,t,.08);
-  if(want&&L.pn)L.pn.pan.setTargetAtTime(clamp((best.x-cam.x)/(r*1.1),-1,1)*.6,t,.08);
+  if(want&&L.pn)L.pn.pan.setTargetAtTime(clamp(camSide(best.x,best.y)/(r*1.1),-1,1)*.6,t,.08);
   if(want)L.off=0;else if(++L.off>45){try{L.s.stop()}catch(e){}delete SL[k]}}
  if(on)for(const p of projs)if(!p.wh&&(p.k==='brk'||(p.k==='rocket'&&!p.prof)||p.k==='mrk'&&p.T>0)&&(p.k==='mrk'?p.T-p.t:hyp(p.tx-p.x,p.ty-p.y)/p.spd)<1.05){p.wh=1;sfx('FLY-RKT',p.tx,p.ty)}}
 function sfx(k,x,y){if(k!=='ui'&&k!=='ok'&&k!=='bad')recEv(['s',k,x,y]);if(!AC||mute||AC.state!=='running')return;
