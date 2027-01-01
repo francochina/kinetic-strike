@@ -26,7 +26,7 @@ const D={
  loiter:{n:'Loitering Munition',cost:300,bt:5,hp:55,spd:150,range:0,dmg:240,rof:1,wt:'kami',ag:1,aa:0,arm:'air',sight:7,r:8,air:1,kami:1,splash:34},
  ucav:{n:'Strike UCAV',cost:1200,bt:14,hp:270,spd:118,range:205,dmg:115,rof:3.4,wt:'missile',ag:1,aa:0,arm:'air',sight:11,r:13,air:1,pj:'missile',pass:1},
  heli:{n:'Attack Helo',cost:1500,bt:16,hp:480,spd:98,range:185,dmg:26,rof:.4,wt:'cannon',ag:1,aa:1,asw:1,arm:'air',sight:9,r:13,air:1,req:'tc'},
- rdog:{n:'Robo Dog',cost:650,bt:8,hp:340,spd:90,range:150,dmg:9,rof:1.1,burst:8,bi:.07,wt:'bullet',ag:1,aa:1,arm:'light',sight:8,r:10,tur:1,req:'tc',leg:1},
+ rdog:{n:'Robo Dog',cost:650,bt:8,hp:340,spd:90,range:150,dmg:9,rof:1.1,burst:8,bi:.07,wt:'bullet',ag:1,aa:1,arm:'light',sight:8,r:8,tur:1,req:'tc',leg:1},
  sf:{n:'Special Forces',cost:650,bt:9,hp:170,spd:50,range:185,dmg:22,rof:.42,wt:'bullet',ag:1,aa:1,arm:'inf',sight:9,r:8,req:'sfc',sf:1},
  mbr:{n:'Bridge Layer',cost:2000,bt:12,hp:1150,spd:32,range:0,dmg:0,rof:1,wt:'bullet',ag:0,aa:0,arm:'heavy',sight:6,r:16,brl:1,trn:.85},
  eng:{n:'Engineer',cost:300,bt:5,hp:80,spd:42,range:0,dmg:0,rof:1,wt:'bullet',ag:0,aa:0,arm:'inf',sight:6,r:8,eng:1},

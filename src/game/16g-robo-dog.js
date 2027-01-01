@@ -26,7 +26,7 @@ function dogStill(h,lie){const p=[],c=[],m=new T3.Matrix4(),n=new T3.Matrix4(),v
 /* walking: ds = distance covered since the last picture, da = turned; puts the four legs and raises or lowers the body */
 function dogPut(e,q,o,c,ds,da,dt){const u=1.2*DGK,v=dt>0?ds/u/dt:0,sp=Math.abs(v)+Math.abs(da)/(dt||1)*5;if(q.gv===undefined){q.gv=0;q.ph=(e.id*.37)%1;q.am=0}
  if(dt>0){q.gv+=(sp-q.gv)*Math.min(1,dt*7);q.am+=((q.gv>2?1:0)-q.am)*Math.min(1,dt*(q.gv>2?10:7))}
- const k=Math.min(1,q.gv/70),A=(1.6+3.5*k)*q.am,du=.56-.14*k,lift=(1.3+1.7*k)*q.am;q.ph=(q.ph+(ds<0?-1:1)*(Math.abs(ds)/u+Math.abs(da)*5)*du/Math.max(2,2*(1.6+3.5*k)))%1;if(q.ph<0)q.ph+=1;
+ const k=Math.min(1,q.gv/95),A=(1.6+4.6*k)*q.am,du=.56-.19*k,lift=(1.3+1.7*k)*q.am;q.ph=(q.ph+(ds<0?-1:1)*(Math.abs(ds)/u+Math.abs(da)*5)*du/Math.max(2,2*(1.6+4.6*k)))%1;if(q.ph<0)q.ph+=1;
  const bob=Math.sin(q.ph*TAU*2+.6)*.38*k*q.am,breathe=(1-q.am)*Math.sin(time*1.6+e.id)*.1,hh=DG.st-.45*k*q.am+bob+breathe;q.pit+=Math.sin(q.ph*TAU*2)*.012*k*q.am;
  o.matrixWorld.elements[13]+=(hh+DG.ft-DG.hy)*u;const H=_ah.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(0,-3,0)).premultiply(o.matrixWorld);
  for(const[i,s,f]of dogLegs){const t=(q.ph+f)%1;let x,y=0;if(t<du)x=A-2*A*t/du;else{const w=(t-du)/(1-du);x=-A+2*A*w*w*(3-2*w);y=lift*Math.sin(PI*w)}
