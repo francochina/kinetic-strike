@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon192.png">
 <meta name="copyright" content="© 2026 Kinetic Strike. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Kinetic Strike v11.3</title>
+<title>Kinetic Strike v11.4</title>
 <meta name="description" content="Real-time strategy in your browser: build a base, command tanks, drones, helicopters and warships, and destroy the enemy HQ. Free on phone or PC.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kinetic Strike">
 <meta property="og:title" content="Kinetic Strike · real-time strategy in your browser">
@@ -356,18 +356,18 @@ body.hl #cmp,body.embed #cmp{display:none!important}
 </svg><small>MODERN COMBINED-ARMS RTS</small><span class="wm"><span>KINETIC</span> <b>STRIKE</b></span></h1>
   <p>Build a base, secure supply, and break the enemy with drones, armour and precision fires.</p>
   <div class="row"><button class="big pri" id="start">PLAY</button><button class="big" id="howB">TUTORIAL</button><button class="big" id="mpB">MULTIPLAYER</button><button class="big" id="xrOpenB">WATCH REPLAY</button><button class="big" id="edB">MAP EDITOR</button><input type="file" id="xrFile" accept=".ksreplay,application/octet-stream,application/gzip" hidden><button class="big" id="fs">FULLSCREEN</button></div>
-  <div class="vtag">v11.3 · © 2026 Kinetic Strike · All rights reserved</div>
+  <div class="vtag">v11.4 · © 2026 Kinetic Strike · All rights reserved</div>
   <div class="vtag" id="lastErr" style="display:none;color:#ffb35a"></div>
 </div></div>
 <div class="ov hide" id="mpS"><div class="sbox mpBox">
-  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v11.3</span></div>
+  <div class="shead"><button class="gl sib" id="mpBack" aria-label="Back"></button><b>MULTIPLAYER</b><span class="vtag">v11.4</span></div>
   <div id="mpEntry"><label>Your name<input id="mpName" maxlength="16" placeholder="Player"></label><label>Server<input id="mpUrl" spellcheck="false" placeholder="e.g. nuc.tail1234.ts.net"></label>
    <div class="row"><button class="big pri" id="mpCreate">CREATE ROOM</button><input id="mpJoinCode" maxlength="5" placeholder="CODE" autocapitalize="characters"><button class="big" id="mpJoin">JOIN</button></div></div>
   <div id="mpLobby" class="hide"><div class="mpHead">ROOM <b id="mpCode"></b><span>Share this code with your friends</span></div><label>Map<select id="mpMap"></select></label><div id="mpSlots"></div>
    <div class="row"><button class="big pri" id="mpStart">START BATTLE</button><span id="mpWait" class="hide"></span><button class="big" id="mpLeave">LEAVE ROOM</button></div></div>
   <p id="mpMsg"></p></div></div>
 <div class="ov hide" id="setup"><div class="sbox">
-  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v11.3</span></div>
+  <div class="shead"><button class="gl sib" id="sBack" aria-label="Back"></button><b>BATTLE SETUP</b><span class="vtag">v11.4</span></div>
   <div class="sgrid">
    <div class="spv"><canvas id="sPrev" width="384" height="384"></canvas><div id="sMapN"></div><div id="sMapD"></div></div>
    <div class="slist" id="sMaps"></div>
@@ -413,13 +413,13 @@ body.hl #cmp,body.embed #cmp{display:none!important}
   <div class="orow"><label>Colour-blind colours</label><div class="sseg" data-k="cb"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
   <p class="snote" id="cbNote">Team colours change from the next battle.</p>
   <div class="row"><button class="big pri" id="sDone">DONE</button></div>
-  <div class="vtag" id="ver">KINETIC STRIKE v11.3</div>
+  <div class="vtag" id="ver">KINETIC STRIKE v11.4</div>
 </div></div>
 <div class="ov hide" id="pmenu"><div class="box">
   <h1 id="ptitle">PAUSED</h1><p id="ptext"></p>
   <div class="row"><button class="big pri" id="resume">RESUME</button><button class="big" id="restart">NEW BATTLE</button></div>
   <div class="row"><button class="big" id="snd">SOUND: ON</button><button class="big" id="set2">SETTINGS</button><button class="big" id="fs2">FULLSCREEN</button></div>
-  <div class="vtag">KINETIC STRIKE v11.3</div>
+  <div class="vtag">KINETIC STRIKE v11.4</div>
 </div></div>
 
 <div class="ov hide" id="iosG" role="dialog" aria-label="Play full screen on iPhone"><div class="box iosg"><h2>PLAY FULL SCREEN ON IPHONE</h2>
@@ -430,7 +430,7 @@ body.hl #cmp,body.embed #cmp{display:none!important}
 <div class="row"><button class="big pri" id="iosOk">GOT IT</button></div></div></div>
 <script>
 (()=>{'use strict';
-const VERSION='v11.3';
+const VERSION='v11.4';
 const SZ=(()=>{try{const v=+new URLSearchParams(location.search).get('sz');return v===176||v===224?v:128}catch(e){return 128}})(),TEXW=SZ>128?3072:2048;
 const TS=32,MW=SZ,MH=SZ,WORLD=TS*MW,NT=MW*MH,CAP=150,TSC=TEXW/WORLD;
 const $=id=>document.getElementById(id);
@@ -464,7 +464,7 @@ const D={
  ifv:{n:'IFV',cost:700,bt:9,hp:430,spd:72,range:165,dmg:21,rof:.45,wt:'cannon',ag:1,aa:1,arm:'light',sight:7,r:13,tur:1},
  mbt:{n:'Main Battle Tank',cost:1100,bt:13,hp:820,spd:56,range:185,dmg:88,rof:2,wt:'shell',ag:1,aa:0,arm:'heavy',sight:7,r:19,ri:15,tur:1,pj:'shell',aps:1},
  shorad:{n:'Laser SHORAD',cost:850,bt:10,hp:360,spd:72,range:370,dmg:46,rof:.8,wt:'aa',ag:0,aa:1,arm:'light',sight:12,r:13,tur:1,laser:1},
- mlrs:{n:'Rocket Artillery',cost:1400,bt:15,hp:300,spd:52,range:430,minR:110,dmg:78,rof:7,wt:'rocket',ag:1,aa:0,arm:'light',sight:7,r:15,tur:1,pj:'mrk',splash:46,burst:4,bi:.3,dep:1,gua:1,req:'tc'},
+ mlrs:{n:'Rocket Artillery',cost:1400,bt:15,hp:300,spd:52,range:430,minR:110,dmg:78,rof:7,wt:'rocket',ag:1,aa:0,arm:'light',sight:7,r:15,tur:1,pj:'mrk',splash:46,burst:4,bi:.3,sal:3,salp:2.8,rel:15.4,dep:1,gua:1,req:'tc'},
  loiter:{n:'Loitering Munition',cost:300,bt:5,hp:55,spd:150,range:0,dmg:240,rof:1,wt:'kami',ag:1,aa:0,arm:'air',sight:7,r:8,air:1,kami:1,splash:34},
  ucav:{n:'Strike UCAV',cost:1200,bt:14,hp:270,spd:118,range:205,dmg:115,rof:3.4,wt:'missile',ag:1,aa:0,arm:'air',sight:11,r:13,air:1,pj:'missile',pass:1},
  heli:{n:'Attack Helo',cost:1500,bt:16,hp:480,spd:98,range:185,dmg:26,rof:.4,wt:'cannon',ag:1,aa:1,asw:1,arm:'air',sight:9,r:13,air:1,req:'tc'},
@@ -1119,7 +1119,7 @@ function launch(u,T,w){const d=w||u.d;if(u.d.gar)u.revT=time+12;if(HMAX&&!u.d.ai
  if(d.laser){hurt(T,d.dmg*mult(d.wt,T)*vm(u)*upP(u,T),u);addFx({k:'lz',x:mx,y:my,x2:T.x,y2:T.y,t:0,life:.32,h:mh,h2:altOf(T)+3});fxLight(mx,my,mh+4,60,1.6,.12,0x7fe8ff);fxSpark(T.x,T.y,altOf(T));sfx(wsnd(u,d),u.x,u.y);return}
  if(!d.pj){hurt(T,d.dmg*mult(d.wt,T)*vm(u)*upP(u,T),u);addFx({k:'tr',x:mx,y:my,x2:T.x+(rnd()-.5)*6,y2:T.y+(rnd()-.5)*6,t:0,life:d.wt==='cannon'?.12:.09,h:mh,h2:altOf(T)+2,wt:d.wt});sfx(wsnd(u,d),u.x,u.y);if(T.b||T.d.arm!=='inf')sfx(d.wt==='cannon'?'HIT-AC':'HIT-BUL',T.x,T.y)}
  else{let tx=T.x,ty=T.y;if(d.pj==='rocket'||d.pj==='mrk'){tx+=(rnd()-.5)*36;ty+=(rnd()-.5)*36}
-  const P={k:d.pj,x:mx,y:my,id:T.id,tx,ty,spd:d.lob?240:PJS[d.pj],lob:d.lob?1:0,dmg:d.dmg*vm(u)*upP(u,T),wt:d.wt,spl:d.splash||0,team:u.team,src:u.id,air:!!T.d.air,a,sm:0,d0:hyp(tx-mx,ty-my)||1,h0:mh,h1:altOf(T)+(T.b?(T.d.ht||20)*.45:T.d.air?0:4)};
+  const P={k:d.pj,x:mx,y:my,id:T.id,tx,ty,spd:d.lob?240:PJS[d.pj],lob:d.lob?1:0,dmg:d.dmg*vm(u)*upP(u,T),wt:d.wt,spl:d.splash||0,team:u.team,src:u.id,air:!!T.d.air,a,sm:0,d0:hyp(tx-mx,ty-my)||1,h0:mh,h1:altOf(T)+(T.b?(T.d.ht||20)*.45:T.d.air?0:4),tr:trkOf(u,d,prof)};
   if(prof){P.prof=prof;P.hz=mh;P.vz=0;P.sf=0;P.vt=prof==='cruise'?.85:prof==='skim'?(u.d.nav?.55:.2):prof==='vlsaa'?.32:prof==='top'?.16:prof==='aa'?.1:0;P.ap=prof==='top'?mh+Math.min(58,P.d0*.3):prof==='cruise'?Math.max(70,HMAX+34):Math.max(14,P.h1+10)}
   if(d.pj==='mrk')mrkLaunch(P,u,T);projs.push(P);sfx(wsnd(u,d),u.x,u.y);
   if(d.pj==='shell'&&u.m){u.m.userData.rec=1;if(!u.d.nav&&visAt(u.x,u.y)&&nearCam(u.x,u.y))for(let i=0;i<nq(10);i++){const q=i/10*TAU;psS.add(u.x+Math.cos(q)*u.r*.8,(u.gh||0)+2,u.y+Math.sin(q)*u.r*.8,Math.cos(q)*30,4+Math.random()*4,Math.sin(q)*30,.9+Math.random()*.5,6,18,.72,.66,.55,.45)}}
@@ -1133,7 +1133,7 @@ function muzzleW(u,deck){const g=u.m;if(!g||!g.parent)return null;const ud=g.use
   if(u.mk==='rifle'){/* the guns on the side facing the target, front and back in turn */const G=APM.guns[(Math.sin(r)<0?0:2)+(n&1)];ox=G[0];oy=G[1];oz=G[2]}else{ox=APM.door[0];oy=APM.door[1];oz=0}
   try{g.updateWorldMatrix(true,false)}catch(e){return null}_mv.set(q[0]*c+q[2]*sn+ox,q[1]+oy,-q[0]*sn+q[2]*c+oz).applyMatrix4(g.matrixWorld);return{x:_mv.x,y:_mv.z,h:_mv.y}}const P=deck&&M.dk?M.dk:M.p;if(!P)return null;
  const o=!deck&&M.t&&ud.tur?ud.tur:g;try{o.updateWorldMatrix(true,false)}catch(e){return null}_mv.set(P[0],P[1],P[2]).applyMatrix4(o.matrixWorld);return{x:_mv.x,y:_mv.z,h:_mv.y}}
-function fire(u,T){u.lfT=time;if(u.d.carrier){launchDrones(u,T);u.cd=1;return}u.cd=u.d.rof*(.92+rnd()*.16)/(1+.1*(u.rank||0));u.lt=T.id;if(u.d.burst){u.bl=u.d.burst-1;u.btm=u.d.bi||.22}launch(u,T);if(u.d.cdr&&--u.ammo<=0)u.ret=true}
+function fire(u,T){u.lfT=time;if(u.d.carrier){launchDrones(u,T);u.cd=1;return}u.cd=u.d.rof*(.92+rnd()*.16)/(1+.1*(u.rank||0));u.lt=T.id;if(u.d.sal)salvoCd(u);if(u.d.burst){u.bl=u.d.burst-1;u.btm=u.d.bi||.22}launch(u,T);if(u.d.cdr&&--u.ammo<=0)u.ret=true}
 function despawn(u){u.dead=true;byId.delete(u.id);const i=sel.indexOf(u);if(i>=0){sel.splice(i,1);uiDirty=true}}
 function deckSpot(m,i){const k=SHIPK.dcs,x=DCS_SLOT[i]*k,c=Math.cos(m.ang),sn=Math.sin(m.ang);return{x:m.x+c*x,y:m.y+sn*x,h:(8.8+.5+1.3)*k}}
 function launchDrones(u,T){let n=0;u.bay.forEach((b,i)=>{if(b.st!=='rdy'||n)return;const P=deckSpot(u,i),dr=mk('cdr',u.team,P.x,P.y);dr.mom=u.id;dr.slot=i;dr.ammo=2;dr.ang=u.ang;dr.cdA=P.h;dr.toff=0;dr.hd=u.ang;dr.atkT=T.id;b.st='out';b.id=dr.id;b.land=undefined;n++});if(n)sfx('ui',u.x,u.y)}
@@ -1211,7 +1211,7 @@ function updUnit(u,dt){const d=u.d;u.cd-=dt;u.scan-=dt;u.rp-=dt;u.mv=false;if(u.
  else if(o&&o.t==='move'){if(!u.path){if(u.wq&&u.wq.length&&d.nav&&!plotOK()){}else if(u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y);if(d.nav&&!u.wq.length&&u.path){const f=u.path[u.path.length-1];o.x=f.x;o.y=f.y}/* goal = the nearest water it can reach */}else if(hyp(o.x-u.x,o.y-u.y)>48&&(o.rt||0)<4&&u.rp<=0){o.rt=(o.rt||0)+1;u.rp=.5;setPath(u,o.x,o.y);if(!u.path)u.ord=null}else if(u.rp<=0||hyp(o.x-u.x,o.y-u.y)<=48)u.ord=null}}
  if(d.arm==='inf'&&d.range>0){u.dn=!!(T&&inR&&!u.path);u.run=!!(T&&!inR&&!(o&&o.t==='move'))||!!(o&&o.t==='atk')}
  if(d.pass&&T&&!(o&&o.t==='move')){jetPass(u,T,dt);jetBurst(u,dt);return}
- if(d.dep){depStep(u,depWant(u,T,inR),dt);const go=T&&inR,k=u.dep>DEP_BOX&&depAim(u,go?Math.atan2(T.y-u.y,T.x-u.x):u.ga?Math.atan2(u.ga.y-u.y,u.ga.x-u.x):u.tang,dt);if(!(u.dep>DEP_BOX))u.tang=u.ang;if(go&&k&&u.dep>=1&&u.cd<=0)fire(u,T)}
+ if(d.dep){if(u.sn&&u.bl<1&&time-u.lfT>d.rel){u.sn=0;u.mi=0}/* quiet for long enough: boxes topped up */depStep(u,depWant(u,T,inR),dt);const go=T&&inR,k=u.dep>DEP_BOX&&depAim(u,go?Math.atan2(T.y-u.y,T.x-u.x):u.ga?Math.atan2(u.ga.y-u.y,u.ga.x-u.x):u.tang,dt);if(!(u.dep>DEP_BOX))u.tang=u.ang;if(go&&k&&u.dep>=1&&u.cd<=0)fire(u,T)}
  else if(T&&inR&&!d.kami){const a=Math.atan2(T.y-u.y,T.x-u.x);u.tang=lerpA(u.tang,a,dt*10);if(!d.tur&&!u.path)u.ang=lerpA(u.ang,a,dt*10);if(u.cd<=0)fire(u,T)}
  else if(d.tur)u.tang=lerpA(u.tang,u.ang,dt*4);
  if(u.bl>0){u.btm-=dt;if(u.btm<=0){const L=byId.get(u.lt);if(L&&!L.dead){launch(u,L);u.bl--;u.btm=u.d.bi||.22}else u.bl=0}}
@@ -1668,11 +1668,16 @@ const ML_UP=.9,mlEase=k=>{k=clamp(k,0,1);return k*k*(3-2*k)};
 const mlPose=d=>({out:mlEase(d/.28),down:mlEase((d-.2)/.27),up:mlEase((d-DEP_BOX)/.5)});
 function mlMuzzle(u){const i=u.mi=((u.mi||0)+1)%12,[z,y]=ML_TUBE[i],k=.92*1.2,c=Math.cos(ML_UP),s=Math.sin(ML_UP),L=22.6,h=y-8.6,f=(ML_RING*0-5.1+L*c-h*s)*k,ca=Math.cos(u.ang),sa=Math.sin(u.ang),ct=Math.cos(u.tang),st=Math.sin(u.tang);
  return{x:u.x+ca*ML_RING*k+ct*f-st*z*k,y:u.y+sa*ML_RING*k+st*f+ct*z*k,h:(u.gh||0)+(8.6+L*s+h*c)*k}}
+/* three salvos of four with a short pause, then the long reload (12 rockets in 21 s, the same as 4 every 7 s) */
+function salvoCd(u){const d=u.d,k=u.cd/d.rof;u.mi=(u.sn||0)*d.burst;u.sn=((u.sn||0)+1)%d.sal;u.cd=(u.sn?d.salp:d.rel)*k}
 /* ---- placing the circle ---- */
 let gaMode=null,gaR=GA_R[1];
 function gaTap(x,y){if(!gaMode)return;const us=gaMode.us.filter(u=>!u.dead);const n=setGuardArea(us,x,y,gaR);
  if(!n){const near=us.some(u=>hyp(x-u.x,y-u.y)<(u.d.minR||0));toast(near?'Too close: pick a spot outside the small red circle':'Out of range: pick a spot inside the big circle',1);sfx('bad');return}
  gaMode=null;addFx({k:'ring',x,y,t:0,life:.6,c:'#ffd24a'});toast((n<us.length?n+' of '+us.length+' can reach it. ':'')+'Guarding this area: fires at enemy units that enter it, as long as one of your units can see them');sfx('ok');buzz(15);uiDirty=true}
+/* which smoke a missile leaves (TRK in 18e) */
+function trkOf(u,d,prof){return prof==='vlsaa'?'vls':prof==='cruise'?'cruise':prof==='skim'?'skim':prof==='top'?'top':prof==='aa'?(u.b?'sam':u.d.air?'aam':'pad'):prof==='air'?(d.pj==='rocket'?'hyd':'agm'):undefined}
+const TRK0={aa:'sam',missile:'agm',rocket:'cruise',brk:'bal'};
 /* ---- flight: leaves the tube at the angle of the box, the motor pushes it faster and faster, it climbs, tips over and dives onto the spot ---- */
 const MRK_BURN=1.0;
 function mrkLaunch(P,u,T){const S=Math.max(40,P.d0);P.T=1.15+S/235;P.t=0;
@@ -1715,7 +1720,7 @@ function separate(){const us=SEP.us;us.length=0;let mr=0;for(const e of ents)if(
  for(const u of us){u.x=clamp(u.x,6,WORLD-6);u.y=clamp(u.y,6,WORLD-6);const B=blkOf(u);if(B&&B[tile(u.y)*MW+tile(u.x)]){u.x=u.ox;u.y=u.oy}if(MBE.size&&B&&!u.d.nav){const P=mbeAt(u.x,u.y);if(P)mbKeep(u,P)}}}
 const pH=p=>p.A!==undefined?mrkH(p):p.hz!==undefined?p.hz:projH(p);
 function updProjs(dt){for(let i=projs.length-1;i>=0;i--){const p=projs[i];
-  if(p.prof&&p.vt>0){p.vt-=dt;p.vz=Math.min(p.vz+dt*(p.prof==='cruise'?380:p.prof==='top'?260:620),p.prof==='top'?55:280);p.hz+=p.vz*dt;p.sm-=dt;if(p.sm<=0){p.sm=.03;addFx({k:'sm',x:p.x,y:p.y,h:p.hz})}continue}
+  if(p.prof&&p.vt>0){p.vt-=dt;p.vz=Math.min(p.vz+dt*(p.prof==='cruise'?380:p.prof==='top'?260:620),p.prof==='top'?55:280);p.hz+=p.vz*dt;continue}
   const mrk=p.k==='mrk';if(mrk&&!mrkStep(p,dt))continue;
   if(!mrk&&p.k!=='rocket'&&p.k!=='brk'){const T=byId.get(p.id);if(T&&!T.dead){p.tx=T.x;p.ty=T.y}}
   if(p.prof)p.sf=Math.min(1,p.sf+dt*(p.prof==='cruise'?1.3:2.8));
@@ -1733,8 +1738,7 @@ function updProjs(dt){for(let i=projs.length-1;i>=0;i--){const p=projs[i];
    else if(p.prof==='skim'){const cr=Math.max(p.h1,8)+7;hd=k<.8?cr:k<.9?cr+26:p.h1;rate=k<.9?110:Math.abs(p.hz-p.h1)/tr*1.15}
    else if(p.prof==='cruise'){hd=k<.78?p.ap:k<.88?p.ap+38:p.h1;rate=k<.88?(p.hz>p.ap+20?150:90):Math.abs(p.hz-p.h1)/tr*1.15}
    else{hd=p.h1;rate=Math.max(p.prof==='air'?70:240,Math.abs(p.hz-p.h1)/tr)}
-   p.hz+=clamp(hd-p.hz,-rate*dt,rate*dt)}
-  if(p.k!=='shell'&&p.k!=='torp'){p.sm-=dt;if(p.sm<=0){p.sm=.035;if(p.k!=='fpv')addFx({k:'sm',x:p.x,y:p.y,h:pH(p)})}}}}
+   p.hz+=clamp(hd-p.hz,-rate*dt,rate*dt)}}}
 
 /* ---------- v1.5 systems ---------- */
 const RANKX=[1,2.5,5],vm=u=>1+.15*(u.rank||0);
@@ -3837,7 +3841,7 @@ function mlrsPut(e,q,o,c,dt){let d=e.dep||0;if(typeof XR!=='undefined'&&XR){/* h
  const up=ML_UP*P.up,yw=-apWrap(e.tang-e.ang)*P.up,R=_ay.copy(H).multiply(_tr.makeTranslation(ML_RING*S,0,0)).multiply(_tr.makeRotationY(yw));
  if(P.up>0){apmAdd('mlc',R,c,0);const ax=3*S,ay=7.6*S,L=14*S,bx=-5.1*S+L*Math.cos(up),by=8.3*S+L*Math.sin(up),l=Math.hypot(bx-ax,by-ay);apmAdd('mlr',_aw.copy(R).multiply(_tr.makeTranslation(ax,ay,0)).multiply(_tr.makeRotationZ(Math.atan2(by-ay,bx-ax))).multiply(_tr.makeScale(l,1,1)),c,0)}
  _tm.copy(R).multiply(_tr.makeTranslation(-5.1*S,8.6*S,0)).multiply(_tr.makeRotationZ(up));
- /* tubes empty one after the other, and fill again after the twelfth */const n=e.mi||0,all=n===0&&e.lfT!==undefined?clamp((time-e.lfT-2.5)*5,0,12):12;
+ /* tubes empty one after the other, and fill again after the twelfth */const ld=!(e.sn>0)&&!(e.bl>0)&&e.lfT!==undefined,n=ld?0:e.mi||0,all=ld?clamp((time-e.lfT-3)*1.05,0,12):12;
  for(let i=0;i<12;i++){if(n?i>0&&i<=n:i>=all)continue;const T=ML_TUBE[i];apmAdd('mlt',_aw.copy(_tm).multiply(_tr.makeTranslation(22.2*S,(T[1]-8.6)*S,T[0]*S)),c,0)}
  _mlM.copy(_tm)}
 const _mlM=new T3.Matrix4();
@@ -4324,8 +4328,9 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;if(dt>0){FOAM.n=FOAM.c;FOAM.c
   {let yaw=Math.atan2(p.ty-p.y,p.tx-p.x),pit=0;if(p.lx!==undefined){const dx=p.x-p.lx,dz=p.y-p.lz,hd=Math.hypot(dx,dz);const dh=ph_-p.lh;if(hd>.05){yaw=Math.atan2(dz,dx);pit=Math.atan2(dh,hd)}else if(dh>.05){yaw=p.yw!==undefined?p.yw:yaw;pit=PI/2-.02}else if(p.yw!==undefined){yaw=p.yw;pit=p.pt}}
    p.yw=yaw;p.pt=pit;m.rotation.set(0,-yaw,pit,'YZX');
    if(dt>0&&k==='missile'&&p.lx!==undefined){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),off=5.5*s;
-    for(let q=0;q<3;q++){const f=q/3,x=p.lx+(p.x-p.lx)*f-cy*cp*off,z=p.lz+(p.y-p.lz)*f-sy*cp*off,y=p.lh+(ph_-p.lh)*f-Math.sin(pit)*off;psS.add(x,y,z,R1()*1.2,.5,R1()*1.2,1.5+Math.random()*.5,1.2*s,6*s,.9,.9,.88,.42)}}
+    trailStep(p,p.tr||TRK0[p.k],p.x-cy*cp*off,ph_-Math.sin(pit)*off,p.y-sy*cp*off,cy*cp,Math.sin(pit),sy*cp,dt)}
    p.lx=p.x;p.lz=p.y;p.lh=ph_}}
+ rtrFlush(dt);
  for(const s of strikes)if(s.t<.9){const q=s.t/.9,m=pjGet('missile');m.position.set(s.x+q*170,8+q*560,s.y-q*90);m.rotation.set(0,0,-1.27);m.scale.set(4,4,4);if(dt>0)psS.add(m.position.x,m.position.y,m.position.z,0,0,0,.8,6,16,.85,.85,.85,.5)}
  for(const k in pjPool)for(let i=pjN[k];i<pjPool[k].length;i++)pjPool[k][i].visible=false;
  if(placing){const d=D[placing.type];ghost.visible=true;ghost.position.set((placing.tx+d.w/2)*TS,4+GH((placing.tx+d.w/2)*TS,(placing.ty+d.h/2)*TS),(placing.ty+d.h/2)*TS);ghost.scale.set(d.w*TS,8,d.h*TS);ghost.material.color.setHex(placing.ok?0x5fd38a:0xff5a4a)}else ghost.visible=false}
@@ -4661,30 +4666,32 @@ function subShadeTick(fn){for(const[id,V]of SUBSH){if(V.f===fn)continue;const e=
 /* ---------- artillery rockets in flight (v11.3, drawing only; the flight itself is mrkStep in 07c) ----------
    A rocket with fins, flame while the motor burns, back-blast at the launcher, and a smoke trail that stays in the air: it widens, drifts with the
    wind and fades. All trails are one mesh (ribbons turned to the camera); the graphics chip ages them, so old trails cost nothing to keep. */
-const RTR={N:72,S:40,life:9,at:0,end:-99,sl:[],m:null,wx:0,wz:0,U:{tN:{value:0},wd:{value:new T3.Vector2()}}};
+const RTR={N:150,S:40,life:9,at:0,end:-99,sl:[],m:null,wx:0,wz:0,U:{tN:{value:0},wd:{value:new T3.Vector2()}}};
 {const V=RTR.N*(RTR.S+1)*2,g=new T3.BufferGeometry(),ix=[];RTR.P=new Float32Array(V*3);RTR.D=new Float32Array(V*3);RTR.Q=new Float32Array(V*4).fill(-1e4);/* Q: side -1/1, time it was made, strength, distance along the trail */
  for(let n=0;n<RTR.N;n++){const o=n*(RTR.S+1)*2;for(let i=0;i<RTR.S;i++){const a=o+i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}RTR.sl.push({p:null,n:0,t:-99})}
  const A=(k,a,n)=>{const b=new T3.BufferAttribute(a,n);b.setUsage(T3.DynamicDrawUsage);g.setAttribute(k,b);return b};RTR.a=[A('position',RTR.P,3),A('aD',RTR.D,3),A('aQ',RTR.Q,4)];g.setIndex(ix);
  const c=document.createElement('canvas');c.width=128;c.height=32;const x=c.getContext('2d');x.fillStyle='#8a8a8a';x.fillRect(0,0,128,32);for(let i=0;i<90;i++){const X=Math.random()*128,Y=Math.random()*32,r=3+Math.random()*9,l=Math.random()<.5?255:30;for(const k of[-128,0,128]){const q=x.createRadialGradient(X+k,Y,0,X+k,Y,r);q.addColorStop(0,`rgba(${l},${l},${l},.45)`);q.addColorStop(1,`rgba(${l},${l},${l},0)`);x.fillStyle=q;x.fillRect(X+k-r,Y-r,r*2,r*2)}}
  const tx=new T3.CanvasTexture(c);tx.wrapS=T3.RepeatWrapping;
  const mat=new T3.ShaderMaterial({uniforms:{...RTR.U,map:{value:tx}},transparent:true,depthWrite:false,side:T3.DoubleSide,
-  vertexShader:`attribute vec3 aD;attribute vec4 aQ;uniform float tN;uniform vec2 wd;varying vec4 vV;varying float vU,vH;void main(){vH=aQ.z>.9?0.:1.;float g=tN-aQ.y,k=g/${RTR.life.toFixed(1)};
+  vertexShader:`attribute vec3 aD;attribute vec4 aQ;uniform float tN;uniform vec2 wd;varying vec4 vV;varying float vU,vH,vK;void main(){vK=0.;vH=aQ.z>.9?0.:1.;float g=tN-aQ.y,k=g/(${RTR.life.toFixed(1)}*length(aD));/* the length of aD = how long this kind of smoke lasts */
    vec3 p=position;if(g<0.||k>=1.){gl_Position=vec4(2.,2.,2.,1.);vV=vec4(0.);vU=0.;return;}
    float s=sin(aQ.w*.045+aQ.y*3.),q=cos(aQ.w*.031+aQ.y*5.);p+=vec3(wd.x,0.,wd.y)+vec3(s,.45*q+.35,q)*.9*g;/* wd: how far the wind has blown in all; the start is taken off in rtrPut */
-   vec3 v=normalize(cameraPosition-p),e=normalize(cross(aD,v)+vec3(1e-5));float w=(1.2+2.8*sqrt(g)+.7*g)*(.55+.45*aQ.z);p+=e*aQ.x*w;
-   vV=vec4(aQ.x,(1.-k)*aQ.z*smoothstep(0.,.05,g),e.y*aQ.x,g);vU=aQ.w/66.;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-  fragmentShader:`uniform sampler2D map;varying vec4 vV;varying float vU,vH;void main(){float d=abs(vV.x),n=texture2D(map,vec2(vU,vV.x*.42+.5)).r;float k=vV.w/${RTR.life.toFixed(1)};/* holes open up in it as it gets older */float a=smoothstep(1.,.25,d+(.5-n)*.75*min(1.,.35+vV.w*.5))*smoothstep(k*1.05-.35,k*1.05,n+.12)*vV.y*.92;if(a<.01)discard;
+   vec3 v=normalize(cameraPosition-p),e=normalize(cross(aD,v)+vec3(1e-5));float w=(1.2+2.8*sqrt(g)+.7*g)*(.55+.45*aQ.z);p+=e*aQ.x*w;/* aQ.x: side, and the width of this kind */float sd=sign(aQ.x);
+   vV=vec4(sd,(1.-k)*aQ.z*smoothstep(0.,.05,g),e.y*sd,g);vK=k;vU=aQ.w/66.;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+  fragmentShader:`uniform sampler2D map;varying vec4 vV;varying float vU,vH,vK;void main(){float d=abs(vV.x),n=texture2D(map,vec2(vU,vV.x*.42+.5)).r;float k=vK;/* holes open up in it as it gets older */float a=smoothstep(1.,.25,d+(.5-n)*.75*min(1.,.35+vV.w*.5))*smoothstep(k*1.05-.35,k*1.05,n+.12)*vV.y*.92;if(a<.01)discard;
    vec3 c=mix(vec3(.70,.70,.72),vec3(1.,1.,.99),clamp(.55+.5*vV.z+(n-.5)*.5,0.,1.));c=mix(vec3(1.,.72,.36),c,max(smoothstep(.02,.22,vV.w),vH));gl_FragColor=vec4(c,a);}`});
  RTR.m=new T3.Mesh(g,mat);RTR.m.frustumCulled=false;RTR.m.renderOrder=4;RTR.m.visible=false;SC.add(RTR.m)}
-function rtrPut(s,i,x,y,z,dx,dy,dz,st,ds){const b=(s*(RTR.S+1)+i)*2;for(let k=0;k<2;k++){const o=b+k,P=RTR.P,D_=RTR.D,Q=RTR.Q;P[o*3]=x-RTR.wx;P[o*3+1]=y;P[o*3+2]=z-RTR.wz;D_[o*3]=dx;D_[o*3+1]=dy;D_[o*3+2]=dz;Q[o*4]=k?1:-1;Q[o*4+1]=RTR.now;Q[o*4+2]=st;Q[o*4+3]=ds}}
+function rtrPut(s,i,x,y,z,dx,dy,dz,st,ds){const b=(s*(RTR.S+1)+i)*2;for(let k=0;k<2;k++){const o=b+k,P=RTR.P,D_=RTR.D,Q=RTR.Q;P[o*3]=x-RTR.wx;P[o*3+1]=y;P[o*3+2]=z-RTR.wz;D_[o*3]=dx;D_[o*3+1]=dy;D_[o*3+2]=dz;Q[o*4]=k?RTR.w:-RTR.w;Q[o*4+1]=RTR.now;Q[o*4+2]=st;Q[o*4+3]=ds}}
+/* the first slot whose smoke is gone, else the oldest: keeps the part of the mesh that is drawn short */
+function rtrSlot(){let b=0,bt=1e9;for(let i=0;i<RTR.N;i++){const S=RTR.sl[i];if(!S.p&&RTR.now-S.t>RTR.life)return i;if(S.t<bt){bt=S.t;b=i}}return b}
 /* one more piece of trail; a fresh slot when the rocket is new or its slot is full */
 function rtrAdd(p,x,y,z,dx,dy,dz,st){let s=p._rs,S=RTR.sl[s];
- if(s===undefined||S.p!==p||S.n>RTR.S){const go=S&&S.p===p?p._rl:null;s=p._rs=RTR.at;RTR.at=(RTR.at+1)%RTR.N;S=RTR.sl[s];S.p=p;S.n=0;S.done=0;S.d=go?go[7]:Math.random()*400;const q=(s*(RTR.S+1))*2*4;RTR.Q.fill(-1e4,q,q+(RTR.S+1)*8);if(go){rtrPut(s,0,...go);S.n=1}else{rtrPut(s,0,x,y,z,dx,dy,dz,0,S.d);S.n=1;S.x=x;S.y=y;S.z=z}}
+ if(s===undefined||S.p!==p||S.n>RTR.S){const go=S&&S.p===p?p._rl:null;s=p._rs=rtrSlot();S=RTR.sl[s];S.w=RTR.w;S.p=p;S.n=0;S.done=0;S.d=go?go[7]:Math.random()*400;const q=(s*(RTR.S+1))*2*4;RTR.Q.fill(-1e4,q,q+(RTR.S+1)*8);if(go){rtrPut(s,0,...go);S.n=1}else{rtrPut(s,0,x,y,z,dx,dy,dz,0,S.d);S.n=1;S.x=x;S.y=y;S.z=z}}
  const L=Math.hypot(x-S.x,y-S.y,z-S.z),i=Math.min(S.n,RTR.S);/* the last piece follows the rocket until it is long enough */
  for(let k=i;k<=RTR.S;k++)rtrPut(s,k,x,y,z,dx,dy,dz,st,S.d+L);
- if(L>=(p.seg||13)){S.n++;S.d+=L;S.x=x;S.y=y;S.z=z;p._rl=[x,y,z,dx,dy,dz,st,S.d]}S.f=RTR.fr;RTR.end=RTR.now+RTR.life;RTR.dirty=1}
+ if(L>=(p.seg||13)){S.n++;S.d+=L;S.x=x;S.y=y;S.z=z;p._rl=[x,y,z,dx,dy,dz,st,S.d]}S.f=RTR.fr;S.t=RTR.now;RTR.end=RTR.now+RTR.life;S.ch=1}
 /* the rocket has hit: its trail thins out at the end instead of being cut off */
-function rtrClose(s,S){S.done=1;S.p=null;const o=s*(RTR.S+1);for(let k=Math.max(0,Math.min(S.n,RTR.S)-1);k<=RTR.S;k++)for(const e of[0,1])RTR.Q[((o+k)*2+e)*4+2]*=k<Math.min(S.n,RTR.S)?.5:0;RTR.dirty=1}
+function rtrClose(s,S){S.done=1;S.p=null;const o=s*(RTR.S+1);for(let k=Math.max(0,Math.min(S.n,RTR.S)-1);k<=RTR.S;k++)for(const e of[0,1])RTR.Q[((o+k)*2+e)*4+2]*=k<Math.min(S.n,RTR.S)?.5:0;S.ch=1}
 /* the rocket itself: pale body, dark nose, yellow band, four fins; points along +x */
 pjG.mrk=build((l=>{CY(l,'#dcdcd4',-.5,0,0,.95,11,{ax:'x',seg:8,glow:1});CY(l,'#3c4234',6.1,0,0,.7,2.4,{ax:'x',seg:8,glow:1});B(l,'#3c4234',7.7,0,0,1.2,.7,.7,{glow:1});CY(l,'#e0a528',3.6,0,0,1.02,.8,{ax:'x',seg:8,glow:1});B(l,'#8f968f',-5.2,0,0,2.2,.25,4.6,{glow:1});B(l,'#8f968f',-5.2,0,0,2.2,4.6,.25,{glow:1});return l})([]));
 pjG.mfl=build((l=>{CY(l,'#fff6cf',-8.2,0,0,.75,4,{ax:'x',seg:6,glow:1});CY(l,'#ffb347',-11,0,0,.5,5,{ax:'x',seg:6,glow:1});return l})([]));
@@ -4696,7 +4703,7 @@ function mrkBlast(x,y,h,ux,uh,uz){const bx=x-ux*30,bz=y-uz*30,bh=Math.max(GH(bx,
  for(let i=0;i<nq(8);i++){const a=i/8*TAU+Math.random(),v=26+Math.random()*26;psS.add(bx+Math.cos(a)*7,GH(bx,bz)+2,bz+Math.sin(a)*7,Math.cos(a)*v,2+Math.random()*4,Math.sin(a)*v,1.5+Math.random()*.9,8,30,.74,.64,.49,.6)}
  for(let i=0;i<4;i++)psF.add(x+ux*i*3,h+uh*i*3,y+uz*i*3,ux*40,uh*40,uz*40,.12+i*.02,11-i*1.5,3,1,.80,.42,1);
  fxLight(x,y,h+4,130,1.9,.22,0xffb35a)}
-function mrkDraw(dt){RTR.fr=(RTR.fr||0)+1;RTR.now=RTR.U.tN.value=(RTR.now||0)+dt;/* its own clock: the game's stands still in the highlights */if(time<RTR.gt){RTR.Q.fill(-1e4);RTR.end=-99;RTR.dirty=1;for(const S of RTR.sl)S.p=null}/* a new battle */RTR.gt=time;RTR.wx+=WIND.x*.22*dt;RTR.wz+=WIND.y*.22*dt;RTR.U.wd.value.set(RTR.wx,RTR.wz);pjN.mrk=pjN.mfl=0;
+function mrkDraw(dt){RTR.fr=(RTR.fr||0)+1;RTR.now=RTR.U.tN.value=(RTR.now||0)+dt;/* its own clock: the game's stands still in the highlights */if(time<RTR.gt){RTR.Q.fill(-1e4);RTR.end=-99;RTR.dirty=1;for(const S of RTR.sl){S.p=null;S.t=-99}}/* a new battle */RTR.gt=time;RTR.wx+=WIND.x*.22*dt;RTR.wz+=WIND.y*.22*dt;RTR.U.wd.value.set(RTR.wx,RTR.wz);pjN.mrk=pjN.mfl=0;
  for(const p of projs){if(p.k!=='mrk')continue;const h=pH(p);if(!p.sv){if(!visAt(p.x,p.y))continue;p.sv=1;}/* once seen it can be followed over unexplored ground */
   let yaw=p.a||0,pit=p.pt===undefined?ML_UP:p.pt;if(p.lx!==undefined){const dx=p.x-p.lx,dz=p.y-p.lz,dh=h-p.lh,l=Math.hypot(dx,dz);if(l+Math.abs(dh)>.05){yaw=Math.atan2(dz,dx);pit=Math.atan2(dh,l)}else if(p.yw!==undefined)yaw=p.yw}
   const cp=Math.cos(pit),ux=Math.cos(yaw)*cp,uh=Math.sin(pit),uz=Math.sin(yaw)*cp;if(p.q0===undefined){p.q0=1;if(h-GH(p.x,p.y)<60&&dt>0)mrkBlast(p.x,p.y,h,ux,uh,uz);p.bt=RTR.now}
@@ -4704,9 +4711,19 @@ function mrkDraw(dt){RTR.fr=(RTR.fr||0)+1;RTR.now=RTR.U.tN.value=(RTR.now||0)+dt
   const burn=RTR.now-p.bt<MRK_BURN,tx=p.x-ux*6,th=h-uh*6,tz=p.y-uz*6;
   if(burn){const f=pjGet('mfl'),s=.85+Math.random()*.5;f.position.copy(m.position);f.rotation.copy(m.rotation);f.scale.set(.92*s,.92,.92);
    if(dt>0){psF.add(tx-ux*3,th-uh*3,tz-uz*3,0,0,0,.07,12,7,1,.62,.22,.8);psF.add(tx,th,tz,-ux*60+R1()*12,-uh*60+R1()*12,-uz*60+R1()*12,.16,4.5,1,1,.8,.4,.9)}}
-  if(dt>0)rtrAdd(p,tx,th,tz,ux,uh,uz,burn?1:.72);p.yw=yaw;p.pt=pit;p.lx=p.x;p.lz=p.y;p.lh=h}
- if(dt>0)for(let i=0;i<RTR.N;i++){const S=RTR.sl[i];if(S.p&&!S.done&&S.f!==RTR.fr)rtrClose(i,S)}
- if(RTR.dirty){for(const a of RTR.a)a.needsUpdate=true;RTR.dirty=0}RTR.m.visible=RTR.now<RTR.end}
+  if(dt>0){RTR.w=1;rtrAdd(p,tx,th,tz,ux,uh,uz,burn?1:.72)}p.yw=yaw;p.pt=pit;p.lx=p.x;p.lz=p.y;p.lh=h}}
+/* after all missiles are drawn: close the trails of those that have gone, send only the changed trails to the graphics chip */
+function rtrFlush(dt){let hi=-1;const V=(RTR.S+1)*2;for(const a of RTR.a)a.clearUpdateRanges();
+ for(let i=0;i<RTR.N;i++){const S=RTR.sl[i];if(dt>0&&S.p&&!S.done&&S.f!==RTR.fr)rtrClose(i,S);if(S.p||RTR.now-S.t<RTR.life)hi=i;if(S.ch){S.ch=0;if(!RTR.dirty)for(const a of RTR.a)a.addUpdateRange(i*V*a.itemSize,V*a.itemSize);S.up=1}}
+ if(RTR.dirty||RTR.sl.some(S=>S.up)){for(const a of RTR.a)a.needsUpdate=true;if(RTR.dirty)for(const a of RTR.a)a.clearUpdateRanges();for(const S of RTR.sl)S.up=0}RTR.dirty=0;RTR.m.geometry.setDrawRange(0,(hi+1)*RTR.S*6);RTR.m.visible=hi>=0}
+/* ---- smoke of the other missiles, each like the real kind (Isaac) ----
+   b: seconds the motor burns, s/c: smoke while it burns / afterwards (0 = none), w: width, l: how long it lasts (1 = 9 s), f: size of the flame
+   Cruise and anti-ship missiles: a booster with thick smoke, then a small jet engine without any. Modern air missiles: low-smoke motors. */
+const TRK={bal:{b:1.9,s:1,c:.3,w:2.3,l:1,f:2.2},cruise:{b:1.5,s:1,c:0,w:1.35,l:1,f:1.5},skim:{b:1,s:.95,c:0,w:1.05,l:.8,f:1.2},vls:{b:1,s:1,c:.34,w:1,l:.75,f:1.1},sam:{b:.8,s:1,c:.34,w:1,l:.75,f:1},
+ pad:{b:.45,s:.75,c:.26,w:.6,l:.4,f:.6},aam:{b:9,s:.3,c:.3,w:.6,l:.3,f:.6},agm:{b:.9,s:.42,c:.16,w:.6,l:.35,f:.6},top:{b:.4,s:.5,c:.13,w:.55,l:.3,f:.5},hyd:{b:.5,s:.75,c:.2,w:.5,l:.4,f:.5}};
+function trailStep(p,k,x,y,z,ux,uh,uz,dt){const T=TRK[k];if(!T)return;p.bt=(p.bt||0)+dt;const on=p.bt<T.b;
+ if(on){psF.add(x-ux*2*T.f,y-uh*2*T.f,z-uz*2*T.f,0,0,0,.07,9*T.f,5*T.f,1,.64,.26,.75);if(T.f>=1)psF.add(x,y,z,-ux*50+R1()*9,-uh*50+R1()*9,-uz*50+R1()*9,.15,3.6*T.f,1,1,.8,.42,.85)}
+ const st=on?T.s:T.c;if(st<=0)return;RTR.w=T.w;if(p.seg===undefined)p.seg=p.d0?Math.max(9,p.d0*(k==='bal'?1.5:k==='cruise'?.8:1.15)/36):14;rtrAdd(p,x,y,z,ux*T.l,uh*T.l,uz*T.l,st)}
 /* 2D overlay */
 function circ(x,y,r,h){hx.beginPath();for(let i=0;i<=26;i++){const a=i/26*TAU,s=w2s(x+Math.cos(a)*r,y+Math.sin(a)*r,h||0);if(i)hx.lineTo(s.x,s.y);else hx.moveTo(s.x,s.y)}}
 const wpLive=w=>{if(w.id){const T=byId.get(w.id);if(T&&!T.dead){w.x=T.x;w.y=T.y}}};
@@ -5409,7 +5426,7 @@ function hlStep(dt){const F=REC.fr;RP.t+=dt;const t=Math.min(RP.t,RP.t1);if(!RP.
   if(e.b){e.done=r[7]<0;if(!e.done)e.build=r[7]}else{e.mv=!!r[7];if(!r[7])e.path=null}
   if(e.m&&!e.m.parent){entRoot.add(e.m);live.set(e.id,e.m)}L.push(e);bm.set(e.id,e)}
  ents=L;byId=bm;
- const pp=[];const nbp=new Map();for(const r of B.p)nbp.set(r[0],r);for(const r of A.p){let x=REC.pm.get(r[0]);if(!x){x=Object.assign({},r[0],{lx:undefined,q0:undefined,sv:undefined,_rs:undefined,pt:undefined});REC.pm.set(r[0],x)}const q=nbp.get(r[0])||r;x.x=r[1]+(q[1]-r[1])*k;x.y=r[2]+(q[2]-r[2])*k;pp.push(x)}projs=pp;
+ const pp=[];const nbp=new Map();for(const r of B.p)nbp.set(r[0],r);for(const r of A.p){let x=REC.pm.get(r[0]);if(!x){x=Object.assign({},r[0],{lx:undefined,q0:undefined,sv:undefined,_rs:undefined,pt:undefined,bt:undefined});REC.pm.set(r[0],x)}const q=nbp.get(r[0])||r;x.x=r[1]+(q[1]-r[1])*k;x.y=r[2]+(q[2]-r[2])*k;pp.push(x)}projs=pp;
  const E=REC.ev;while(RP.ei<E.length&&E[RP.ei][0]<=t){const v=E[RP.ei++];try{if(v[1]==='b')fxBoom(v[2],v[3],v[4],v[5],v[6]);else if(v[1]==='f')fxFlash(v[2],v[3],v[4],v[5],v[6],v[7]);else if(v[1]==='x'){const o=Object.assign({},v[2]);o.t=0;if(o.k==='tr')fxSpark(o.x2,o.y2,o.h2||6);fx.push(o)}else if(v[1]==='d'){fxDeath(v[2]);if(v[2].b)cam.sh=Math.max(cam.sh,5)}else if(v[1]==='s')sfx(v[2],v[3],v[4])}catch(_){}}
  for(let i=fx.length-1;i>=0;i--){fx[i].t+=dt;if(fx[i].t>=fx[i].life)fx.splice(i,1)}
  time=t;const f=hlFocus(t,cam.x,cam.y);if(f){const a=Math.min(1,dt*1.3);cam.x+=(f[0]-cam.x)*a;cam.y+=(f[1]-cam.y)*a}
@@ -5448,7 +5465,7 @@ function frSnap(){if(!FR)return;const C=[],R=[],sn=new Set(),L=FR.last;
  for(const e of ents){if(e.dead||e.pile)continue;sn.add(e.id);const q=frQ(e),k=q.join(','),o=L.get(e.id);if(o===k)continue;C.push(o===undefined?[e.id,...q,e.type,e.team]:[e.id,...q]);L.set(e.id,k)}
  for(const id of [...L.keys()])if(!sn.has(id)){R.push(id);L.delete(id)}
  FR.f.push([Math.round(time*10),Math.round(teams[0].money||0),Math.round(cam.x),Math.round(cam.y),Math.round(cam.d),C,R])}
-function frProj(){if(!FR)return;const P=[];for(const p of projs){if(!p._pid)p._pid=++FR.pn;P.push([p._pid,p.k,Math.round(p.x),Math.round(p.y),Math.round(pH(p)),Math.round((p.a||0)*100)/100])}
+function frProj(){if(!FR)return;const P=[];for(const p of projs){if(!p._pid)p._pid=++FR.pn;P.push([p._pid,p.k,Math.round(p.x),Math.round(p.y),Math.round(pH(p)),Math.round((p.a||0)*100)/100,p.tr||0])}
  const l=FR.p[FR.p.length-1];if(P.length||(l&&l[1].length))FR.p.push([Math.round(time*10),P])}
 const frV=v=>typeof v==='number'?Math.round(v*10)/10:(v===undefined?null:v);
 function frEv(a){if(!FR||XR)return;const t=Math.round(time*10),k=a[0];let o;
@@ -5511,7 +5528,7 @@ function xrEv(v,on){const k=v[1];try{if(k==='tc'){clearTile(v[2]);return}if(k===
  else if(k==='d'){const e=XR.em.get(v[2]);if(e){fxDeath(e);if(e.b&&visAt(e.x,e.y))cam.sh=Math.max(cam.sh,3)}}else if(k==='s'){if(XR.spd<=2)sfx(v[2],v[3],v[4])}else if(k==='o')XR.ords.push({x:v[3],y:v[4],a:v[2]==='move'?0:1,t:performance.now()})}catch(_){}}
 function xrProj(){const P=XR.R.p,tt=XR.t*10;if(!P.length){projs=[];return}while(XR.pi<P.length-1&&P[XR.pi+1][0]<=tt)XR.pi++;if(XR.pi>0&&P[XR.pi][0]>tt)XR.pi=0;
  const A=P[XR.pi],B=P[Math.min(XR.pi+1,P.length-1)];if(!A||A[0]>tt||tt-A[0]>4){projs=[];return}const k=B[0]>A[0]?clamp((tt-A[0])/(B[0]-A[0]),0,1):0,nb=new Map();for(const r of B[1])nb.set(r[0],r);const out=[],keep=new Set();
- for(const r of A[1]){const q=nb.get(r[0])||r;let o=XR.pm.get(r[0]);if(!o){o={k:r[1],x:0,y:0,a:0,hz:0};XR.pm.set(r[0],o)}o.x=r[2]+(q[2]-r[2])*k;o.y=r[3]+(q[3]-r[3])*k;o.hz=r[4]+(q[4]-r[4])*k;o.a=r[5];out.push(o);keep.add(r[0])}
+ for(const r of A[1]){const q=nb.get(r[0])||r;let o=XR.pm.get(r[0]);if(!o){o={k:r[1],tr:r[6]||undefined,x:0,y:0,a:0,hz:0};XR.pm.set(r[0],o)}o.x=r[2]+(q[2]-r[2])*k;o.y=r[3]+(q[3]-r[3])*k;o.hz=r[4]+(q[4]-r[4])*k;o.a=r[5];out.push(o);keep.add(r[0])}
  for(const id of [...XR.pm.keys()])if(!keep.has(id))XR.pm.delete(id);projs=out}
 function xrStep(dt){const F=XR.R.f,E=XR.R.ev;if(XR.seekTo!==undefined){const s=XR.seekTo;XR.seekTo=undefined;xrSeek(s)}
  if(XR.play){XR.t=Math.min(XR.dur,XR.t+dt*XR.spd);if(XR.t>=XR.dur){XR.play=false;xrUI(true)}}
@@ -5541,7 +5558,7 @@ function nsQ(e){const q=frQ(e),u={};
 function nsSnap(full){const N=NETS,C=[],R=[],sn=new Set(),L=full?new Map():N.last;
  for(const e of ents){if(e.dead||e.pile||e.brg===undefined&&false)continue;if(e.dead)continue;if(e.pile)continue;sn.add(e.id);const[q,u]=nsQ(e),k=q.join(',')+JSON.stringify(u),o=L.get(e.id);if(o===k)continue;C.push(o===undefined?[e.id,...q,u,e.type,e.team]:[e.id,...q,u]);L.set(e.id,k)}
  if(!full)for(const id of [...L.keys()])if(!sn.has(id)){R.push(id);L.delete(id)}
- const P=[];for(const p of projs){if(!p._pid)p._pid=++N.pn;P.push([p._pid,p.k,Math.round(p.x),Math.round(p.y),Math.round(pH(p)),Math.round((p.a||0)*100)/100])}
+ const P=[];for(const p of projs){if(!p._pid)p._pid=++N.pn;P.push([p._pid,p.k,Math.round(p.x),Math.round(p.y),Math.round(pH(p)),Math.round((p.a||0)*100)/100,p.tr||0])}
  const T=teams.map(t=>[Math.round(t.money),Object.fromEntries(Object.entries(t.pcd).map(([k,v])=>[k,Math.round(v*10)/10])),t.out?1:0]);
  const piles=ents.filter(p=>p.pile&&!p.dead).map(p=>[p.id,Math.round(p.amt)]);
  return{t:'s',tm:Math.round(time*100)/100,C,R,P,T,ev:full?[]:N.ev.splice(0),pl:piles}}

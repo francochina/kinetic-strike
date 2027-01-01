@@ -31,7 +31,7 @@ function separate(){const us=SEP.us;us.length=0;let mr=0;for(const e of ents)if(
  for(const u of us){u.x=clamp(u.x,6,WORLD-6);u.y=clamp(u.y,6,WORLD-6);const B=blkOf(u);if(B&&B[tile(u.y)*MW+tile(u.x)]){u.x=u.ox;u.y=u.oy}if(MBE.size&&B&&!u.d.nav){const P=mbeAt(u.x,u.y);if(P)mbKeep(u,P)}}}
 const pH=p=>p.A!==undefined?mrkH(p):p.hz!==undefined?p.hz:projH(p);
 function updProjs(dt){for(let i=projs.length-1;i>=0;i--){const p=projs[i];
-  if(p.prof&&p.vt>0){p.vt-=dt;p.vz=Math.min(p.vz+dt*(p.prof==='cruise'?380:p.prof==='top'?260:620),p.prof==='top'?55:280);p.hz+=p.vz*dt;p.sm-=dt;if(p.sm<=0){p.sm=.03;addFx({k:'sm',x:p.x,y:p.y,h:p.hz})}continue}
+  if(p.prof&&p.vt>0){p.vt-=dt;p.vz=Math.min(p.vz+dt*(p.prof==='cruise'?380:p.prof==='top'?260:620),p.prof==='top'?55:280);p.hz+=p.vz*dt;continue}
   const mrk=p.k==='mrk';if(mrk&&!mrkStep(p,dt))continue;
   if(!mrk&&p.k!=='rocket'&&p.k!=='brk'){const T=byId.get(p.id);if(T&&!T.dead){p.tx=T.x;p.ty=T.y}}
   if(p.prof)p.sf=Math.min(1,p.sf+dt*(p.prof==='cruise'?1.3:2.8));
@@ -49,8 +49,7 @@ function updProjs(dt){for(let i=projs.length-1;i>=0;i--){const p=projs[i];
    else if(p.prof==='skim'){const cr=Math.max(p.h1,8)+7;hd=k<.8?cr:k<.9?cr+26:p.h1;rate=k<.9?110:Math.abs(p.hz-p.h1)/tr*1.15}
    else if(p.prof==='cruise'){hd=k<.78?p.ap:k<.88?p.ap+38:p.h1;rate=k<.88?(p.hz>p.ap+20?150:90):Math.abs(p.hz-p.h1)/tr*1.15}
    else{hd=p.h1;rate=Math.max(p.prof==='air'?70:240,Math.abs(p.hz-p.h1)/tr)}
-   p.hz+=clamp(hd-p.hz,-rate*dt,rate*dt)}
-  if(p.k!=='shell'&&p.k!=='torp'){p.sm-=dt;if(p.sm<=0){p.sm=.035;if(p.k!=='fpv')addFx({k:'sm',x:p.x,y:p.y,h:pH(p)})}}}}
+   p.hz+=clamp(hd-p.hz,-rate*dt,rate*dt)}}}
 
 /* ---------- v1.5 systems ---------- */
 const RANKX=[1,2.5,5],vm=u=>1+.15*(u.rank||0);

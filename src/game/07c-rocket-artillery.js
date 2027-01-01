@@ -24,11 +24,16 @@ const ML_UP=.9,mlEase=k=>{k=clamp(k,0,1);return k*k*(3-2*k)};
 const mlPose=d=>({out:mlEase(d/.28),down:mlEase((d-.2)/.27),up:mlEase((d-DEP_BOX)/.5)});
 function mlMuzzle(u){const i=u.mi=((u.mi||0)+1)%12,[z,y]=ML_TUBE[i],k=.92*1.2,c=Math.cos(ML_UP),s=Math.sin(ML_UP),L=22.6,h=y-8.6,f=(ML_RING*0-5.1+L*c-h*s)*k,ca=Math.cos(u.ang),sa=Math.sin(u.ang),ct=Math.cos(u.tang),st=Math.sin(u.tang);
  return{x:u.x+ca*ML_RING*k+ct*f-st*z*k,y:u.y+sa*ML_RING*k+st*f+ct*z*k,h:(u.gh||0)+(8.6+L*s+h*c)*k}}
+/* three salvos of four with a short pause, then the long reload (12 rockets in 21 s, the same as 4 every 7 s) */
+function salvoCd(u){const d=u.d,k=u.cd/d.rof;u.mi=(u.sn||0)*d.burst;u.sn=((u.sn||0)+1)%d.sal;u.cd=(u.sn?d.salp:d.rel)*k}
 /* ---- placing the circle ---- */
 let gaMode=null,gaR=GA_R[1];
 function gaTap(x,y){if(!gaMode)return;const us=gaMode.us.filter(u=>!u.dead);const n=setGuardArea(us,x,y,gaR);
  if(!n){const near=us.some(u=>hyp(x-u.x,y-u.y)<(u.d.minR||0));toast(near?'Too close: pick a spot outside the small red circle':'Out of range: pick a spot inside the big circle',1);sfx('bad');return}
  gaMode=null;addFx({k:'ring',x,y,t:0,life:.6,c:'#ffd24a'});toast((n<us.length?n+' of '+us.length+' can reach it. ':'')+'Guarding this area: fires at enemy units that enter it, as long as one of your units can see them');sfx('ok');buzz(15);uiDirty=true}
+/* which smoke a missile leaves (TRK in 18e) */
+function trkOf(u,d,prof){return prof==='vlsaa'?'vls':prof==='cruise'?'cruise':prof==='skim'?'skim':prof==='top'?'top':prof==='aa'?(u.b?'sam':u.d.air?'aam':'pad'):prof==='air'?(d.pj==='rocket'?'hyd':'agm'):undefined}
+const TRK0={aa:'sam',missile:'agm',rocket:'cruise',brk:'bal'};
 /* ---- flight: leaves the tube at the angle of the box, the motor pushes it faster and faster, it climbs, tips over and dives onto the spot ---- */
 const MRK_BURN=1.0;
 function mrkLaunch(P,u,T){const S=Math.max(40,P.d0);P.T=1.15+S/235;P.t=0;

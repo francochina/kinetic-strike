@@ -172,3 +172,7 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   target), drawing in 18e-rocket-flight.js (rocket, flame, back-blast, RTR = all smoke trails in one ribbon mesh, own clock, 72 trails, 9 s). Isaac: smoke must stay where
   it was made and only drift slowly with the wind and dissipate, never follow the rocket (fixed pattern, wind x .22); rocket 20% smaller (.92). Asked him about the same
   trails for other missiles: no answer yet. Golden re-recorded (the test armies contain mlrs). Test page = Tank test v0.24.
+- v11.4 (2 Jan 2027): Rocket Artillery fires 4, short pause, 4, pause, 4, then reloads (Isaac; sal/salp/rel in 01, salvoCd in 07c: 12 rockets in 21 s = same average as before).
+  Smoke of every missile like the real kind (Isaac: "it depends on the type"): TRK table in 18e, kind from trkOf (07c), sent to replays and online players (p.tr). Cruise / anti-ship =
+  booster smoke, then none; ship and SAM anti-air = thick then thin; soldiers' AA = thin; fighter air-to-air, UCAV, anti-tank = nearly smokeless; fighter rockets = short streak;
+  Rocket Battery = thick and wide. 150 trail slots, only changed ones are sent to the graphics chip. New missile types need a TRK kind.

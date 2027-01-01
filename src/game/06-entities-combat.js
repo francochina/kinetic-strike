@@ -64,7 +64,7 @@ function launch(u,T,w){const d=w||u.d;if(u.d.gar)u.revT=time+12;if(HMAX&&!u.d.ai
  if(d.laser){hurt(T,d.dmg*mult(d.wt,T)*vm(u)*upP(u,T),u);addFx({k:'lz',x:mx,y:my,x2:T.x,y2:T.y,t:0,life:.32,h:mh,h2:altOf(T)+3});fxLight(mx,my,mh+4,60,1.6,.12,0x7fe8ff);fxSpark(T.x,T.y,altOf(T));sfx(wsnd(u,d),u.x,u.y);return}
  if(!d.pj){hurt(T,d.dmg*mult(d.wt,T)*vm(u)*upP(u,T),u);addFx({k:'tr',x:mx,y:my,x2:T.x+(rnd()-.5)*6,y2:T.y+(rnd()-.5)*6,t:0,life:d.wt==='cannon'?.12:.09,h:mh,h2:altOf(T)+2,wt:d.wt});sfx(wsnd(u,d),u.x,u.y);if(T.b||T.d.arm!=='inf')sfx(d.wt==='cannon'?'HIT-AC':'HIT-BUL',T.x,T.y)}
  else{let tx=T.x,ty=T.y;if(d.pj==='rocket'||d.pj==='mrk'){tx+=(rnd()-.5)*36;ty+=(rnd()-.5)*36}
-  const P={k:d.pj,x:mx,y:my,id:T.id,tx,ty,spd:d.lob?240:PJS[d.pj],lob:d.lob?1:0,dmg:d.dmg*vm(u)*upP(u,T),wt:d.wt,spl:d.splash||0,team:u.team,src:u.id,air:!!T.d.air,a,sm:0,d0:hyp(tx-mx,ty-my)||1,h0:mh,h1:altOf(T)+(T.b?(T.d.ht||20)*.45:T.d.air?0:4)};
+  const P={k:d.pj,x:mx,y:my,id:T.id,tx,ty,spd:d.lob?240:PJS[d.pj],lob:d.lob?1:0,dmg:d.dmg*vm(u)*upP(u,T),wt:d.wt,spl:d.splash||0,team:u.team,src:u.id,air:!!T.d.air,a,sm:0,d0:hyp(tx-mx,ty-my)||1,h0:mh,h1:altOf(T)+(T.b?(T.d.ht||20)*.45:T.d.air?0:4),tr:trkOf(u,d,prof)};
   if(prof){P.prof=prof;P.hz=mh;P.vz=0;P.sf=0;P.vt=prof==='cruise'?.85:prof==='skim'?(u.d.nav?.55:.2):prof==='vlsaa'?.32:prof==='top'?.16:prof==='aa'?.1:0;P.ap=prof==='top'?mh+Math.min(58,P.d0*.3):prof==='cruise'?Math.max(70,HMAX+34):Math.max(14,P.h1+10)}
   if(d.pj==='mrk')mrkLaunch(P,u,T);projs.push(P);sfx(wsnd(u,d),u.x,u.y);
   if(d.pj==='shell'&&u.m){u.m.userData.rec=1;if(!u.d.nav&&visAt(u.x,u.y)&&nearCam(u.x,u.y))for(let i=0;i<nq(10);i++){const q=i/10*TAU;psS.add(u.x+Math.cos(q)*u.r*.8,(u.gh||0)+2,u.y+Math.sin(q)*u.r*.8,Math.cos(q)*30,4+Math.random()*4,Math.sin(q)*30,.9+Math.random()*.5,6,18,.72,.66,.55,.45)}}
@@ -78,7 +78,7 @@ function muzzleW(u,deck){const g=u.m;if(!g||!g.parent)return null;const ud=g.use
   if(u.mk==='rifle'){/* the guns on the side facing the target, front and back in turn */const G=APM.guns[(Math.sin(r)<0?0:2)+(n&1)];ox=G[0];oy=G[1];oz=G[2]}else{ox=APM.door[0];oy=APM.door[1];oz=0}
   try{g.updateWorldMatrix(true,false)}catch(e){return null}_mv.set(q[0]*c+q[2]*sn+ox,q[1]+oy,-q[0]*sn+q[2]*c+oz).applyMatrix4(g.matrixWorld);return{x:_mv.x,y:_mv.z,h:_mv.y}}const P=deck&&M.dk?M.dk:M.p;if(!P)return null;
  const o=!deck&&M.t&&ud.tur?ud.tur:g;try{o.updateWorldMatrix(true,false)}catch(e){return null}_mv.set(P[0],P[1],P[2]).applyMatrix4(o.matrixWorld);return{x:_mv.x,y:_mv.z,h:_mv.y}}
-function fire(u,T){u.lfT=time;if(u.d.carrier){launchDrones(u,T);u.cd=1;return}u.cd=u.d.rof*(.92+rnd()*.16)/(1+.1*(u.rank||0));u.lt=T.id;if(u.d.burst){u.bl=u.d.burst-1;u.btm=u.d.bi||.22}launch(u,T);if(u.d.cdr&&--u.ammo<=0)u.ret=true}
+function fire(u,T){u.lfT=time;if(u.d.carrier){launchDrones(u,T);u.cd=1;return}u.cd=u.d.rof*(.92+rnd()*.16)/(1+.1*(u.rank||0));u.lt=T.id;if(u.d.sal)salvoCd(u);if(u.d.burst){u.bl=u.d.burst-1;u.btm=u.d.bi||.22}launch(u,T);if(u.d.cdr&&--u.ammo<=0)u.ret=true}
 function despawn(u){u.dead=true;byId.delete(u.id);const i=sel.indexOf(u);if(i>=0){sel.splice(i,1);uiDirty=true}}
 function deckSpot(m,i){const k=SHIPK.dcs,x=DCS_SLOT[i]*k,c=Math.cos(m.ang),sn=Math.sin(m.ang);return{x:m.x+c*x,y:m.y+sn*x,h:(8.8+.5+1.3)*k}}
 function launchDrones(u,T){let n=0;u.bay.forEach((b,i)=>{if(b.st!=='rdy'||n)return;const P=deckSpot(u,i),dr=mk('cdr',u.team,P.x,P.y);dr.mom=u.id;dr.slot=i;dr.ammo=2;dr.ang=u.ang;dr.cdA=P.h;dr.toff=0;dr.hd=u.ang;dr.atkT=T.id;b.st='out';b.id=dr.id;b.land=undefined;n++});if(n)sfx('ui',u.x,u.y)}
@@ -156,7 +156,7 @@ function updUnit(u,dt){const d=u.d;u.cd-=dt;u.scan-=dt;u.rp-=dt;u.mv=false;if(u.
  else if(o&&o.t==='move'){if(!u.path){if(u.wq&&u.wq.length&&d.nav&&!plotOK()){}else if(u.wq&&u.wq.length){const p=u.wq.shift();setPath(u,p.x,p.y);if(d.nav&&!u.wq.length&&u.path){const f=u.path[u.path.length-1];o.x=f.x;o.y=f.y}/* goal = the nearest water it can reach */}else if(hyp(o.x-u.x,o.y-u.y)>48&&(o.rt||0)<4&&u.rp<=0){o.rt=(o.rt||0)+1;u.rp=.5;setPath(u,o.x,o.y);if(!u.path)u.ord=null}else if(u.rp<=0||hyp(o.x-u.x,o.y-u.y)<=48)u.ord=null}}
  if(d.arm==='inf'&&d.range>0){u.dn=!!(T&&inR&&!u.path);u.run=!!(T&&!inR&&!(o&&o.t==='move'))||!!(o&&o.t==='atk')}
  if(d.pass&&T&&!(o&&o.t==='move')){jetPass(u,T,dt);jetBurst(u,dt);return}
- if(d.dep){depStep(u,depWant(u,T,inR),dt);const go=T&&inR,k=u.dep>DEP_BOX&&depAim(u,go?Math.atan2(T.y-u.y,T.x-u.x):u.ga?Math.atan2(u.ga.y-u.y,u.ga.x-u.x):u.tang,dt);if(!(u.dep>DEP_BOX))u.tang=u.ang;if(go&&k&&u.dep>=1&&u.cd<=0)fire(u,T)}
+ if(d.dep){if(u.sn&&u.bl<1&&time-u.lfT>d.rel){u.sn=0;u.mi=0}/* quiet for long enough: boxes topped up */depStep(u,depWant(u,T,inR),dt);const go=T&&inR,k=u.dep>DEP_BOX&&depAim(u,go?Math.atan2(T.y-u.y,T.x-u.x):u.ga?Math.atan2(u.ga.y-u.y,u.ga.x-u.x):u.tang,dt);if(!(u.dep>DEP_BOX))u.tang=u.ang;if(go&&k&&u.dep>=1&&u.cd<=0)fire(u,T)}
  else if(T&&inR&&!d.kami){const a=Math.atan2(T.y-u.y,T.x-u.x);u.tang=lerpA(u.tang,a,dt*10);if(!d.tur&&!u.path)u.ang=lerpA(u.ang,a,dt*10);if(u.cd<=0)fire(u,T)}
  else if(d.tur)u.tang=lerpA(u.tang,u.ang,dt*4);
  if(u.bl>0){u.btm-=dt;if(u.btm<=0){const L=byId.get(u.lt);if(L&&!L.dead){launch(u,L);u.bl--;u.btm=u.d.bi||.22}else u.bl=0}}

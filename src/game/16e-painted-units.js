@@ -143,7 +143,7 @@ function mlrsPut(e,q,o,c,dt){let d=e.dep||0;if(typeof XR!=='undefined'&&XR){/* h
  const up=ML_UP*P.up,yw=-apWrap(e.tang-e.ang)*P.up,R=_ay.copy(H).multiply(_tr.makeTranslation(ML_RING*S,0,0)).multiply(_tr.makeRotationY(yw));
  if(P.up>0){apmAdd('mlc',R,c,0);const ax=3*S,ay=7.6*S,L=14*S,bx=-5.1*S+L*Math.cos(up),by=8.3*S+L*Math.sin(up),l=Math.hypot(bx-ax,by-ay);apmAdd('mlr',_aw.copy(R).multiply(_tr.makeTranslation(ax,ay,0)).multiply(_tr.makeRotationZ(Math.atan2(by-ay,bx-ax))).multiply(_tr.makeScale(l,1,1)),c,0)}
  _tm.copy(R).multiply(_tr.makeTranslation(-5.1*S,8.6*S,0)).multiply(_tr.makeRotationZ(up));
- /* tubes empty one after the other, and fill again after the twelfth */const n=e.mi||0,all=n===0&&e.lfT!==undefined?clamp((time-e.lfT-2.5)*5,0,12):12;
+ /* tubes empty one after the other, and fill again after the twelfth */const ld=!(e.sn>0)&&!(e.bl>0)&&e.lfT!==undefined,n=ld?0:e.mi||0,all=ld?clamp((time-e.lfT-3)*1.05,0,12):12;
  for(let i=0;i<12;i++){if(n?i>0&&i<=n:i>=all)continue;const T=ML_TUBE[i];apmAdd('mlt',_aw.copy(_tm).multiply(_tr.makeTranslation(22.2*S,(T[1]-8.6)*S,T[0]*S)),c,0)}
  _mlM.copy(_tm)}
 const _mlM=new T3.Matrix4();

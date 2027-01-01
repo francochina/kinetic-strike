@@ -11,7 +11,7 @@ function nsQ(e){const q=frQ(e),u={};
 function nsSnap(full){const N=NETS,C=[],R=[],sn=new Set(),L=full?new Map():N.last;
  for(const e of ents){if(e.dead||e.pile||e.brg===undefined&&false)continue;if(e.dead)continue;if(e.pile)continue;sn.add(e.id);const[q,u]=nsQ(e),k=q.join(',')+JSON.stringify(u),o=L.get(e.id);if(o===k)continue;C.push(o===undefined?[e.id,...q,u,e.type,e.team]:[e.id,...q,u]);L.set(e.id,k)}
  if(!full)for(const id of [...L.keys()])if(!sn.has(id)){R.push(id);L.delete(id)}
- const P=[];for(const p of projs){if(!p._pid)p._pid=++N.pn;P.push([p._pid,p.k,Math.round(p.x),Math.round(p.y),Math.round(pH(p)),Math.round((p.a||0)*100)/100])}
+ const P=[];for(const p of projs){if(!p._pid)p._pid=++N.pn;P.push([p._pid,p.k,Math.round(p.x),Math.round(p.y),Math.round(pH(p)),Math.round((p.a||0)*100)/100,p.tr||0])}
  const T=teams.map(t=>[Math.round(t.money),Object.fromEntries(Object.entries(t.pcd).map(([k,v])=>[k,Math.round(v*10)/10])),t.out?1:0]);
  const piles=ents.filter(p=>p.pile&&!p.dead).map(p=>[p.id,Math.round(p.amt)]);
  return{t:'s',tm:Math.round(time*100)/100,C,R,P,T,ev:full?[]:N.ev.splice(0),pl:piles}}

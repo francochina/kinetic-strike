@@ -7,7 +7,7 @@ function frSnap(){if(!FR)return;const C=[],R=[],sn=new Set(),L=FR.last;
  for(const e of ents){if(e.dead||e.pile)continue;sn.add(e.id);const q=frQ(e),k=q.join(','),o=L.get(e.id);if(o===k)continue;C.push(o===undefined?[e.id,...q,e.type,e.team]:[e.id,...q]);L.set(e.id,k)}
  for(const id of [...L.keys()])if(!sn.has(id)){R.push(id);L.delete(id)}
  FR.f.push([Math.round(time*10),Math.round(teams[0].money||0),Math.round(cam.x),Math.round(cam.y),Math.round(cam.d),C,R])}
-function frProj(){if(!FR)return;const P=[];for(const p of projs){if(!p._pid)p._pid=++FR.pn;P.push([p._pid,p.k,Math.round(p.x),Math.round(p.y),Math.round(pH(p)),Math.round((p.a||0)*100)/100])}
+function frProj(){if(!FR)return;const P=[];for(const p of projs){if(!p._pid)p._pid=++FR.pn;P.push([p._pid,p.k,Math.round(p.x),Math.round(p.y),Math.round(pH(p)),Math.round((p.a||0)*100)/100,p.tr||0])}
  const l=FR.p[FR.p.length-1];if(P.length||(l&&l[1].length))FR.p.push([Math.round(time*10),P])}
 const frV=v=>typeof v==='number'?Math.round(v*10)/10:(v===undefined?null:v);
 function frEv(a){if(!FR||XR)return;const t=Math.round(time*10),k=a[0];let o;
@@ -70,7 +70,7 @@ function xrEv(v,on){const k=v[1];try{if(k==='tc'){clearTile(v[2]);return}if(k===
  else if(k==='d'){const e=XR.em.get(v[2]);if(e){fxDeath(e);if(e.b&&visAt(e.x,e.y))cam.sh=Math.max(cam.sh,3)}}else if(k==='s'){if(XR.spd<=2)sfx(v[2],v[3],v[4])}else if(k==='o')XR.ords.push({x:v[3],y:v[4],a:v[2]==='move'?0:1,t:performance.now()})}catch(_){}}
 function xrProj(){const P=XR.R.p,tt=XR.t*10;if(!P.length){projs=[];return}while(XR.pi<P.length-1&&P[XR.pi+1][0]<=tt)XR.pi++;if(XR.pi>0&&P[XR.pi][0]>tt)XR.pi=0;
  const A=P[XR.pi],B=P[Math.min(XR.pi+1,P.length-1)];if(!A||A[0]>tt||tt-A[0]>4){projs=[];return}const k=B[0]>A[0]?clamp((tt-A[0])/(B[0]-A[0]),0,1):0,nb=new Map();for(const r of B[1])nb.set(r[0],r);const out=[],keep=new Set();
- for(const r of A[1]){const q=nb.get(r[0])||r;let o=XR.pm.get(r[0]);if(!o){o={k:r[1],x:0,y:0,a:0,hz:0};XR.pm.set(r[0],o)}o.x=r[2]+(q[2]-r[2])*k;o.y=r[3]+(q[3]-r[3])*k;o.hz=r[4]+(q[4]-r[4])*k;o.a=r[5];out.push(o);keep.add(r[0])}
+ for(const r of A[1]){const q=nb.get(r[0])||r;let o=XR.pm.get(r[0]);if(!o){o={k:r[1],tr:r[6]||undefined,x:0,y:0,a:0,hz:0};XR.pm.set(r[0],o)}o.x=r[2]+(q[2]-r[2])*k;o.y=r[3]+(q[3]-r[3])*k;o.hz=r[4]+(q[4]-r[4])*k;o.a=r[5];out.push(o);keep.add(r[0])}
  for(const id of [...XR.pm.keys()])if(!keep.has(id))XR.pm.delete(id);projs=out}
 function xrStep(dt){const F=XR.R.f,E=XR.R.ev;if(XR.seekTo!==undefined){const s=XR.seekTo;XR.seekTo=undefined;xrSeek(s)}
  if(XR.play){XR.t=Math.min(XR.dur,XR.t+dt*XR.spd);if(XR.t>=XR.dur){XR.play=false;xrUI(true)}}

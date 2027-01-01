@@ -26,7 +26,7 @@ function hlStep(dt){const F=REC.fr;RP.t+=dt;const t=Math.min(RP.t,RP.t1);if(!RP.
   if(e.b){e.done=r[7]<0;if(!e.done)e.build=r[7]}else{e.mv=!!r[7];if(!r[7])e.path=null}
   if(e.m&&!e.m.parent){entRoot.add(e.m);live.set(e.id,e.m)}L.push(e);bm.set(e.id,e)}
  ents=L;byId=bm;
- const pp=[];const nbp=new Map();for(const r of B.p)nbp.set(r[0],r);for(const r of A.p){let x=REC.pm.get(r[0]);if(!x){x=Object.assign({},r[0],{lx:undefined,q0:undefined,sv:undefined,_rs:undefined,pt:undefined});REC.pm.set(r[0],x)}const q=nbp.get(r[0])||r;x.x=r[1]+(q[1]-r[1])*k;x.y=r[2]+(q[2]-r[2])*k;pp.push(x)}projs=pp;
+ const pp=[];const nbp=new Map();for(const r of B.p)nbp.set(r[0],r);for(const r of A.p){let x=REC.pm.get(r[0]);if(!x){x=Object.assign({},r[0],{lx:undefined,q0:undefined,sv:undefined,_rs:undefined,pt:undefined,bt:undefined});REC.pm.set(r[0],x)}const q=nbp.get(r[0])||r;x.x=r[1]+(q[1]-r[1])*k;x.y=r[2]+(q[2]-r[2])*k;pp.push(x)}projs=pp;
  const E=REC.ev;while(RP.ei<E.length&&E[RP.ei][0]<=t){const v=E[RP.ei++];try{if(v[1]==='b')fxBoom(v[2],v[3],v[4],v[5],v[6]);else if(v[1]==='f')fxFlash(v[2],v[3],v[4],v[5],v[6],v[7]);else if(v[1]==='x'){const o=Object.assign({},v[2]);o.t=0;if(o.k==='tr')fxSpark(o.x2,o.y2,o.h2||6);fx.push(o)}else if(v[1]==='d'){fxDeath(v[2]);if(v[2].b)cam.sh=Math.max(cam.sh,5)}else if(v[1]==='s')sfx(v[2],v[3],v[4])}catch(_){}}
  for(let i=fx.length-1;i>=0;i--){fx[i].t+=dt;if(fx[i].t>=fx[i].life)fx.splice(i,1)}
  time=t;const f=hlFocus(t,cam.x,cam.y);if(f){const a=Math.min(1,dt*1.3);cam.x+=(f[0]-cam.x)*a;cam.y+=(f[1]-cam.y)*a}

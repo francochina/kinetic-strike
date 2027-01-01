@@ -208,8 +208,9 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;if(dt>0){FOAM.n=FOAM.c;FOAM.c
   {let yaw=Math.atan2(p.ty-p.y,p.tx-p.x),pit=0;if(p.lx!==undefined){const dx=p.x-p.lx,dz=p.y-p.lz,hd=Math.hypot(dx,dz);const dh=ph_-p.lh;if(hd>.05){yaw=Math.atan2(dz,dx);pit=Math.atan2(dh,hd)}else if(dh>.05){yaw=p.yw!==undefined?p.yw:yaw;pit=PI/2-.02}else if(p.yw!==undefined){yaw=p.yw;pit=p.pt}}
    p.yw=yaw;p.pt=pit;m.rotation.set(0,-yaw,pit,'YZX');
    if(dt>0&&k==='missile'&&p.lx!==undefined){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),off=5.5*s;
-    for(let q=0;q<3;q++){const f=q/3,x=p.lx+(p.x-p.lx)*f-cy*cp*off,z=p.lz+(p.y-p.lz)*f-sy*cp*off,y=p.lh+(ph_-p.lh)*f-Math.sin(pit)*off;psS.add(x,y,z,R1()*1.2,.5,R1()*1.2,1.5+Math.random()*.5,1.2*s,6*s,.9,.9,.88,.42)}}
+    trailStep(p,p.tr||TRK0[p.k],p.x-cy*cp*off,ph_-Math.sin(pit)*off,p.y-sy*cp*off,cy*cp,Math.sin(pit),sy*cp,dt)}
    p.lx=p.x;p.lz=p.y;p.lh=ph_}}
+ rtrFlush(dt);
  for(const s of strikes)if(s.t<.9){const q=s.t/.9,m=pjGet('missile');m.position.set(s.x+q*170,8+q*560,s.y-q*90);m.rotation.set(0,0,-1.27);m.scale.set(4,4,4);if(dt>0)psS.add(m.position.x,m.position.y,m.position.z,0,0,0,.8,6,16,.85,.85,.85,.5)}
  for(const k in pjPool)for(let i=pjN[k];i<pjPool[k].length;i++)pjPool[k][i].visible=false;
  if(placing){const d=D[placing.type];ghost.visible=true;ghost.position.set((placing.tx+d.w/2)*TS,4+GH((placing.tx+d.w/2)*TS,(placing.ty+d.h/2)*TS),(placing.ty+d.h/2)*TS);ghost.scale.set(d.w*TS,8,d.h*TS);ghost.material.color.setHex(placing.ok?0x5fd38a:0xff5a4a)}else ghost.visible=false}
