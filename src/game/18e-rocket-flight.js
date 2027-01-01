@@ -1,7 +1,7 @@
-/* ---------- artillery rockets in flight (v11.2, drawing only; the flight itself is mrkStep in 07c) ----------
+/* ---------- artillery rockets in flight (v11.3, drawing only; the flight itself is mrkStep in 07c) ----------
    A rocket with fins, flame while the motor burns, back-blast at the launcher, and a smoke trail that stays in the air: it widens, drifts with the
    wind and fades. All trails are one mesh (ribbons turned to the camera); the graphics chip ages them, so old trails cost nothing to keep. */
-const RTR={N:72,S:40,life:7.5,at:0,end:-99,sl:[],m:null,U:{tN:{value:0},wd:{value:new T3.Vector2()}}};
+const RTR={N:72,S:40,life:9,at:0,end:-99,sl:[],m:null,wx:0,wz:0,U:{tN:{value:0},wd:{value:new T3.Vector2()}}};
 {const V=RTR.N*(RTR.S+1)*2,g=new T3.BufferGeometry(),ix=[];RTR.P=new Float32Array(V*3);RTR.D=new Float32Array(V*3);RTR.Q=new Float32Array(V*4).fill(-1e4);/* Q: side -1/1, time it was made, strength, distance along the trail */
  for(let n=0;n<RTR.N;n++){const o=n*(RTR.S+1)*2;for(let i=0;i<RTR.S;i++){const a=o+i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}RTR.sl.push({p:null,n:0,t:-99})}
  const A=(k,a,n)=>{const b=new T3.BufferAttribute(a,n);b.setUsage(T3.DynamicDrawUsage);g.setAttribute(k,b);return b};RTR.a=[A('position',RTR.P,3),A('aD',RTR.D,3),A('aQ',RTR.Q,4)];g.setIndex(ix);
@@ -10,13 +10,13 @@ const RTR={N:72,S:40,life:7.5,at:0,end:-99,sl:[],m:null,U:{tN:{value:0},wd:{valu
  const mat=new T3.ShaderMaterial({uniforms:{...RTR.U,map:{value:tx}},transparent:true,depthWrite:false,side:T3.DoubleSide,
   vertexShader:`attribute vec3 aD;attribute vec4 aQ;uniform float tN;uniform vec2 wd;varying vec4 vV;varying float vU,vH;void main(){vH=aQ.z>.9?0.:1.;float g=tN-aQ.y,k=g/${RTR.life.toFixed(1)};
    vec3 p=position;if(g<0.||k>=1.){gl_Position=vec4(2.,2.,2.,1.);vV=vec4(0.);vU=0.;return;}
-   float s=sin(aQ.w*.045+aQ.y*3.),q=cos(aQ.w*.031+aQ.y*5.);p+=vec3(wd.x,0.,wd.y)*g*min(1.,g)*.9+vec3(s,.45*q+.35,q)*1.1*g;/* drifts and bends a little */
-   vec3 v=normalize(cameraPosition-p),e=normalize(cross(aD,v)+vec3(1e-5));float w=(1.5+3.1*sqrt(g)+.75*g)*(.55+.45*aQ.z);p+=e*aQ.x*w;
-   vV=vec4(aQ.x,(1.-k)*sqrt(1.-k)*aQ.z*smoothstep(0.,.05,g),e.y*aQ.x,g);vU=aQ.w/(34.+9.*g);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-  fragmentShader:`uniform sampler2D map;varying vec4 vV;varying float vU,vH;void main(){float d=abs(vV.x),n=texture2D(map,vec2(vU,vV.x*.42+.5)).r;float a=smoothstep(1.,.25,d+(.5-n)*.75*min(1.,.35+vV.w*.5))*vV.y*.92;if(a<.01)discard;
+   float s=sin(aQ.w*.045+aQ.y*3.),q=cos(aQ.w*.031+aQ.y*5.);p+=vec3(wd.x,0.,wd.y)+vec3(s,.45*q+.35,q)*.9*g;/* wd: how far the wind has blown in all; the start is taken off in rtrPut */
+   vec3 v=normalize(cameraPosition-p),e=normalize(cross(aD,v)+vec3(1e-5));float w=(1.2+2.8*sqrt(g)+.7*g)*(.55+.45*aQ.z);p+=e*aQ.x*w;
+   vV=vec4(aQ.x,(1.-k)*aQ.z*smoothstep(0.,.05,g),e.y*aQ.x,g);vU=aQ.w/66.;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+  fragmentShader:`uniform sampler2D map;varying vec4 vV;varying float vU,vH;void main(){float d=abs(vV.x),n=texture2D(map,vec2(vU,vV.x*.42+.5)).r;float k=vV.w/${RTR.life.toFixed(1)};/* holes open up in it as it gets older */float a=smoothstep(1.,.25,d+(.5-n)*.75*min(1.,.35+vV.w*.5))*smoothstep(k*1.05-.35,k*1.05,n+.12)*vV.y*.92;if(a<.01)discard;
    vec3 c=mix(vec3(.70,.70,.72),vec3(1.,1.,.99),clamp(.55+.5*vV.z+(n-.5)*.5,0.,1.));c=mix(vec3(1.,.72,.36),c,max(smoothstep(.02,.22,vV.w),vH));gl_FragColor=vec4(c,a);}`});
  RTR.m=new T3.Mesh(g,mat);RTR.m.frustumCulled=false;RTR.m.renderOrder=4;RTR.m.visible=false;SC.add(RTR.m)}
-function rtrPut(s,i,x,y,z,dx,dy,dz,st,ds){const b=(s*(RTR.S+1)+i)*2;for(let k=0;k<2;k++){const o=b+k,P=RTR.P,D_=RTR.D,Q=RTR.Q;P[o*3]=x;P[o*3+1]=y;P[o*3+2]=z;D_[o*3]=dx;D_[o*3+1]=dy;D_[o*3+2]=dz;Q[o*4]=k?1:-1;Q[o*4+1]=RTR.now;Q[o*4+2]=st;Q[o*4+3]=ds}}
+function rtrPut(s,i,x,y,z,dx,dy,dz,st,ds){const b=(s*(RTR.S+1)+i)*2;for(let k=0;k<2;k++){const o=b+k,P=RTR.P,D_=RTR.D,Q=RTR.Q;P[o*3]=x-RTR.wx;P[o*3+1]=y;P[o*3+2]=z-RTR.wz;D_[o*3]=dx;D_[o*3+1]=dy;D_[o*3+2]=dz;Q[o*4]=k?1:-1;Q[o*4+1]=RTR.now;Q[o*4+2]=st;Q[o*4+3]=ds}}
 /* one more piece of trail; a fresh slot when the rocket is new or its slot is full */
 function rtrAdd(p,x,y,z,dx,dy,dz,st){let s=p._rs,S=RTR.sl[s];
  if(s===undefined||S.p!==p||S.n>RTR.S){const go=S&&S.p===p?p._rl:null;s=p._rs=RTR.at;RTR.at=(RTR.at+1)%RTR.N;S=RTR.sl[s];S.p=p;S.n=0;S.done=0;S.d=go?go[7]:Math.random()*400;const q=(s*(RTR.S+1))*2*4;RTR.Q.fill(-1e4,q,q+(RTR.S+1)*8);if(go){rtrPut(s,0,...go);S.n=1}else{rtrPut(s,0,x,y,z,dx,dy,dz,0,S.d);S.n=1;S.x=x;S.y=y;S.z=z}}
@@ -36,14 +36,14 @@ function mrkBlast(x,y,h,ux,uh,uz){const bx=x-ux*30,bz=y-uz*30,bh=Math.max(GH(bx,
  for(let i=0;i<nq(8);i++){const a=i/8*TAU+Math.random(),v=26+Math.random()*26;psS.add(bx+Math.cos(a)*7,GH(bx,bz)+2,bz+Math.sin(a)*7,Math.cos(a)*v,2+Math.random()*4,Math.sin(a)*v,1.5+Math.random()*.9,8,30,.74,.64,.49,.6)}
  for(let i=0;i<4;i++)psF.add(x+ux*i*3,h+uh*i*3,y+uz*i*3,ux*40,uh*40,uz*40,.12+i*.02,11-i*1.5,3,1,.80,.42,1);
  fxLight(x,y,h+4,130,1.9,.22,0xffb35a)}
-function mrkDraw(dt){RTR.fr=(RTR.fr||0)+1;RTR.now=RTR.U.tN.value=(RTR.now||0)+dt;/* its own clock: the game's stands still in the highlights */if(time<RTR.gt){RTR.Q.fill(-1e4);RTR.end=-99;RTR.dirty=1;for(const S of RTR.sl)S.p=null}/* a new battle */RTR.gt=time;RTR.U.wd.value.set(WIND.x,WIND.y);pjN.mrk=pjN.mfl=0;
+function mrkDraw(dt){RTR.fr=(RTR.fr||0)+1;RTR.now=RTR.U.tN.value=(RTR.now||0)+dt;/* its own clock: the game's stands still in the highlights */if(time<RTR.gt){RTR.Q.fill(-1e4);RTR.end=-99;RTR.dirty=1;for(const S of RTR.sl)S.p=null}/* a new battle */RTR.gt=time;RTR.wx+=WIND.x*.22*dt;RTR.wz+=WIND.y*.22*dt;RTR.U.wd.value.set(RTR.wx,RTR.wz);pjN.mrk=pjN.mfl=0;
  for(const p of projs){if(p.k!=='mrk')continue;const h=pH(p);if(!p.sv){if(!visAt(p.x,p.y))continue;p.sv=1;}/* once seen it can be followed over unexplored ground */
   let yaw=p.a||0,pit=p.pt===undefined?ML_UP:p.pt;if(p.lx!==undefined){const dx=p.x-p.lx,dz=p.y-p.lz,dh=h-p.lh,l=Math.hypot(dx,dz);if(l+Math.abs(dh)>.05){yaw=Math.atan2(dz,dx);pit=Math.atan2(dh,l)}else if(p.yw!==undefined)yaw=p.yw}
   const cp=Math.cos(pit),ux=Math.cos(yaw)*cp,uh=Math.sin(pit),uz=Math.sin(yaw)*cp;if(p.q0===undefined){p.q0=1;if(h-GH(p.x,p.y)<60&&dt>0)mrkBlast(p.x,p.y,h,ux,uh,uz);p.bt=RTR.now}
-  const m=pjGet('mrk');m.position.set(p.x,h,p.y);m.rotation.set((RTR.now*7+(p._rs||0))%TAU,-yaw,pit,'YZX');m.scale.setScalar(1.15);
-  const burn=RTR.now-p.bt<MRK_BURN,tx=p.x-ux*7.5,th=h-uh*7.5,tz=p.y-uz*7.5;
-  if(burn){const f=pjGet('mfl'),s=.85+Math.random()*.5;f.position.copy(m.position);f.rotation.copy(m.rotation);f.scale.set(1.15*s,1.15,1.15);
-   if(dt>0){psF.add(tx-ux*3,th-uh*3,tz-uz*3,0,0,0,.07,15,9,1,.62,.22,.8);psF.add(tx,th,tz,-ux*60+R1()*12,-uh*60+R1()*12,-uz*60+R1()*12,.16,4.5,1,1,.8,.4,.9)}}
+  const m=pjGet('mrk');m.position.set(p.x,h,p.y);m.rotation.set((RTR.now*7+(p._rs||0))%TAU,-yaw,pit,'YZX');m.scale.setScalar(.92);
+  const burn=RTR.now-p.bt<MRK_BURN,tx=p.x-ux*6,th=h-uh*6,tz=p.y-uz*6;
+  if(burn){const f=pjGet('mfl'),s=.85+Math.random()*.5;f.position.copy(m.position);f.rotation.copy(m.rotation);f.scale.set(.92*s,.92,.92);
+   if(dt>0){psF.add(tx-ux*3,th-uh*3,tz-uz*3,0,0,0,.07,12,7,1,.62,.22,.8);psF.add(tx,th,tz,-ux*60+R1()*12,-uh*60+R1()*12,-uz*60+R1()*12,.16,4.5,1,1,.8,.4,.9)}}
   if(dt>0)rtrAdd(p,tx,th,tz,ux,uh,uz,burn?1:.72);p.yw=yaw;p.pt=pit;p.lx=p.x;p.lz=p.y;p.lh=h}
  if(dt>0)for(let i=0;i<RTR.N;i++){const S=RTR.sl[i];if(S.p&&!S.done&&S.f!==RTR.fr)rtrClose(i,S)}
  if(RTR.dirty){for(const a of RTR.a)a.needsUpdate=true;RTR.dirty=0}RTR.m.visible=RTR.now<RTR.end}

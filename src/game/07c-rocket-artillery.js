@@ -1,4 +1,4 @@
-/* ---------- Rocket Artillery (v11.2): stabiliser legs and the guard area ----------
+/* ---------- Rocket Artillery (v11.3): stabiliser legs and the guard area ----------
    u.dep: 0 = ready to drive .. 1 = ready to fire. First the four legs slide out and go down, then the boxes rise and turn. It can only fire at 1
    and only drive at 0. Whenever it has to move, everything folds first.
    u.ga = {x,y,r}: guard area. It stays put, legs down, aimed at the circle, and fires only at enemy units inside it. */
