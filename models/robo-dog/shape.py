@@ -2,7 +2,7 @@
 python3 models/robo-dog/shape.py pictures. Game model only, plain closed shapes, nothing inside."""
 import sys, os; sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
 from ks_lib import *
-HIP=[(7.6,11.2),(-7.6,11.2)]; HZ=4.9; L1,L2=6.1,6.3; STAND=10.4
+HIP=[(7.6,11.2),(-7.6,11.2)]; HZ=4.9; L1,L2=6.1,6.3; STAND=10.4; GX=6.9  # the gun stands over the shoulders, the barrel reaches past the nose (Isaac)
 LEGS=[(i,s) for i in(0,1) for s in(1,-1)]
 def build():
     M_=std(); DK,ST,GL,TL,TM,CH,AM,WL=[M_[k] for k in('DK','ST','GL','TL','TM','CH','AM','WL')]
@@ -15,14 +15,16 @@ def build():
     facet('belly',[(-5.2,9.0),(5.2,9.0),(6.0,10.4),(-6.0,10.4)],0,2.6,.3,Q,.02); [bx('fin',(-3.6+i*1.2,9.3,0),(.4,.9,5.4),DK,bev=0) for i in range(7)]
     for s in S2:
         facet('side',[(-4.8,10.9),(4.8,10.9),(5.6,12.2),(4.7,14.0),(-4.7,14.0),(-5.6,12.2)],s*3.3,s*4.25,.25,M,.03); plate('team',[(-3.0,11.6,s*4.28),(1.6,11.6,s*4.28),(2.3,13.2,s*4.28),(-2.3,13.2,s*4.28)],TM,.08,0); [bx('vent',(3.5,11.8+i*.55,s*4.2),(1.3,.22,.2),DK,bev=0) for i in range(3)]
-        bx('rail',(-.2,15.0,s*2.3),(14.0,.35,.4),Q,bev=.01); bx('tl',(-10.5,13.0,s*1.7),(.3,.5,.9),TL,bev=0)
+        bx('rail',(-2.0,15.0,s*2.3),(9.0,.35,.4),Q,bev=.01); bx('tl',(-10.5,13.0,s*1.7),(.3,.5,.9),TL,bev=0)
     bx('hatch',(-7.9,14.75,0),(3.4,.4,3.6),M); bx('teamtop',(-7.9,14.98,0),(2.6,.12,2.6),TM,bev=0)
     # head: wedge with a dark visor and two lit eyes, chin lidar
     loft('neck',[(11.6,[(1.5,11.6),(1.9,12.1),(1.9,13.3),(1.5,13.7)]),(9.6,[(1.9,11.3),(2.4,12.0),(2.4,13.5),(1.8,13.9)])],Q,.02)
     loft('head',[(15.9,[(1.4,12.3),(1.9,12.7),(1.9,13.4),(1.5,13.8)]),(14.6,[(1.9,11.6),(2.6,12.3),(2.5,14.0),(1.8,14.9)]),(11.5,[(2.1,11.6),(2.8,12.3),(2.7,14.2),(2.0,15.2)]),(10.9,[(1.8,12.0),(2.3,12.6),(2.2,14.0),(1.7,14.7)])],M,.03)
     plate('visor',[(15.95,12.75,-1.75),(15.95,12.75,1.75),(15.95,13.45,1.75),(15.95,13.45,-1.75)],DK,.08,0)
-    for s in S2: bx('eye',(16.3,13.1,s*.95),(.5,.5,1.05),EY,bev=0); plate('cheek',[(14.3,12.5,s*2.62),(12.0,12.5,s*2.8),(12.0,13.7,s*2.78),(14.3,13.6,s*2.6)],Q,.06,.01); tb('ear',(11.8,14.6,s*1.7),(11.2,16.6,s*1.9),.1,DK,6)
-    tb('lidar',(12.9,14.95,0),(12.9,15.85,0),.95,Q,20); tb('lidg',(12.9,15.15,0),(12.9,15.6,0),.98,GL,20)
+    for s in S2: bx('eye',(16.3,13.1,s*.95),(.5,.5,1.05),EY,bev=0); plate('cheek',[(14.3,12.5,s*2.62),(12.0,12.5,s*2.8),(12.0,13.7,s*2.78),(14.3,13.6,s*2.6)],Q,.06,.01)
+    # on the back: battery pack and the round scanner, out of the line of fire
+    facet('pack',[(-5.4,14.8),(1.6,14.8),(2.6,15.5),(1.4,16.3),(-5.0,16.3),(-5.8,15.5)],0,1.95,.3,M,.03); [bx('pfin',(-3.9+i*.9,16.35,-.7),(.35,.3,1.9),DK,bev=0) for i in range(4)]
+    tb('lidar',(.3,16.2,0),(.3,17.2,0),.95,Q,20); tb('lidg',(.3,16.45,0),(.3,16.95,0),.98,GL,20)
     tb('ant',(-9.4,14.6,1.8),(-11.0,21.5,1.8),.07,DK,5); tb('beac',(-9.6,14.8,-1.7),(-9.6,15.5,-1.7),.32,AM,10)
     # hips and legs
     for i,s in LEGS:
@@ -35,10 +37,10 @@ def build():
         fx,fy=kx,ky-L2; facet('shin',[(kx-.75,ky+.2),(kx+.75,ky+.2),(fx+.42,fy+.6),(fx-.42,fy+.6)],s*4.6,s*5.5,.18,Q,.03,D_); tb('rod',(kx-.75,ky-.8,z+s*.1),(kx-.6,fy+2.4,z+s*.1),.2,CH,8,D_); facet('shing',[(kx+.35,ky-.9),(kx+1.0,ky-.8),(fx+.62,fy+1.9),(fx+.2,fy+1.9)],s*4.5,s*5.6,.15,M,.02,D_)
         tb('foot',(fx,fy+.55,s*4.45),(fx,fy+.55,s*5.65),.8,RB,18,D_)
     # gun pod: round base, smooth housing, one plain barrel bundle, ammunition box; turns on the back
-    gx=-1.0; tb('gring',(gx,14.8,0),(gx,15.4,0),2.3,Q,24,T); facet('yoke',[(gx-1.3,15.3),(gx+1.3,15.3),(gx+.8,17.9),(gx-.8,17.9)],0,2.35,.3,M,.02,T)
+    gx=GX; tb('gcol',(gx,13.9,0),(gx,14.9,0),2.05,Q,24); tb('gring',(gx,14.8,0),(gx,15.4,0),2.3,Q,24,T); facet('yoke',[(gx-1.3,15.3),(gx+1.3,15.3),(gx+.8,17.9),(gx-.8,17.9)],0,2.35,.3,M,.02,T)
     facet('pod',[(gx-3.0,16.5),(gx+2.6,16.3),(gx+3.5,17.0),(gx+3.4,18.3),(gx+2.2,19.0),(gx-2.6,19.0),(gx-3.3,18.3)],0,1.55,.3,M,.04,T)
     bx('ammo',(gx-.9,17.5,2.6),(3.4,2.6,1.9),M,par=T); bx('ammol',(gx-.9,18.85,2.6),(3.0,.15,1.5),Q,par=T,bev=0); bx('feed',(gx+1.3,17.7,1.9),(1.4,.9,.9),BR,par=T); bx('sight',(gx+.8,19.4,-.4),(1.7,1.0,1.3),Q,par=T); bx('sightp',(gx+.6,18.9,-.4),(.9,.7,.8),Q,par=T,bev=0); bx('sightg',(gx+1.68,19.4,-.4),(.1,.65,.95),EY,par=T,bev=0)
-    tb('brl',(gx+3.2,17.6,0),(gx+9.6,17.6,0),.55,DK,12,T); tb('brr',(gx+4.1,17.6,0),(gx+4.7,17.6,0),.85,Q,16,T); tb('brm',(gx+8.9,17.6,0),(gx+9.7,17.6,0),.74,Q,16,T)
+    tb('brl',(gx+3.2,17.6,0),(gx+10.6,17.6,0),.55,DK,12,T); tb('brr',(gx+4.1,17.6,0),(gx+4.7,17.6,0),.85,Q,16,T); tb('brm',(gx+9.9,17.6,0),(gx+10.8,17.6,0),.74,Q,16,T)
 def pose(feet,lift=0,turn=0,pit=0):
     """feet: for each leg (forward, up) from the spot under the hip"""
     o=bpy.data.objects; R=lambda p,a:Matrix.Translation(p)@Matrix.Rotation(-a,4,'Y')@Matrix.Translation(-p); hh=STAND+lift; o['Body'].matrix_basis=R(Vector(G((0,hh,0))),pit) if pit else Matrix()
@@ -46,7 +48,7 @@ def pose(feet,lift=0,turn=0,pit=0):
         n=f'{"FR"[i]}{"LR"[s>0]}'; hx,hy=HIP[i]; h=hh-fy; d=min(math.hypot(fx,h),L1+L2-.05)
         a=math.atan2(fx,h)-math.acos((L1*L1+d*d-L2*L2)/(2*L1*d)); b=math.pi-math.acos((L1*L1+L2*L2-d*d)/(2*L1*L2))
         o['Up'+n].matrix_basis=R(Vector(G((hx,hy,0))),a); o['Lo'+n].matrix_basis=R(Vector(G((hx,hy-L1,0))),b)
-    c=Vector(G((-1.0,0,0))); o['Gun'].matrix_basis=Matrix.Translation(c)@Matrix.Rotation(math.radians(turn),4,'Z')@Matrix.Translation(-c); o['ROBO_DOG'].location=(0,0,(hh-HIP[0][1]+.1)*U)
+    c=Vector(G((GX,0,0))); o['Gun'].matrix_basis=Matrix.Translation(c)@Matrix.Rotation(math.radians(turn),4,'Z')@Matrix.Translation(-c); o['ROBO_DOG'].location=(0,0,(hh-HIP[0][1]+.1)*U)
 if __name__=='__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True); build(); stage(); out=sys.argv[1] if len(sys.argv)>1 else '/tmp/dog'
     ST_=[(-.8,0)]*4; TR=[(3.4,2.2),(-3.6,0),(-3.4,0),(3.6,2.2)]
