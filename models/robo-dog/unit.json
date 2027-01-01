@@ -1,0 +1,44 @@
+{
+ "const": "DGV",
+ "out": "src/game/16d-robo-dog-data.js",
+ "note": "Robo Dog (type rdog): body and gun, shape and picture",
+ "s": 4.5455,
+ "size": 0.88,
+ "tp": [
+  1.518,
+  3.256,
+  0.0
+ ],
+ "wheels": [],
+ "wheel3d": [
+  0,
+  1
+ ],
+ "wr": 1,
+ "lk": 0.155,
+ "hw": 1,
+ "zi": 98,
+ "zo": 99,
+ "outline": [
+  [
+   0,
+   0
+  ],
+  [
+   1,
+   0
+  ],
+  [
+   0,
+   1
+  ]
+ ],
+ "gun": [
+  0.6759999999999999,
+  0.6160000000000002
+ ],
+ "paint": 0.84,
+ "gpaint": 0.35,
+ "slide": 1.2,
+ "tnt": 0.5
+}

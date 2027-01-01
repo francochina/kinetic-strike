@@ -44,7 +44,7 @@ function txType(LTK){const TX={d:LTK,list:new Set(),n:0,cap:0,mats:[],G:null,M:n
  TX.wk={mat:new T3.MeshStandardMaterial({map:col,vertexColors:true,flatShading:true,roughness:.95,metalness:.05,side:T3.DoubleSide}),body:[0,1].map(v=>burn(BP,BU,v*1.7)),tur:[0,1].map(v=>burn(LTK.tur.p,LTK.tur.u,v*1.7+.6))};
  TX.wk.mat.onBeforeCompile=s=>{s.uniforms.uMsk={value:msk};s.fragmentShader=s.fragmentShader.replace('void main','uniform sampler2D uMsk;\nvoid main').replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb*=1.-.72*texture2D(uMsk,vMapUv).r;')}
  return TX}
-TXU.ifv=txType(LTK);TXU.mbt=txType(MKV);TXU.apc=txType(APV);TXU.truck=txType(HLV);TXU.d9=txType(D9V);TXU.mbr=txType(BLV);TXU.aav=txType(AVV);TXU.mlrs=txType(MLV);
+TXU.ifv=txType(LTK);TXU.mbt=txType(MKV);TXU.apc=txType(APV);TXU.truck=txType(HLV);TXU.d9=txType(D9V);TXU.mbr=txType(BLV);TXU.aav=txType(AVV);TXU.mlrs=txType(MLV);TXU.rdog=txType(DGV);
 const txMats=()=>[...Object.values(TXU).flatMap(q=>[...q.mats,q.wk.mat]),APX.mat,APX.cm,APX.bm,APX.pm,APX.lm];
 /* ---------- APC add-ons (shapes in 16d-apc-mods.js). One InstancedMesh per
    kind, all with one shared picture; only the kinds in use are drawn ---------- */
@@ -156,7 +156,7 @@ function txGrow(TX,n){if(TX.M)for(const m of TX.M){SC.remove(m);m.dispose()}cons
 /* the same shape in plain colours, for icons and wrecks */
 function txGeo(type,tm){const LTK=TXU[type].d,p=PAL[tm]||PAL[0],mkG=o=>{const n=o.p.length/3,c=new Float32Array(n*3);for(let i=0;i<n;i++){const f=o.c[(i/3)|0];if(f[3])_c.set(p.m).convertSRGBToLinear();else _c.setRGB(f[0]/255,f[1]/255,f[2]/255).convertSRGBToLinear();c[i*3]=_c.r*1.15;c[i*3+1]=_c.g*1.15;c[i*3+2]=_c.b*1.15}
   const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(o.p),3));g.setAttribute('color',new T3.BufferAttribute(c,3));g.computeVertexNormals();return g};
- const trk={p:LTK.trk.p,c:LTK.trk.p.map(()=>[84,78,70,0])},body={p:LTK.body.p.concat(trk.p),c:LTK.body.c.concat(trk.c)};
+ const trk={p:LTK.trk.p,c:LTK.trk.p.map(()=>[84,78,70,0])},X=LTK.icn||{p:[],c:[]},body={p:LTK.body.p.concat(trk.p,X.p),c:LTK.body.c.concat(trk.c,X.c)};
  const G={body:{lit:mkG(body),glow:null,blur:null},tur:LTK.tur.p.length?{lit:mkG(LTK.tur),glow:null,blur:null}:null,tp:LTK.tp,rot:null,kit:null};G.muz=muzOf(G,type);return G}
 /* e.m for a painted unit: empty groups that 18-effects.js poses as usual */
 function txModel(e){const tm=e.team>=0&&teams&&teams[e.team]?teams[e.team].col:0,LTK=TXU[e.type].d,G=modelGeo(e.type,tm),o=new T3.Group(),t=new T3.Group();t.position.set(...LTK.tp);o.add(t);o.userData.tur=t;o.userData.tp0=LTK.tp.slice();o.userData.muz=G.muz;o.userData.tx={e,tm,l:0,r:0,sv:0,pit:0,x:null};o.scale.setScalar(1.2);TXU[e.type].list.add(o);return o}
@@ -171,7 +171,7 @@ function txSync1(TX,dt){const LTK=TX.d,L=[];for(const o of TX.list){if(o.parent!
   if(dt>0){const v=ds/dt,h=Math.min(1,dt*3.5);q.sv+=(v-q.sv)*h;const want=clamp((v-q.sv)/(e.d.spd||60),-1,1)*.075+(Math.abs(v)>4?Math.sin(time*13+e.id)*.004:0);q.pit+=(want-q.pit)*Math.min(1,dt*9)}
   const ud=o.userData;if(e.cd>(q.cd||0)+.12&&e.tgt)ud.rec=Math.max(ud.rec||0,.75);/* just fired */q.cd=e.cd;const rec=ud.rec>0?ud.rec*ud.rec:0,c=_c.set(PAL[q.tm].m).convertSRGBToLinear();
   iT[n*4]=c.r;iT[n*4+1]=c.g;iT[n*4+2]=c.b;iT[n*4+3]=q.tm?(LTK.tnt===undefined?.62:LTK.tnt):0;a[n*4]=q.l/R;a[n*4+1]=q.r/R;a[n*4+2]=q.pit;const dzp=LTK===D9V?dozPose(e,q,ud,dt):LTK===BLV?brlPose(e,q,o,c,dt):null;a[n*4+3]=dzp?dzp[1]:rec*LTK.slide+(q.vw||0);k[n*4]=(q.l/LK)%64;k[n*4+1]=(q.r/LK)%64;
-  if(LTK===MLV)mlrsPut(e,q,o,c,dt);B_.setMatrixAt(n,o.matrixWorld);K_.setMatrixAt(n,o.matrixWorld);
+  if(LTK===MLV)mlrsPut(e,q,o,c,dt);else if(LTK===DGV)dogPut(e,q,o,c,ds,da,dt);B_.setMatrixAt(n,o.matrixWorld);K_.setMatrixAt(n,o.matrixWorld);
   /* turret: follows the hull's dip, turns on its own; only the barrel slides back */
   _tm.makeTranslation(0,3,0).multiply(_tr.makeRotationZ(q.pit)).multiply(_tr.makeTranslation(LTK.tp[0],LTK.tp[1]-3,LTK.tp[2])).multiply(dzp?_tr.makeRotationZ(dzp[0]):_tr.makeRotationY(ud.tur.rotation.y));_tm.premultiply(o.matrixWorld);if(LTK===MLV)_tm.copy(_mlM);U_.setMatrixAt(n,_tm);if(LTK===APV&&(e.cargoU&&e.cargoU.length||q.ds||q.ar>0)){apmPut(e,o,q,c,q.tm?1:0,dt);c.set(PAL[q.tm].m)}if(LTK===HLV&&(e.cargo>0||q.cn))cratePut(e,o,q,c,dt);n++}
  for(const m of TX.M){m.count=n;m.visible=n>0&&m.geometry.attributes.position.count>0;m.instanceMatrix.needsUpdate=true}for(const q of[TX.iT,...TX.A])q.needsUpdate=true;TX.n=n}

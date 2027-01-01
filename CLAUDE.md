@@ -176,3 +176,5 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   Smoke of every missile like the real kind (Isaac: "it depends on the type"): TRK table in 18e, kind from trkOf (07c), sent to replays and online players (p.tr). Cruise / anti-ship =
   booster smoke, then none; ship and SAM anti-air = thick then thin; soldiers' AA = thin; fighter air-to-air, UCAV, anti-tank = nearly smokeless; fighter rockets = short streak;
   Rocket Battery = thick and wide. 150 trail slots, only changed ones are sent to the graphics chip. New missile types need a TRK kind.
+- Robo Dog (`rdog`), ninth painted unit, branch robo-dog, NOT released yet (planned v11.5): models/robo-dog/README.md, legs in 16g-robo-dog.js. Isaac: gun over the
+  shoulders, not behind the head. Extra icon parts of a painted unit go in DATA.icn. Golden re-recorded (size in VSZ). Test page = Tank test v0.25.

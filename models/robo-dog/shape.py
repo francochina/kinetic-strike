@@ -39,7 +39,8 @@ def build():
     # gun pod: round base, smooth housing, one plain barrel bundle, ammunition box; turns on the back
     gx=GX; tb('gcol',(gx,13.9,0),(gx,14.9,0),2.05,Q,24); tb('gring',(gx,14.8,0),(gx,15.4,0),2.3,Q,24,T); facet('yoke',[(gx-1.3,15.3),(gx+1.3,15.3),(gx+.8,17.9),(gx-.8,17.9)],0,2.35,.3,M,.02,T)
     facet('pod',[(gx-3.0,16.5),(gx+2.6,16.3),(gx+3.5,17.0),(gx+3.4,18.3),(gx+2.2,19.0),(gx-2.6,19.0),(gx-3.3,18.3)],0,1.55,.3,M,.04,T)
-    bx('ammo',(gx-.9,17.5,2.6),(3.4,2.6,1.9),M,par=T); bx('ammol',(gx-.9,18.85,2.6),(3.0,.15,1.5),Q,par=T,bev=0); bx('feed',(gx+1.3,17.7,1.9),(1.4,.9,.9),BR,par=T); bx('sight',(gx+.8,19.4,-.4),(1.7,1.0,1.3),Q,par=T); bx('sightp',(gx+.6,18.9,-.4),(.9,.7,.8),Q,par=T,bev=0); bx('sightg',(gx+1.68,19.4,-.4),(.1,.65,.95),EY,par=T,bev=0)
+    for q in S2: bx('ammo',(gx-.9,17.5,q*2.6),(3.4,2.6,1.9),M,par=T); bx('ammol',(gx-.9,18.85,q*2.6),(3.0,.15,1.5),Q,par=T,bev=0); bx('feed',(gx+1.3,17.7,q*1.9),(1.4,.9,.9),BR,par=T)
+    bx('sight',(gx+.8,19.4,0),(1.7,1.0,1.3),Q,par=T); bx('sightp',(gx+.6,18.9,0),(.9,.7,.8),Q,par=T,bev=0); bx('sightg',(gx+1.68,19.4,0),(.1,.65,.95),EY,par=T,bev=0)
     tb('brl',(gx+3.2,17.6,0),(gx+10.6,17.6,0),.55,DK,12,T); tb('brr',(gx+4.1,17.6,0),(gx+4.7,17.6,0),.85,Q,16,T); tb('brm',(gx+9.9,17.6,0),(gx+10.8,17.6,0),.74,Q,16,T)
 def pose(feet,lift=0,turn=0,pit=0):
     """feet: for each leg (forward, up) from the spot under the hip"""
