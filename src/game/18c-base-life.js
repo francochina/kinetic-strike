@@ -65,7 +65,7 @@ function lifeUpd(e,tt,dt,fn){const L=LIFE[e.type];if(!L)return;let V=LIVES.get(e
  if(V.bea){const on=!!q;V.bea.visible=on;if(on)V.bea.material.opacity=.5+.5*Math.max(0,Math.sin(tt*9))}
  for(const s of V.red)s.material.opacity=((tt*.6+e.id*.13)%1)<.18?1:.12;
  for(const[s,i]of V.run)s.material.opacity=((tt*1.6-i*.2)%1+1)%1<.22?1:.08;
- for(const F of V.flags){const a=F.m.geometry.attributes.position,o=F.o;for(let i=0;i<a.count;i++){const x=o[i*3],w=x/F.fw;a.array[i*3+2]=o[i*3+2]+Math.sin(tt*5-x*.55+e.id)*1.1*w}a.needsUpdate=true}
+ for(const F of V.flags){flCloth(F.m,e.team);const a=F.m.geometry.attributes.position,o=F.o;for(let i=0;i<a.count;i++){const x=o[i*3],w=x/F.fw;a.array[i*3+2]=o[i*3+2]+Math.sin(tt*5-x*.55+e.id)*1.1*w}a.needsUpdate=true}
  if(dt>0&&L.smoke&&visAt(e.x,e.y)){V.t-=dt;if(V.t<=0){V.t=.14+Math.random()*.08;const busy=!!q;
   for(const[x,y,z,kd]of L.smoke){if(kd==='smoke'&&!busy&&Math.random()<.6)continue;const p=bLoc(e,x,y,z);
    if(kd==='steam')psS.add(p.x+R1()*2,p.y,p.z+R1()*2,R1()*3+5,11+Math.random()*5,R1()*3,3+Math.random()*.8,7,34,.95,.96,.97,.5);
