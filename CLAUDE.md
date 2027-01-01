@@ -180,7 +180,7 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   shoulders, not behind the head; clearly smaller than a light tank (size .62: soldier height, half the tank's length, r 8). Extra icon parts of a painted unit go in
   DATA.icn. Golden re-recorded (size). Test page = Tank test v0.26. Still old look: Laser SHORAD, Recon UGV.
 - Flags (branch `flags`, for v11.6, waiting for Isaac's OK on the test page): STANDING RULE from Isaac: every unit has a place for the player's country flag, the team colour stays.
-  After adding or changing a unit run `python3 tests/flag_spots.py` (finds one place per side, plus one on top of aircraft and ships; ground vehicles on the SIDES ONLY, Isaac 2 Jan; writes 16i; HINT in it keeps flags off wheels, team colour, windows) and look
+  After adding or changing a unit run `python3 tests/flag_spots.py` (finds one place per side, plus one on top of aircraft and ships; ground vehicles on the SIDES ONLY, Isaac 2 Jan; writes 16i; on ground vehicles right beside the team-colour rectangle and about its size, Isaac 2 Jan: add new painted units to FILES in it; HINT / FIX = help by hand) and look
   at it. 16h = picture sheet of 200 flags (73 KB, models/flags/make_sheet.py), 16j = drawing (one InstancedMesh, one draw call), 27d = picker (Settings > Interface and Battle setup, each
   row). SET.flag = own flag ('' = none, the default); computer players get a random one only if the player has one. Cloth flags on the base poles follow. Online: slot field `fl` (server.js too,
   so the server must be updated with the page). Soldiers have none yet (too small). Check: tests/flags.py.
