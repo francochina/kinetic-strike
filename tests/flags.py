@@ -9,7 +9,7 @@ with common.sync_playwright() as p:
         print('ok  ' if v else 'FAIL',n); bad.extend([] if v else [n])
     E("SET.flag='';saveSet();document.querySelectorAll('.ov').forEach(e=>e.classList.add('hide'));setOpen()"); pg.wait_for_timeout(300)
     pg.locator('#flMine').scroll_into_view_if_needed(); pg.screenshot(path='/tmp/fl_set.png'); pg.locator('#flMine').click(); pg.wait_for_timeout(500); pg.screenshot(path='/tmp/fl_pick.png')
-    ok('200 flags + no flag',pg.locator('#flG .flb').count()==201); pg.fill('#flQ','tai'); ok('search',E("[...document.querySelectorAll('#flG .flb')].filter(b=>b.style.display!=='none').length")<4); pg.locator('#flG .flb:visible',has_text='Taiwan').click()
+    ok('200 flags + no flag',pg.locator('#flG .flb').count()==201); ok('top 20 first, each once',E("[...document.querySelectorAll('#flG .flb em')].length===20&&FLTOP.every(c=>FLI[c]!==undefined)&&new Set([...document.querySelectorAll('#flG .flb')].map(b=>b.dataset.n)).size===201")); pg.fill('#flQ','tai'); ok('search',E("[...document.querySelectorAll('#flG .flb')].filter(b=>b.style.display!=='none').length")<4); pg.locator('#flG .flb:visible',has_text='Taiwan').click()
     ok('saved',E("SET.flag+JSON.parse(localStorage.ks_set).flag")=='twtw'); ok('closed',E("$('flagS').classList.contains('hide')"))
     g=[]
     for seed in (11,12,13): pg.evaluate(NEW,[3,seed,[{'d':0,'c':1}],False]); g.append(E("teams.map(t=>t.fl>=0?FLAGS.L[t.fl][1]:'-').join(',')"))
