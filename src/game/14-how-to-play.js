@@ -235,7 +235,7 @@ const UGUIDE=[['INFANTRY',[['rifle','Cheap all-rounders. Run into a fight, go pr
  ['ffg','Anti-ship missiles, area air defence, sub hunter.','ships, aircraft, submarines','cruiser barrages, massed attacks'],
  ['ddg','Naval gun with splash, plus AA and sonar.','shore targets, ships','UCAVs and missiles'],
  ['dcs','Two strike drones, two rockets each, then they fly home to reload. Light AA gun.','striking from 420 range','ships up close; AA picks off its drones'],
- ['ss','Hidden underwater; torpedoes wreck ships.','ships of every size','frigates, destroyers and helicopters can hunt it'],
+ ['ss','Silent while it lies still: nothing can find it. Heard while it moves, and for 5 seconds after firing. Torpedoes wreck ships and other submarines.','ships of every size, submarines','frigates, destroyers, helicopters and other submarines hunt it when it moves or fires'],
  ['cg','Huge-range rocket barrages plus air defence.','bases, coasts, fleets at range','submarines; too close to fire (min range)']]],
  ['BUILDINGS',[['cc','Your headquarters. Builds everything else nearby and gives the SAT SCAN power.','—','losing it hurts badly'],
   ['pp','Power for the base. Watch the PWR meter: low power slows production and defences.','—','engineer sabotage, artillery'],

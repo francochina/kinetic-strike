@@ -2,7 +2,7 @@
  Lines are recorded clean, then tools/voice adds the radio (opening beep 0.20 s, static, closing click). Only listens to the
  game: it never changes it. One unit talks at a time, and the Command announcer always goes first.
  UVT: per unit type, the line numbers for each event. New units: add their files and a row here. */
-/* evade: something has been fired at it (in the game only frigates, destroyers and attack helos can hit a submarine) */
+/* evade: something has been fired at it (frigates, destroyers, attack helos and other submarines can hit a submarine) */
 const UVT={ss:{f:'SS-',ready:[1],sel:[2,3,4,5],move:[6,7,8],det:[9,10],detsub:[11],atk:[12,13,14],run:[15],evade:[16],hurt:[17],crit:[18],kill:[19,20]}};
 const UVP={sel:1,move:2,kill:2,run:2,atk:3,ready:3,det:4,detsub:4,hurt:5,evade:6,crit:6},
  UVCD={sel:1.2,move:1.5,atk:1.5,run:25,kill:5,hurt:16,evade:12,crit:20,ready:4}/* seconds before the same event speaks again */,
@@ -16,7 +16,7 @@ function uvHush(){const c=UV.cur;if(!c)return;UV.cur=null;try{c.g.gain.setTarget
 function uvSay(ty,ev){const T=UVT[ty];if(!T||!T[ev]||!uvOn())return false;const now=time,p=UVP[ev]||1;if(now-(UV.ev[ev]??-99)<(UVCD[ev]||0))return false;
  const busy=!!VO.cur&&AC&&AC.currentTime<VO.end;
  if(busy||(UV.cur&&UV.end>now&&p<=UV.p)){if(UVQ[ev]&&(!UV.q||p>=UVP[UV.q.ev]))UV.q={ty,ev,t:now};return false}
- const L=T[ev];let i=Math.floor(Math.random()*L.length);if(L.length>1&&L[i]===UV.prev[ev])i=(i+1)%L.length;const n=UV.prev[ev]=L[i],id=T.f+String(n).padStart(2,'0');
+ let L=T[ev];if(ty==='ss'&&ev==='sel'&&sel.some(u=>u.type==='ss'&&u.det&&u.det.some((v,j)=>v&&foe(0,j))))L=L.filter(n=>n!==5)/* no "They don't know we're here" while it is being heard */;let i=Math.floor(Math.random()*L.length);if(L.length>1&&L[i]===UV.prev[ev])i=(i+1)%L.length;const n=UV.prev[ev]=L[i],id=T.f+String(n).padStart(2,'0');
  const ping=ev==='det'||ev==='detsub',lead=ping?1:0,short=!ping&&now-UV.lastAt<6?UVHEAD:0/* spoke a moment ago: skip the opening beep */;
  UV.ev[ev]=now;UV.log.push([+now.toFixed(1),ev,id,short?'short':'']);if(UV.log.length>200)UV.log.shift();
  const b=UV.b[id];UV.p=p;UV.end=now+lead+(b?b.duration-short:1.8);UV.lastAt=UV.end;

@@ -3,6 +3,8 @@ function calcTeams(){for(const t of teams){t.has={};t.mk=0;t.use=0;t.units=0;t.b
  for(const e of ents){if(e.dead||e.team<0)continue;const t=teams[e.team];if(e.b){if(!e.d.gar)t.blds++;if(e.done&&!(e.sabT>time)){t.has[e.type]=(t.has[e.type]||0)+1;if(e.sabT>time){}else if(e.d.pw>0)t.mk+=e.d.pw;else t.use-=e.d.pw}t.units+=e.queue.length}else if(e.life===undefined){t.units++;if(e.cargoU)t.units+=e.cargoU.length}}
  for(const t of teams)t.low=t.use>t.mk}
 function calcDet(){for(const s of ents){if(s.dead||!(s.d.sub||s.camo))continue;s.det=[0,0,0,0];if(s.revealT>time){s.det=[1,1,1,1];continue}
+  /* Isaac's rule: a submarine is only found while it moves or fires. One lying still is silent: no ship, aircraft, building or satellite finds it. */
+  if(s.d.sub){if(s.qx!==undefined&&hyp(s.x-s.qx,s.y-s.qy)>1.2)s.loudT=time+1.5;s.qx=s.x;s.qy=s.y;if(!(s.loudT>time))continue}
   for(const e of ents){if(e.dead||!foe(e.team,s.team)||e.pile)continue;const r=s.camo?90:e.d.asw?290:e.b?150:170;if(Math.abs(e.x-s.x)<r&&Math.abs(e.y-s.y)<r&&hyp(e.x-s.x,e.y-s.y)<r){const al=teams[e.team].al;for(let j=0;j<teams.length;j++)if(teams[j].al===al)s.det[j]=1}}
   if(foe(0,s.team))for(const c of scans)if(hyp(c.x-s.x,c.y-s.y)<c.r*TS){for(let j=0;j<teams.length;j++)if(ally0(j))s.det[j]=1}}}
 function stampVis(x,y,r,cap,A){A=A||vis;r=Math.round(r);/* whole tiles: a fractional radius (hill sight bonus) used to stamp nothing */const cx=tile(x),cy=tile(y),r2=r*r+r;for(let dy=-r;dy<=r;dy++){const yy=cy+dy;if(yy<0||yy>=MH)continue;for(let dx=-r;dx<=r;dx++){const xx=cx+dx;if(xx<0||xx>=MW||dx*dx+dy*dy>r2)continue;const j=yy*MW+xx;if(cap!==undefined&&LV[j]>cap)continue;A[j]=1}}}

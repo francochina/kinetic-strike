@@ -487,7 +487,7 @@ const D={
  ddg:{n:'Destroyer',cost:1700,bt:17,hp:1250,spd:72,range:330,dmg:56,rof:1.35,wt:'shell',ag:1,aa:0,asw:1,arm:'ship',sight:10,r:40,tur:1,nav:1,pj:'shell',splash:18,w2:{range:260,dmg:42,rof:.8,wt:'aa',ag:0,aa:1,pj:'aa'}},
  dcs:{n:'Drone Carrier',cost:1600,bt:17,hp:1050,spd:64,range:420,dmg:0,rof:1,wt:'missile',ag:1,aa:0,arm:'ship',sight:13,r:42,nav:1,carrier:2,w2:{range:230,dmg:26,rof:.6,wt:'aa',ag:0,aa:1,pj:'aa'}},
  cdr:{n:'Strike Drone',cost:150,bt:0,hp:80,spd:175,range:215,dmg:72,rof:1.1,wt:'missile',ag:1,aa:0,arm:'air',sight:7,r:8,air:1,pj:'missile',cdr:1,nosel:1},
- ss:{n:'Attack Submarine',cost:1200,bt:14,hp:560,spd:70,range:230,dmg:170,rof:3.6,wt:'torp',ag:1,aa:0,navOnly:1,arm:'ship',sight:8,r:26,nav:1,sub:1,pj:'torp'},
+ ss:{n:'Attack Submarine',cost:1200,bt:14,hp:560,spd:70,range:230,dmg:170,rof:3.6,wt:'torp',ag:1,aa:0,navOnly:1,asw:1,arm:'ship',sight:8,r:26,nav:1,sub:1,pj:'torp'},
  f47:{n:'Stealth Fighter',cost:1800,bt:18,hp:380,spd:190,range:230,dmg:90,rof:1.2,wt:'aa',ag:0,aa:1,arm:'air',sight:11,r:15,air:1,pj:'aa',req:'tc',jet:1,agw:{range:300,dmg:62,rof:1.6,wt:'rocket',pj:'rocket',ag:1,aa:0,splash:22,burst:8,bi:.08}},
  snp:{n:'Sniper Team',cost:600,bt:8,hp:70,spd:42,range:340,dmg:90,rof:3,wt:'bullet',ag:1,aa:0,arm:'inf',sight:11,r:8,req:'sfc',snp:1},
  mor:{n:'Mortar Team',cost:500,bt:7,hp:80,spd:38,range:360,minR:90,dmg:45,rof:3.5,wt:'rocket',ag:1,aa:0,arm:'inf',sight:7,r:9,pj:'shell',splash:30,lob:1,req:'wf'},
@@ -655,7 +655,7 @@ function musTest(){musLoad();if(MUS.mode||!MUSB.epic||!musBus()){if(!MUSB.epic)t
  Lines are recorded clean, then tools/voice adds the radio (opening beep 0.20 s, static, closing click). Only listens to the
  game: it never changes it. One unit talks at a time, and the Command announcer always goes first.
  UVT: per unit type, the line numbers for each event. New units: add their files and a row here. */
-/* evade: something has been fired at it (in the game only frigates, destroyers and attack helos can hit a submarine) */
+/* evade: something has been fired at it (frigates, destroyers, attack helos and other submarines can hit a submarine) */
 const UVT={ss:{f:'SS-',ready:[1],sel:[2,3,4,5],move:[6,7,8],det:[9,10],detsub:[11],atk:[12,13,14],run:[15],evade:[16],hurt:[17],crit:[18],kill:[19,20]}};
 const UVP={sel:1,move:2,kill:2,run:2,atk:3,ready:3,det:4,detsub:4,hurt:5,evade:6,crit:6},
  UVCD={sel:1.2,move:1.5,atk:1.5,run:25,kill:5,hurt:16,evade:12,crit:20,ready:4}/* seconds before the same event speaks again */,
@@ -669,7 +669,7 @@ function uvHush(){const c=UV.cur;if(!c)return;UV.cur=null;try{c.g.gain.setTarget
 function uvSay(ty,ev){const T=UVT[ty];if(!T||!T[ev]||!uvOn())return false;const now=time,p=UVP[ev]||1;if(now-(UV.ev[ev]??-99)<(UVCD[ev]||0))return false;
  const busy=!!VO.cur&&AC&&AC.currentTime<VO.end;
  if(busy||(UV.cur&&UV.end>now&&p<=UV.p)){if(UVQ[ev]&&(!UV.q||p>=UVP[UV.q.ev]))UV.q={ty,ev,t:now};return false}
- const L=T[ev];let i=Math.floor(Math.random()*L.length);if(L.length>1&&L[i]===UV.prev[ev])i=(i+1)%L.length;const n=UV.prev[ev]=L[i],id=T.f+String(n).padStart(2,'0');
+ let L=T[ev];if(ty==='ss'&&ev==='sel'&&sel.some(u=>u.type==='ss'&&u.det&&u.det.some((v,j)=>v&&foe(0,j))))L=L.filter(n=>n!==5)/* no "They don't know we're here" while it is being heard */;let i=Math.floor(Math.random()*L.length);if(L.length>1&&L[i]===UV.prev[ev])i=(i+1)%L.length;const n=UV.prev[ev]=L[i],id=T.f+String(n).padStart(2,'0');
  const ping=ev==='det'||ev==='detsub',lead=ping?1:0,short=!ping&&now-UV.lastAt<6?UVHEAD:0/* spoke a moment ago: skip the opening beep */;
  UV.ev[ev]=now;UV.log.push([+now.toFixed(1),ev,id,short?'short':'']);if(UV.log.length>200)UV.log.shift();
  const b=UV.b[id];UV.p=p;UV.end=now+lead+(b?b.duration-short:1.8);UV.lastAt=UV.end;
@@ -1237,7 +1237,7 @@ function updUnit(u,dt){const d=u.d;u.cd-=dt;u.scan-=dt;u.rp-=dt;u.mv=false;if(u.
  if(d.eng){updEng(u,dt);return}
  const inForm=!!(u.fg&&!u.fg.lead&&u.fg.g.active&&!(u.fg.g.en&&d.range>0&&o&&o.t==='amove'&&u.fg.g.eT&&canHit(d,u.fg.g.eT))&&o&&(o.t==='move'||o.t==='amove'));
  if(o&&o.t==='atk'){T=byId.get(o.id);if(!T||T.dead||!canHit(d,T)||hidden(T,u.team)){u.ord=o=null;u.path=null;T=null}}
- if(!T){if(u.scan<=0){u.scan=.3+rnd()*.2;const a=u.ga?gaPick(u):o&&o.t==='move'&&u.stance==='focus'?null:acquire(u,o&&o.t==='move'?Math.max(d.range,1):acqR(u));u.tgt=a?a.id:0}
+ if(!T){if(u.scan<=0){u.scan=.3+rnd()*.2;const a=u.ga?gaPick(u):u.stance==='focus'&&(u.d.sub/* FOCUSED submarine = holds fire, stays silent */||o&&o.t==='move')?null:acquire(u,o&&o.t==='move'?Math.max(d.range,1):acqR(u));u.tgt=a?a.id:0}
   T=u.tgt?byId.get(u.tgt):null;if(!T||T.dead){T=null;u.tgt=0}}
  if(d.dep&&o&&o.t==='move')T=null;/* cannot fire on the move: drive first, then look for targets */
  let inR=false;
@@ -2019,6 +2019,8 @@ function calcTeams(){for(const t of teams){t.has={};t.mk=0;t.use=0;t.units=0;t.b
  for(const e of ents){if(e.dead||e.team<0)continue;const t=teams[e.team];if(e.b){if(!e.d.gar)t.blds++;if(e.done&&!(e.sabT>time)){t.has[e.type]=(t.has[e.type]||0)+1;if(e.sabT>time){}else if(e.d.pw>0)t.mk+=e.d.pw;else t.use-=e.d.pw}t.units+=e.queue.length}else if(e.life===undefined){t.units++;if(e.cargoU)t.units+=e.cargoU.length}}
  for(const t of teams)t.low=t.use>t.mk}
 function calcDet(){for(const s of ents){if(s.dead||!(s.d.sub||s.camo))continue;s.det=[0,0,0,0];if(s.revealT>time){s.det=[1,1,1,1];continue}
+  /* Isaac's rule: a submarine is only found while it moves or fires. One lying still is silent: no ship, aircraft, building or satellite finds it. */
+  if(s.d.sub){if(s.qx!==undefined&&hyp(s.x-s.qx,s.y-s.qy)>1.2)s.loudT=time+1.5;s.qx=s.x;s.qy=s.y;if(!(s.loudT>time))continue}
   for(const e of ents){if(e.dead||!foe(e.team,s.team)||e.pile)continue;const r=s.camo?90:e.d.asw?290:e.b?150:170;if(Math.abs(e.x-s.x)<r&&Math.abs(e.y-s.y)<r&&hyp(e.x-s.x,e.y-s.y)<r){const al=teams[e.team].al;for(let j=0;j<teams.length;j++)if(teams[j].al===al)s.det[j]=1}}
   if(foe(0,s.team))for(const c of scans)if(hyp(c.x-s.x,c.y-s.y)<c.r*TS){for(let j=0;j<teams.length;j++)if(ally0(j))s.det[j]=1}}}
 function stampVis(x,y,r,cap,A){A=A||vis;r=Math.round(r);/* whole tiles: a fractional radius (hill sight bonus) used to stamp nothing */const cx=tile(x),cy=tile(y),r2=r*r+r;for(let dy=-r;dy<=r;dy++){const yy=cy+dy;if(yy<0||yy>=MH)continue;for(let dx=-r;dx<=r;dx++){const xx=cx+dx;if(xx<0||xx>=MW||dx*dx+dy*dy>r2)continue;const j=yy*MW+xx;if(cap!==undefined&&LV[j]>cap)continue;A[j]=1}}}
@@ -2557,7 +2559,7 @@ const UGUIDE=[['INFANTRY',[['rifle','Cheap all-rounders. Run into a fight, go pr
  ['ffg','Anti-ship missiles, area air defence, sub hunter.','ships, aircraft, submarines','cruiser barrages, massed attacks'],
  ['ddg','Naval gun with splash, plus AA and sonar.','shore targets, ships','UCAVs and missiles'],
  ['dcs','Two strike drones, two rockets each, then they fly home to reload. Light AA gun.','striking from 420 range','ships up close; AA picks off its drones'],
- ['ss','Hidden underwater; torpedoes wreck ships.','ships of every size','frigates, destroyers and helicopters can hunt it'],
+ ['ss','Silent while it lies still: nothing can find it. Heard while it moves, and for 5 seconds after firing. Torpedoes wreck ships and other submarines.','ships of every size, submarines','frigates, destroyers, helicopters and other submarines hunt it when it moves or fires'],
  ['cg','Huge-range rocket barrages plus air defence.','bases, coasts, fleets at range','submarines; too close to fire (min range)']]],
  ['BUILDINGS',[['cc','Your headquarters. Builds everything else nearby and gives the SAT SCAN power.','—','losing it hurts badly'],
   ['pp','Power for the base. Watch the PWR meter: low power slows production and defences.','—','engineer sabotage, artillery'],
