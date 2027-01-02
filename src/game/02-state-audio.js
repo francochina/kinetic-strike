@@ -26,7 +26,7 @@ function voLoad(){if(VO.loading||!AC||location.protocol==='file:')return;VO.load
 function say(n,force){if(SET.vf==='off'||(SET.vf==='imp'&&!VO_IMP.has(n)&&n!==8))return;if(n===8&&SET.vf==='imp'&&!force)return;if(!force&&(!running||over||RP))return;if(mute||!AC||AC.state!=='running'){return}const b=VO.b[n];if(!b)return;
  const now=AC.currentTime;if(now-(VO.last[n]??-99)<(VOCD[n]||3))return;const p=VOP[n]||1;
  if(VO.cur&&now<VO.end-.05){if(p>VO.curP){try{VO.cur.stop()}catch(e){}}else{if(!VO.q||p>=VO.q.p)VO.q={n,p,t:now,force};return}}
- VO.last[n]=now;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=1.05;s.buffer=b;s.connect(g);g.connect(AC.vo||AC.master);s.start();VO.cur=s;VO.curP=p;VO.end=now+b.duration;
+ uvHush();VO.last[n]=now;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=1.05;s.buffer=b;s.connect(g);g.connect(AC.vo||AC.master);s.start();VO.cur=s;VO.curP=p;VO.end=now+b.duration;
  s.onended=()=>{if(VO.cur!==s)return;VO.cur=null;const q=VO.q;VO.q=null;if(q&&AC.currentTime-q.t<3)setTimeout(()=>say(q.n,q.force),120)}}
 const VOT=[[/^Insufficient funds/,13],[/^Cannot build there/,5],[/^Research Lab online$/,19],[/^Radar online$/,32],[/^Space Command online/,36],[/ online$/,4],[/^Rally point set/,20],[/^Squad \d+ saved/,21],
  [/^Radar: /,30],[/^Enemy (cruise missile|rocket salvo)/,38],[/^Bridge repaired/,42],[/^Bridge section destroyed/,40],[/^A bridge has been destroyed/,41],[/^Forward pad ready/,43],[/^Path cleared/,44],[/^Trench dug/,45],[/ cancelled$/,12],[/^Unit cap reached|^Queue full/,11]];

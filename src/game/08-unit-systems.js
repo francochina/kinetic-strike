@@ -184,7 +184,7 @@ let FG=[],gid=0;
 const VSZ={d9:[61,30],truck:[38,18],scout:[26,18],ifv:[38,20],mbt:[50,26],shorad:[39,20],mlrs:[47,16],rdog:[21,9],mbr:[62,30],apc:[44,18],aav:[50,17]};
 const vLen=u=>(VSZ[u.type]||[u.r*2])[0],vWid=u=>(VSZ[u.type]||[0,u.r*1.7])[1];
 function cmdMove(us,wx,wy,am){cmdRoute(us,[{x:wx,y:wy}],am)}
-function cmdRoute(us,pts,am){if(NETC&&!NETAPPLY){netCmd({c:'rt',ids:us.filter(u=>u.team===0).map(u=>u.id),pts:pts.map(p=>({x:Math.round(p.x),y:Math.round(p.y)})),am:!!am});return}pts=pts.map(p=>({x:clamp(p.x,8,WORLD-8),y:clamp(p.y,8,WORLD-8)}));
+function cmdRoute(us,pts,am){uvOrder(us,'move');if(NETC&&!NETAPPLY){netCmd({c:'rt',ids:us.filter(u=>u.team===0).map(u=>u.id),pts:pts.map(p=>({x:Math.round(p.x),y:Math.round(p.y)})),am:!!am});return}pts=pts.map(p=>({x:clamp(p.x,8,WORLD-8),y:clamp(p.y,8,WORLD-8)}));
  const tOf=u=>am&&!u.d.truck&&!u.d.eng&&!u.d.dozer?'amove':'move',groups={};
  for(const u of us){u.fg=null;const k=u.d.air?'air':u.d.nav?'nav':u.d.truck?'truck':u.d.amph?'amph':u.d.arm==='inf'?'inf':'veh';(groups[k]=groups[k]||[]).push(u)}
  for(const k in groups){const g=groups[k],n=g.length,last=pts[pts.length-1];let cx=0,cy=0;for(const u of g){cx+=u.x;cy+=u.y}cx/=n;cy/=n;
