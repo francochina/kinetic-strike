@@ -5,7 +5,8 @@ import sys, pathlib, json
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent)); import bridges as X, common; from ks import page, NEW
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/'tools')); import team_patches as TP, re
 SKIP='rifle atgm stinger fpv sf eng med cyb snp mor'.split()
-FIX={'rdog':[[0,2.85,7.66,2.64,0,0,1,1.75],[0,2.85,7.66,-2.64,0,0,-1,1.75]]}   # set by hand: no room for the finder
+FIX={}   # set by hand, {type:[[part,x,y,z,nx,ny,nz,width],...]}
+NONE=['rdog','scout','loiter']   # Isaac, 2 Jan 2027: units where a flag is too difficult to place go without
 HINT={'scout':{'s':[-12,12,5.5,10.5]},'shorad':{'s':[-15,-1,11,20],'w':3.4},'pb':{'s':[-1.5,12,2,20]},'d9':{'s':[-5.3,3,16.6,19.3]}}   # search area where the finder needs help (wheels, windows), w = width
 JS=r"""(()=>{const out={};for(const t in D){const d=D[t];if(d.b||SKIP.includes(t)||!d.spd)continue;let G;try{G=modelGeo(t,0)}catch(e){continue}
  const T=[],add=(g,tp,part)=>{if(!g||!g.lit)return;const a=g.lit.index?g.lit.toNonIndexed():g.lit,P=a.attributes.position.array,C=a.attributes.color&&a.attributes.color.array,ci=a.attributes.color?a.attributes.color.itemSize:3;for(let i=0;i<P.length;i+=9){const v=[0,1,2].map(k=>[P[i+k*3]+tp[0],P[i+k*3+1]+tp[1],P[i+k*3+2]+tp[2]]);const u=v[1].map((q,j)=>q-v[0][j]),w=v[2].map((q,j)=>q-v[0][j]),n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],l=Math.hypot(...n);if(l<1e-6)continue;const c=C?[C[i/3*ci],C[i/3*ci+1],C[i/3*ci+2]]:[0,0,0];T.push({v,n:n.map(q=>q/l),part,tm:c[2]>c[0]*1.7&&c[2]>.12?1:0})}};
@@ -38,5 +39,6 @@ if __name__=='__main__':
     with common.sync_playwright() as p:
         b,pg,errs=page(p,False,(400,300)); E=lambda c:pg.evaluate("c=>window.__zz(c)",c); pg.evaluate(NEW,[3,11,[{'d':0,'c':1}],False]); E(X.SETUP); o=E(JS.replace('SKIP',json.dumps(SKIP)).replace('PATCH[t]','('+json.dumps(near())+')[t]').replace('NAVAL',json.dumps('pb lhd ffg ddg dcs ss cg sdr'.split())).replace('HINT[t]','('+json.dumps(HINT)+')[t]')); print(errs[:3])
     o.update(FIX)
+    for t in NONE: o.pop(t,None)
     for t,v in o.items(): print(f'{t:7}',len(v),' '.join(f"{'bt k'[q[0]] if q[0]<2 else 'k'}:{q[7]}" for q in v))
     (pathlib.Path(__file__).resolve().parents[1]/'src/game/16i-flag-spots.js').write_text('/* ---------- where the flag goes on each unit (written by tests/flag_spots.py): part (0 body, 1 turret), centre x y z, direction it faces, width ---------- */\nconst FLGP='+json.dumps(o,separators=(',',':')).replace('],"','],\n"')+';\n')

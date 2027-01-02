@@ -183,4 +183,4 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   After adding or changing a unit run `python3 tests/flag_spots.py` (finds one place per side, plus one on top of aircraft and ships; ground vehicles on the SIDES ONLY, Isaac 2 Jan; writes 16i; on ground vehicles right beside the team-colour rectangle and about its size, Isaac 2 Jan: add new painted units to FILES in it; HINT / FIX = help by hand) and look
   at it. 16h = picture sheet of 200 flags (73 KB, models/flags/make_sheet.py), 16j = drawing (one InstancedMesh, one draw call), 27d = picker (Settings > Interface and Battle setup, each
   row). SET.flag = own flag ('' = none, the default); computer players get a random one only if the player has one. Cloth flags on the base poles follow. Online: slot field `fl` (server.js too,
-  so the server must be updated with the page). Soldiers have none yet (too small). Check: tests/flags.py.
+  so the server must be updated with the page). Isaac: units where it is too difficult are skipped (NONE in flag_spots.py: rdog, scout, loiter; soldiers too). Check: tests/flags.py.
