@@ -183,3 +183,6 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   at it. 16h = picture sheet of 200 flags (73 KB, models/flags/make_sheet.py), 16j = drawing (one InstancedMesh, one draw call), 27d = picker (top 20 armies first = FLTOP, Global Firepower 2026, update yearly; Settings > Interface and Battle setup, each
   row). SET.flag = own flag ('' = none, the default); computer players get a random one only if the player has one. Cloth flags on the base poles follow. Online: slot field `fl` (server.js too,
   so the server must be updated with the page). Isaac: units where it is too difficult are skipped (NONE in flag_spots.py: rdog, scout, loiter; soldiers too). Check: tests/flags.py.
+- Laser Container (branch `laser-container`, not in the game yet): base defence, Isaac 2 Jan: NO tower, "a container sized object with 2 rotating laser heads on top".
+  First look sent (models/laser-container/shape.py), waiting for his verdict; then light painted version + behaviour (anti-air, each head its own target, needs power).
+  Still proposed: laser on the Destroyer, SHORAD truck with missiles and a small cannon instead of the laser.
