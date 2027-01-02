@@ -137,10 +137,10 @@ const ghost=new T3.Mesh(new T3.BoxGeometry(1,1,1),new T3.MeshBasicMaterial({colo
 
 function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;if(dt>0){FOAM.n=FOAM.c;FOAM.c=0}
  for(let i=0,n=ents.length;i<n;i++){const e=ents[i];if(e.dead)continue;let g=e.m;if(!g){g=e.m=e.pile?makePile():TXU[e.type]?txModel(e):makeModel(e);entRoot.add(g);live.set(e.id,g)}else if(g.parent!==entRoot){entRoot.add(g);live.set(e.id,g)}g.userData.sf=fn;
-  const v=!!(seen(e)||(e.camo&&vis[tile(e.y)*MW+tile(e.x)]));g.visible=v;if(!v)continue;
+  const v=e.d.sub?subFade(e,dt):!!(seen(e)||(e.camo&&vis[tile(e.y)*MW+tile(e.x)]));g.visible=v;if(!v)continue;const gho=e.d.sub&&e.vg;/* fading out: drawn where it was last seen */
   if(e.pile){const f=.45+.55*e.amt/e.max0;g.scale.set(f,f,f);g.position.set(e.x,e.bh||0,e.y);continue}
   const ud=g.userData;
-  if(dt>0)fxDamage(e,dt);
+  if(dt>0&&!gho)fxDamage(e,dt);
   if(e.b){g.position.set(e.x,e.bh||0,e.y);if(e.rot)g.rotation.y=e.rot;
    if(!e.done){ud.bld=1;g.scale.set(1,1,1);siteUpd(e,g,clamp(e.build/e.d.bt,0,1),dt,tt,fn)}
    else if(ud.bld){ud.bld=0;ud.pop=tt;siteDone(e,g,tt);if(dt>0&&visAt(e.x,e.y)){const w=e.d.w*TS,h=e.d.h*TS;for(let k=0;k<18;k++){const a=k/18*TAU,c=Math.cos(a),sn=Math.sin(a);psS.add(e.x+c*w*.55,3+(e.bh||0),e.y+sn*h*.55,c*26,6+Math.random()*6,sn*26,1.1+Math.random()*.5,8,26,.78,.74,.66,.4)}}}
@@ -152,8 +152,8 @@ function sync(tt,dt){const fn=sync.n=(sync.n||0)+1;if(dt>0){FOAM.n=FOAM.c;FOAM.c
   let y;if(e.d.air){y=altOf(e)+(e.cdA!==undefined?0:Math.sin(tt*2+e.id)*1.6);if(e.d.cdr||e.d.jet||e.d.pass){g.rotation.order='YXZ';g.rotation.x=clamp(e.bank||0,-.9,.9)}
    if(e.type==='heli'||e.d.lift){/* rotorcraft lean into forward flight */ud.tl=(ud.tl||0)+((e.mv?-.13:0)-(ud.tl||0))*Math.min(1,dt*2.5);g.rotation.z=ud.tl}
    if(e.type==='ucav'){/* X-BAT: stands on its tail to hover when idle, levels out to fly */ud.pu=(ud.pu||0)+((e.mv?0:1)-(ud.pu||0))*Math.min(1,dt*1.8);g.rotation.order='YZX';g.rotation.z=ud.pu*1.45;y+=ud.pu*6}}
-  else if(e.d.nav)y=(e.d.sub?-9.5:0)+Math.sin(tt*1.5+e.id)*.6;else{y=surfH(e);if(e.d.arm==='inf'){/* plant boots: sink infantry a touch, more on slopes (visual only) */const s_=Math.abs(GH(e.x+6,e.y)-GH(e.x-6,e.y))+Math.abs(GH(e.x,e.y+6)-GH(e.x,e.y-6));y-=.35+Math.min(1.6,s_*.18)}}
-  const xp=e.xb&&time-e.xt<3?exitPose(e,y,tt):null;if(xp){g.position.set(xp.x,xp.y,xp.z);g.rotation.y=-xp.a}else{g.position.set(e.x,y,e.y);g.rotation.y=-e.ang}if(e.d.sub)subShade(e,g,fn);if(e.dpz!==undefined){g.rotation.order='YZX';g.rotation.z=e.dpz}
+  else if(e.d.nav)y=(e.d.sub?-9.5-(1-e.vf)*9:0)+Math.sin(tt*1.5+e.id)*.6;else{y=surfH(e);if(e.d.arm==='inf'){/* plant boots: sink infantry a touch, more on slopes (visual only) */const s_=Math.abs(GH(e.x+6,e.y)-GH(e.x-6,e.y))+Math.abs(GH(e.x,e.y+6)-GH(e.x,e.y-6));y-=.35+Math.min(1.6,s_*.18)}}
+  const xp=e.xb&&time-e.xt<3?exitPose(e,y,tt):null;if(xp){g.position.set(xp.x,xp.y,xp.z);g.rotation.y=-xp.a}else if(gho){g.position.set(e.lx,y,e.ly);g.rotation.y=-e.la}else{g.position.set(e.x,y,e.y);g.rotation.y=-e.ang}if(e.d.sub)subShade(e,g,fn);if(e.dpz!==undefined){g.rotation.order='YZX';g.rotation.z=e.dpz}
   if(!e.d.air&&!e.d.nav){let pt=0,rl=0;if(e.d.arm!=='inf'&&HMAX&&y-GH(e.x,e.y)<1){const c=Math.cos(e.ang),sn=Math.sin(e.ang),d=Math.max(9,e.r*.85),h0=GH(e.x,e.y),
      hs=(px,py)=>{const ti=tile(clamp(py,0,WORLD-1))*MW+tile(clamp(px,0,WORLD-1));return terr[ti]===9?h0:GH(px,py)};
     pt=clamp(Math.atan2(hs(e.x+c*d,e.y+sn*d)-hs(e.x-c*d,e.y-sn*d),2*d),-.56,.56);rl=-clamp(Math.atan2(hs(e.x-sn*d,e.y+c*d)-hs(e.x+sn*d,e.y-c*d),2*d),-.4,.4)}

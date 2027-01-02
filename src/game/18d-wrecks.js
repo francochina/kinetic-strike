@@ -96,7 +96,12 @@ const SUBSH=new Map(),SUBG=(()=>{const P=[[0,-21.5],[.9,-21],[2.2,-18.5],[3.6,-1
  fin=new T3.ShapeGeometry(new T3.Shape([new T3.Vector2(-17,0),new T3.Vector2(-21.6,7.4),new T3.Vector2(-22.4,7.4),new T3.Vector2(-21.2,0),new T3.Vector2(-22.4,-7.4),new T3.Vector2(-21.6,-7.4)]));fin.rotateX(-PI/2);
  const M=(c,o)=>new T3.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,fog:false});
  return{hull:mk(1),spine:mk(.4),fin,mH:M(0x072536,.55),mS:M(0x2f6a84,.2)}})();
-function subShade(e,g,fn){let V=SUBSH.get(e.id);if(!V){const G=new T3.Group(),h=new T3.Mesh(SUBG.hull,SUBG.mH),f=new T3.Mesh(SUBG.fin,SUBG.mH),s=new T3.Mesh(SUBG.spine,SUBG.mS);s.position.y=.05;G.add(h,f,s);
-  for(const m of G.children)m.renderOrder=1;const k=SHIPK.ss||1.9;G.scale.set(k,1,k);SC.add(G);V={G};SUBSH.set(e.id,V)}
- V.f=fn;V.G.visible=g.visible;V.G.position.set(g.position.x,.85,g.position.z);V.G.rotation.y=g.rotation.y}
-function subShadeTick(fn){for(const[id,V]of SUBSH){if(V.f===fn)continue;const e=byId.get(id);if(!e||e.dead){SC.remove(V.G);SUBSH.delete(id)}else V.G.visible=false}}
+/* A submarine fades in when it is heard and sinks back out of sight when it goes quiet (e.vf 0..1, drawing only). Your own and your allies'
+   never vanish: clear while moving or firing, faint while silent, so you can see which state they are in. e.vg = enemy no longer found, fading. */
+const subLoud=e=>e.loudT>time||e.revealT>time;
+function subFade(e,dt){const own=ally0(e.team)&&!XR,v=seen(e),want=own?(subLoud(e)?1:.35):v?1:0;if(e.vf===undefined)e.vf=own?want:0;e.vf=e.vf<want?Math.min(want,e.vf+dt/.6):Math.max(want,e.vf-dt/2.5);
+ e.vg=!v;if(v){e.lx=e.x;e.ly=e.y;e.la=e.ang}return v||(e.vf>.02&&e.lx!==undefined&&(updFog.off||!!vis[tile(e.ly)*MW+tile(e.lx)]))}
+function subShade(e,g,fn){let V=SUBSH.get(e.id);if(!V){const G=new T3.Group(),mH=SUBG.mH.clone(),mS=SUBG.mS.clone(),h=new T3.Mesh(SUBG.hull,mH),f=new T3.Mesh(SUBG.fin,mH),s=new T3.Mesh(SUBG.spine,mS);s.position.y=.05;G.add(h,f,s);
+  for(const m of G.children)m.renderOrder=1;const k=SHIPK.ss||1.9;G.scale.set(k,1,k);SC.add(G);V={G,mH,mS};SUBSH.set(e.id,V)}
+ V.f=fn;V.G.visible=g.visible;V.mH.opacity=.55*(e.vg?e.vf:.3+.7*e.vf);V.mS.opacity=.2*e.vf;V.G.position.set(g.position.x,.85,g.position.z);V.G.rotation.y=g.rotation.y}
+function subShadeTick(fn){for(const[id,V]of SUBSH){if(V.f===fn)continue;const e=byId.get(id);if(!e||e.dead){SC.remove(V.G);V.mH.dispose();V.mS.dispose();SUBSH.delete(id)}else V.G.visible=false}}

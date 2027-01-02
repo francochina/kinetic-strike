@@ -2,7 +2,8 @@
 function calcTeams(){for(const t of teams){t.has={};t.mk=0;t.use=0;t.units=0;t.blds=0}
  for(const e of ents){if(e.dead||e.team<0)continue;const t=teams[e.team];if(e.b){if(!e.d.gar)t.blds++;if(e.done&&!(e.sabT>time)){t.has[e.type]=(t.has[e.type]||0)+1;if(e.sabT>time){}else if(e.d.pw>0)t.mk+=e.d.pw;else t.use-=e.d.pw}t.units+=e.queue.length}else if(e.life===undefined){t.units++;if(e.cargoU)t.units+=e.cargoU.length}}
  for(const t of teams)t.low=t.use>t.mk}
-function calcDet(){for(const s of ents){if(s.dead||!(s.d.sub||s.camo))continue;s.det=[0,0,0,0];if(s.revealT>time){s.det=[1,1,1,1];continue}
+function calcDet(){if(NETC)for(const p of projs)if(p.k==='torp'){const s=byId.get(p.src);if(s)s.revealT=time+5}/* online players are not told when a submarine fires: its torpedo shows it */
+ for(const s of ents){if(s.dead||!(s.d.sub||s.camo))continue;s.det=[0,0,0,0];if(s.revealT>time){s.det=[1,1,1,1];continue}
   /* Isaac's rule: a submarine is only found while it moves or fires. One lying still is silent: no ship, aircraft, building or satellite finds it. */
   if(s.d.sub){if(s.qx!==undefined&&hyp(s.x-s.qx,s.y-s.qy)>1.2)s.loudT=time+1.5;s.qx=s.x;s.qy=s.y;if(!(s.loudT>time))continue}
   for(const e of ents){if(e.dead||!foe(e.team,s.team)||e.pile)continue;const r=s.camo?90:e.d.asw?290:e.b?150:170;if(Math.abs(e.x-s.x)<r&&Math.abs(e.y-s.y)<r&&hyp(e.x-s.x,e.y-s.y)<r){const al=teams[e.team].al;for(let j=0;j<teams.length;j++)if(teams[j].al===al)s.det[j]=1}}

@@ -37,8 +37,8 @@ function updProjs(dt){for(let i=projs.length-1;i>=0;i--){const p=projs[i];
   if(p.prof)p.sf=Math.min(1,p.sf+dt*(p.prof==='cruise'?1.3:2.8));
   const dx=p.tx-p.x,dy=p.ty-p.y,ds=hyp(dx,dy),sp=p.spd*dt*(p.prof?(.25+.75*p.sf):1);
   if(mrk||ds<=sp){const T=byId.get(p.id),src=byId.get(p.src)||{team:p.team,x:p.x,y:p.y,dead:true};
-   impSnd(p,T);if(p.spl){splash(p.tx,p.ty,p.spl,p.dmg,p.wt,p.team,src,p.air);fxBoom(p.tx,p.ty,p.spl*.8)}
-   else if(T&&!T.dead){if(T.d.aps&&T.aps<=0&&p.k==='missile'){T.aps=9;addFx({k:'aps',x:T.x,y:T.y,t:0,life:.3})}else hurt(T,p.dmg*mult(p.wt,T),src);fxBoom(p.tx,p.ty,p.k==='shell'?8:p.k==='aa'?7:10,false,p.h1);fxSpark(p.tx,p.ty,p.h1+3)}
+   impSnd(p,T);if(p.spl){const bl=!!(T&&T.gt&&src.d&&src.d.asw);splash(p.tx,p.ty,p.spl,p.dmg,p.wt,p.team,src,p.air,bl);if(bl)subBlind(p.tx,p.ty,p.dmg*mult(p.wt,SUBARM),src);fxBoom(p.tx,p.ty,p.spl*.8)}
+   else if(T&&!T.dead){if(T.d.aps&&T.aps<=0&&p.k==='missile'){T.aps=9;addFx({k:'aps',x:T.x,y:T.y,t:0,life:.3})}else if(T.gt&&src.d&&src.d.asw&&!entAt(T.x,T.y,src))subBlind(p.tx,p.ty,p.dmg*mult(p.wt,SUBARM),src);else hurt(T,p.dmg*mult(p.wt,T),src);fxBoom(p.tx,p.ty,p.k==='shell'?8:p.k==='aa'?7:10,false,p.h1);fxSpark(p.tx,p.ty,p.h1+3)}
    if(p.spl&&T&&!T.dead&&T.d.aps&&T.aps<=0&&p.k==='fpv'){T.aps=9}
    projs.splice(i,1);continue}
   p.x+=dx/ds*sp;p.y+=dy/ds*sp;p.a=Math.atan2(dy,dx);
