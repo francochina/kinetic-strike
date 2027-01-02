@@ -27,7 +27,7 @@ function aiSee(AI){const T=AI.T,V=AI.vis||(AI.vis=new Uint8Array(NT));V.fill(0);
  for(const e of ents){if(e.dead||e.team!==T||e.pile)continue;const r=Math.ceil(e.d.sight||6)+(e.b?1:0),cx=tile(e.x),cy=tile(e.y),r2=r*r;for(let dy=-r;dy<=r;dy++){const y=cy+dy;if(y<0||y>=MH)continue;for(let dx=-r;dx<=r;dx++){const x=cx+dx;if(x<0||x>=MW||dx*dx+dy*dy>r2)continue;V[y*MW+x]=1}}}
  const K=AI.known;for(const e of ents){if(e.dead||e.pile||!foe(T,e.team))continue;if(!V[tile(e.y)*MW+tile(e.x)]||hidden(e,T))continue;K.set(e.id,{id:e.id,x:e.x,y:e.y,b:!!e.b,type:e.type,team:e.team,t:time})}
  for(const[id,k]of K){const e=byId.get(id);if(!e||e.dead){if(!k.b||V[tile(k.y)*MW+tile(k.x)]||!e)K.delete(id);continue}if(!k.b&&time-k.t>25)K.delete(id)}}
-const aiKnownEnts=(AI,f)=>{const L=[];for(const k of AI.known.values()){const e=byId.get(k.id);if(e&&!e.dead&&(!f||f(e,k)))L.push(e)}return L};
+const aiKnownEnts=(AI,f)=>{const L=[];for(const k of AI.known.values()){const e=byId.get(k.id);if(!e||e.dead)continue;/* a hidden unit (submarine, camouflage) counts where it was last seen, not where it is */const q=hidden(e,AI.T)?Object.create(e,{x:{value:k.x},y:{value:k.y}}):e;if(!f||f(q,k))L.push(q)}return L};
 function aiReach(AI){const T=AI.T,tm=teams[T],R=AI.reach||(AI.reach=new Uint8Array(NT));R.fill(0);const s=tile(tm.cy)*MW+tile(tm.cx);
  const q=aiReach.q&&aiReach.q.length>=NT?aiReach.q:(aiReach.q=new Int32Array(NT));let n=0;q[n++]=s;R[s]=1;
  while(n){const i=q[--n],x=i%MW,y=(i/MW)|0;
@@ -99,7 +99,7 @@ function aiWeight(AI,k,mix,army){if(k==='lhd')return 0;const diff=AI.diff,f=mix.
 function aiWaypoint(AI,from,tg,side){const vx=tg.x-from.x,vy=tg.y-from.y,L=hyp(vx,vy)||1,nx=-vy/L,ny=vx/L,R=Math.min(900,L*.45);
  for(const sg of[side,-side]){const x=clamp(tg.x-vx/L*R*.55+nx*R*sg,40,WORLD-40),y=clamp(tg.y-vy/L*R*.55+ny*R*sg,40,WORLD-40);if(reachable(AI,x,y)&&!blk[tile(y)*MW+tile(x)])return{x,y}}return null}
 function aiSend(AI,us,tg,via){us.forEach((u,i)=>{const ox=(i%5-2)*34,oy=((i/5|0)-1)*34;u.aiTg={x:tg.x+ox,y:tg.y+oy,id:tg.id};if(via&&!u.d.air){u.aiWp=1;order(u,{t:'move',x:via.x+ox,y:via.y+oy})}else{u.aiWp=0;order(u,{t:'amove',x:tg.x+ox,y:tg.y+oy})}})}
-function aiFollow(AI,army){for(const u of army){if(!u.aiTg)continue;const t=u.aiTg;if(u.aiWp&&!u.ord){u.aiWp=0;order(u,{t:'amove',x:t.x,y:t.y})}else if(!u.aiWp&&!u.ord&&!u.tgt){const e=t.id&&byId.get(t.id);if(e&&!e.dead)order(u,{t:'amove',x:e.x,y:e.y});else u.aiTg=null}}}
+function aiFollow(AI,army){for(const u of army){if(!u.aiTg)continue;const t=u.aiTg;if(u.aiWp&&!u.ord){u.aiWp=0;order(u,{t:'amove',x:t.x,y:t.y})}else if(!u.aiWp&&!u.ord&&!u.tgt){const e=t.id&&byId.get(t.id);if(e&&!e.dead&&!hidden(e,AI.T))order(u,{t:'amove',x:e.x,y:e.y});else u.aiTg=null}}}
 function aiScout(AI,army){if(AI.diff<1||time<(AI.scoutT||0))return;AI.scoutT=time+(AI.diff>2?110:AI.diff>1?160:260);const en=aiStarts(AI.T);if(!en.length)return;
  let s=army.find(u=>u.aiRole==='scout'&&!u.dead);if(!s){s=army.filter(u=>(u.type==='scout'||u.type==='rdog'||u.type==='rifle'||u.type==='heli')&&!u.ord&&!u.aiRole&&!u.aiTg).sort((a,b)=>b.d.spd-a.d.spd)[0];if(!s)return;s.aiRole='scout'}
  const t=en[(rnd()*en.length)|0],a=rnd()*TAU,r=TS*(6+rnd()*8);order(s,{t:'move',x:clamp(t.x+Math.cos(a)*r,30,WORLD-30),y:clamp(t.y+Math.sin(a)*r,30,WORLD-30)})}

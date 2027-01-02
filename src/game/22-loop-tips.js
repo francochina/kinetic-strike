@@ -7,7 +7,7 @@ function update(dt){if(VIEW_)return;if(NETC){netUpdate(dt);return}time+=dt;grdBu
  for(let i=pings.length-1;i>=0;i--)if((pings[i].t-=dt)<=0)pings.splice(i,1);
  for(const t of teams)for(const k in t.pcd)if(t.pcd[k]>0)t.pcd[k]=Math.max(0,t.pcd[k]-dt);
  if(ents.length>40&&(time*4|0)%8===0){let d=0;for(const e of ents)if(e.dead)d++;if(d>20){ents=ents.filter(e=>!e.dead);GRD.arr=null}}
- tickT-=dt;if(tickT<=0){tickT=.25;calcTeams();calcDet();calcVis();updSpot();if(!uiDirty)refreshBar();drawMini();
+ tickT-=dt;if(tickT<=0){tickT=.25;calcTeams();calcDet();huntTick();calcVis();updSpot();if(!uiDirty)refreshBar();drawMini();
   if(placing)placing.ok=canPlace(0,placing.type,placing.tx,placing.ty,0);
   if(!over){if(NETS)nsCheckEnd();else checkEnd()}}
  updRadar(dt);if(!DBG.noAI)for(const t of teams)if(t.ai&&(t.blds||t.units)){const A_=t.ai;A_.t-=dt;if(A_.t<=0){A_.t=A_.diff>2?.5:A_.diff>1?.7:1;aiThink(A_)}}}

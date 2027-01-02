@@ -99,7 +99,7 @@ const SUBSH=new Map(),SUBG=(()=>{const P=[[0,-21.5],[.9,-21],[2.2,-18.5],[3.6,-1
 /* A submarine fades in when it is heard and sinks back out of sight when it goes quiet (e.vf 0..1, drawing only). Your own and your allies'
    never vanish: clear while moving or firing, faint while silent, so you can see which state they are in. e.vg = enemy no longer found, fading. */
 const subLoud=e=>e.loudT>time||e.revealT>time;
-function subFade(e,dt){const own=ally0(e.team)&&!XR,v=seen(e),want=own?(subLoud(e)?1:.35):v?1:0;if(e.vf===undefined)e.vf=own?want:0;e.vf=e.vf<want?Math.min(want,e.vf+dt/.6):Math.max(want,e.vf-dt/2.5);
+function subFade(e,dt){const own=ally0(e.team)&&!XR,v=seen(e),want=own?(subLoud(e)?1:.35):v?1:0;if(e.vf===undefined)e.vf=own?want:0;e.vf=e.vf<want?Math.min(want,e.vf+dt/.6):Math.max(want,e.vf-dt/2);
  e.vg=!v;if(v){e.lx=e.x;e.ly=e.y;e.la=e.ang}return v||(e.vf>.02&&e.lx!==undefined&&(updFog.off||!!vis[tile(e.ly)*MW+tile(e.lx)]))}
 function subShade(e,g,fn){let V=SUBSH.get(e.id);if(!V){const G=new T3.Group(),mH=SUBG.mH.clone(),mS=SUBG.mS.clone(),h=new T3.Mesh(SUBG.hull,mH),f=new T3.Mesh(SUBG.fin,mH),s=new T3.Mesh(SUBG.spine,mS);s.position.y=.05;G.add(h,f,s);
   for(const m of G.children)m.renderOrder=1;const k=SHIPK.ss||1.9;G.scale.set(k,1,k);SC.add(G);V={G,mH,mS};SUBSH.set(e.id,V)}

@@ -1,6 +1,6 @@
 /* Test page only (not in the game): a button that starts a small naval battle with submarines. */
-const VT_V='Voice test v0.3';
-function vtStart(){initAudio();audioKick();CFG.mode=0;CFG.map=1;CFG.seed=7;CFG.ai=[{d:0,c:1}];$('menu').classList.add('hide');newGame();DBG.noAI=true;DBG.used=true;uvLoad('ss');
+const VT_V='Voice test v0.4';
+function vtStart(){initAudio();audioKick();CFG.mode=0;CFG.map=1;CFG.seed=7;CFG.ai=[{d:1,c:1}];$('menu').classList.add('hide');newGame();DBG.noAI=true;DBG.used=true;uvLoad('ss');
  const c=teams[0],e=teams[1];let p=dbgSpot('ss',c.cx+(e.cx-c.cx)*.25,c.cy+(e.cy-c.cy)*.25);if(!p)return;VT.p=p;
  for(let i=0;i<2;i++)dbgSpawn('ss',0,p.x+i*70,p.y);cam.x=p.x;cam.y=p.y;calcTeams();uiDirty=true;toast('Submarines lie silent until they move or fire');vtPanel()}
 const VT={p:null};
