@@ -101,7 +101,7 @@ function fogAlign(){if(fogAlign.off){fogTex.offset.set(0,0);fogTex2.offset.set(0
 function render(dt){hudDt=Math.min(.1,Math.max(.001,(performance.now()-(render.lt||performance.now()))/1000));render.lt=performance.now();{const n_=performance.now();if(n_-terrChk>8000){terrChk=n_;repaintTerrain()}}cam.sh=Math.max(0,cam.sh-dt*2.2);camUpdate();fogAlign();const tt=performance.now()/1000,e=Math.round(cam.d*(1.05+.4*camLow())),sc=sun.shadow.camera;
  if(sc.right!==e){sc.left=-e;sc.right=e;sc.top=e;sc.bottom=-e;sc.near=100;sc.far=3000;sc.updateProjectionMatrix()}
  const sf=cam.d*(.12+.12*camLow()),sx_=cam.x-sf*Math.sin(cam.a),sy_=cam.y-sf*Math.cos(cam.a);sun.position.set(sx_+SUN.x*1400,SUN.y*1400,sy_+SUN.z*1400);sun.target.position.set(sx_,0,sy_);sun.target.updateMatrixWorld();
- const sd=paused&&!RP?0:dt;sync(tt,sd);subShadeTick(sync.n);brgFx(sd);batSync();txSync(sd);tmkSync(sd);voTick();sfxLoops();updSelGlow(tt);fxUpd(sd);psF.upd(sd);psS.upd(sd);updFog(dt);waterMat.uniforms.t.value=tt;decoAnim(dt,tt);REN.render(SC,CAMR);if(SNAP.want){SNAP.want=0;snapNow()}hud();
+ const sd=paused&&!RP?0:dt;sync(tt,sd);subShadeTick(sync.n);brgFx(sd);batSync();txSync(sd);flSync();tmkSync(sd);voTick();sfxLoops();updSelGlow(tt);fxUpd(sd);psF.upd(sd);psS.upd(sd);updFog(dt);waterMat.uniforms.t.value=tt;decoAnim(dt,tt);REN.render(SC,CAMR);if(SNAP.want){SNAP.want=0;snapNow()}hud();
  if(gfx&&autoG&&!paused&&!RP){emaDt+=(dt-emaDt)*.05;if(emaDt>.036){slowT+=dt;if(slowT>5){setGfx(0);toast('Graphics lowered for smoother play')}}else slowT=0}}
 const icons={};
 const sils={};

@@ -111,8 +111,7 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   Before converting many units, pack several into one shared picture. Isaac's trial page: artifact 6031a408-816d-41f3-9a67-275e0fca9372.
 - Live on Netlify: v9.3 (deployed 2026-12-21 through the Netlify connector).
 - Sound effects: batch 1 (welding, winch, clunk/rattle, mid part, rumble) awaiting his verdict; batches 2–3 on hold.
-- Ideas discussed, not started: model editor (plan: convert models to parts lists first, ~2–3 days), player flags
-  (mock-up done, parked), procedural surface detail, more distinct ship silhouettes.
+- Ideas discussed, not started: model editor (plan: convert models to parts lists first, ~2–3 days), procedural surface detail, more distinct ship silhouettes.
 - Known: online clients don't see factory exit animations.
 - v10.4 (28 Dec): Merkava (`mbt`) is the second painted unit: 648 triangles instead of 4,112, 25% larger at Isaac's request (r 19, `ri:15` =
   soldiers may walk as close as before). 16e-painted-units.js handles any number of types: TXU[type]=txType(DATA). Data files are written
@@ -179,3 +178,8 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
 - v11.5 (2 Jan 2027): Robo Dog (`rdog`), ninth painted unit, 686 triangles instead of 1,144: models/robo-dog/README.md, legs in 16g-robo-dog.js. Isaac: gun over the
   shoulders, not behind the head; clearly smaller than a light tank (size .62: soldier height, half the tank's length, r 8). Extra icon parts of a painted unit go in
   DATA.icn. Golden re-recorded (size). Test page = Tank test v0.26. Still old look: Laser SHORAD, Recon UGV.
+- v11.6 (2 Jan 2027): country flags. STANDING RULE from Isaac: every unit has a place for the player's country flag, the team colour stays.
+  After adding or changing a unit run `python3 tests/flag_spots.py` (finds one place per side, plus one on top of aircraft and ships; ground vehicles on the SIDES ONLY, Isaac 2 Jan; writes 16i; on ground vehicles right beside the team-colour rectangle and about its size, Isaac 2 Jan: add new painted units to FILES in it; HINT / FIX = help by hand) and look
+  at it. 16h = picture sheet of 200 flags (73 KB, models/flags/make_sheet.py), 16j = drawing (one InstancedMesh, one draw call), 27d = picker (top 20 armies first = FLTOP, Global Firepower 2026, update yearly; Settings > Interface and Battle setup, each
+  row). SET.flag = own flag ('' = none, the default); computer players get a random one only if the player has one. Cloth flags on the base poles follow. Online: slot field `fl` (server.js too,
+  so the server must be updated with the page). Isaac: units where it is too difficult are skipped (NONE in flag_spots.py: rdog, scout, loiter; soldiers too). Check: tests/flags.py.

@@ -274,11 +274,11 @@ const SETUP=(()=>{const DN=DIFF_N.map(n=>n.toUpperCase()),DEF=[[1],[1,3],[2,1,3]
  function used(){const MD=MODES[CFG.mode];return[CFG.pc].concat(MD.cn.map((_,k)=>CFG.ai[k].c))}
  function cyc(cur){const u=used();for(let k=1;k<=PAL.length;k++){const c=(cur+k)%PAL.length;if(!u.includes(c))return c}return cur}
  function slots(){const MD=MODES[CFG.mode],el=$('sSlots');el.innerHTML='';
-  const row=(col,name,role,cls,onSw,d,onD)=>{const r=el.appendChild(document.createElement('div'));r.className='slot';const sw=r.appendChild(document.createElement('button'));sw.className='sw';sw.style.background=PAL[col].m;sw.setAttribute('aria-label','Change colour');sw.onclick=onSw;
+  const row=(col,name,role,cls,onSw,d,onD,fl,onF)=>{const r=el.appendChild(document.createElement('div'));r.className='slot';const sw=r.appendChild(document.createElement('button'));sw.className='sw';sw.style.background=PAL[col].m;sw.setAttribute('aria-label','Change colour');sw.onclick=onSw;{const f=r.appendChild(document.createElement('button'));f.className='fls';f.style.cssText=flCss(FLI[fl],32);f.textContent=fl===undefined?'?':FLI[fl]===undefined?'✕':'';f.setAttribute('aria-label','Choose flag');f.onclick=onF}
    const nm=r.appendChild(document.createElement('div'));nm.className='nm';nm.innerHTML=`${name}<small class="${cls}">${role}</small>`;
    if(onD){const df=r.appendChild(document.createElement('div'));df.className='df';DN.forEach((n,k)=>{const b=df.appendChild(document.createElement('button'));b.textContent=n==='NORMAL'?'NORM':n==='VICIOUS'?'VICIOUS':n;b.className=k===d?'sel':'';b.onclick=()=>{onD(k);sfx('ui');slots()}})}};
-  row(CFG.pc,'YOU','COMMANDER','me',()=>{CFG.pc=cyc(CFG.pc);sfx('ui');slots();draw()});
-  MD.al.forEach((al,k)=>{const sl=CFG.ai[k];row(sl.c,CNAME[sl.c].toUpperCase()+' AI',al===0?'ALLY':MD.al.length===3&&CFG.mode===3?'ENEMY · EVERY SIDE FOR ITSELF':'ENEMY',al===0?'ally':'foe',()=>{sl.c=cyc(sl.c);sfx('ui');slots();draw()},sl.d,v=>{sl.d=v})})}
+  row(CFG.pc,'YOU','COMMANDER','me',()=>{CFG.pc=cyc(CFG.pc);sfx('ui');slots();draw()},undefined,undefined,SET.flag,()=>flOpen('YOUR FLAG',SET.flag,false,c=>{flSetMine(c);slots()}));
+  MD.al.forEach((al,k)=>{const sl=CFG.ai[k];row(sl.c,CNAME[sl.c].toUpperCase()+' AI',al===0?'ALLY':MD.al.length===3&&CFG.mode===3?'ENEMY · EVERY SIDE FOR ITSELF':'ENEMY',al===0?'ally':'foe',()=>{sl.c=cyc(sl.c);sfx('ui');slots();draw()},sl.d,v=>{sl.d=v},sl.f===undefined&&!SET.flag?'-':sl.f,()=>flOpen(CNAME[sl.c].toUpperCase()+' AI',sl.f===undefined?'*':sl.f==='-'?'':sl.f,true,c=>{sl.f=c==='*'?undefined:c||'-';slots()}))})}
  function open(){maps();info();modes();slots();preview()}
  function init(){$('sBack').innerHTML=IC.undo;$('tutClose').innerHTML=IC.x;
   $('sBack').onclick=()=>{$('setup').classList.add('hide');$('menu').classList.remove('hide')};

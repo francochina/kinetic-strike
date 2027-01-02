@@ -189,7 +189,7 @@ function updSpot(){for(const u of ents){if(u.dead||u.team!==0||u.type!=='scout')
   u.spot=now;if(n&&time-(u.spT||-99)>3){u.spT=time;const x=nx/n,y=ny/n;if(!pings.some(p=>p.k==='spot'&&hyp(p.x-x,p.y-y)<TS*6&&p.t>1.5)){pings.push({x,y,t:3.5,k:'spot'});sfx('ui');say(29)}}}}
 function alertAt(x,y){pings.push({x,y,t:4});alertPos={x,y};alertB.style.display='flex';clearTimeout(alertAt.h);alertAt.h=setTimeout(()=>alertB.style.display='none',7000);buzz(40)}
 alertB.onclick=()=>{if(alertPos)camGo(alertPos.x,alertPos.y);alertB.style.display='none'};
-const SET=(()=>{const d={vf:'all',q:'auto',fps:'60',cs:100,zs:100,hap:'1',hb:'dmg',hint:'1',cb:'0',mms:'m',rot:'1'};try{const v=JSON.parse(localStorage.getItem('ks_set')||'null');if(v)for(const k in d)if(v[k]!==undefined&&typeof v[k]===typeof d[k])d[k]=v[k]}catch(e){}return d})();
+const SET=(()=>{const d={vf:'all',q:'auto',fps:'60',cs:100,zs:100,hap:'1',hb:'dmg',hint:'1',cb:'0',mms:'m',rot:'1',flag:''};try{const v=JSON.parse(localStorage.getItem('ks_set')||'null');if(v)for(const k in d)if(v[k]!==undefined&&typeof v[k]===typeof d[k])d[k]=v[k]}catch(e){}return d})();
 const saveSet=()=>{try{localStorage.setItem('ks_set',JSON.stringify(SET))}catch(e){}};
 const VO_IMP=new Set([1,2,4,13,14,19,22,23,24,25,27,28,30,31,38,40,41,43,48,49,50,52]);
 function applyQuality(){const q=SET.q;autoG=q==='auto';QPR=q==='med'?1.25:2;setGfx(q==='low'?0:1)}

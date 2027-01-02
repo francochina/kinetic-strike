@@ -39,7 +39,7 @@ function browser() {
 const rooms = new Map(), clients = new Map();
 const COLS = 8, code = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c; do { c = Array.from({ length: 5 }, () => A[crypto.randomInt(A.length)]).join('') } while (rooms.has(c)); return c };
 const send = (c, m) => { if (c && c.ws.readyState === 1) c.ws.send(typeof m === 'string' ? m : JSON.stringify(m)) };
-function roomView(r) { return { code: r.code, host: r.host, hostName: (clients.get(r.host) || {}).name, map: r.map, mapName: r.mapName, sz: r.sz, started: !!r.page, slots: r.slots.map(s => ({ k: s.k, id: s.id, name: s.name, d: s.d, side: s.side, col: s.col })) } }
+function roomView(r) { return { code: r.code, host: r.host, hostName: (clients.get(r.host) || {}).name, map: r.map, mapName: r.mapName, sz: r.sz, started: !!r.page, slots: r.slots.map(s => ({ k: s.k, id: s.id, name: s.name, d: s.d, side: s.side, col: s.col, fl: s.fl || '' })) } }
 function pushRoom(r) { const v = { t: 'room', room: roomView(r) }; for (const s of r.slots) if (s.k === 'h') send(clients.get(s.id), v) }
 function leaveRoom(c, explicit) {
   const r = c.room && rooms.get(c.room); c.room = null; if (!r) return;
@@ -97,6 +97,7 @@ wss.on('connection', (ws, req) => {
         if (m.k !== undefined && host && s.k !== 'h' && ['open', 'ai', 'closed'].includes(m.k)) { s.k = m.k; s.d = Math.max(0, Math.min(3, m.d | 0)) }
         if (m.side !== undefined && (host || s.id === c.id)) s.side = (m.side | 0) % 4;
         if (m.col !== undefined && (host || s.id === c.id)) { let col = (m.col | 0) % COLS; for (let k = 0; k < COLS && r.slots.some(q => q !== s && q.k !== 'closed' && q.col === col); k++) col = (col + 1) % COLS; s.col = col }
+        if (m.fl !== undefined && s.id === c.id) s.fl = /^[a-z-]{2,7}$/.test(m.fl) ? m.fl : '';
         pushRoom(r); break;
       }
       case 'map': if (r && r.host === c.id && !r.page) { r.map = m.i | 0; r.sz = [128, 176, 224].includes(m.sz) ? m.sz : 128; r.M = m.M || null; r.mapName = String(m.n || '').slice(0, 40); pushRoom(r) } break;
@@ -114,7 +115,7 @@ async function startBattle(r) {
   if (act.length < 2) throw new Error('Need at least two sides');
   if (new Set(act.map(s => s.side)).size < 2) throw new Error('Put players on at least two different teams');
   const sym = act.length > 2 ? 4 : 2;
-  const teams = act.map((s, i) => ({ corner: i, al: s.side, col: s.col, ai: s.k === 'ai' ? s.d : null, name: s.k === 'h' ? s.name : null }));
+  const teams = act.map((s, i) => ({ corner: i, al: s.side, col: s.col, ai: s.k === 'ai' ? s.d : null, name: s.k === 'h' ? s.name : null, fl: s.k === 'h' ? s.fl || '' : '' }));
   act.forEach((s, i) => s.team = i);
   r.cfg = { mapI: r.map, sz: r.sz, M: r.M, sym, teams, seed: (Date.now() & 0xfffffff) | 1 };
   const b = await browser(); const ctx = b.contexts()[0] || await b.newContext({ viewport: { width: 320, height: 240 } });

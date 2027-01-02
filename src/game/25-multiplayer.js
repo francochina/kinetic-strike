@@ -119,19 +119,19 @@ function mpRetry(){const code=NETC&&NETC.code;if(!code){toast('Lost connection t
 function mpSend(m){if(MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify(m))}
 const MP_DIFF=['EASY','NORMAL','HARD','VICIOUS'],MP_SIDES='ABCD';
 function mpRender(){const R=MP.room,host=R&&R.host===MP.me;$('mpLobby').classList.toggle('hide',!R);$('mpEntry').classList.toggle('hide',!!R);if(!R)return;
- $('mpCode').textContent=R.code;
+ $('mpCode').textContent=R.code;{const i=R.slots.findIndex(s=>s.id===MP.me),k=R.code+i+SET.flag;if(i>=0&&MP.flK!==k){MP.flK=k;if((R.slots[i].fl||'')!==SET.flag)mpSend({t:'slot',i,fl:SET.flag})}}
  const sel=$('mpMap');sel.innerHTML=MAPS.map((m,i)=>`<option value="${i}" ${i===R.map?'selected':''}>${m.n}${m.sz&&m.sz!==128?' · large':''}</option>`).join('');sel.disabled=!host;
  const L=$('mpSlots');L.innerHTML='';R.slots.forEach((s,i)=>{const row=document.createElement('div');row.className='mpSlot';
   const kind=s.k==='h'?(s.name||'Waiting…'):s.k==='ai'?'AI · '+MP_DIFF[s.d]:s.k==='open'?'Open':'Closed';
-  row.innerHTML=`<i style="background:${['#3a7bd5','#d64545','#3fae5a','#d6a23a','#8e5bd6','#2fb3b3','#e0703a','#cfd6da'][s.col]||'#888'}"></i><b>${kind}</b><span class="mpSide">TEAM ${MP_SIDES[s.side]}</span>`;
+  row.innerHTML=`<i style="background:${['#3a7bd5','#d64545','#3fae5a','#d6a23a','#8e5bd6','#2fb3b3','#e0703a','#cfd6da'][s.col]||'#888'}"></i>${s.k==='h'&&(s.fl||s.id===MP.me)?`<i class="fls" style="${flCss(FLI[s.fl],32)}"></i>`:''}<b>${kind}</b><span class="mpSide">TEAM ${MP_SIDES[s.side]}</span>`;
   if(host&&s.k!=='h'){const b=document.createElement('button');b.className='gl';b.textContent='CHANGE';b.onclick=()=>{const order_=['open','ai0','ai1','ai2','ai3','closed'],cur=s.k==='ai'?'ai'+s.d:s.k,nx=order_[(order_.indexOf(cur)+1)%order_.length];mpSend({t:'slot',i,k:nx.startsWith('ai')?'ai':nx,d:nx.startsWith('ai')?+nx[2]:0})};row.appendChild(b)}
   if(host||s.id===MP.me){const t=document.createElement('button');t.className='gl';t.textContent='TEAM';t.onclick=()=>mpSend({t:'slot',i,side:(s.side+1)%4});row.appendChild(t);const c=document.createElement('button');c.className='gl';c.textContent='COLOUR';c.onclick=()=>mpSend({t:'slot',i,col:(s.col+1)%8});row.appendChild(c)}
-  L.appendChild(row)});
+  const fb=s.id===MP.me&&row.querySelector('.fls');if(fb)fb.onclick=()=>flOpen('YOUR FLAG',SET.flag,false,c=>{flSetMine(c);mpRender()});L.appendChild(row)});
  $('mpStart').classList.toggle('hide',!host);$('mpWait').classList.toggle('hide',!!host);$('mpWait').textContent='Waiting for '+(R.hostName||'the host')+' to start';}
 function netStart(m){// m: {cfg, you, teams}
  const cfg=m.cfg;if(cfg.sz&&cfg.sz!==SZ){try{sessionStorage.setItem('ks_mprej',JSON.stringify({url:MP.url,code:MP.room&&MP.room.code}))}catch(e){}location.href=location.pathname+'?sz='+cfg.sz+'#mp';return}
  const n=cfg.teams.length,p=m.you;NETC={p,n,ws:MP.ws,cfg,code:m.code||(MP.room&&MP.room.code)};
- NETTEAMS=[];for(let i=0;i<n;i++){const t=cfg.teams[(i+p)%n];NETTEAMS.push({corner:t.corner,al:t.al,col:t.col,ai:null,name:t.name})}NETCFG=cfg;
+ NETTEAMS=[];for(let i=0;i<n;i++){const t=cfg.teams[(i+p)%n];NETTEAMS.push({corner:t.corner,al:t.al,col:t.col,ai:null,name:t.name,fl:t.fl})}NETCFG=cfg;
  let mi=cfg.mapI;if(cfg.M){const id='c_'+cfg.M.id;mi=MAPS.findIndex(q=>q.id===id);if(mi<0){MAPS.push(custRecOf(cfg.M));mi=MAPS.length-1}}CFG.map=mi;CFG.seed=cfg.seed;
  XR={R:{f:[],p:[],ev:[],dur:1e9},live:1,t:0,spd:1,play:true,mode:'free',em:new Map(),SA:new Map(),SB:new Map(),fi:-1,ei:0,pm:new Map(),ords:[],vt:0,dur:1e9};
  const X=XR;NETC.X=X;X.f=X.R.f;X.p=X.R.p;X.ev=X.R.ev;

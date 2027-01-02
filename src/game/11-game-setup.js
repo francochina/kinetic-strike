@@ -5,7 +5,7 @@ function newGame(){TRN.clear();coachReset();applyCB();rs=CFG.seed||((Date.now()&
  const mkTeam=(i,corner,al,col,d)=>{const im=IMG[corner],c=im.f(BASEC[0],BASEC[1]),dx=Math.sign(NN/2-c[0])||1,dy=Math.sign(NN/2-c[1])||1;
   return{i,corner,al,col,name:CNAME[col],mm:MMC[col],im,cx:(c[0]+.5)*TS,cy:(c[1]+.5)*TS,dx,dy,ang:Math.atan2(dy,dx),money:d===null?5000:[3500,5000,5000,5000][d],inc:d===null?1:[.85,1,1,1][d],pcd:{sweep:0,scan:0,strike:d===null?0:90,swarm:0},
    ai:d===null?null:mkAI(i,d)}};
- teams=[mkTeam(0,0,0,CFG.pc,null)];MD.cn.forEach((cn,k)=>{const sl=CFG.ai[k];teams.push(mkTeam(k+1,cn,MD.al[k],sl.c,sl.d))});if(NETTEAMS)teams=NETTEAMS.map((t,i)=>{const o=mkTeam(i,t.corner,t.al,t.col,t.ai===null||t.ai===undefined?null:t.ai);if(t.name)o.name=t.name;o.human=t.ai===null||t.ai===undefined;return o});AIF.length=0;for(const t of teams)AIF[t.i]=!!(t.ai&&t.ai.diff>1);
+ teams=[mkTeam(0,0,0,CFG.pc,null)];MD.cn.forEach((cn,k)=>{const sl=CFG.ai[k];teams.push(mkTeam(k+1,cn,MD.al[k],sl.c,sl.d))});if(NETTEAMS)teams=NETTEAMS.map((t,i)=>{const o=mkTeam(i,t.corner,t.al,t.col,t.ai===null||t.ai===undefined?null:t.ai);if(t.name)o.name=t.name;o.human=t.ai===null||t.ai===undefined;return o});flTeams(seed0_);AIF.length=0;for(const t of teams)AIF[t.i]=!!(t.ai&&t.ai.diff>1);
  paintTerrain();buildWorld();if(HMAX&&!VIEW_)setTimeout(()=>{if(running)toast(RHM?'Hills and high ground: units higher up shoot further and are harder to hit. Vehicles slow down going uphill.':'High ground: units up on plateaus shoot further and see further. Climb via the ramps.')},3500);
  for(const[x,y,a]of mapPiles)mkPile(x,y,a);
  const SU=[['truck',2,4],['truck',4,4],['rifle',-1,-3],['rifle',0,-3],['rifle',1,-3]].map(([t,x,y])=>[t,BASEC[0]+x,BASEC[1]+y]);
