@@ -184,5 +184,7 @@ numbered lists of notes (often dictated); he is not a programmer, so answers sta
   row). SET.flag = own flag ('' = none, the default); computer players get a random one only if the player has one. Cloth flags on the base poles follow. Online: slot field `fl` (server.js too,
   so the server must be updated with the page). Isaac: units where it is too difficult are skipped (NONE in flag_spots.py: rdog, scout, loiter; soldiers too). Check: tests/flags.py.
 - Laser Container (branch `laser-container`, not in the game yet): base defence, Isaac 2 Jan: NO tower, "a container sized object with 2 rotating laser heads on top".
-  First look sent (models/laser-container/shape.py), waiting for his verdict; then light painted version + behaviour (anti-air, each head its own target, needs power).
+  Revision B sent (models/laser-container/shape.py) after "check the design of the iron beam, try to make it the same": heads at the two ends, flat walls with doors,
+  sand colour, coated lens (cyan, green, orange rim). Lens effects to choose from: models/laser-container/lens-test.html (A real glass, B + turning rings, C energy
+  core; charge, fire, cool down), the shader goes into the game later. Waiting for his choice; then light painted version + behaviour (anti-air, each head its own target, needs power).
   Still proposed: laser on the Destroyer, SHORAD truck with missiles and a small cannon instead of the laser.
